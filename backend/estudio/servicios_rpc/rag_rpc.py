@@ -102,16 +102,8 @@ def rag_indexar_documento_actual(dict_activo=None):
         return {"exito": False, "error": str(e)}
 
 
-@eel.expose
-def rag_preguntar(
-    pregunta,
-    doc_id=None,
-    top_k=10,
-    modo_salida="trazabilidad",
-    contexto_extra="",
-    ignorar_pdf=False,
-):
-    """Consulta semántica y analítica al documento actual con soporte de Doble Modo y Fuentes Modulares."""
+def _preparar_doc_y_stream_rag(doc_id, ignorar_pdf, canal_stream):
+    """Resuelve doc_id, auto-indexa si corresponde y conecta el callback de streaming."""
     doc = estado_app.doc
     if not doc_id:
         doc_id = (
@@ -132,8 +124,22 @@ def rag_preguntar(
             print(f"⚠️ [RAG] Auto-indexación preventiva: {e}")
 
     _get_rag().stream_callback = lambda txt_parcial: eel.recibirStreamIA(
-        "chat", txt_parcial
+        canal_stream, txt_parcial
     )()
+    return doc_id
+
+
+@eel.expose
+def rag_preguntar(
+    pregunta,
+    doc_id=None,
+    top_k=10,
+    modo_salida="trazabilidad",
+    contexto_extra="",
+    ignorar_pdf=False,
+):
+    """Consulta semántica y analítica al documento actual con soporte de Doble Modo y Fuentes Modulares."""
+    doc_id = _preparar_doc_y_stream_rag(doc_id, ignorar_pdf, "chat")
     try:
         return _get_rag().preguntar_al_documento(
             doc_id=doc_id,
@@ -229,28 +235,7 @@ def rag_ejecutar_solicitud(
     ignorar_pdf=False,
 ):
     """Ejecuta tareas analíticas y resúmenes sobre el documento o fuentes modulares."""
-    doc = estado_app.doc
-    if not doc_id:
-        doc_id = (
-            os.path.basename(doc.name) if (doc and doc.name) else "documento_actual"
-        )
-
-    docs_integros = getattr(_get_rag(), "_docs_integros", set())
-    if (
-        not ignorar_pdf
-        and doc
-        and (
-            doc_id not in _get_rag().documentos_chunks or doc_id not in docs_integros
-        )
-    ):
-        try:
-            rag_indexar_documento_actual()
-        except Exception as e:
-            print(f"⚠️ [RAG] Auto-indexación preventiva: {e}")
-
-    _get_rag().stream_callback = lambda txt_parcial: eel.recibirStreamIA(
-        "solicitud", txt_parcial
-    )()
+    doc_id = _preparar_doc_y_stream_rag(doc_id, ignorar_pdf, "solicitud")
     try:
         return _despachar_solicitud_rag(
             tipo_solicitud=tipo_solicitud,

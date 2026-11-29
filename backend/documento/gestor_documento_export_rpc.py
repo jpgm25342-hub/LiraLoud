@@ -13,62 +13,28 @@ from backend.documento.edicion_pdf import asegurar_permiso_escritura
 
 def _dialogo_guardar_pdf_nativo(nombre_sugerido="documento_editado.pdf", es_zip=False):
     """Abre el diálogo nativo Win32 'Guardar como...' para exportar PDF o ZIP."""
-    if sys.platform == "win32":
-        try:
-            from ctypes import wintypes
+    from backend.core.utils import dialogo_archivo_win32
 
-            class OPENFILENAMEW(ctypes.Structure):
-                _fields_ = [
-                    ("lStructSize", wintypes.DWORD),
-                    ("hwndOwner", wintypes.HWND),
-                    ("hInstance", wintypes.HINSTANCE),
-                    ("lpstrFilter", wintypes.LPCWSTR),
-                    ("lpstrCustomFilter", wintypes.LPWSTR),
-                    ("nMaxCustFilter", wintypes.DWORD),
-                    ("nFilterIndex", wintypes.DWORD),
-                    ("lpstrFile", wintypes.LPWSTR),
-                    ("nMaxFile", wintypes.DWORD),
-                    ("lpstrFileTitle", wintypes.LPWSTR),
-                    ("nMaxFileTitle", wintypes.DWORD),
-                    ("lpstrInitialDir", wintypes.LPCWSTR),
-                    ("lpstrTitle", wintypes.LPCWSTR),
-                    ("Flags", wintypes.DWORD),
-                    ("nFileOffset", wintypes.WORD),
-                    ("nFileExtension", wintypes.WORD),
-                    ("lpstrDefExt", wintypes.LPCWSTR),
-                    ("lCustData", wintypes.LPARAM),
-                    ("lpfnHook", ctypes.c_void_p),
-                    ("lpTemplateName", wintypes.LPCWSTR),
-                    ("pvReserved", ctypes.c_void_p),
-                    ("dwReserved", wintypes.DWORD),
-                    ("FlagsEx", wintypes.DWORD),
-                ]
+    if es_zip:
+        filtro = "Archivo ZIP (*.zip)\0*.zip\0Todos los archivos (*.*)\0*.*\0\0"
+        def_ext = "zip"
+        titulo = "Guardar PDFs divididos (ZIP)"
+    else:
+        filtro = "Documento PDF (*.pdf)\0*.pdf\0Todos los archivos (*.*)\0*.*\0\0"
+        def_ext = "pdf"
+        titulo = "Guardar documento PDF"
 
-            buf = ctypes.create_unicode_buffer(nombre_sugerido, 1024)
-            if es_zip:
-                filtro = "Archivo ZIP (*.zip)\0*.zip\0Todos los archivos (*.*)\0*.*\0\0"
-                def_ext = "zip"
-                titulo = "Guardar PDFs divididos (ZIP)"
-            else:
-                filtro = "Documento PDF (*.pdf)\0*.pdf\0Todos los archivos (*.*)\0*.*\0\0"
-                def_ext = "pdf"
-                titulo = "Guardar documento PDF"
-
-            ofn = OPENFILENAMEW()
-            ofn.lStructSize = ctypes.sizeof(OPENFILENAMEW)
-            ofn.hwndOwner = ctypes.windll.user32.GetForegroundWindow()
-            ofn.lpstrFilter = filtro
-            ofn.lpstrFile = ctypes.cast(buf, wintypes.LPWSTR)
-            ofn.nMaxFile = 1024
-            ofn.lpstrTitle = titulo
-            ofn.Flags = 0x00000002 | 0x00000800 | 0x00000008  # OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR
-            ofn.lpstrDefExt = def_ext
-
-            if ctypes.windll.comdlg32.GetSaveFileNameW(ctypes.byref(ofn)):
-                return buf.value
-            return ""
-        except Exception as e:
-            print(f"⚠️ Fallo diálogo Win32 Guardar PDF: {e}")
+    try:
+        _, ruta = dialogo_archivo_win32(
+            titulo=titulo,
+            filtro=filtro,
+            modo="save",
+            nombre_sugerido=nombre_sugerido,
+            def_ext=def_ext,
+        )
+        return ruta or ""
+    except Exception as e:
+        print(f"⚠️ Fallo diálogo Win32 Guardar PDF: {e}")
     return ""
 
 def _construir_subdocumento_pdf(doc_origen, p_ini_idx, p_fin_idx, incluir_subrayados=True, aplanar=False):

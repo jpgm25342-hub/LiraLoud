@@ -88,6 +88,100 @@ def crear_regex_inmune_acentos(nombre):
     n = re.sub(r"[uúÚ]", "[uúÚ]", n)
     return n
 
+def dialogo_archivo_win32(
+    titulo,
+    filtro,
+    modo="open",
+    nombre_sugerido="",
+    def_ext=None,
+    flags=None,
+):
+    """Abre un diálogo nativo Win32 (GetOpenFileNameW / GetSaveFileNameW) de baja latencia."""
+    if sys.platform != "win32":
+        return False, None
+    import ctypes
+    from ctypes import wintypes
+
+    class _OPENFILENAMEW(ctypes.Structure):
+        _fields_ = [
+            ("lStructSize", wintypes.DWORD),
+            ("hwndOwner", wintypes.HWND),
+            ("hInstance", wintypes.HINSTANCE),
+            ("lpstrFilter", wintypes.LPCWSTR),
+            ("lpstrCustomFilter", wintypes.LPWSTR),
+            ("nMaxCustFilter", wintypes.DWORD),
+            ("nFilterIndex", wintypes.DWORD),
+            ("lpstrFile", wintypes.LPWSTR),
+            ("nMaxFile", wintypes.DWORD),
+            ("lpstrFileTitle", wintypes.LPWSTR),
+            ("nMaxFileTitle", wintypes.DWORD),
+            ("lpstrInitialDir", wintypes.LPCWSTR),
+            ("lpstrTitle", wintypes.LPCWSTR),
+            ("Flags", wintypes.DWORD),
+            ("nFileOffset", wintypes.WORD),
+            ("nFileExtension", wintypes.WORD),
+            ("lpstrDefExt", wintypes.LPCWSTR),
+            ("lCustData", wintypes.LPARAM),
+            ("lpfnHook", ctypes.c_void_p),
+            ("lpTemplateName", wintypes.LPCWSTR),
+            ("pvReserved", ctypes.c_void_p),
+            ("dwReserved", wintypes.DWORD),
+            ("FlagsEx", wintypes.DWORD),
+        ]
+
+    buf = ctypes.create_unicode_buffer(nombre_sugerido, 1024) if nombre_sugerido else ctypes.create_unicode_buffer(1024)
+    ofn = _OPENFILENAMEW()
+    ofn.lStructSize = ctypes.sizeof(_OPENFILENAMEW)
+    ofn.lpstrFilter = filtro
+    ofn.lpstrFile = ctypes.cast(buf, wintypes.LPWSTR)
+    ofn.nMaxFile = 1024
+    ofn.lpstrTitle = titulo
+    if flags is None:
+        ofn.Flags = (0x00000002 | 0x00000800 | 0x00000008) if modo == "save" else (0x00001000 | 0x00000800 | 0x00000008)
+    else:
+        ofn.Flags = flags
+    if def_ext:
+        ofn.lpstrDefExt = def_ext
+    try:
+        ofn.hwndOwner = ctypes.windll.user32.GetForegroundWindow()
+    except Exception:
+        ofn.hwndOwner = None
+
+    fn = ctypes.windll.comdlg32.GetSaveFileNameW if modo == "save" else ctypes.windll.comdlg32.GetOpenFileNameW
+    if fn(ctypes.byref(ofn)):
+        return True, buf.value
+    return True, None
+
+
+def dialogo_abrir_archivo_con_fallback(titulo, filtro_win32, file_types_webview, log_prefix=""):
+    """Abre selector nativo Win32 con respaldo automático en pywebview."""
+    try:
+        soportado, ruta = dialogo_archivo_win32(titulo=titulo, filtro=filtro_win32, modo="open")
+        if soportado:
+            return ruta
+    except Exception as ex_win:
+        if log_prefix:
+            print(f"⚠️ {log_prefix}: {ex_win}")
+
+    try:
+        import webview
+        from backend.core.webview_bridge import puente_webview
+
+        if puente_webview.ventana:
+            rutas = puente_webview.ventana.create_file_dialog(
+                webview.FileDialog.OPEN,
+                allow_multiple=False,
+                file_types=file_types_webview,
+            )
+            if isinstance(rutas, (tuple, list)):
+                return rutas[0] if rutas else None
+            return rutas
+    except Exception as ex_wv:
+        if log_prefix:
+            print(f"⚠️ Error en selector de archivos fallback pywebview: {ex_wv}")
+    return None
+
+
 @eel.expose
 def abrir_archivo_legal(nombre_archivo):
     # Forzar la importación local para aislar el hilo de ejecución de Eel

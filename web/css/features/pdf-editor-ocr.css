@@ -513,6 +513,58 @@ body.dark-mode .mover-el-box[data-tipo="freetext"] .mover-handle {
 .mover-handle[data-dir="sw"] { bottom: -5px; left: -5px; cursor: nesw-resize; }
 .mover-handle[data-dir="w"]  { top: 50%; left: -5px; margin-top: -5px; cursor: ew-resize; }
 
+/* ========================================== */
+/* CURSORES CONTEXTUALES DEL EDITOR PDF       */
+/* ========================================== */
+.editor-modo-figura,
+.editor-modo-figura #lienzo-pdf {
+    cursor: crosshair !important;
+}
+
+.editor-modo-texto,
+.editor-modo-texto #lienzo-pdf,
+.editor-modo-texto #lira-pdf-text-editor-layer.activo,
+.editor-editando-texto {
+    cursor: text !important;
+}
+
+.editor-editando-texto {
+    outline: 2px solid rgba(41, 128, 185, 0.55);
+    box-shadow: 0 0 0 3px rgba(41, 128, 185, 0.14);
+}
+
+.editor-elemento-arrastrable,
+.editor-modo-mover,
+.editor-modo-mover #lienzo-pdf {
+    cursor: grab;
+}
+
+body.editor-arrastrando,
+body.editor-arrastrando *,
+.editor-elemento-arrastrable.manipulando {
+    cursor: grabbing !important;
+}
+
+body.editor-redimensionando-nwse,
+body.editor-redimensionando-nwse * {
+    cursor: nwse-resize !important;
+}
+
+body.editor-redimensionando-nesw,
+body.editor-redimensionando-nesw * {
+    cursor: nesw-resize !important;
+}
+
+body.editor-redimensionando-ns,
+body.editor-redimensionando-ns * {
+    cursor: ns-resize !important;
+}
+
+body.editor-redimensionando-ew,
+body.editor-redimensionando-ew * {
+    cursor: ew-resize !important;
+}
+
 /* Cursor y badge para Rotación Libre */
 #lira-mover-elementos-layer.mover-rotacion-libre-activa,
 #lira-mover-elementos-layer.mover-rotacion-libre-activa .mover-el-box,

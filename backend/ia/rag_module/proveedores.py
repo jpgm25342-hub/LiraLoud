@@ -184,15 +184,49 @@ class RAGProveedoresMixin:
             self._guardar_estadisticas_tokens()
             logger.info(f"📊 [TOKENS - {prov.upper()}] Usados: {tot} | Restantes: {stat['tokens_restantes']}/{stat['limite_tokens']} ({stat['porcentaje_restante']}%) | Info: {stat.get('detalle_api', '')}")
 
+    def _resolver_contexto_sync_tokens(self, proveedor: Optional[str], api_key: str):
+        prov = (proveedor or getattr(self, "proveedor_activo", "ollama")).lower().strip()
+        key = str(api_key or "").strip() or self.cloud_api_keys.get(prov, "")
+        mod = self.cloud_modelos.get(prov, "")
+        return prov, key, mod
+
+    def _aplicar_resultado_sync_tokens(self, prov: str, res_sync: Any) -> None:
+        if isinstance(res_sync, dict):
+            self._actualizar_estadisticas_tokens(
+                proveedor=prov,
+                limite_tokens=res_sync.get("limite_tokens", 0),
+                tokens_restantes=res_sync.get("tokens_restantes"),
+                porcentaje_forzado=res_sync.get("porcentaje_restante"),
+                detalle_api=res_sync.get("detalle_api", ""),
+                reset_info=res_sync.get("reset_info", ""),
+            )
+
+    def _registrar_uso_respuesta_llm(self, prov: str, res: Dict[str, Any]) -> str:
+        texto = res.get("texto", "").strip()
+        usage = res.get("usage", {})
+        rate_limits = res.get("rate_limits", {})
+        p_tok = int(usage.get("prompt_tokens", 0))
+        c_tok = int(usage.get("completion_tokens", 0))
+        t_tok = int(usage.get("total_tokens", p_tok + c_tok))
+        self._actualizar_estadisticas_tokens(
+            proveedor=prov,
+            prompt_tokens=p_tok,
+            completion_tokens=c_tok,
+            total_tokens=t_tok,
+            limite_tokens=rate_limits.get("limite_tokens", 0),
+            tokens_restantes=rate_limits.get("tokens_restantes"),
+            porcentaje_forzado=rate_limits.get("porcentaje_restante"),
+            detalle_api=res.get("detalle", ""),
+            reset_info=rate_limits.get("reset_tokens", ""),
+        )
+        return texto
+
     def sincronizar_tokens_api(self, proveedor: Optional[str] = None, api_key: str = "") -> Dict[str, Any]:
         """
         Consulta en tiempo real los límites de cuota, tokens restantes y saldo directamente desde la API oficial de cada proveedor.
         Detecta cuentas sin saldo, cuotas agotadas (HTTP 429 / credit_balance_exhausted) y actualiza el gauge a 0% real.
         """
-        prov = (proveedor or getattr(self, "proveedor_activo", "ollama")).lower().strip()
-        key = str(api_key or "").strip() or self.cloud_api_keys.get(prov, "")
-        mod = self.cloud_modelos.get(prov, "")
-
+        prov, key, mod = self._resolver_contexto_sync_tokens(proveedor, api_key)
         if prov == "ollama" or not key:
             return self.obtener_estadisticas_tokens(prov)
 
@@ -201,17 +235,9 @@ class RAGProveedoresMixin:
             res_sync = provider.sincronizar_tokens(
                 api_key=key,
                 stats_actuales=self.token_stats.get(prov, {}),
-                modelo=mod
+                modelo=mod,
             )
-            if isinstance(res_sync, dict):
-                self._actualizar_estadisticas_tokens(
-                    proveedor=prov,
-                    limite_tokens=res_sync.get("limite_tokens", 0),
-                    tokens_restantes=res_sync.get("tokens_restantes"),
-                    porcentaje_forzado=res_sync.get("porcentaje_restante"),
-                    detalle_api=res_sync.get("detalle_api", ""),
-                    reset_info=res_sync.get("reset_info", "")
-                )
+            self._aplicar_resultado_sync_tokens(prov, res_sync)
         except Exception as e:
             logger.warning(f"⚠️ [RAG] Sincronización en vivo de tokens con {prov}: {e}")
 
@@ -252,10 +278,7 @@ class RAGProveedoresMixin:
 
     async def sincronizar_tokens_api_async(self, proveedor: Optional[str] = None, api_key: str = "") -> Dict[str, Any]:
         """Versión asíncrona no bloqueante de sincronizar_tokens_api. Ideal para actualizar el gauge de la UI sin freeze."""
-        prov = (proveedor or getattr(self, "proveedor_activo", "ollama")).lower().strip()
-        key = str(api_key or "").strip() or self.cloud_api_keys.get(prov, "")
-        mod = self.cloud_modelos.get(prov, "")
-
+        prov, key, mod = self._resolver_contexto_sync_tokens(proveedor, api_key)
         if prov == "ollama" or not key:
             return self.obtener_estadisticas_tokens(prov)
 
@@ -264,17 +287,9 @@ class RAGProveedoresMixin:
             res_sync = await provider.sincronizar_tokens_async(
                 api_key=key,
                 stats_actuales=self.token_stats.get(prov, {}),
-                modelo=mod
+                modelo=mod,
             )
-            if isinstance(res_sync, dict):
-                self._actualizar_estadisticas_tokens(
-                    proveedor=prov,
-                    limite_tokens=res_sync.get("limite_tokens", 0),
-                    tokens_restantes=res_sync.get("tokens_restantes"),
-                    porcentaje_forzado=res_sync.get("porcentaje_restante"),
-                    detalle_api=res_sync.get("detalle_api", ""),
-                    reset_info=res_sync.get("reset_info", "")
-                )
+            self._aplicar_resultado_sync_tokens(prov, res_sync)
         except Exception as e:
             logger.warning(f"⚠️ [RAG] sincronizar_tokens_api_async con {prov}: {e}")
 
@@ -312,28 +327,7 @@ class RAGProveedoresMixin:
             modelo=mod,
             **kwargs_extra
         )
-
-        texto = res.get("texto", "").strip()
-        usage = res.get("usage", {})
-        rate_limits = res.get("rate_limits", {})
-
-        p_tok = int(usage.get("prompt_tokens", 0))
-        c_tok = int(usage.get("completion_tokens", 0))
-        t_tok = int(usage.get("total_tokens", p_tok + c_tok))
-
-        self._actualizar_estadisticas_tokens(
-            proveedor=prov,
-            prompt_tokens=p_tok,
-            completion_tokens=c_tok,
-            total_tokens=t_tok,
-            limite_tokens=rate_limits.get("limite_tokens", 0),
-            tokens_restantes=rate_limits.get("tokens_restantes"),
-            porcentaje_forzado=rate_limits.get("porcentaje_restante"),
-            detalle_api=res.get("detalle", ""),
-            reset_info=rate_limits.get("reset_tokens", "")
-        )
-
-        return texto
+        return self._registrar_uso_respuesta_llm(prov, res)
 
     def sincronizar_tokens_api_en_background(self, proveedor: Optional[str] = None, api_key: str = "") -> "concurrent.futures.Future":
         """
@@ -345,6 +339,30 @@ class RAGProveedoresMixin:
     # =========================================================================
     # LLAMADAS DIRECTAS A PROVEEDORES LLM (DESACOPLADOS MEDIANTE PROVIDER FACTORY)
     # =========================================================================
+    def _llamar_proveedor_cloud(
+        self,
+        proveedor_nombre: str,
+        system_prompt: str,
+        mensajes_previos: List[Dict[str, str]],
+        user_prompt: str,
+        temperatura: float = 0.2,
+        api_key: Optional[str] = None,
+        modelo: Optional[str] = None,
+        modelo_default: str = "",
+    ) -> str:
+        key = api_key if api_key is not None else self.cloud_api_keys.get(proveedor_nombre, "")
+        mod = modelo or self.cloud_modelos.get(proveedor_nombre, modelo_default)
+        provider = LLMProviderFactory.get_provider(proveedor_nombre)
+        res = provider.generar_respuesta(
+            system_prompt=system_prompt,
+            mensajes_previos=mensajes_previos,
+            user_prompt=user_prompt,
+            temperatura=temperatura,
+            api_key=key,
+            modelo=mod,
+        )
+        return res.get("texto", "")
+
     def _llamar_gemini_api(
         self,
         system_prompt: str,
@@ -354,18 +372,10 @@ class RAGProveedoresMixin:
         api_key: Optional[str] = None,
         modelo: Optional[str] = None
     ) -> str:
-        key = api_key or self.cloud_api_keys.get("gemini", "")
-        mod = modelo or self.cloud_modelos.get("gemini", "gemini-1.5-flash")
-        provider = LLMProviderFactory.get_provider("gemini")
-        res = provider.generar_respuesta(
-            system_prompt=system_prompt,
-            mensajes_previos=mensajes_previos,
-            user_prompt=user_prompt,
-            temperatura=temperatura,
-            api_key=key,
-            modelo=mod
+        return self._llamar_proveedor_cloud(
+            "gemini", system_prompt, mensajes_previos, user_prompt,
+            temperatura, api_key, modelo, "gemini-1.5-flash"
         )
-        return res.get("texto", "")
 
     def contar_tokens_gemini(
         self,
@@ -388,18 +398,10 @@ class RAGProveedoresMixin:
         api_key: Optional[str] = None,
         modelo: Optional[str] = None
     ) -> str:
-        key = api_key or self.cloud_api_keys.get("groq", "")
-        mod = modelo or self.cloud_modelos.get("groq", "llama-3.3-70b-versatile")
-        provider = LLMProviderFactory.get_provider("groq")
-        res = provider.generar_respuesta(
-            system_prompt=system_prompt,
-            mensajes_previos=mensajes_previos,
-            user_prompt=user_prompt,
-            temperatura=temperatura,
-            api_key=key,
-            modelo=mod
+        return self._llamar_proveedor_cloud(
+            "groq", system_prompt, mensajes_previos, user_prompt,
+            temperatura, api_key, modelo, "llama-3.3-70b-versatile"
         )
-        return res.get("texto", "")
 
     def _llamar_openai_compatible_api(
         self,
@@ -413,16 +415,10 @@ class RAGProveedoresMixin:
         extra_headers: Optional[Dict[str, str]] = None,
         proveedor_nombre: str = "openai"
     ) -> str:
-        provider = LLMProviderFactory.get_provider(proveedor_nombre)
-        res = provider.generar_respuesta(
-            system_prompt=system_prompt,
-            mensajes_previos=mensajes_previos,
-            user_prompt=user_prompt,
-            temperatura=temperatura,
-            api_key=api_key,
-            modelo=modelo
+        return self._llamar_proveedor_cloud(
+            proveedor_nombre, system_prompt, mensajes_previos, user_prompt,
+            temperatura, api_key, modelo
         )
-        return res.get("texto", "")
 
     def _generar_respuesta_llm(
         self,
@@ -445,33 +441,7 @@ class RAGProveedoresMixin:
             api_key=key,
             modelo=mod
         )
-
-        texto = res.get("texto", "").strip()
-        usage = res.get("usage", {})
-        rate_limits = res.get("rate_limits", {})
-
-        p_tok = int(usage.get("prompt_tokens", 0))
-        c_tok = int(usage.get("completion_tokens", 0))
-        t_tok = int(usage.get("total_tokens", p_tok + c_tok))
-
-        lim_tok = rate_limits.get("limite_tokens", 0)
-        rem_tok = rate_limits.get("tokens_restantes")
-        porc_forzado = rate_limits.get("porcentaje_restante")
-        reset_inf = rate_limits.get("reset_tokens", "")
-
-        self._actualizar_estadisticas_tokens(
-            proveedor=prov,
-            prompt_tokens=p_tok,
-            completion_tokens=c_tok,
-            total_tokens=t_tok,
-            limite_tokens=lim_tok,
-            tokens_restantes=rem_tok,
-            porcentaje_forzado=porc_forzado,
-            detalle_api=res.get("detalle", ""),
-            reset_info=reset_inf
-        )
-
-        return texto
+        return self._registrar_uso_respuesta_llm(prov, res)
 
     @staticmethod
     def _extraer_nombres_modelos_ollama(res: Any) -> List[str]:

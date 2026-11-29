@@ -42,6 +42,15 @@ window.rotacionLibreActiva = false;
         obtenerLimitesPaginaCanvas
     } = window.LiraPdfEditorUtils;
 
+    const A = () => window._LiraMoverAcciones || {};
+    function finalizarRotacionLibre(confirmar) { return A().finalizarRotacionLibre?.(confirmar); }
+    function iniciarArrastreRotacion(e) { return A().iniciarArrastreRotacion?.(e); }
+    function actualizarBadgeAngulo(deg, x, y) { return A().actualizarBadgeAngulo?.(deg, x, y); }
+    function ejecutarMoverElemento(el, bbox) { return A().ejecutarMoverElemento?.(el, bbox); }
+    function ejecutarRedimensionarElemento(el, bbox) { return A().ejecutarRedimensionarElemento?.(el, bbox); }
+    function eliminarElementoMover(el) { return A().eliminarElementoMover?.(el); }
+    function ejecutarDeshacerMoverElementos() { return A().ejecutarDeshacerMoverElementos?.(); }
+
     function obtenerElementoPorId(id) {
         if (!id) return null;
         return elementosPaginaActual.find((el) => el && el.id === id) || null;
@@ -196,6 +205,7 @@ window.rotacionLibreActiva = false;
         };
         box.classList.add('manipulando');
         setEstadoManipulacion(true);
+        window.LiraEditorCursores?.setEstadoArrastreCursorEditor(true, modo === 'resize' ? dir : null);
     }
 
     function agregarHandlesACaja(box, el) {
@@ -276,7 +286,7 @@ window.rotacionLibreActiva = false;
             if (!_esTipoElementoMoverValido(el) || !Array.isArray(el.bbox) || el.bbox.length < 4) return;
             const r = proyectarPdfACanvas(el.bbox);
             const box = document.createElement('div');
-            box.className = 'mover-el-box';
+            box.className = 'mover-el-box editor-elemento-arrastrable';
             box.dataset.elId = el.id;
             box.dataset.tipo = el.tipo;
             aplicarRectACaja(box, r);
@@ -359,264 +369,10 @@ window.rotacionLibreActiva = false;
         }
     }
 
-    async function recargarPaginaTrasMutacion(pagIdx) {
-        if (typeof cargarPagina === 'function') {
-            await cargarPagina(pagIdx);
-        }
-        if (window.modoMoverElementosActivo) {
-            await cargarYRenderizarElementosMover();
-        }
-    }
-
-    async function _procesarRespuestaMutacionElementoPdf(cfg, res, pagIdx) {
-        if (!res || res.cancelado) return;
-        if (res.success) {
-            if (cfg.limpiarSeleccion) {
-                elementoSeleccionadoId = null;
-                pendienteSeleccion = null;
-            } else {
-                pendienteSeleccion = cfg.construirSeleccion(res);
-            }
-            await recargarPaginaTrasMutacion(pagIdx);
-            return;
-        }
-        mostrarAvisoToast(res.error || cfg.msgError, 'error');
-        if (cfg.redibujarEnError) renderizarElementosDesdeCache();
-    }
-
-    async function _ejecutarMutacionElementoPdf(cfg) {
-        if (!cfg.el || mutacionEnCurso) return;
-        if (cfg.soloImagen && cfg.el.tipo !== 'imagen') return;
-        if (typeof eel === 'undefined' || typeof eel[cfg.rpcName] !== 'function') return;
-
-        mutacionEnCurso = true;
-        const pagIdx = obtenerPaginaIdx();
-        try {
-            const res = await cfg.invocar(obtenerRutaPdf(), pagIdx);
-            await _procesarRespuestaMutacionElementoPdf(cfg, res, pagIdx);
-        } catch (err) {
-            console.error(cfg.logError, err);
-            if (cfg.redibujarEnError) renderizarElementosDesdeCache();
-        } finally {
-            mutacionEnCurso = false;
-        }
-    }
-
-    async function ejecutarMoverElemento(el, nuevoBbox) {
-        return _ejecutarMutacionElementoPdf({
-            el,
-            rpcName: 'mover_elemento_pdf',
-            invocar: (ruta, pagIdx) => eel.mover_elemento_pdf(ruta, pagIdx, el, nuevoBbox)(),
-            construirSeleccion: (res) => ({ tipo: el.tipo, xref: res.xref || el.xref, bbox: res.bbox || nuevoBbox }),
-            msgError: 'No se pudo mover el elemento.',
-            logError: '[MoverElementos] Error moviendo elemento:',
-            redibujarEnError: true
-        });
-    }
-
-    async function ejecutarRedimensionarElemento(el, nuevoBbox) {
-        return _ejecutarMutacionElementoPdf({
-            el,
-            rpcName: 'redimensionar_elemento_pdf',
-            invocar: (ruta, pagIdx) => eel.redimensionar_elemento_pdf(ruta, pagIdx, el, nuevoBbox)(),
-            construirSeleccion: (res) => ({ tipo: el.tipo, xref: res.xref || el.xref, bbox: res.bbox || nuevoBbox }),
-            msgError: 'No se pudo redimensionar el elemento.',
-            logError: '[MoverElementos] Error redimensionando elemento:',
-            redibujarEnError: true
-        });
-    }
-
-    async function reemplazarImagenElementoMover(el) {
-        return _ejecutarMutacionElementoPdf({
-            el,
-            soloImagen: true,
-            rpcName: 'reemplazar_imagen_pdf',
-            invocar: async (ruta, pagIdx) => {
-                let rutaImg = null;
-                if (typeof eel.seleccionar_imagen_reemplazo === 'function') {
-                    rutaImg = await eel.seleccionar_imagen_reemplazo()();
-                    if (!rutaImg) return { cancelado: true };
-                }
-                return eel.reemplazar_imagen_pdf(ruta, pagIdx, el, rutaImg)();
-            },
-            construirSeleccion: (res) => ({ tipo: 'imagen', xref: res.xref || el.xref, bbox: res.bbox || el.bbox }),
-            msgError: 'No se pudo reemplazar la imagen.',
-            logError: '[MoverElementos] Error reemplazando imagen:'
-        });
-    }
-
-    async function rotarImagenElementoMover(el, anguloGrados) {
-        return _ejecutarMutacionElementoPdf({
-            el,
-            soloImagen: true,
-            rpcName: 'rotar_imagen_pdf',
-            invocar: (ruta, pagIdx) => eel.rotar_imagen_pdf(ruta, pagIdx, el, anguloGrados)(),
-            construirSeleccion: (res) => ({ tipo: 'imagen', xref: res.xref || el.xref, bbox: res.bbox || el.bbox }),
-            msgError: 'No se pudo rotar la imagen.',
-            logError: '[MoverElementos] Error rotando imagen:',
-            redibujarEnError: true
-        });
-    }
-
-    async function eliminarElementoMover(el) {
-        return _ejecutarMutacionElementoPdf({
-            el,
-            rpcName: 'eliminar_elemento_pdf',
-            invocar: (ruta, pagIdx) => eel.eliminar_elemento_pdf(ruta, pagIdx, el)(),
-            limpiarSeleccion: true,
-            msgError: 'No se pudo eliminar el elemento.',
-            logError: '[MoverElementos] Error eliminando elemento:'
-        });
-    }
-
-    async function cambiarCapaElementoMover(el, accion) {
-        return _ejecutarMutacionElementoPdf({
-            el,
-            rpcName: 'cambiar_capa_elemento_rpc',
-            invocar: (ruta, pagIdx) => eel.cambiar_capa_elemento_rpc(ruta, pagIdx, el, accion)(),
-            construirSeleccion: (res) => ({ tipo: res.tipo || el.tipo, xref: res.xref || el.xref, bbox: res.bbox || el.bbox }),
-            msgError: 'No se pudo cambiar la capa del elemento.',
-            logError: '[MoverElementos] Error cambiando capa:'
-        });
-    }
-
     function seleccionarElementoPendienteMover(sel) {
         pendienteSeleccion = sel || null;
     }
 
-    async function ejecutarDeshacerMoverElementos() {
-        if (!window.modoMoverElementosActivo || mutacionEnCurso) return;
-        if (typeof eel === 'undefined' || typeof eel.deshacer_edicion_pdf !== 'function') return;
-
-        mutacionEnCurso = true;
-        try {
-            if (typeof window.cerrarMenuContextualElementos === 'function') {
-                window.cerrarMenuContextualElementos();
-            }
-            finalizarRotacionLibre(false);
-
-            const res = await eel.deshacer_edicion_pdf(obtenerRutaPdf() || null)();
-            if (res && res.success) {
-                elementoSeleccionadoId = null;
-                pendienteSeleccion = null;
-                const pagDestino = (typeof res.pagina_idx === 'number' && res.pagina_idx >= 0)
-                    ? res.pagina_idx
-                    : obtenerPaginaIdx();
-                await recargarPaginaTrasMutacion(pagDestino);
-            } else if (res && res.error) {
-                mostrarAvisoToast(res.error, 'info');
-            }
-        } catch (err) {
-            console.error('[MoverElementos] Error al deshacer:', err);
-        } finally {
-            mutacionEnCurso = false;
-        }
-    }
-
-    // --- ROTACIÓN LIBRE INTERACTIVA ---
-    function actualizarBadgeAngulo(deg, clientX, clientY) {
-        let badge = document.getElementById(BADGE_ID);
-        if (!badge) {
-            badge = document.createElement('div');
-            badge.id = BADGE_ID;
-            badge.className = 'mover-angulo-badge';
-            document.body.appendChild(badge);
-        }
-        const angEntero = Math.round(deg);
-        badge.textContent = `${angEntero}°`;
-
-        let left = clientX + 16;
-        let top = clientY - 28;
-        if (typeof clientX !== 'number' || typeof clientY !== 'number') {
-            const box = rotacionLibreTarget?.boxEl;
-            if (box) {
-                const br = box.getBoundingClientRect();
-                left = br.left + br.width / 2 - 20;
-                top = Math.max(10, br.top - 32);
-            } else {
-                left = 20;
-                top = 20;
-            }
-        }
-        badge.style.left = clamp(left, 8, window.innerWidth - 70) + 'px';
-        badge.style.top = clamp(top, 8, window.innerHeight - 36) + 'px';
-    }
-
-    function removerBadgeAngulo() {
-        const badge = document.getElementById(BADGE_ID);
-        if (badge) badge.remove();
-    }
-
-    function iniciarArrastreRotacion(e) {
-        if (!rotacionLibreTarget || !rotacionLibreTarget.boxEl) return;
-        const rect = rotacionLibreTarget.boxEl.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        rotacionLibreTarget.arrastrando = true;
-        rotacionLibreTarget.cx = cx;
-        rotacionLibreTarget.cy = cy;
-        rotacionLibreTarget.startPointerAngle = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
-        rotacionLibreTarget.currentDeg = 0;
-        rotacionLibreTarget.boxEl.classList.add('manipulando');
-        setEstadoManipulacion(true);
-        actualizarBadgeAngulo(0, e.clientX, e.clientY);
-    }
-
-    function iniciarRotacionLibreElemento(el) {
-        if (!el || el.tipo !== 'imagen' || !window.modoMoverElementosActivo) return;
-        finalizarRotacionLibre(false);
-
-        seleccionarElementoMover(el.id);
-        const layer = document.getElementById(LAYER_ID);
-        const visor = document.getElementById('visor-container');
-        const boxEl = layer ? layer.querySelector(`.mover-el-box[data-el-id="${CSS.escape(el.id)}"]`) : null;
-        if (!layer || !boxEl) return;
-
-        window.rotacionLibreActiva = true;
-        layer.classList.add('mover-rotacion-libre-activa');
-        if (visor) visor.classList.add('mover-rotacion-libre-activa');
-
-        rotacionLibreTarget = {
-            el: el,
-            boxEl: boxEl,
-            arrastrando: false,
-            cx: 0,
-            cy: 0,
-            startPointerAngle: 0,
-            currentDeg: 0
-        };
-        actualizarBadgeAngulo(0);
-    }
-
-    function finalizarRotacionLibre(confirmar) {
-        const target = rotacionLibreTarget;
-        const layer = document.getElementById(LAYER_ID);
-        const visor = document.getElementById('visor-container');
-
-        window.rotacionLibreActiva = false;
-        rotacionLibreTarget = null;
-        if (layer) layer.classList.remove('mover-rotacion-libre-activa');
-        if (visor) visor.classList.remove('mover-rotacion-libre-activa');
-        removerBadgeAngulo();
-
-        if (!target) {
-            setEstadoManipulacion(false);
-            return;
-        }
-        if (target.boxEl) {
-            target.boxEl.classList.remove('manipulando');
-            setEstadoManipulacion(false);
-            if (!confirmar) {
-                target.boxEl.style.transform = '';
-            }
-        }
-
-        if (confirmar && Math.abs(target.currentDeg) >= 0.5) {
-            rotarImagenElementoMover(target.el, target.currentDeg);
-        } else if (target.boxEl) {
-            target.boxEl.style.transform = '';
-        }
-    }
 
     function _onLayerMouseDownMover(e, layer) {
         if (!window.modoMoverElementosActivo) return;
@@ -678,6 +434,7 @@ window.rotacionLibreActiva = false;
         operacionActiva = null;
         if (op.boxEl) op.boxEl.classList.remove('manipulando');
         setEstadoManipulacion(false);
+        window.LiraEditorCursores?.setEstadoArrastreCursorEditor(false);
 
         const deltaMax = Math.max(
             Math.abs(op.currentRect.x - op.origRect.x),
@@ -743,6 +500,8 @@ window.rotacionLibreActiva = false;
         }
         document.addEventListener('mousemove', _onDocMouseMoveMover);
         document.addEventListener('mouseup', _onDocMouseUpMover);
+        document.addEventListener('pointerup', _onDocMouseUpMover);
+        document.addEventListener('pointercancel', _onDocMouseUpMover);
         document.addEventListener('keydown', _onDocKeyDownMover);
         window.addEventListener('resize', () => {
             if (window.modoMoverElementosActivo) reproyectarElementosMover();
@@ -774,6 +533,7 @@ window.rotacionLibreActiva = false;
         if (typeof window.actualizarEstadoInteractivoCapaSoloLectura === 'function') {
             window.actualizarEstadoInteractivoCapaSoloLectura();
         }
+        window.LiraEditorCursores?.sincronizarCursorVisor?.();
 
         if (nuevoEstado) {
             desactivarOtrosModos();
@@ -800,16 +560,26 @@ window.rotacionLibreActiva = false;
         }
     }
 
+
+    window._LiraMoverInterno = {
+        getSeleccionId: () => elementoSeleccionadoId,
+        setSeleccionId: (v) => { elementoSeleccionadoId = v; },
+        setPendiente: (v) => { pendienteSeleccion = v; },
+        getMutacion: () => mutacionEnCurso,
+        setMutacion: (v) => { mutacionEnCurso = v; },
+        getRotacionTarget: () => rotacionLibreTarget,
+        setRotacionTarget: (v) => { rotacionLibreTarget = v; },
+        setEstadoManipulacion,
+        seleccionarElementoMover,
+        mostrarAvisoToast,
+        cargarYRenderizarElementosMover,
+        renderizarElementosDesdeCache
+    };
+
     window.toggleModoMoverElementos = toggleModoMoverElementos;
     window.cargarYRenderizarElementosMover = cargarYRenderizarElementosMover;
     window.reproyectarElementosMover = reproyectarElementosMover;
     window.limpiarCapaMoverElementos = limpiarCapaMoverElementos;
     window.limpiarEstadoMoverElementos = limpiarEstadoMoverElementos;
-    window.reemplazarImagenElementoMover = reemplazarImagenElementoMover;
-    window.rotarImagenElementoMover = rotarImagenElementoMover;
-    window.eliminarElementoMover = eliminarElementoMover;
-    window.cambiarCapaElementoMover = cambiarCapaElementoMover;
     window.seleccionarElementoPendienteMover = seleccionarElementoPendienteMover;
-    window.iniciarRotacionLibreElemento = iniciarRotacionLibreElemento;
-    window.ejecutarDeshacerMoverElementos = ejecutarDeshacerMoverElementos;
 })();

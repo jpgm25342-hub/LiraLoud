@@ -64,7 +64,7 @@
             </div>
             <select id="sel-eq-piper-perfil" class="combo-config"
                 onchange="actualizarVisibilidadEqPiperPersonalizado(); window.perfilEqPiperActivo = this.value; guardarTodosAjustes(false)"
-                style="padding:6px 10px; font-size:12px; border-radius:4px; border:1px solid #ccc; min-width:210px;">
+                style="padding:6px 10px; font-size:12px; min-width:210px;">
                 <option value="estudio" data-i18n="opt-eq-estudio" selected>Estudio Cálido (Anti-ruido / Recomendado)
                 </option>
                 <option value="cristalino" data-i18n="opt-eq-cristalino">Cristalino (Alta Claridad y Velocidad)</option>
@@ -174,6 +174,31 @@
         </div>
     </div>
 
+    <div class="grupo-calibracion" id="sec-dictado-voz">
+        <h4>
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" style="width:18px; height:18px;">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+            <span data-i18n="lbl-dictado-voz-titulo">Dictado por Voz (Local)</span>
+        </h4>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div style="flex:1; min-width:140px;">
+                <label for="sel-idioma-dictado" style="font-size:12px; font-weight:600; color:#34495e; display:block;"
+                    data-i18n="lbl-idioma-dictado">Idioma de dictado:</label>
+                <div style="font-size:10px; color:#7f8c8d;" data-i18n="lbl-idioma-dictado-sub">Transcripción local bajo demanda para notas</div>
+            </div>
+            <select id="sel-idioma-dictado" class="combo-config"
+                onchange="window.idiomaDictadoActual = this.value; guardarTodosAjustes(false)"
+                style="padding:6px 10px; font-size:12px; min-width:210px;">
+                <option value="auto" selected>Detección automática</option>
+            </select>
+        </div>
+    </div>
+
     <div class="grupo-calibracion">
         <h4>
             <svg class="svg-icon" viewBox="0 0 24 24" fill="currentColor" style="width:18px; height:18px;">
@@ -196,8 +221,7 @@
                 onchange="safeCheck('zen-chk-traduccion-activa', this.checked); toggleMenuTraduccion(this.checked); guardarTodosAjustes(false)">
         </div>
 
-        <div id="panel-ajustes-traduccion"
-            style="display:none; background:#ffffff; padding:12px; border-radius:6px; border:1px solid #d2b4de; margin-top:8px;">
+        <div id="panel-ajustes-traduccion" style="display:none;">
 
             <div style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
                 <div style="flex:1; min-width:140px;">
@@ -205,7 +229,7 @@
                         data-i18n="lbl-traduccion-origen">Idioma del Texto (Origen):</label>
                     <select id="sel-traduccion-origen" class="combo-config"
                         onchange="safeUI('zen-sel-traduccion-origen', this.value); guardarTodosAjustes(false)"
-                        style="width:100%; padding:6px; font-size:12px; border-radius:4px; border:1px solid #ccc;">
+                        style="width:100%; padding:6px; font-size:12px;">
                         <option value="auto" data-i18n="opt-auto-detect">🌐 Autodetectar</option>
                         <option value="en">Inglés (English)</option>
                         <option value="es">Español (Spanish)</option>
@@ -227,7 +251,7 @@
                         data-i18n="lbl-traduccion-destino">Idioma de Traducción (Destino):</label>
                     <select id="sel-traduccion-destino" class="combo-config"
                         onchange="safeUI('zen-sel-traduccion-destino', this.value); guardarTodosAjustes(false)"
-                        style="width:100%; padding:6px; font-size:12px; border-radius:4px; border:1px solid #ccc;">
+                        style="width:100%; padding:6px; font-size:12px;">
                         <option value="es">Español (Spanish)</option>
                         <option value="en">Inglés (English)</option>
                         <option value="fr">Francés (Français)</option>
@@ -250,7 +274,7 @@
                     <label style="font-size:12px; font-weight:600; color:#2c3e50; display:block; margin-bottom:4px;"
                         data-i18n="lbl-traduccion-motor">Tipo de Traductor:</label>
                     <select id="sel-traduccion-motor" class="combo-config" onchange="validarCambioMotorTraduccion(this)"
-                        style="width:100%; padding:6px; font-size:12px; border-radius:4px; border:1px solid #ccc;">
+                        style="width:100%; padding:6px; font-size:12px;">
                         <option value="online" data-i18n="opt-motor-online">🌐 Traductor en Línea
                             (Google / Rápido)</option>
                         <option value="offline" data-i18n="opt-motor-offline">💻 Traductor Local
@@ -264,7 +288,7 @@
                         data-i18n="lbl-traduccion-modo">Modo de Lectura:</label>
                     <select id="sel-traduccion-modo" class="combo-config"
                         onchange="safeUI('zen-sel-traduccion-modo', this.value); guardarTodosAjustes(false)"
-                        style="width:100%; padding:6px; font-size:12px; border-radius:4px; border:1px solid #ccc;">
+                        style="width:100%; padding:6px; font-size:12px;">
                         <option value="solo_traduccion" data-i18n="opt-modo-directo" selected>🔊
                             Solo
                             Traducción (Lee directamente la traducción)</option>
@@ -591,7 +615,7 @@
                 </label>
                 <select id="sel-kokoro-blend-voza" class="combo-config"
                     onchange="actualizarEtiquetasBlendKokoro(); guardarTodosAjustes(false)"
-                    style="width:100%; padding:6px; font-size:12px; border-radius:4px; border:1px solid #ccc;">
+                    style="width:100%; padding:6px; font-size:12px;">
                     <optgroup label="Español">
                         <option value="ef_dora" selected>Dora (Español · Femenina Clara)</option>
                         <option value="em_alex">Alex (Español · Masculina Estándar)</option>
@@ -679,7 +703,7 @@
                 </label>
                 <select id="sel-kokoro-blend-vozb" class="combo-config"
                     onchange="actualizarEtiquetasBlendKokoro(); guardarTodosAjustes(false)"
-                    style="width:100%; padding:6px; font-size:12px; border-radius:4px; border:1px solid #ccc;">
+                    style="width:100%; padding:6px; font-size:12px;">
                     <optgroup label="Inglés Americano · Femeninas">
                         <option value="af_heart" selected>Heart (Insignia · Ultra Natural)</option>
                         <option value="af_bella">Bella (Cálida · Audiolibros)</option>
@@ -770,7 +794,7 @@
                 </label>
                 <select id="sel-kokoro-blend-vozc" class="combo-config"
                     onchange="actualizarEtiquetasBlendKokoro(); guardarTodosAjustes(false)"
-                    style="width:100%; padding:6px; font-size:12px; border-radius:4px; border:1px solid #ccc;">
+                    style="width:100%; padding:6px; font-size:12px;">
                     <option value="ninguna" data-i18n="opt-ninguna-vozc" selected>Ninguna (0% - Sin Matiz C)</option>
                     <optgroup label="Inglés Americano · Masculinas">
                         <option value="am_fenrir">Fenrir (Grave · Épico / Tráiler)</option>
@@ -880,7 +904,7 @@
                     Acento Fonético:
                 </label>
                 <select id="sel-kokoro-blend-acento" class="combo-config" onchange="guardarTodosAjustes(false)"
-                    style="width:100%; padding:6px; font-size:12px; border-radius:4px; border:1px solid #ccc;">
+                    style="width:100%; padding:6px; font-size:12px;">
                     <option value="es-419" selected>Español Latino (es-419)</option>
                     <option value="es">Español España (es)</option>
                     <option value="en-us">Inglés USA (en-us)</option>
@@ -918,7 +942,7 @@
                             del audio generado</div>
                     </div>
                     <select id="sel-kokoro-blend-eq" class="combo-config" onchange="guardarTodosAjustes(false)"
-                        style="padding:5px 8px; font-size:11px; border-radius:4px; border:1px solid #ccc; min-width:180px;">
+                        style="padding:5px 8px; font-size:11px; min-width:180px;">
                         <option value="estudio" data-i18n="opt-kokoro-eq-estudio" selected>Locutor de Estudio (Cálido y
                             Humano)</option>
                         <option value="cristalino" data-i18n="opt-kokoro-eq-cristalino">Cristalino (Alta Definición y
@@ -939,7 +963,7 @@
                     </div>
                     <select id="sel-kokoro-blend-expresividad" class="combo-config"
                         onchange="guardarTodosAjustes(false)"
-                        style="padding:5px 8px; font-size:11px; border-radius:4px; border:1px solid #ccc; min-width:180px;">
+                        style="padding:5px 8px; font-size:11px; min-width:180px;">
                         <option value="0.8" data-i18n="opt-exp-sobrio">Sobrio / Académico (0.8x)</option>
                         <option value="1.0" data-i18n="opt-exp-equilibrado" selected>Equilibrado / Natural (1.0x)
                         </option>
@@ -956,7 +980,7 @@
                             intrínseca de esta voz</div>
                     </div>
                     <select id="sel-kokoro-blend-cadencia" class="combo-config" onchange="guardarTodosAjustes(false)"
-                        style="padding:5px 8px; font-size:11px; border-radius:4px; border:1px solid #ccc; min-width:180px;">
+                        style="padding:5px 8px; font-size:11px; min-width:180px;">
                         <option value="0.9" data-i18n="opt-cad-pausada">Pausada / Audiolibro (0.9x)</option>
                         <option value="1.0" data-i18n="opt-cad-normal" selected>Normal (1.0x)</option>
                         <option value="1.1" data-i18n="opt-cad-agil">Ágil / Noticias (1.1x)</option>

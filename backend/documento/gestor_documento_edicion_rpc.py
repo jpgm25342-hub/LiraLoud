@@ -419,78 +419,21 @@ def rotar_imagen_pdf(pdf_path, pagina_idx, elemento, angulo_grados):
 @eel.expose
 def seleccionar_imagen_reemplazo():
     """Abre el diálogo nativo para seleccionar una imagen de reemplazo."""
-    if sys.platform == "win32":
-        try:
-            from ctypes import wintypes
+    from backend.core.utils import dialogo_abrir_archivo_con_fallback
 
-            class OPENFILENAME_IMG(ctypes.Structure):
-                _fields_ = [
-                    ("lStructSize", wintypes.DWORD),
-                    ("hwndOwner", wintypes.HWND),
-                    ("hInstance", wintypes.HINSTANCE),
-                    ("lpstrFilter", wintypes.LPCWSTR),
-                    ("lpstrCustomFilter", wintypes.LPWSTR),
-                    ("nMaxCustFilter", wintypes.DWORD),
-                    ("nFilterIndex", wintypes.DWORD),
-                    ("lpstrFile", wintypes.LPWSTR),
-                    ("nMaxFile", wintypes.DWORD),
-                    ("lpstrFileTitle", wintypes.LPWSTR),
-                    ("nMaxFileTitle", wintypes.DWORD),
-                    ("lpstrInitialDir", wintypes.LPCWSTR),
-                    ("lpstrTitle", wintypes.LPCWSTR),
-                    ("Flags", wintypes.DWORD),
-                    ("nFileOffset", wintypes.WORD),
-                    ("nFileExtension", wintypes.WORD),
-                    ("lpstrDefExt", wintypes.LPCWSTR),
-                    ("lCustData", wintypes.LPARAM),
-                    ("lpfnHook", ctypes.c_void_p),
-                    ("lpTemplateName", wintypes.LPCWSTR),
-                    ("pvReserved", ctypes.c_void_p),
-                    ("dwReserved", wintypes.DWORD),
-                    ("FlagsEx", wintypes.DWORD),
-                ]
-
-            buffer = ctypes.create_unicode_buffer(1024)
-            filtro = (
-                "Imágenes (*.png;*.jpg;*.jpeg;*.webp;*.bmp)\0"
-                "*.png;*.jpg;*.jpeg;*.webp;*.bmp\0"
-                "Todos los archivos (*.*)\0*.*\0\0"
-            )
-            ofn = OPENFILENAME_IMG()
-            ofn.lStructSize = ctypes.sizeof(OPENFILENAME_IMG)
-            ofn.lpstrFilter = filtro
-            ofn.lpstrFile = ctypes.cast(buffer, wintypes.LPWSTR)
-            ofn.nMaxFile = 1024
-            ofn.lpstrTitle = "Seleccionar imagen de reemplazo - LiraLoud"
-            ofn.Flags = 0x00001000 | 0x00000800 | 0x00000008
-
-            try:
-                ofn.hwndOwner = ctypes.windll.user32.GetForegroundWindow()
-            except Exception:
-                ofn.hwndOwner = None
-
-            if ctypes.windll.comdlg32.GetOpenFileNameW(ctypes.byref(ofn)):
-                return buffer.value
-            return None
-        except Exception:
-            pass
-
-    try:
-        if puente_webview.ventana:
-            rutas = puente_webview.ventana.create_file_dialog(
-                webview.FileDialog.OPEN,
-                allow_multiple=False,
-                file_types=(
-                    "Imágenes (*.png;*.jpg;*.jpeg;*.webp;*.bmp)",
-                    "Todos los archivos (*.*)",
-                ),
-            )
-            if isinstance(rutas, (tuple, list)):
-                return rutas[0] if rutas else None
-            return rutas
-    except Exception:
-        return None
-    return None
+    filtro = (
+        "Imágenes (*.png;*.jpg;*.jpeg;*.webp;*.bmp)\0"
+        "*.png;*.jpg;*.jpeg;*.webp;*.bmp\0"
+        "Todos los archivos (*.*)\0*.*\0\0"
+    )
+    return dialogo_abrir_archivo_con_fallback(
+        titulo="Seleccionar imagen de reemplazo - LiraLoud",
+        filtro_win32=filtro,
+        file_types_webview=(
+            "Imágenes (*.png;*.jpg;*.jpeg;*.webp;*.bmp)",
+            "Todos los archivos (*.*)",
+        ),
+    )
 
 @eel.expose
 def reemplazar_imagen_pdf(pdf_path, pagina_idx, elemento, ruta_imagen=None):

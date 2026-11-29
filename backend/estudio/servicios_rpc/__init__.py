@@ -40,6 +40,9 @@ from backend.estudio.servicios_rpc.traduccion_busqueda import (
     obtener_catalogo_idiomas_traduccion,
     limpiar_cache_traducciones,
 )
+from backend.estudio.servicios_rpc.dictado_rpc import (
+    transcribir_dictado_voz,
+)
 from backend.estudio.servicios_rpc.rag_coordenadas import (
     rag_buscar_coordenadas_fuente,
 )
@@ -87,6 +90,7 @@ __all__ = [
     "traducir_texto_backend",
     "obtener_catalogo_idiomas_traduccion",
     "limpiar_cache_traducciones",
+    "transcribir_dictado_voz",
     "rag_buscar_coordenadas_fuente",
     "rag_verificar_estado",
     "rag_indexar_documento_actual",

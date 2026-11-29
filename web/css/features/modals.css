@@ -130,6 +130,100 @@ body:not(.ui-dark-mode) #modalConfig .grupo-calibracion {
     margin-top: 15px;
 }
 
+/* Combos / Selects en Modal de Configuración (Armonizados con la paleta café/crema) */
+body:not(.ui-dark-mode) #modalConfig select.combo-config,
+body:not(.ui-dark-mode) .combo-config {
+    background-color: #fbf9f5;
+    color: #433422;
+    border: 1px solid #c7beaf;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+body:not(.ui-dark-mode) #modalConfig select.combo-config:hover,
+body:not(.ui-dark-mode) .combo-config:hover {
+    border-color: #a89f8f;
+    background-color: #ffffff;
+}
+
+body:not(.ui-dark-mode) #modalConfig select.combo-config:focus,
+body:not(.ui-dark-mode) .combo-config:focus {
+    border-color: #5c5a56;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 2px rgba(92, 90, 86, 0.2);
+}
+
+body:not(.ui-dark-mode) #modalConfig select.combo-config optgroup,
+body:not(.ui-dark-mode) .combo-config optgroup {
+    background-color: #ede6d8;
+    color: #5c5a56;
+    font-weight: 700;
+}
+
+body:not(.ui-dark-mode) #modalConfig select.combo-config option,
+body:not(.ui-dark-mode) .combo-config option {
+    background-color: #fbf9f5;
+    color: #3e3224;
+}
+
+body:not(.ui-dark-mode) #modalConfig select.combo-config option:checked,
+body:not(.ui-dark-mode) .combo-config option:checked {
+    background-color: #e5dec9;
+    color: #2b2318;
+}
+
+/* Panel de Ajustes de Traducción en Modo Claro */
+body:not(.ui-dark-mode) #panel-ajustes-traduccion {
+
+    border-radius: 6px;
+    padding: 12px;
+    margin-top: 8px;
+}
+
+#btn-limpiar-cache-btn,
+button:has(> span[data-i18n="btn-limpiar-cache-trad"]) {
+  display: flex;
+  align-items: center;
+  justify-content: center; /* Centra el contenido interno del botón */
+  gap: 6px;
+  margin-left: auto;
+  margin-right: auto;
+  background: #5c5a56 !important;
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#btn-limpiar-cache-btn:hover,
+button:has(> span[data-i18n="btn-limpiar-cache-trad"]):hover {
+  background: #484848 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(92, 90, 86, 0.35);
+} box-shadow: 0 2px 6px rgba(92, 90, 86, 0.35);
+}
+
+body.ui-dark-mode #modalConfig select.combo-config,
+body.ui-dark-mode .combo-config {
+    background-color: #161b22 !important;
+    color: #e6edf3 !important;
+    border: 1px solid #30363d !important;
+}
+
+body.ui-dark-mode #modalConfig select.combo-config optgroup,
+body.ui-dark-mode .combo-config optgroup {
+    background-color: #21262d !important;
+    color: #8b949e !important;
+}
+
+body.ui-dark-mode #modalConfig select.combo-config option,
+body.ui-dark-mode .combo-config option {
+    background-color: #161b22 !important;
+    color: #e6edf3 !important;
+}
+
 body:not(.ui-dark-mode) #modalConfig .grupo-calibracion h4 {
     margin-top: 0;
     color: #67645f;

@@ -53,6 +53,12 @@ for m in [
     binaries += b
     hiddenimports += h
 
+# faster_whisper: assets de VAD (silero_vad_v6.onnx)
+try:
+    datas += collect_data_files('faster_whisper', includes=['assets/**'])
+except Exception as e:
+    print(f'[AVISO] No se pudo colectar assets de faster_whisper: {e}')
+
 # piper: datos de fonematizacion (espeak-ng-data, tashkeel)
 try:
     piper_datas = collect_data_files(

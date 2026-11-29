@@ -59,6 +59,14 @@
         ];
     }
 
+    function proyectarPuntoCanvasAPdf(pxCanvas, pyCanvas) {
+        const { sc, originX, originY } = _obtenerContextoProyeccion();
+        return [
+            (pxCanvas - originX) / sc,
+            (pyCanvas - originY) / sc
+        ];
+    }
+
     function obtenerLimitesPaginaCanvas() {
         const { canvas, memPag, baseEscala, sc, originX, originY } = _obtenerContextoProyeccion();
         const anchoPdf = memPag?.width || (typeof datosPagina !== 'undefined' && datosPagina?.ancho_pagina_pdf) || ((canvas?.width || 600) / baseEscala);
@@ -155,6 +163,7 @@
         obtenerRutaPdf,
         proyectarPdfACanvas,
         proyectarCanvasAPdf,
+        proyectarPuntoCanvasAPdf,
         obtenerLimitesPaginaCanvas,
         calcularRectRedimensionado
     };

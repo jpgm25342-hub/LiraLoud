@@ -26,32 +26,25 @@ window.actualizarCursorSubrayador = function() {
     }
 };
 
-function toggleModoSubrayador(activo) {
-    if (typeof activo !== 'boolean') activo = !window.modoSubrayadorActivo;
-    window.modoSubrayadorActivo = activo;
-    const btnGroup = document.getElementById('group-highlight');
-    if(btnGroup) btnGroup.classList.toggle('active', activo);
-    
-    // Actualizar estilo subrayado activo en botones de Modo Zen
-    document.querySelectorAll('.zen-item-subrayador').forEach(el => {
-        el.classList.toggle('tool-active-underline', activo);
+function _desactivarOtrosModosEdicionDesdeSubrayado() {
+    if (typeof toggleModoEditorTexto === 'function' && window.modoEditorTextoActivo) toggleModoEditorTexto(false);
+    if (typeof activarModoCuadroTexto === 'function' && window.modoCuadroTextoActivo) activarModoCuadroTexto(false);
+    if (typeof toggleModoRecorteExtraccion === 'function' && window.modoRecorteActivo) toggleModoRecorteExtraccion(false);
+    if (typeof toggleModoMoverElementos === 'function' && window.modoMoverElementosActivo) toggleModoMoverElementos(false);
+}
+
+function _aplicarToggleModoSubrayadoOBorrador(flagName, groupId, zenSelector, desactivarOpuesto, activo) {
+    const nuevoEstado = typeof activo === 'boolean' ? activo : !window[flagName];
+    window[flagName] = nuevoEstado;
+    const btnGroup = document.getElementById(groupId);
+    if (btnGroup) btnGroup.classList.toggle('active', nuevoEstado);
+    document.querySelectorAll(zenSelector).forEach(el => {
+        el.classList.toggle('tool-active-underline', nuevoEstado);
     });
-    
-    if (activo) {
-        // Si activamos el subrayador, desactivamos el borrador, el editor, el cuadro de texto y mover elementos automáticamente
-        toggleModoBorrador(false);
-        if (typeof toggleModoEditorTexto === 'function' && window.modoEditorTextoActivo) {
-            toggleModoEditorTexto(false);
-        }
-        if (typeof activarModoCuadroTexto === 'function' && window.modoCuadroTextoActivo) {
-            activarModoCuadroTexto(false);
-        }
-        if (typeof toggleModoRecorteExtraccion === 'function' && window.modoRecorteActivo) {
-            toggleModoRecorteExtraccion(false);
-        }
-        if (typeof toggleModoMoverElementos === 'function' && window.modoMoverElementosActivo) {
-            toggleModoMoverElementos(false);
-        }
+
+    if (nuevoEstado) {
+        desactivarOpuesto();
+        _desactivarOtrosModosEdicionDesdeSubrayado();
         window.actualizarCursorSubrayador();
     } else {
         restaurarCursorCanvas();
@@ -61,39 +54,18 @@ function toggleModoSubrayador(activo) {
     }
 }
 
+function toggleModoSubrayador(activo) {
+    _aplicarToggleModoSubrayadoOBorrador(
+        'modoSubrayadorActivo', 'group-highlight', '.zen-item-subrayador',
+        () => toggleModoBorrador(false), activo
+    );
+}
+
 function toggleModoBorrador(activo) {
-    if (typeof activo !== 'boolean') activo = !window.modoBorradorActivo;
-    window.modoBorradorActivo = activo;
-    const btnGroup = document.getElementById('group-erase');
-    if(btnGroup) btnGroup.classList.toggle('active', activo);
-
-    // Actualizar estilo subrayado activo en botones de Modo Zen
-    document.querySelectorAll('.zen-item-borrador').forEach(el => {
-        el.classList.toggle('tool-active-underline', activo);
-    });
-
-    if (activo) {
-        // Si activamos el borrador, desactivamos el subrayador, el editor, el cuadro de texto y mover elementos automáticamente
-        toggleModoSubrayador(false);
-        if (typeof toggleModoEditorTexto === 'function' && window.modoEditorTextoActivo) {
-            toggleModoEditorTexto(false);
-        }
-        if (typeof activarModoCuadroTexto === 'function' && window.modoCuadroTextoActivo) {
-            activarModoCuadroTexto(false);
-        }
-        if (typeof toggleModoRecorteExtraccion === 'function' && window.modoRecorteActivo) {
-            toggleModoRecorteExtraccion(false);
-        }
-        if (typeof toggleModoMoverElementos === 'function' && window.modoMoverElementosActivo) {
-            toggleModoMoverElementos(false);
-        }
-        window.actualizarCursorSubrayador();
-    } else {
-        restaurarCursorCanvas();
-    }
-    if (typeof window.actualizarEstadoInteractivoCapaSoloLectura === 'function') {
-        window.actualizarEstadoInteractivoCapaSoloLectura();
-    }
+    _aplicarToggleModoSubrayadoOBorrador(
+        'modoBorradorActivo', 'group-erase', '.zen-item-borrador',
+        () => toggleModoSubrayador(false), activo
+    );
 }
 
 function setSubrayadoColor(colorHex, activar = true) {

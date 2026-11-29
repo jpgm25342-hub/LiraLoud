@@ -15,7 +15,8 @@ function _hayHerramientaEdicionActivaSoloLectura() {
         window.modoBorradorActivo ||
         window.modoEditorTextoActivo ||
         window.modoCuadroTextoActivo ||
-        window.modoMoverElementosActivo
+        window.modoMoverElementosActivo ||
+        window.modoFigurasActivo
     );
 }
 
@@ -35,13 +36,15 @@ function _aplicarInteractividadCapaTexto(capa, herramientaActiva) {
 
 window.actualizarEstadoInteractivoCapaSoloLectura = function () {
     const capa = document.getElementById('lira-solo-lectura-text-layer');
-    if (!capa) return;
-    if (!window.modoSoloLecturaActivo) {
-        capa.remove();
-        return;
+    if (capa) {
+        if (!window.modoSoloLecturaActivo) {
+            capa.remove();
+        } else {
+            _aplicarInteractividadCapaTexto(capa, _hayHerramientaEdicionActivaSoloLectura());
+            _refrescarCursorSubrayadorSiAplica();
+        }
     }
-    _aplicarInteractividadCapaTexto(capa, _hayHerramientaEdicionActivaSoloLectura());
-    _refrescarCursorSubrayadorSiAplica();
+    window.LiraEditorCursores?.sincronizarCursorVisor?.();
 };
 
 window.mostrarOverlayCargaAudio = function (mostrar) {

@@ -139,16 +139,18 @@ async function lanzarAbrirPDF() {
 
 // ─── OPCION 2: PEGAR URL ─────────────────────────────────────
 
-function lanzarAbrirURL() {
-    // Asegurar que el overlay del lanzador está abierto (funciona desde
-    // la pantalla de bienvenida Y desde el modal activo)
+function _abrirSubmodalLanzador(submodalId, focusInputId) {
     const overlay = document.getElementById('lira-lanzador-overlay');
     if (overlay && !overlay.classList.contains('activo')) {
         overlay.classList.add('activo');
         document.addEventListener('keydown', _cerrarConEscape, { once: true });
     }
-    _mostrarSubmodal('lira-url-submodal');
-    setTimeout(() => document.getElementById('lira-url-input')?.focus(), 80);
+    _mostrarSubmodal(submodalId);
+    setTimeout(() => document.getElementById(focusInputId)?.focus(), 80);
+}
+
+function lanzarAbrirURL() {
+    _abrirSubmodalLanzador('lira-url-submodal', 'lira-url-input');
 }
 
 async function ejecutarImportarURL() {
@@ -198,14 +200,7 @@ async function ejecutarImportarURL() {
 // ─── OPCION 3: TEXTO LIBRE ───────────────────────────────────
 
 function lanzarAbrirTexto() {
-    // Asegurar que el overlay del lanzador está abierto
-    const overlay = document.getElementById('lira-lanzador-overlay');
-    if (overlay && !overlay.classList.contains('activo')) {
-        overlay.classList.add('activo');
-        document.addEventListener('keydown', _cerrarConEscape, { once: true });
-    }
-    _mostrarSubmodal('lira-texto-submodal');
-    setTimeout(() => document.getElementById('lira-texto-input')?.focus(), 80);
+    _abrirSubmodalLanzador('lira-texto-submodal', 'lira-texto-input');
 }
 
 async function ejecutarImportarTexto() {

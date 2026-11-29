@@ -124,88 +124,30 @@ def cargar_documento(ruta, tipo_documento=None):
 
 def _dialogo_archivo_nativo():
     """Abre el explorador de archivos nativo con latencia ultrabaja (<50ms)."""
-    if sys.platform == "win32":
-        try:
-            from ctypes import wintypes
+    from backend.core.utils import dialogo_abrir_archivo_con_fallback
 
-            class OPENFILENAME(ctypes.Structure):
-                _fields_ = [
-                    ("lStructSize", wintypes.DWORD),
-                    ("hwndOwner", wintypes.HWND),
-                    ("hInstance", wintypes.HINSTANCE),
-                    ("lpstrFilter", wintypes.LPCWSTR),
-                    ("lpstrCustomFilter", wintypes.LPWSTR),
-                    ("nMaxCustFilter", wintypes.DWORD),
-                    ("nFilterIndex", wintypes.DWORD),
-                    ("lpstrFile", wintypes.LPWSTR),
-                    ("nMaxFile", wintypes.DWORD),
-                    ("lpstrFileTitle", wintypes.LPWSTR),
-                    ("nMaxFileTitle", wintypes.DWORD),
-                    ("lpstrInitialDir", wintypes.LPCWSTR),
-                    ("lpstrTitle", wintypes.LPCWSTR),
-                    ("Flags", wintypes.DWORD),
-                    ("nFileOffset", wintypes.WORD),
-                    ("nFileExtension", wintypes.WORD),
-                    ("lpstrDefExt", wintypes.LPCWSTR),
-                    ("lCustData", wintypes.LPARAM),
-                    ("lpfnHook", ctypes.c_void_p),
-                    ("lpTemplateName", wintypes.LPCWSTR),
-                    ("pvReserved", ctypes.c_void_p),
-                    ("dwReserved", wintypes.DWORD),
-                    ("FlagsEx", wintypes.DWORD),
-                ]
-
-            buffer = ctypes.create_unicode_buffer(1024)
-            filtro = (
-                "Todos los compatibles (*.pdf, *.epub, *.docx, *.doc, *.jpg, *.png, *.webp)\0"
-                "*.pdf;*.epub;*.fb2;*.cbz;*.docx;*.doc;*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.tif;*.tiff\0"
-                "Archivos PDF (*.pdf)\0*.pdf\0"
-                "Libros EPUB y eBooks (*.epub, *.fb2, *.cbz)\0*.epub;*.fb2;*.cbz\0"
-                "Archivos Word (*.docx, *.doc)\0*.docx;*.doc\0"
-                "Imágenes (*.jpg, *.jpeg, *.png, *.webp, *.bmp, *.tiff)\0*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.tif;*.tiff\0"
-                "Todos los archivos (*.*)\0*.*\0\0"
-            )
-
-            ofn = OPENFILENAME()
-            ofn.lStructSize = ctypes.sizeof(OPENFILENAME)
-            ofn.lpstrFilter = filtro
-            ofn.lpstrFile = ctypes.cast(buffer, wintypes.LPWSTR)
-            ofn.nMaxFile = 1024
-            ofn.lpstrTitle = "Seleccionar Documento o Imagen - LiraLoud"
-            ofn.Flags = 0x00001000 | 0x00000800 | 0x00000008
-
-            try:
-                ofn.hwndOwner = ctypes.windll.user32.GetForegroundWindow()
-            except Exception:
-                ofn.hwndOwner = None
-
-            if ctypes.windll.comdlg32.GetOpenFileNameW(ctypes.byref(ofn)):
-                return buffer.value
-            return None
-        except Exception as ex_win:
-            print(f"⚠️ Fallback a pywebview tras aviso en diálogo nativo: {ex_win}")
-
-    try:
-        if puente_webview.ventana:
-            rutas = puente_webview.ventana.create_file_dialog(
-                webview.FileDialog.OPEN,
-                allow_multiple=False,
-                file_types=(
-                    "Todos los compatibles (*.pdf;*.epub;*.fb2;*.cbz;*.docx;*.doc;*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.tif;*.tiff)",
-                    "Archivos PDF (*.pdf)",
-                    "Libros EPUB y eBooks (*.epub;*.fb2;*.cbz)",
-                    "Archivos Word (*.docx;*.doc)",
-                    "Imágenes (*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.tif;*.tiff)",
-                    "Todos los archivos (*.*)",
-                ),
-            )
-            if isinstance(rutas, (tuple, list)):
-                return rutas[0] if rutas else None
-            return rutas
-    except Exception as ex_wv:
-        print(f"⚠️ Error en selector de archivos fallback pywebview: {ex_wv}")
-        return None
-    return None
+    filtro = (
+        "Todos los compatibles (*.pdf, *.epub, *.docx, *.doc, *.jpg, *.png, *.webp)\0"
+        "*.pdf;*.epub;*.fb2;*.cbz;*.docx;*.doc;*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.tif;*.tiff\0"
+        "Archivos PDF (*.pdf)\0*.pdf\0"
+        "Libros EPUB y eBooks (*.epub, *.fb2, *.cbz)\0*.epub;*.fb2;*.cbz\0"
+        "Archivos Word (*.docx, *.doc)\0*.docx;*.doc\0"
+        "Imágenes (*.jpg, *.jpeg, *.png, *.webp, *.bmp, *.tiff)\0*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.tif;*.tiff\0"
+        "Todos los archivos (*.*)\0*.*\0\0"
+    )
+    return dialogo_abrir_archivo_con_fallback(
+        titulo="Seleccionar Documento o Imagen - LiraLoud",
+        filtro_win32=filtro,
+        file_types_webview=(
+            "Todos los compatibles (*.pdf;*.epub;*.fb2;*.cbz;*.docx;*.doc;*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.tif;*.tiff)",
+            "Archivos PDF (*.pdf)",
+            "Libros EPUB y eBooks (*.epub;*.fb2;*.cbz)",
+            "Archivos Word (*.docx;*.doc)",
+            "Imágenes (*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.tif;*.tiff)",
+            "Todos los archivos (*.*)",
+        ),
+        log_prefix="Fallback a pywebview tras aviso en diálogo nativo",
+    )
 
 
 @eel.expose
