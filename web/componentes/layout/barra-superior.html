@@ -1,5 +1,27 @@
 <div id="banner-container">
         <div class="fila-top">
+            <button type="button" id="btn-solo-lectura" class="btn-solo-lectura"
+                onclick="if(typeof toggleModoSoloLectura==='function') toggleModoSoloLectura(!window.modoSoloLecturaActivo); if(typeof guardarTodosAjustes==='function') guardarTodosAjustes();"
+                title="Modo Solo Lectura / Sin Voz" data-i18n-title="ttl-solo-lectura" aria-pressed="false">
+                <svg class="svg-icon icon-voz-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+                <svg class="svg-icon icon-voz-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                    <line x1="23" y1="9" x2="17" y2="15"/>
+                    <line x1="17" y1="9" x2="23" y2="15"/>
+                </svg>
+                <span data-i18n="btn-solo-lectura">Solo lectura</span>
+            </button>
+            <button type="button" id="btn-zen-teatro-aviso" class="btn-zen-teatro-aviso"
+                onclick="if(typeof mostrarAvisoModoTeatro==='function') mostrarAvisoModoTeatro()"
+                title="Modo Teatro activo" data-i18n-title="ttl-teatro-activo-aviso" aria-label="Modo Teatro activo">
+                <svg viewBox="0 -64 640 640" width="18" height="18" fill="currentColor" aria-hidden="true">
+                    <path d="M206.86 245.15c-35.88 10.45-59.95 41.2-57.53 74.1 11.4-12.72 28.81-23.7 49.9-30.92l7.63-43.18zM95.81 295L64.08 115.49c-.29-1.62.28-2.62.24-2.65 57.76-32.06 123.12-49.01 189.01-49.01 1.61 0 3.23.17 4.85.19 13.95-13.47 31.73-22.83 51.59-26 18.89-3.02 38.05-4.55 57.18-5.32-9.99-13.95-24.48-24.23-41.77-27C301.27 1.89 277.24 0 253.32 0 176.66 0 101.02 19.42 33.2 57.06 9.03 70.48-3.92 98.48 1.05 126.58l31.73 179.51c14.23 80.52 136.33 142.08 204.45 142.08 3.59 0 6.75-.46 10.01-.8-13.52-17.08-28.94-40.48-39.5-67.58-47.61-12.98-106.06-51.62-111.93-84.79zm97.55-137.46c-.73-4.12-2.23-7.87-4.07-11.4-8.25 8.91-20.67 15.75-35.32 18.32-14.65 2.58-28.67.4-39.48-5.17-.52 3.94-.64 7.98.09 12.1 3.84 21.7 24.58 36.19 46.34 32.37 21.75-3.82 36.28-24.52 32.44-46.22zM606.8 120.9c-88.98-49.38-191.43-67.41-291.98-51.35-27.31 4.36-49.08 26.26-54.04 54.36l-31.73 179.51c-15.39 87.05 95.28 196.27 158.31 207.35 63.03 11.09 204.47-53.79 219.86-140.84l31.73-179.51c4.97-28.11-7.98-56.11-32.15-69.52zm-273.24 96.8c3.84-21.7 24.58-36.19 46.34-32.36 21.76 3.83 36.28 24.52 32.45 46.22-.73 4.12-2.23 7.87-4.07 11.4-8.25-8.91-20.67-15.75-35.32-18.32-14.65-2.58-28.67-.4-39.48 5.17-.53-3.95-.65-7.99.08-12.11zm70.47 198.76c-55.68-9.79-93.52-59.27-89.04-112.9 20.6 25.54 56.21 46.17 99.49 53.78 43.28 7.61 83.82.37 111.93-16.6-14.18 51.94-66.71 85.51-122.38 75.72zm130.3-151.34c-8.25-8.91-20.68-15.75-35.33-18.32-14.65-2.58-28.67-.4-39.48 5.17-.52-3.94-.64-7.98.09-12.1 3.84-21.7 24.58-36.19 46.34-32.37 21.75 3.83 36.28 24.52 32.45 46.22-.73 4.13-2.23 7.88-4.07 11.4z"/>
+                </svg>
+            </button>
             <button class="btn-principal" id="btn-pdf" onclick="abrirLanzador()"
                 style="display:flex; align-items:center; gap:5px; justify-content:center;">
                 <svg class="svg-icon" viewBox="0 -2 20 20" version="1.1" xmlns="http://www.w3.org/2000/svg"
@@ -219,6 +241,35 @@
                         <path d="M5 18H3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                     </svg>
                 </button>
+
+                <!-- MOVER ELEMENTOS (IMÁGENES Y CUADROS DE TEXTO) -->
+                <div class="tool-group" id="group-mover-elementos">
+                    <button type="button" id="btn-mover-elementos" class="tool-btn"
+                        title="Mover elementos" data-i18n-title="ttl-mover-elementos"
+                        aria-pressed="false"
+                        onclick="if(typeof toggleModoMoverElementos==='function') toggleModoMoverElementos(!window.modoMoverElementosActivo); if(typeof guardarTodosAjustes==='function') guardarTodosAjustes();">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+                            style="width:18px;height:18px;" aria-hidden="true">
+                            <rect x="3.5" y="3.5" width="17" height="17" rx="1.5" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2"/>
+                            <path d="M12 6.5V17.5M6.5 12H17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                            <path d="M10 8.5L12 6.5L14 8.5M10 15.5L12 17.5L14 15.5M8.5 10L6.5 12L8.5 14M15.5 10L17.5 12L15.5 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- AÑADIR FIGURA (RECTÁNGULO, CÍRCULO/ÓVALO) -->
+                <div class="tool-group" id="group-anadir-figura">
+                    <button type="button" id="btn-anadir-figura" class="tool-btn"
+                        title="Añadir figura (Rectángulo / Círculo)" data-i18n-title="ttl-anadir-figura"
+                        aria-pressed="false"
+                        onclick="if(typeof toggleModoFiguras==='function') toggleModoFiguras(!window.modoFigurasActivo);">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+                            style="width:18px;height:18px;" aria-hidden="true">
+                            <rect x="3" y="3" width="10" height="10" rx="1.5" stroke="currentColor" stroke-width="1.6"/>
+                            <circle cx="16.5" cy="16.5" r="5" stroke="currentColor" stroke-width="1.6"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
             <button class="btn-engranaje" id="btn-config" onclick="abrirConfiguracion()" title="Configuración Avanzada" data-i18n-title="lbl-config-titulo">
                 <svg class="svg-icon" version="1.1" id="gear" xmlns="http://www.w3.org/2000/svg"
@@ -563,6 +614,31 @@
                             <span data-i18n="lbl-crear-cuadro-texto">Crear Cuadro de Texto</span>
                         </button>
 
+                        <button type="button" id="btn-mover-elementos-zen" class="zen-ocr-item zen-item-mover-elementos"
+                            title="Mover elementos" data-i18n-title="ttl-mover-elementos"
+                            aria-pressed="false"
+                            onclick="if(typeof toggleModoMoverElementos==='function') toggleModoMoverElementos(!window.modoMoverElementosActivo); if(typeof guardarTodosAjustes==='function') guardarTodosAjustes(); document.getElementById('zen-details-edicion-bar').open=false;">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+                                style="width:16px;height:16px;" aria-hidden="true">
+                                <rect x="3.5" y="3.5" width="17" height="17" rx="1.5" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2"/>
+                                <path d="M12 6.5V17.5M6.5 12H17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                                <path d="M10 8.5L12 6.5L14 8.5M10 15.5L12 17.5L14 15.5M8.5 10L6.5 12L8.5 14M15.5 10L17.5 12L15.5 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span data-i18n="lbl-mover-elementos">Mover elementos</span>
+                        </button>
+
+                        <button type="button" id="btn-anadir-figura-zen" class="zen-ocr-item zen-item-anadir-figura"
+                            title="Añadir figura (Rectángulo / Círculo)" data-i18n-title="ttl-anadir-figura"
+                            aria-pressed="false"
+                            onclick="if(typeof toggleModoFiguras==='function') toggleModoFiguras(!window.modoFigurasActivo); document.getElementById('zen-details-edicion-bar').open=false;">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+                                style="width:16px;height:16px;" aria-hidden="true">
+                                <rect x="3" y="3" width="9" height="9" rx="1.2" stroke="currentColor" stroke-width="1.6"/>
+                                <circle cx="16" cy="16" r="4.5" stroke="currentColor" stroke-width="1.6"/>
+                            </svg>
+                            <span data-i18n="lbl-anadir-figura">Añadir figura</span>
+                        </button>
+
                         <button id="btn-crop-extract-zen" class="zen-ocr-item zen-item-recorte"
                             title="Capturar recorte visual para Gestor de Extracción (Alt+C)" data-i18n-title="ttl-capturar-recorte"
                             onclick="toggleModoRecorteExtraccion(); document.getElementById('zen-details-edicion-bar').open=false;">
@@ -627,9 +703,12 @@
             <label><input type="checkbox" id="chk-llaves" checked
                     onchange="actualizarFiltrosSnapshot(); guardarTodosAjustes()"> <span data-i18n="lbl-no-llaves">No
                     {...}</span></label>
-            <label><input type="checkbox" id="chk-referencias" checked
-                    onchange="actualizarFiltrosSnapshot(); guardarTodosAjustes()"> <span data-i18n="lbl-no-ref">No
-                    Ref.²⁰</span></label>
+            <label><input type="checkbox" id="chk-superindices" checked
+                    onchange="actualizarFiltrosSnapshot(); guardarTodosAjustes()"> <span data-i18n="lbl-no-sup">No
+                    Sup.²</span></label>
+            <label><input type="checkbox" id="chk-subindices"
+                    onchange="actualizarFiltrosSnapshot(); guardarTodosAjustes()"> <span data-i18n="lbl-no-sub">No
+                    Sub.₂</span></label>
             <label title="Avanza automáticamente a la siguiente página cuando termina de leer" data-i18n-title="ttl-auto-avance"><input type="checkbox"
                     id="chk-auto-avance" checked onchange="guardarTodosAjustes()"> <span
                     data-i18n="lbl-auto-avance-chk">Auto-avance</span></label>

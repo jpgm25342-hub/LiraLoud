@@ -1,3 +1,168 @@
+function _detectarMotorVozTeatro(vozId) {
+    const v = String(vozId || '');
+    if (!v) return 'edge';
+    if (v.startsWith('Local-kokoro-') || v.includes('kokoro')) return 'kokoro';
+    if (v.startsWith('Local-pocket-') || v.includes('pocket')) return 'pocket';
+    if (v.startsWith('Local-') || v.endsWith('.onnx')) return 'piper';
+    if (v.includes('Neural') || v.includes('Online')) return 'edge';
+    return 'navegador';
+}
+
+function _normalizarNombreTeatro(txt) {
+    return String(txt || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+}
+
+window.reiniciarLibroTeatro = function (rutaDoc = "") {
+    window.libroTeatro = {
+        rutaDoc: rutaDoc || (typeof rutaPDFActual !== 'undefined' ? rutaPDFActual : ''),
+        obra: window.obraActualTeatro || null,
+        intervenciones: [],
+        personajes: {}
+    };
+};
+
+function _obtenerRepartoObraTeatro() {
+    const obra = window.obraActualTeatro;
+    return (obra && dbTeatro && dbTeatro[obra] && dbTeatro[obra].actors) ? dbTeatro[obra].actors : {};
+}
+
+function _construirParametrosVozTeatro() {
+    return {
+        velocidad: typeof velocidadLectura !== 'undefined' ? velocidadLectura : 1.0,
+        pitch: typeof pitchLectura !== 'undefined' ? pitchLectura : 1.0
+    };
+}
+
+function _construirEntradaPersonajeTeatro(clave, voz, on) {
+    return {
+        personaje: clave,
+        voz,
+        motor: _detectarMotorVozTeatro(voz),
+        on: on !== false,
+        parametrosVoz: _construirParametrosVozTeatro()
+    };
+}
+
+window.sincronizarVocesLibroTeatro = function () {
+    if (!window.libroTeatro) return;
+    const reparto = _obtenerRepartoObraTeatro();
+    const personajes = window.libroTeatro.personajes || {};
+
+    for (const [nombre, info] of Object.entries(reparto)) {
+        const clave = nombre.replace(/:\s*$/, '').trim() + ':';
+        personajes[clave] = _construirEntradaPersonajeTeatro(clave, info.voz, info.on);
+    }
+
+    window.libroTeatro.obra = window.obraActualTeatro || null;
+    for (const item of window.libroTeatro.intervenciones) {
+        const pInfo = personajes[item.personaje];
+        if (!pInfo || pInfo.on === false || !pInfo.voz) continue;
+        item.voz = pInfo.voz;
+        item.motor = pInfo.motor;
+        item.parametrosVoz = { ...pInfo.parametrosVoz };
+    }
+};
+
+function _detectarPersonajeEnTextoTeatro(txt, reparto) {
+    const mPrefijo = txt.match(/^\s*([A-ZÁÉÍÓÚÑa-záéíóúñ0-9_\s]{1,28}:)\s*(.*)$/);
+    if (!mPrefijo) return { personaje: null, textoLimpio: txt };
+
+    const cand = mPrefijo[1].trim();
+    const candNorm = _normalizarNombreTeatro(cand.replace(':', ''));
+    for (const actorKey of Object.keys(reparto)) {
+        const actorNorm = _normalizarNombreTeatro(actorKey.replace(':', ''));
+        if (actorNorm === candNorm || candNorm.endsWith(' ' + actorNorm)) {
+            return {
+                personaje: actorKey.endsWith(':') ? actorKey : (actorKey + ':'),
+                textoLimpio: (mPrefijo[2] || '').trim() || txt
+            };
+        }
+    }
+    return { personaje: cand.length <= 24 ? cand : null, textoLimpio: txt };
+}
+
+function _resolverVozDefaultTeatro() {
+    if (typeof vozPredeterminada !== 'undefined' && vozPredeterminada) return vozPredeterminada;
+    return document.getElementById('selector-voz-live')?.value || '';
+}
+
+function _procesarOracionLibroTeatro(numPagina, idx, orac, estado, reparto, vozDefault) {
+    const txt = String(orac?.texto || '').trim();
+    if (!txt) return null;
+
+    const { personaje, textoLimpio } = _detectarPersonajeEnTextoTeatro(txt, reparto);
+    if (personaje) estado.personajeActual = personaje;
+
+    const pActual = estado.personajeActual;
+    const actorCfg = reparto[pActual] || reparto[pActual.replace(':', '')];
+    const vozAsignada = (actorCfg && actorCfg.on !== false && actorCfg.voz) ? actorCfg.voz : vozDefault;
+    const entry = _construirEntradaPersonajeTeatro(pActual, vozAsignada, actorCfg ? actorCfg.on : true);
+    if (!window.libroTeatro.personajes[pActual]) window.libroTeatro.personajes[pActual] = entry;
+
+    return {
+        id: `p${numPagina}_o${idx}`,
+        pagina: numPagina,
+        indiceOracion: idx,
+        personaje: pActual,
+        texto: textoLimpio,
+        motor: entry.motor,
+        voz: vozAsignada,
+        parametrosVoz: entry.parametrosVoz
+    };
+}
+
+window.compilarLibroTeatroPagina = function (numPagina, oracionesPag = null) {
+    const ruta = (typeof rutaPDFActual !== 'undefined' && rutaPDFActual) ? rutaPDFActual : '';
+    if (!window.libroTeatro || window.libroTeatro.rutaDoc !== ruta) window.reiniciarLibroTeatro(ruta);
+
+    const listaOrac = Array.isArray(oracionesPag)
+        ? oracionesPag
+        : ((typeof datosPagina !== 'undefined' && Array.isArray(datosPagina?.oraciones)) ? datosPagina.oraciones : []);
+    if (!listaOrac.length) return window.libroTeatro;
+
+    const reparto = _obtenerRepartoObraTeatro();
+    const vozDefault = _resolverVozDefaultTeatro();
+    window.libroTeatro.intervenciones = window.libroTeatro.intervenciones.filter(x => x.pagina !== numPagina);
+
+    const estado = { personajeActual: 'Narrador:' };
+    const nuevas = [];
+    for (let idx = 0; idx < listaOrac.length; idx++) {
+        const interv = _procesarOracionLibroTeatro(numPagina, idx, listaOrac[idx], estado, reparto, vozDefault);
+        if (interv) nuevas.push(interv);
+    }
+
+    window.libroTeatro.intervenciones.push(...nuevas);
+    window.libroTeatro.intervenciones.sort((a, b) => (a.pagina - b.pagina) || (a.indiceOracion - b.indiceOracion));
+    window.sincronizarVocesLibroTeatro();
+    return window.libroTeatro;
+};
+
+window.obtenerIntervencionesLibroTeatro = function (pagIni = null, pagFin = null) {
+    if (!window.libroTeatro || !Array.isArray(window.libroTeatro.intervenciones)) return [];
+    return window.libroTeatro.intervenciones.filter(item => {
+        if (pagIni !== null && item.pagina < pagIni) return false;
+        if (pagFin !== null && item.pagina > pagFin) return false;
+        return true;
+    });
+};
+
+window.reproducirDesdeLibroTeatro = async function (numPagina, indiceOrac = 0) {
+    if (typeof paginaActual !== 'undefined' && paginaActual !== numPagina && typeof cargarPagina === 'function') {
+        await cargarPagina(numPagina);
+    }
+    if (typeof datosPagina !== 'undefined' && datosPagina && Array.isArray(datosPagina.oraciones)) {
+        window.compilarLibroTeatroPagina(numPagina, datosPagina.oraciones);
+    }
+    if (typeof reproducirSecuencia === 'function') {
+        leyendo = true;
+        reproducirSecuencia(indiceOrac);
+    }
+};
+
 // --- FUNCIONES DE CONTROL DE MODAL TEATRO ---
 async function abrirTeatro() {
     detenerLectura();
@@ -59,139 +224,74 @@ function cargarIdiomasTeatro() {
 }
 
 function filtrarVocesTeatroClon() {
-    let elFiltro = document.getElementById('select-idioma-teatro');
-    let langFilter = elFiltro ? elFiltro.value : 'es';
-
-    let selVoz = document.getElementById('select-voz-teatro');
+    const elFiltro = document.getElementById('select-idioma-teatro');
+    const langFilter = elFiltro ? elFiltro.value : 'es';
+    const selVoz = document.getElementById('select-voz-teatro');
     if (!selVoz) return;
-    selVoz.innerHTML = "";
 
-    let safeVocesPython = (typeof vocesPython !== 'undefined' && vocesPython) ? vocesPython : [];
-    let safeVocesSistema = (typeof vocesSistema !== 'undefined' && vocesSistema) ? vocesSistema : [];
-
-    let todasLasVoces = [];
-
-    // 1. Procesar Piper y Nube (igual al primordial)
-    safeVocesPython.forEach(v => {
-        if (v.tipo === 'nube' || (!v.id.startsWith('Local-') && !v.id.endsWith('.onnx'))) {
-            if (window.modoPrivacidadEstricta) return;
-            const idLower = v.id.toLowerCase();
-            if (!langFilter || idLower.includes('-' + langFilter + '-') || idLower.startsWith(langFilter.toLowerCase())) {
-                todasLasVoces.push({ id: v.id, nombre: v.nombre, origen: 'nube' });
-            }
-            return;
-        }
-        let idFinal = v.id.startsWith("Local-") ? v.id : "Local-" + v.id;
-        let nombreArchivo = idFinal.replace("Local-", "");
-
-        if (!langFilter || nombreArchivo.startsWith(langFilter)) {
-            todasLasVoces.push({ id: idFinal, nombre: v.nombre, origen: 'piper' });
-        }
+    const todasLasVoces = window.recolectarVocesDisponibles(langFilter);
+    window.poblarSelectVocesSimples(selVoz, todasLasVoces, {
+        piperColor: '#2980b9',
+        piperWeight: '500',
+        inputBusquedaId: 'busqueda-voz-teatro',
     });
-
-    // 2. Procesar Navegador
-    safeVocesSistema.forEach(v => {
-        if (window.modoPrivacidadEstricta) {
-            const nombreLower = (v.name || '').toLowerCase();
-            if (nombreLower.includes('online') || nombreLower.includes('natural')) return;
-        }
-        if (!langFilter || v.lang.startsWith(langFilter)) {
-            todasLasVoces.push({ id: v.name, nombre: v.name, origen: 'navegador' });
-        }
-    });
-
-    // 3. Renderizado en el select del Teatro
-    todasLasVoces.forEach(voz => {
-        let opt = document.createElement('option');
-        opt.value = voz.id;
-        opt.innerText = voz.nombre;
-        opt.setAttribute('data-origen', voz.origen);
-        if (voz.origen === 'piper') {
-            opt.style.color = "#2980b9";
-            opt.style.fontWeight = "500";
-        }
-        selVoz.appendChild(opt);
-    });
-
-    if (selVoz.options.length > 0) {
-        selVoz.selectedIndex = 0;
-        const inpVozTeatro = document.getElementById('busqueda-voz-teatro');
-        if (inpVozTeatro) inpVozTeatro.value = selVoz.options[0].text;
-    }
 }
 
 // --- CONTROLADORES TIPO WINDOWS SEARCH STYLE PARA EL TEATRO ---
 function abrirComboTeatro(tipo) {
-    const el = document.getElementById(tipo === 'idioma' ? 'select-idioma-teatro' : 'select-voz-teatro');
-    if (el) {
-        Array.from(el.options).forEach(opt => opt.style.display = "block");
-        el.style.display = 'block';
-    }
+    window.abrirComboSelect(tipo === 'idioma' ? 'select-idioma-teatro' : 'select-voz-teatro');
 }
 
 function filtrarComboTeatro(tipo) {
-    const query = document.getElementById(`busqueda-${tipo}-teatro`).value.toLowerCase();
-    const sel = document.getElementById(tipo === 'idioma' ? 'select-idioma-teatro' : 'select-voz-teatro');
-    if (!sel) return;
-
-    sel.style.display = 'block';
-
-    Array.from(sel.options).forEach(opt => {
-        opt.style.display = opt.text.toLowerCase().includes(query) ? "block" : "none";
-    });
+    window.filtrarComboSelect(tipo === 'idioma' ? 'select-idioma-teatro' : 'select-voz-teatro', `busqueda-${tipo}-teatro`);
 }
 
 function seleccionarComboTeatro(tipo) {
-    const sel = document.getElementById(tipo === 'idioma' ? 'select-idioma-teatro' : 'select-voz-teatro');
-    const inp = document.getElementById(`busqueda-${tipo}-teatro`);
-
-    if (sel && sel.selectedIndex !== -1) {
-        const valorNuevo = sel.options[sel.selectedIndex].text;
-        inp.value = valorNuevo;
-        sel.style.display = 'none';
-
+    const selectId = tipo === 'idioma' ? 'select-idioma-teatro' : 'select-voz-teatro';
+    window.seleccionarComboSelect(selectId, `busqueda-${tipo}-teatro`, () => {
         if (tipo === 'idioma') {
-            filtrarVocesTeatroClon(); // Refresca las voces del teatro según el idioma seleccionado
-            document.getElementById('busqueda-voz-teatro').value = ""; // Limpia la caja para obligar a elegir
+            filtrarVocesTeatroClon();
+            const inpVoz = document.getElementById('busqueda-voz-teatro');
+            if (inpVoz) inpVoz.value = "";
         }
+    });
+}
+
+function _coincideVozTeatroConFiltro(idLower, nombreVoz, lang) {
+    if (lang === 'es') {
+        return idLower.includes('-es-') || idLower.includes('_es') || idLower.includes('es-')
+            || nombreVoz.includes('spanish') || nombreVoz.includes('español');
     }
+    if (lang === 'en') {
+        return idLower.includes('-en-') || idLower.includes('_en') || nombreVoz.includes('english');
+    }
+    return idLower.includes(lang) || nombreVoz.includes(lang);
 }
 
 function filtrarVocesTeatro() {
-    if (!document.getElementById('busqueda-idioma-teatro')) { if (typeof filtrarVocesTeatroClon === 'function') filtrarVocesTeatroClon(); return; }
-    // 1. Leemos la caja de texto en lugar del select oculto
-    const inputTexto = document.getElementById('busqueda-idioma-teatro').value.toLowerCase().trim();
+    const inpIdioma = document.getElementById('busqueda-idioma-teatro');
+    if (!inpIdioma) {
+        if (typeof filtrarVocesTeatroClon === 'function') filtrarVocesTeatroClon();
+        return;
+    }
     const selVoz = document.getElementById('select-voz-teatro');
     const selectorMaestro = document.getElementById('modal-voz');
-
     if (!selVoz || !selectorMaestro) return;
 
-    // 2. Mapeo para traducir texto humano a código
+    const inputTexto = inpIdioma.value.toLowerCase().trim();
     const mapaIdiomas = { "español": "es", "ingles": "en", "inglés": "en", "mexico": "es-mx" };
     const lang = mapaIdiomas[inputTexto] || inputTexto;
-
     selVoz.innerHTML = "";
 
     Array.from(selectorMaestro.options).forEach(opt => {
-        let idVoz = opt.value;
-        let nombreVoz = opt.text.toLowerCase();
-
-        // Bloqueo de voces de Windows
+        const idVoz = opt.value;
         if (idVoz.includes(" ") && !idVoz.startsWith("Local-")) return;
+        if (!_coincideVozTeatroConFiltro(idVoz.toLowerCase(), opt.text.toLowerCase(), lang)) return;
 
-        let coincide = false;
-        let idLower = idVoz.toLowerCase();
-
-        if (lang === 'es' && (idLower.includes('-es-') || idLower.includes('_es') || idLower.includes('es-') || nombreVoz.includes('spanish') || nombreVoz.includes('español'))) coincide = true;
-        else if (lang === 'en' && (idLower.includes('-en-') || idLower.includes('_en') || nombreVoz.includes('english'))) coincide = true;
-        else if (idLower.includes(lang) || nombreVoz.includes(lang)) coincide = true;
-
-        if (coincide) {
-            let nuevaOpt = document.createElement('option');
-            nuevaOpt.value = idVoz;
-            nuevaOpt.innerText = opt.text;
-            selVoz.appendChild(nuevaOpt);
-        }
+        const nuevaOpt = document.createElement('option');
+        nuevaOpt.value = idVoz;
+        nuevaOpt.innerText = opt.text;
+        selVoz.appendChild(nuevaOpt);
     });
 }
 
@@ -250,13 +350,17 @@ function renderizarActores() {
         fila.draggable = true;
         fila.dataset.personaje = personaje;
 
+        const iconoRayo = (typeof window.obtenerIconoDialogoSVG === 'function')
+            ? window.obtenerIconoDialogoSVG('rayo', 'lira-inline-svg')
+            : '';
+
         fila.innerHTML = `
             <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;">
                 <input type="checkbox" class="switch-individual" ${data.on ? 'checked' : ''} 
                        onchange="toggleActorIndividual('${personaje}', this.checked)">
                 <div style="display:flex; flex-direction:column; cursor:pointer; flex:1; min-width:0;" onclick="prepararEdicionActor('${personaje}')">
                     <span style="font-weight:700; color:#2c3e50;">${personaje}</span>
-                    <span class="badge-voz-actor">⚡️ ${data.voz.replace("Local-", "")}</span>
+                    <span class="badge-voz-actor">${iconoRayo}${data.voz.replace("Local-", "")}</span>
                 </div>
             </div>
             <div style="display:flex; gap:10px; align-items:center;">
@@ -285,7 +389,7 @@ function renderizarActores() {
 
 
 async function agregarActor() {
-    if (!obraActualTeatro) { await liraAlert("Selecciona o crea una obra primero.", '⚠️'); return; }
+    if (!obraActualTeatro) { await liraAlert("Selecciona o crea una obra primero.", 'advertencia'); return; }
 
     const inPersonaje = document.getElementById('input-personaje');
     const selVoz = document.getElementById('select-voz-teatro');
@@ -303,6 +407,7 @@ async function agregarActor() {
 
         // 2. Persistencia en disco vía Python
         await eel.guardar_diccionario_teatro(dbTeatro)();
+        if (typeof window.sincronizarVocesLibroTeatro === 'function') window.sincronizarVocesLibroTeatro();
 
         // 3. Limpieza y Feedback
         inPersonaje.value = "";
@@ -318,12 +423,13 @@ window.toggleActorIndividual = async (personaje, estado) => {
     if (dbTeatro[obraActualTeatro] && dbTeatro[obraActualTeatro].actors[personaje]) {
         dbTeatro[obraActualTeatro].actors[personaje].on = estado;
         await eel.guardar_diccionario_teatro(dbTeatro)();
+        if (typeof window.sincronizarVocesLibroTeatro === 'function') window.sincronizarVocesLibroTeatro();
         renderizarActores();
     }
 };
 
 async function eliminarObraTeatro(nombre) {
-    if (await liraConfirm(`¿Eliminar la obra "${nombre}"?`, '🗑️')) {
+    if (await liraConfirm(`¿Eliminar la obra "${nombre}"?`, 'borrar')) {
         delete dbTeatro[nombre];
         obraActualTeatro = Object.keys(dbTeatro)[0] || null;
         await eel.guardar_diccionario_teatro(dbTeatro)();
@@ -333,7 +439,7 @@ async function eliminarObraTeatro(nombre) {
 }
 
 async function borrarActor(personaje) {
-    if (await liraConfirm(`¿Eliminar al actor ${personaje}?`, '🎭')) {
+    if (await liraConfirm(`¿Eliminar al actor ${personaje}?`, 'teatro')) {
         delete dbTeatro[obraActualTeatro].actors[personaje];
         await eel.guardar_diccionario_teatro(dbTeatro)();
         renderizarActores();
@@ -373,11 +479,13 @@ function renderizarSidebarTeatro() {
         div.className = `tab-item tab-teatro ${obraActualTeatro === obra ? 'active' : ''}`;
 
         const iconoObra = obra === "Este Libro"
-            ? `<svg width="14" height="14" style="vertical-align:-2px; margin-right:5px;"><use href="assets/icons.svg#icon-clock"></use></svg>`
-            : '🎭 ';
+            ? `<svg width="14" height="14" style="vertical-align:-2px; margin-right:5px;"><title>Personajes y reglas exclusivas de este PDF</title><use href="assets/icons.svg#icon-clock"></use></svg>`
+            : (typeof window.obtenerIconoDialogoSVG === 'function' ? window.obtenerIconoDialogoSVG('teatro', 'lira-inline-svg') + ' ' : '');
+
+        const tituloObra = obra === "Este Libro" ? "Reglas exclusivas de este PDF" : obra;
 
         div.innerHTML = `
-            <span onclick="seleccionarObraTeatro('${obra}')" style="flex:1; cursor:pointer;">
+            <span onclick="seleccionarObraTeatro('${obra}')" style="flex:1; cursor:pointer;" title="${tituloObra}">
                 ${iconoObra}${obra}
             </span>
             <span onclick="eliminarObraTeatro('${obra}'); event.stopPropagation();" 
@@ -389,6 +497,7 @@ function renderizarSidebarTeatro() {
 
 function seleccionarObraTeatro(nombre) {
     obraActualTeatro = nombre;
+    if (typeof window.sincronizarVocesLibroTeatro === 'function') window.sincronizarVocesLibroTeatro();
     renderizarSidebarTeatro();
     renderizarActores();
     guardarTodosAjustes(); // 💾 Notificamos a Python el cambio de obra
@@ -404,4 +513,103 @@ async function crearObraTeatro() {
         seleccionarObraTeatro(nombre);
     }
 }
+
+function sincronizarIndicadorTeatroZen() {
+    const chk = document.getElementById('chk-teatro-global');
+    const activo = Boolean(chk && chk.checked);
+    document.body.classList.toggle('teatro-activo', activo);
+
+    const btnAviso = document.getElementById('btn-zen-teatro-aviso');
+    const btnSolo = document.getElementById('btn-solo-lectura');
+    if (btnAviso && document.body.classList.contains('modo-minimalista') && activo) {
+        if (document.body.classList.contains('zen-unir-solo-lectura')) {
+            btnAviso.style.left = '';
+        } else if (btnSolo) {
+            const rectSolo = btnSolo.getBoundingClientRect();
+            if (rectSolo.width > 0) {
+                btnAviso.style.left = `${Math.round(rectSolo.right + 8)}px`;
+            }
+        }
+    }
+}
+
+function _txtTeatro(clave, fallback) {
+    return (typeof window.t === 'function') ? window.t(clave, fallback) : fallback;
+}
+
+function _vincularEventosAvisoTeatro(overlay) {
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+    ['btn-cerrar-aviso-teatro-x', 'btn-aviso-entendido-teatro'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.addEventListener('click', () => overlay.remove());
+    });
+    const btnApagar = document.getElementById('btn-aviso-apagar-teatro');
+    if (btnApagar) {
+        btnApagar.addEventListener('click', () => {
+            const c = document.getElementById('chk-teatro-global');
+            if (c) {
+                c.checked = false;
+                c.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            sincronizarIndicadorTeatroZen();
+            if (typeof guardarTodosAjustes === 'function') guardarTodosAjustes();
+            overlay.remove();
+        });
+    }
+}
+
+function mostrarAvisoModoTeatro() {
+    const existente = document.getElementById('modal-aviso-teatro-zen');
+    if (existente) { existente.remove(); return; }
+
+    const esc = (typeof window.escapeHtml === 'function')
+        ? window.escapeHtml
+        : (s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
+    const txtTitulo = _txtTeatro('ttl-teatro-activo-aviso', 'Modo Teatro activo');
+    const txtMsg = _txtTeatro('msg-teatro-activo-aviso', 'Tienes el modo teatro activo. Puede que para lecturas que no busquen cambiar de voces te dé problemas; apaga el modo teatro si no lo estás utilizando.');
+    const txtApagar = _txtTeatro('btn-apagar-teatro', 'Apagar Modo Teatro');
+    const txtEntendido = _txtTeatro('btn-entendido', 'Entendido');
+
+    const btnAviso = document.getElementById('btn-zen-teatro-aviso');
+    const r = btnAviso ? btnAviso.getBoundingClientRect() : null;
+    const topPos = r && r.bottom > 0 ? Math.round(r.bottom + 8) : 68;
+    const leftPos = r && r.left > 0 ? Math.max(16, Math.round(r.left - 40)) : 25;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'modal-aviso-teatro-zen';
+    overlay.className = 'teatro-aviso-popover-backdrop';
+    overlay.innerHTML = `
+        <div class="teatro-aviso-popup-card" role="dialog" aria-modal="false" style="top:${topPos}px; left:${leftPos}px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div style="display:flex; align-items:center; gap:6px; color:#8e44ad; font-weight:700; font-size:13.5px;">
+                    <svg viewBox="0 -64 640 640" width="16" height="16" fill="currentColor" aria-hidden="true">
+                        <path d="M206.86 245.15c-35.88 10.45-59.95 41.2-57.53 74.1 11.4-12.72 28.81-23.7 49.9-30.92l7.63-43.18zM95.81 295L64.08 115.49c-.29-1.62.28-2.62.24-2.65 57.76-32.06 123.12-49.01 189.01-49.01 1.61 0 3.23.17 4.85.19 13.95-13.47 31.73-22.83 51.59-26 18.89-3.02 38.05-4.55 57.18-5.32-9.99-13.95-24.48-24.23-41.77-27C301.27 1.89 277.24 0 253.32 0 176.66 0 101.02 19.42 33.2 57.06 9.03 70.48-3.92 98.48 1.05 126.58l31.73 179.51c14.23 80.52 136.33 142.08 204.45 142.08 3.59 0 6.75-.46 10.01-.8-13.52-17.08-28.94-40.48-39.5-67.58-47.61-12.98-106.06-51.62-111.93-84.79zm97.55-137.46c-.73-4.12-2.23-7.87-4.07-11.4-8.25 8.91-20.67 15.75-35.32 18.32-14.65 2.58-28.67.4-39.48-5.17-.52 3.94-.64 7.98.09 12.1 3.84 21.7 24.58 36.19 46.34 32.37 21.75-3.82 36.28-24.52 32.44-46.22zM606.8 120.9c-88.98-49.38-191.43-67.41-291.98-51.35-27.31 4.36-49.08 26.26-54.04 54.36l-31.73 179.51c-15.39 87.05 95.28 196.27 158.31 207.35 63.03 11.09 204.47-53.79 219.86-140.84l31.73-179.51c4.97-28.11-7.98-56.11-32.15-69.52zm-273.24 96.8c3.84-21.7 24.58-36.19 46.34-32.36 21.76 3.83 36.28 24.52 32.45 46.22-.73 4.12-2.23 7.87-4.07 11.4-8.25-8.91-20.67-15.75-35.32-18.32-14.65-2.58-28.67-.4-39.48 5.17-.53-3.95-.65-7.99.08-12.11zm70.47 198.76c-55.68-9.79-93.52-59.27-89.04-112.9 20.6 25.54 56.21 46.17 99.49 53.78 43.28 7.61 83.82.37 111.93-16.6-14.18 51.94-66.71 85.51-122.38 75.72zm130.3-151.34c-8.25-8.91-20.68-15.75-35.33-18.32-14.65-2.58-28.67-.4-39.48 5.17-.52-3.94-.64-7.98.09-12.1 3.84-21.7 24.58-36.19 46.34-32.37 21.75 3.83 36.28 24.52 32.45 46.22-.73 4.13-2.23 7.88-4.07 11.4z"/>
+                    </svg>
+                    <span>${esc(txtTitulo)}</span>
+                </div>
+                <button type="button" id="btn-cerrar-aviso-teatro-x" class="btn-cerrar-x" style="font-size:13px; padding:2px 6px;">✕</button>
+            </div>
+            <p style="margin:0; font-size:12.5px; line-height:1.45;">${esc(txtMsg)}</p>
+            <div style="display:flex; justify-content:flex-end; gap:6px;">
+                <button type="button" id="btn-aviso-apagar-teatro" class="btn-principal" style="background:#e74c3c; font-size:12px; padding:5px 10px;">${esc(txtApagar)}</button>
+                <button type="button" id="btn-aviso-entendido-teatro" class="btn-principal" style="background:#3498db; font-size:12px; padding:5px 10px;">${esc(txtEntendido)}</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+    _vincularEventosAvisoTeatro(overlay);
+}
+
+window.sincronizarIndicadorTeatroZen = sincronizarIndicadorTeatroZen;
+window.mostrarAvisoModoTeatro = mostrarAvisoModoTeatro;
+
+document.addEventListener('change', (e) => {
+    if (e.target && e.target.id === 'chk-teatro-global') {
+        sincronizarIndicadorTeatroZen();
+    }
+});
+document.addEventListener('DOMContentLoaded', sincronizarIndicadorTeatroZen);
+window.addEventListener('resize', sincronizarIndicadorTeatroZen);
+window.addEventListener('lira:idioma-cambiado', () => setTimeout(sincronizarIndicadorTeatroZen, 60));
+setTimeout(sincronizarIndicadorTeatroZen, 600);
 

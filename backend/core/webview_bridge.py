@@ -11,6 +11,13 @@ de JavaScript desde Python (`eel.nombre_funcion_js(arg1, arg2)`).
 
 import json
 import logging
+import socketserver
+import wsgiref.simple_server
+
+# Aumentar la cola TCP (backlog) del servidor HTTP interno de pywebview/Bottle (por defecto es 5 en Windows).
+# Con 50+ scripts/CSS y XHR síncronos de componentes al inicio, un backlog de 5 provoca net::ERR_CONNECTION_REFUSED.
+socketserver.TCPServer.request_queue_size = 256
+wsgiref.simple_server.WSGIServer.request_queue_size = 256
 
 logger = logging.getLogger("LiraLoud")
 
@@ -46,7 +53,29 @@ class PuenteWebview:
         return _decorador
 
     def vincular_ventana(self, ventana):
-        """Asocia la instancia activa de la ventana de pywebview."""
+        """Asocia la instancia activa de la ventana de pywebview y protege evaluate_js contra callbacks obsoletos."""
+        if ventana is not None and hasattr(ventana, "evaluate_js") and not getattr(ventana, "_lira_eval_protegido", False):
+            eval_original = ventana.evaluate_js
+
+            def _evaluate_js_seguro(script, *args, **kwargs):
+                try:
+                    return eval_original(script, *args, **kwargs)
+                except Exception as exc:
+                    msg = str(exc)
+                    if "_returnValuesCallbacks" in msg and (
+                        "is not a function" in msg
+                        or "Cannot read properties" in msg
+                        or "undefined" in msg
+                    ):
+                        logger.debug(f"[PuenteWebview] Callback obsoleto descartado tras recarga: {msg}")
+                        return None
+                    raise
+
+            ventana.evaluate_js = _evaluate_js_seguro
+            try:
+                ventana._lira_eval_protegido = True
+            except Exception:
+                pass
         self.ventana = ventana
 
     def evaluar_js_seguro(self, nombre_fn: str, *args):
@@ -58,12 +87,15 @@ class PuenteWebview:
             return None
         try:
             args_json = ", ".join(json.dumps(a, ensure_ascii=False) for a in args)
+            nombre_json = json.dumps(nombre_fn, ensure_ascii=False)
             codigo_js = (
-                f"if (typeof window.{nombre_fn} === 'function') {{ "
-                f"window.{nombre_fn}({args_json}); "
-                f"}} else if (typeof {nombre_fn} === 'function') {{ "
-                f"{nombre_fn}({args_json}); "
-                f"}}"
+                f"(function() {{ "
+                f"var fn = (typeof window[{nombre_json}] === 'function') ? window[{nombre_json}] : "
+                f"((window.eel && window.eel._exposed_functions && typeof window.eel._exposed_functions[{nombre_json}] === 'function') "
+                f"? window.eel._exposed_functions[{nombre_json}] : null); "
+                f"if (fn) {{ fn({args_json}); return true; }} "
+                f"return false; "
+                f"}})();"
             )
             self.ventana.evaluate_js(codigo_js)
         except Exception as e:

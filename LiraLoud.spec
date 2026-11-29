@@ -9,7 +9,17 @@ from PyInstaller.utils.hooks import collect_all, collect_data_files
 
 RUTA_RAIZ = os.path.abspath('.')
 
-datas = [('web', 'web')]        # Interfaz servida por Eel (va a _internal/web)
+datas = [('web', 'web')]        # Interfaz servida por pywebview (va a _internal/web)
+for extra_src, extra_dst in [
+    ('layout_models', 'layout_models'),
+    ('cache_tutorial_audio', 'cache_tutorial_audio'),
+    ('recursos', 'recursos'),
+    ('CREDITS.txt', '.'),
+    ('backend/estudio/playwright_worker.py', 'backend/estudio'),
+]:
+    if os.path.exists(os.path.join(RUTA_RAIZ, extra_src)):
+        datas.append((extra_src, extra_dst))
+
 binaries = []
 hiddenimports = []
 
@@ -26,6 +36,11 @@ def colectar(modulo):
 # Paquetes que requieren datos/binarios adicionales empaquetados
 for m in [
     'rapidocr_onnxruntime',   # Modelos ONNX de OCR
+    'onnxruntime',            # Motor ONNX (DocLayout-YOLO / Kokoro / OCR)
+    'kokoro_onnx',            # Motor Kokoro TTS
+    'espeakng_loader',        # Fonemizador Kokoro
+    'phonemizer',
+    'dlinfo',
     'chromadb',               # Vector DB persistente
     'argostranslate',         # Traduccion offline
     'ctranslate2',            # Motor de Argos
@@ -37,6 +52,12 @@ for m in [
     datas += d
     binaries += b
     hiddenimports += h
+
+# faster_whisper: assets de VAD (silero_vad_v6.onnx)
+try:
+    datas += collect_data_files('faster_whisper', includes=['assets/**'])
+except Exception as e:
+    print(f'[AVISO] No se pudo colectar assets de faster_whisper: {e}')
 
 # piper: datos de fonematizacion (espeak-ng-data, tashkeel)
 try:
@@ -61,6 +82,18 @@ hiddenimports += [
     'webview.platforms.winforms',
     'clr',
     'bottle',
+    'sqlite3',
+    '_sqlite3',
+    'backend.documento.elementos_pdf',
+    'backend.documento.elementos_pdf.comun',
+    'backend.documento.elementos_pdf.stream_xobjects',
+    'backend.documento.elementos_pdf.imagenes',
+    'backend.documento.elementos_pdf.anotaciones',
+    'backend.documento.elementos_pdf.capas',
+    'backend.documento.ocr_modelos',
+    'backend.documento.historial_pdf',
+    'backend.documento.gestor_fuentes',
+    'backend.ia.fts_store',
 ]
 
 a = Analysis(

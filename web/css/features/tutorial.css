@@ -97,13 +97,13 @@
 }
 
 .tour-btn-primary {
-    background: #0284c7;
+    background: #0369a1;
     color: white;
-    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);
+    box-shadow: 0 2px 8px rgba(3, 105, 161, 0.4);
 }
 
 .tour-btn-primary:hover {
-    background: #0369a1;
+    background: #075985;
     transform: translateY(-1px);
 }
 
@@ -520,6 +520,22 @@ body.tour-guia-activo.modo-minimalista #banner-container {
 #zen-details-edicion-bar .zen-dropdown-popup,
 body.tour-guia-activo .zen-dropdown-popup {
     z-index: 99999 !important;
+}
+
+.zen-dropdown-popup.tour-spotlight-active {
+    position: absolute !important;
+    z-index: 99999 !important;
+}
+
+body.tour-guia-activo .fila-filtros.tour-spotlight-active {
+    background: rgba(255, 255, 255, 0.96);
+    padding: 6px 10px;
+    border-radius: 8px;
+    z-index: 95000 !important;
+}
+
+body.ui-dark-mode.tour-guia-activo .fila-filtros.tour-spotlight-active {
+    background: rgba(22, 27, 34, 0.96);
 }
 
 /* Subtítulos de traducción siempre por encima de cualquier capa del tutorial */

@@ -11,12 +11,19 @@
 
 // ─── HELPERS INTERNOS ───────────────────────────────────────
 
+let _timerBienvenida = null;
+
 function _destruirBienvenida() {
     const bienvenida = document.getElementById('lira-bienvenida');
     if (bienvenida) {
+        if (_timerBienvenida) {
+            clearTimeout(_timerBienvenida);
+            _timerBienvenida = null;
+        }
         bienvenida.style.transition = 'opacity 0.25s ease';
         bienvenida.style.opacity = '0';
-        setTimeout(() => {
+        _timerBienvenida = setTimeout(() => {
+            _timerBienvenida = null;
             bienvenida.style.display = 'none';
         }, 260);
     }
@@ -25,6 +32,10 @@ function _destruirBienvenida() {
 function _mostrarBienvenida() {
     const bienvenida = document.getElementById('lira-bienvenida');
     if (bienvenida) {
+        if (_timerBienvenida) {
+            clearTimeout(_timerBienvenida);
+            _timerBienvenida = null;
+        }
         bienvenida.style.display = 'flex';
         void bienvenida.offsetWidth; // Forzar reflujo de layout
         bienvenida.style.transition = 'opacity 0.25s ease';
@@ -86,10 +97,22 @@ function _mostrarSubmodal(id) {
 
 // ─── HELPERS DE ESTADO ──────────────────────────────────────
 
-function _setEstado(idEstado, msg, esError = false) {
+function _setEstado(idEstado, msg, esError = false, icono = null) {
     const el = document.getElementById(idEstado);
     if (!el) return;
-    el.textContent = msg;
+    if (!msg) {
+        el.innerHTML = '';
+        el.classList.toggle('error', false);
+        return;
+    }
+    const esc = (typeof window.escapeHtml === 'function')
+        ? window.escapeHtml
+        : (s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
+    if (icono && typeof window.obtenerIconoDialogoSVG === 'function') {
+        el.innerHTML = `<span class="lanzador-estado-row">${window.obtenerIconoDialogoSVG(icono, 'lanzador-estado-svg')}<span>${esc(msg)}</span></span>`;
+    } else {
+        el.textContent = msg;
+    }
     el.classList.toggle('error', esError);
 }
 
@@ -116,16 +139,18 @@ async function lanzarAbrirPDF() {
 
 // ─── OPCION 2: PEGAR URL ─────────────────────────────────────
 
-function lanzarAbrirURL() {
-    // Asegurar que el overlay del lanzador está abierto (funciona desde
-    // la pantalla de bienvenida Y desde el modal activo)
+function _abrirSubmodalLanzador(submodalId, focusInputId) {
     const overlay = document.getElementById('lira-lanzador-overlay');
     if (overlay && !overlay.classList.contains('activo')) {
         overlay.classList.add('activo');
         document.addEventListener('keydown', _cerrarConEscape, { once: true });
     }
-    _mostrarSubmodal('lira-url-submodal');
-    setTimeout(() => document.getElementById('lira-url-input')?.focus(), 80);
+    _mostrarSubmodal(submodalId);
+    setTimeout(() => document.getElementById(focusInputId)?.focus(), 80);
+}
+
+function lanzarAbrirURL() {
+    _abrirSubmodalLanzador('lira-url-submodal', 'lira-url-input');
 }
 
 async function ejecutarImportarURL() {
@@ -148,26 +173,26 @@ async function ejecutarImportarURL() {
         const resultado = await eel.importar_url_como_pdf(url)();
         console.log('[WebReader] Resultado recibido:', JSON.stringify(resultado));
 
-        if (btnEl) btnEl.innerHTML = '&#128640; Leer pagina';
+        if (btnEl) btnEl.textContent = 'Leer página';
         _setBotonesBloqueados(['btn-ejecutar-url'], false);
 
         if (resultado && resultado.ok) {
-            _setEstado('lira-url-estado', '✅ PDF generado. Cargando...');
+            _setEstado('lira-url-estado', 'PDF generado. Cargando...', false, 'exito');
             console.log('[WebReader] Abriendo documento desde ruta:', resultado.ruta);
             _destruirBienvenida();
             cerrarLanzador();
             detenerLectura();
             if (typeof rutaPDFActual !== 'undefined' && rutaPDFActual) guardarEstadoPaginaActual();
-            await abrirDocumentoDesdeRuta(resultado.ruta, true);
+            await abrirDocumentoDesdeRuta(resultado.ruta, true, false, { tipoDocumento: 'web' });
         } else {
             const msg = (resultado && resultado.error) || 'Error desconocido al procesar la URL.';
             console.error('[WebReader] Error en resultado:', msg);
-            _setEstado('lira-url-estado', '❌ ' + msg, true);
+            _setEstado('lira-url-estado', msg, true, 'error');
         }
     } catch (e) {
         console.error('[WebReader] Error en comunicacion con Python:', e);
-        _setEstado('lira-url-estado', '❌ Error de comunicacion: ' + e, true);
-        if (btnEl) btnEl.innerHTML = '&#128640; Leer pagina';
+        _setEstado('lira-url-estado', 'Error de comunicacion: ' + e, true, 'error');
+        if (btnEl) btnEl.textContent = 'Leer página';
         _setBotonesBloqueados(['btn-ejecutar-url'], false);
     }
 }
@@ -175,14 +200,7 @@ async function ejecutarImportarURL() {
 // ─── OPCION 3: TEXTO LIBRE ───────────────────────────────────
 
 function lanzarAbrirTexto() {
-    // Asegurar que el overlay del lanzador está abierto
-    const overlay = document.getElementById('lira-lanzador-overlay');
-    if (overlay && !overlay.classList.contains('activo')) {
-        overlay.classList.add('activo');
-        document.addEventListener('keydown', _cerrarConEscape, { once: true });
-    }
-    _mostrarSubmodal('lira-texto-submodal');
-    setTimeout(() => document.getElementById('lira-texto-input')?.focus(), 80);
+    _abrirSubmodalLanzador('lira-texto-submodal', 'lira-texto-input');
 }
 
 async function ejecutarImportarTexto() {
@@ -203,27 +221,31 @@ async function ejecutarImportarTexto() {
         const resultado = await eel.importar_texto_como_pdf(texto)();
 
         if (resultado && resultado.ok) {
-            _setEstado('lira-texto-estado', '✅ Listo. Cargando...');
+            _setEstado('lira-texto-estado', 'Listo. Cargando...', false, 'exito');
             _destruirBienvenida();
             cerrarLanzador();
             detenerLectura();
             if (typeof rutaPDFActual !== 'undefined' && rutaPDFActual) guardarEstadoPaginaActual();
-            await abrirDocumentoDesdeRuta(resultado.ruta, true);
+            await abrirDocumentoDesdeRuta(resultado.ruta, true, false, { tipoDocumento: 'texto_escrito' });
         } else {
             const msg = (resultado && resultado.error) || 'Error generando PDF.';
-            _setEstado('lira-texto-estado', '❌ ' + msg, true);
+            _setEstado('lira-texto-estado', msg, true, 'error');
         }
     } catch (e) {
-        _setEstado('lira-texto-estado', '❌ Error: ' + e, true);
+        _setEstado('lira-texto-estado', 'Error: ' + e, true, 'error');
     } finally {
-        if (btnEl) btnEl.innerHTML = '&#128214; Leer texto';
+        if (btnEl) btnEl.textContent = 'Leer texto';
         _setBotonesBloqueados(['btn-ejecutar-texto'], false);
     }
 }
 
 // ─── OPCION 4: CAPTURA / OCR ─────────────────────────────────
 
+let _capturaEnCurso = false;
+
 async function lanzarCaptura() {
+    if (_capturaEnCurso) return;
+    _capturaEnCurso = true;
     const estabaBienvenidaVisible = document.getElementById('lira-bienvenida')?.style.display !== 'none';
     cerrarLanzador();
     
@@ -238,6 +260,10 @@ async function lanzarCaptura() {
             if (typeof rutaPDFActual !== 'undefined' && rutaPDFActual) guardarEstadoPaginaActual();
             // Abre el PDF temporal generado por la captura, indicando esTemporal=true, esCaptura=true
             await abrirDocumentoDesdeRuta(resultado.ruta, true, true);
+            if (typeof rutaPDFActual === 'undefined' || rutaPDFActual !== resultado.ruta) {
+                if (estabaBienvenidaVisible) _mostrarBienvenida();
+                else if (typeof rutaPDFActual === 'undefined' || !rutaPDFActual) abrirLanzador();
+            }
         } else {
             console.warn('[WebReader] Captura cancelada o con error:', resultado?.error);
             if (typeof rutaPDFActual === 'undefined' || !rutaPDFActual) {
@@ -248,7 +274,9 @@ async function lanzarCaptura() {
     } catch (e) {
         console.error('[WebReader] Error de comunicación al intentar capturar pantalla:', e);
         if (typeof rutaPDFActual === 'undefined' || !rutaPDFActual) _mostrarBienvenida();
-        if (typeof liraAlert === 'function') liraAlert('Error al iniciar la herramienta de captura.');
+        if (typeof liraAlert === 'function') liraAlert('Error al iniciar la herramienta de captura.', 'error');
+    } finally {
+        _capturaEnCurso = false;
     }
 }
 
@@ -256,4 +284,4 @@ async function lanzarCaptura() {
 
 // La pantalla de bienvenida se muestra al cargar (el HTML ya la tiene visible).
 // init.js la muestra en lugar de llamar a abrirBuscador() automaticamente.
-console.log('✅ [WebReader] Lanzador cargado.');
+console.log('[WebReader] Lanzador cargado.');

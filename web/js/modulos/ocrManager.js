@@ -7,13 +7,13 @@ let indiceMensajeOCR = 0;
 
 function obtenerMensajesRotativosOCR() {
     return [
-        "🔍 Analizando imagen de la página...",
-        "🧠 Reconociendo caracteres con RapidOCR...",
-        "🧩 Descifrando maquetación y tipografía...",
-        "⚡ Detectando orientación y párrafos...",
-        "✨ ¡Ya casi está listo!...",
-        "🔬 Alineando cajas de texto y palabras...",
-        "📖 Preparando el documento para lectura fluida..."
+        "Analizando imagen de la página...",
+        "Reconociendo caracteres con RapidOCR...",
+        "Descifrando maquetación y tipografía...",
+        "Detectando orientación y párrafos...",
+        "¡Ya casi está listo!...",
+        "Alineando cajas de texto y palabras...",
+        "Preparando el documento para lectura fluida..."
     ];
 }
 
@@ -79,6 +79,7 @@ function ocultarHUDScannerOCR() {
 let ocrBatchEnCurso = false;
 
 function abrirModalOCRDecision() {
+    poblarSelectoresIdiomaOCR();
     const modal = document.getElementById('modal-ocr-decision');
     if (modal) modal.style.display = 'flex';
 }
@@ -90,6 +91,102 @@ function cerrarModalOCRDecision() {
 
 window.autoOCRActivo = true;
 window.autoLayoutActivo = true;
+window.ocrAltaPrecisionActivo = false;
+window.ocrIdiomaActual = 'latin';
+
+const IDIOMAS_OCR_CATALOGO = [
+    { id: 'latin', nombre: 'Latino (ES, EN, FR, DE, PT...)' },
+    { id: 'english', nombre: 'Inglés (EN)' },
+    { id: 'chinese', nombre: 'Chino / Integrado (ZH)' },
+    { id: 'eslav', nombre: 'Cirílico (RU, UK, BG...)' },
+    { id: 'arabic', nombre: 'Árabe (AR, FA, UR)' },
+    { id: 'hindi', nombre: 'Devanagari (HI, MR, NE)' },
+    { id: 'korean', nombre: 'Coreano (KO)' },
+    { id: 'greek', nombre: 'Griego (EL)' },
+    { id: 'thai', nombre: 'Tailandés (TH)' }
+];
+
+function poblarSelectoresIdiomaOCR() {
+    document.querySelectorAll('[data-ocr-idioma-select]').forEach(sel => {
+        if (sel.dataset.ocrPopulated === '1') {
+            sel.value = window.ocrIdiomaActual;
+            return;
+        }
+        sel.innerHTML = '';
+        IDIOMAS_OCR_CATALOGO.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = item.id;
+            opt.textContent = item.nombre;
+            sel.appendChild(opt);
+        });
+        sel.dataset.ocrPopulated = '1';
+        sel.value = window.ocrIdiomaActual;
+    });
+}
+
+function cambiarIdiomaOCR(idioma, guardar = true) {
+    const valido = IDIOMAS_OCR_CATALOGO.some(i => i.id === idioma) ? idioma : 'latin';
+    window.ocrIdiomaActual = valido;
+
+    poblarSelectoresIdiomaOCR();
+    document.querySelectorAll('[data-ocr-idioma-select]').forEach(sel => {
+        if (sel.value !== valido) sel.value = valido;
+    });
+
+    if (typeof eel !== 'undefined' && typeof eel.establecer_idioma_ocr_rpc === 'function') {
+        try {
+            eel.establecer_idioma_ocr_rpc(valido)();
+        } catch (e) {
+            console.warn('⚠️ [OCR] No se pudo sincronizar idioma OCR con backend:', e);
+        }
+    }
+
+    if (guardar && typeof guardarTodosAjustes === 'function') {
+        guardarTodosAjustes(false);
+    }
+}
+window.poblarSelectoresIdiomaOCR = poblarSelectoresIdiomaOCR;
+window.cambiarIdiomaOCR = cambiarIdiomaOCR;
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', poblarSelectoresIdiomaOCR);
+} else {
+    poblarSelectoresIdiomaOCR();
+}
+
+function toggleOcrAltaPrecisionClic() {
+    toggleOcrAltaPrecision(!window.ocrAltaPrecisionActivo, true);
+}
+
+function toggleOcrAltaPrecision(activo, guardar = true) {
+    if (activo === undefined) activo = !window.ocrAltaPrecisionActivo;
+    window.ocrAltaPrecisionActivo = !!activo;
+
+    document.querySelectorAll('[data-ocr-precision-toggle]').forEach(chk => {
+        if (chk.checked !== window.ocrAltaPrecisionActivo) {
+            chk.checked = window.ocrAltaPrecisionActivo;
+        }
+    });
+
+    document.querySelectorAll('[data-ocr-precision-btn]').forEach(btn => {
+        btn.classList.toggle('tool-active-underline', window.ocrAltaPrecisionActivo);
+        btn.setAttribute('aria-pressed', window.ocrAltaPrecisionActivo ? 'true' : 'false');
+    });
+
+    if (typeof eel !== 'undefined' && typeof eel.establecer_modo_ocr_precision === 'function') {
+        try {
+            eel.establecer_modo_ocr_precision(window.ocrAltaPrecisionActivo)();
+        } catch (e) {
+            console.warn('⚠️ [OCR] No se pudo sincronizar modo Alta Precisión con backend:', e);
+        }
+    }
+
+    if (guardar && typeof guardarTodosAjustes === 'function') {
+        guardarTodosAjustes(false);
+    }
+}
+window.toggleOcrAltaPrecision = toggleOcrAltaPrecision;
+window.toggleOcrAltaPrecisionClic = toggleOcrAltaPrecisionClic;
 
 function toggleAutoLayoutClic() {
     toggleAutoLayout(!window.autoLayoutActivo);
@@ -248,7 +345,7 @@ async function actualizarPreviewRangoOCR(tipo) {
                 }
             }
         } catch (e) {
-            console.warn(`⚠️ Error cargando miniatura rango ${tipo}:`, e);
+            console.warn(`[OCR] Error cargando miniatura rango ${tipo}:`, e);
         } finally {
             img.style.opacity = '1';
         }
@@ -296,14 +393,9 @@ async function seleccionarOpcionOCR(modo) {
     }
 }
 
-async function iniciarBatchOCR(inicio = 0, fin = null) {
-    ocrBatchEnCurso = true;
+function _inicializarUIModalProgresoOCR(inicio, maxPags) {
     const modalProgreso = document.getElementById('modal-ocr-progreso');
     if (modalProgreso) modalProgreso.style.display = 'flex';
-    
-    let finVal = (fin && fin > 0) ? fin : (totalPaginas && totalPaginas > 0 ? totalPaginas : null);
-    const maxPags = finVal || (totalPaginas && totalPaginas > 0 ? totalPaginas : '...');
-    const totalRango = (typeof maxPags === 'number') ? (maxPags - inicio) : '...';
 
     const fill = document.getElementById('barra-ocr-progreso-fill');
     if (fill) fill.style.width = '0%';
@@ -313,8 +405,23 @@ async function iniciarBatchOCR(inicio = 0, fin = null) {
     if (pct) pct.innerText = '0%';
     const estado = document.getElementById('ocr-progreso-texto-estado');
     if (estado) estado.innerText = `Iniciando RapidOCR...`;
+
     const tiempoEl = document.getElementById('ocr-progreso-tiempo-estimado');
-    if (tiempoEl) tiempoEl.innerText = '⏱️ Calculando tiempo estimado...';
+    if (tiempoEl) {
+        const iconoReloj = (typeof obtenerIconoDialogoSVG === 'function')
+            ? obtenerIconoDialogoSVG('reloj', 'ocr-eta-svg')
+            : '';
+        tiempoEl.innerHTML = `${iconoReloj}<span id="ocr-progreso-tiempo-texto">Calculando tiempo estimado...</span>`;
+    }
+}
+
+async function iniciarBatchOCR(inicio = 0, fin = null) {
+    ocrBatchEnCurso = true;
+    const totalValido = (totalPaginas && totalPaginas > 0) ? totalPaginas : null;
+    const finVal = (fin && fin > 0) ? fin : totalValido;
+    const maxPags = finVal || totalValido || '...';
+
+    _inicializarUIModalProgresoOCR(inicio, maxPags);
 
     try {
         await eel.ejecutar_batch_ocr(inicio, finVal)();
@@ -345,11 +452,13 @@ if (typeof eel !== 'undefined') {
     function notificar_inicio_ocr_pagina(num) {
         mostrarHUDScannerOCR(null, num);
     }
+    window.notificar_inicio_ocr_pagina = notificar_inicio_ocr_pagina;
 
     eel.expose(notificar_fin_ocr_pagina);
     function notificar_fin_ocr_pagina(num) {
         ocultarHUDScannerOCR();
     }
+    window.notificar_fin_ocr_pagina = notificar_fin_ocr_pagina;
 
     eel.expose(actualizar_progreso_ocr_batch);
     function actualizar_progreso_ocr_batch(actual, total, porcentaje, tiempoEstimado = "") {
@@ -363,7 +472,13 @@ if (typeof eel !== 'undefined') {
         if (pct) pct.innerText = `${porcentaje}%`;
         if (estado) estado.innerText = `Reconociendo página ${actual} de ${total}...`;
         if (tiempoEl && tiempoEstimado) {
-            tiempoEl.innerText = `⏱️ Tiempo estimado: ${tiempoEstimado}`;
+            const iconoReloj = (typeof obtenerIconoDialogoSVG === 'function')
+                ? obtenerIconoDialogoSVG('reloj', 'ocr-eta-svg')
+                : '';
+            const esc = (typeof window.escapeHtml === 'function')
+                ? window.escapeHtml
+                : (s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
+            tiempoEl.innerHTML = `${iconoReloj}<span id="ocr-progreso-tiempo-texto">Tiempo estimado: ${esc(tiempoEstimado)}</span>`;
         }
     }
 
@@ -371,15 +486,19 @@ if (typeof eel !== 'undefined') {
     function finalizar_batch_ocr(completado) {
         cerrarModalOCRProgreso();
         if (typeof mostrarToastLira === 'function') {
-            mostrarToastLira(completado ? "✅ Reconocimiento OCR de todo el documento completado" : "⏹️ Procesamiento OCR pausado.");
+            if (completado) {
+                mostrarToastLira("Reconocimiento OCR de todo el documento completado", 'exito');
+            } else {
+                mostrarToastLira("Procesamiento OCR pausado.", 'detener');
+            }
         }
         cargarPagina(paginaActual);
     }
 
-    eel.expose(abrir_desde_extension);
-    function abrir_desde_extension(ruta) {
+    eel.expose(abrir_desde_extension, 'abrir_desde_extension');
+    function abrir_desde_extension(ruta, tipo = 'pdf') {
         if (!ruta) return false;
-        console.log("📥 [EXTENSIÓN] Solicitud recibida para cargar:", ruta);
+        console.log("[EXTENSIÓN] Solicitud recibida para cargar:", ruta, "tipo:", tipo);
         setTimeout(async () => {
             try {
                 if (typeof detenerLectura === 'function') detenerLectura();
@@ -388,16 +507,19 @@ if (typeof eel !== 'undefined') {
                 }
                 if (typeof _destruirBienvenida === 'function') _destruirBienvenida();
                 if (typeof cerrarLanzador === 'function') cerrarLanzador();
-                await abrirDocumentoDesdeRuta(ruta, true);
+                const esTemporal = (tipo === 'web' || tipo === 'texto_escrito');
+                const tipoDoc = (tipo === 'web') ? 'web' : ((tipo === 'texto_escrito') ? 'texto_escrito' : 'pdf');
+                await abrirDocumentoDesdeRuta(ruta, esTemporal, false, { tipoDocumento: tipoDoc });
                 if (typeof mostrarToastLira === 'function') {
-                    mostrarToastLira("📖 Documento cargado desde el navegador");
+                    mostrarToastLira("Documento cargado desde el navegador", 'archivo');
                 }
             } catch (e) {
-                console.error("❌ Error al abrir documento desde extensión:", e);
+                console.error("Error al abrir documento desde extensión:", e);
             }
         }, 20);
         return true;
     }
+    window.abrir_desde_extension = abrir_desde_extension;
 }
 
 // ==========================================
@@ -441,7 +563,7 @@ function ejecutarOpcionOCRMenu(tipo) {
     } else if (tipo === 'rango') {
         if (!rutaPDFActual) {
             if (typeof mostrarToastLira === 'function') {
-                mostrarToastLira("⚠️ No hay ningún documento abierto");
+                mostrarToastLira("No hay ningún documento abierto", 'advertencia');
             }
             return;
         }
@@ -449,7 +571,7 @@ function ejecutarOpcionOCRMenu(tipo) {
     } else if (tipo === 'todo') {
         if (!rutaPDFActual) {
             if (typeof mostrarToastLira === 'function') {
-                mostrarToastLira("⚠️ No hay ningún documento abierto");
+                mostrarToastLira("No hay ningún documento abierto", 'advertencia');
             }
             return;
         }
@@ -460,7 +582,7 @@ function ejecutarOpcionOCRMenu(tipo) {
 async function forzarOCRPaginaActual() {
     if (!rutaPDFActual) {
         if (typeof mostrarToastLira === 'function') {
-            mostrarToastLira("⚠️ No hay ningún documento abierto");
+            mostrarToastLira("No hay ningún documento abierto", 'advertencia');
         }
         return;
     }
@@ -471,10 +593,10 @@ async function forzarOCRPaginaActual() {
         btnOcr.style.opacity = '0.5';
     }
 
-    mostrarHUDScannerOCR("🔍 Forzando re-análisis con RapidOCR...", paginaActual);
+    mostrarHUDScannerOCR("Forzando re-análisis con RapidOCR...", paginaActual);
 
     if (typeof mostrarToastLira === 'function') {
-        mostrarToastLira("🔍 Ejecutando RapidOCR en página actual...");
+        mostrarToastLira("Ejecutando RapidOCR en página actual...", 'buscar');
     }
 
     try {
@@ -493,17 +615,17 @@ async function forzarOCRPaginaActual() {
             }
             if (typeof mostrarToastLira === 'function') {
                 const totalPalabras = res.data.palabras?.length || 0;
-                mostrarToastLira(`✅ OCR completado: ${totalPalabras} palabras reconocidas`);
+                mostrarToastLira(`OCR completado: ${totalPalabras} palabras reconocidas`, 'exito');
             }
         } else {
             if (typeof mostrarToastLira === 'function') {
-                mostrarToastLira("❌ " + (res?.error || "No se pudo procesar OCR"));
+                mostrarToastLira(res?.error || "No se pudo procesar OCR", 'error');
             }
         }
     } catch (e) {
         console.error("Error forzando OCR:", e);
         if (typeof mostrarToastLira === 'function') {
-            mostrarToastLira("❌ Error en OCR: " + e.message);
+            mostrarToastLira("Error en OCR: " + e.message, 'error');
         }
     } finally {
         ocultarHUDScannerOCR();
@@ -513,3 +635,40 @@ async function forzarOCRPaginaActual() {
         }
     }
 }
+
+document.addEventListener('keydown', function (e) {
+    const dlgOverlay = document.getElementById('lira-dialog-overlay');
+    if (dlgOverlay && dlgOverlay.classList.contains('activo')) return;
+
+    const modalRango = document.getElementById('modal-ocr-rango');
+    if (modalRango && modalRango.style.display === 'flex') {
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            cerrarModalRangoOCR();
+            return;
+        }
+        if (e.key === 'Enter') {
+            const tag = document.activeElement?.tagName;
+            if (tag !== 'BUTTON') {
+                e.preventDefault();
+                const btnConfirm = document.getElementById('btn-ocr-rango-confirmar');
+                if (btnConfirm) btnConfirm.click();
+                else iniciarRangoOCRConfirmado();
+                return;
+            }
+        }
+    }
+
+    const modalDecision = document.getElementById('modal-ocr-decision');
+    if (modalDecision && modalDecision.style.display === 'flex' && e.key === 'Escape') {
+        e.preventDefault();
+        cerrarModalOCRDecision();
+        return;
+    }
+
+    const modalProgreso = document.getElementById('modal-ocr-progreso');
+    if (modalProgreso && modalProgreso.style.display === 'flex' && e.key === 'Escape') {
+        e.preventDefault();
+        cancelarBatchOCRYLeer();
+    }
+});

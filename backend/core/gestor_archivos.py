@@ -21,6 +21,7 @@ ARCHIVO_BIBLIOTECA = os.path.join(BASE_DIR, "biblioteca.json")
 ARCHIVO_FAVORITOS = os.path.join(BASE_DIR, "favoritos.json")
 ARCHIVO_CONFIG_VOZ = os.path.join(BASE_DIR, "voz_default.json")
 ARCHIVO_AJUSTES_LECTURA = os.path.join(BASE_DIR, "ajustes_lectura.json")
+ARCHIVO_TUTORIAL = os.path.join(BASE_DIR, "tutorial_estado.json")
 TEATRO_JSON = os.path.join(BASE_DIR, "teatro.json")
 ARCHIVO_KOKORO_BLENDS = os.path.join(BASE_DIR, "kokoro_blends.json")
 def validar_json(ruta, default_tipo=dict):
@@ -29,7 +30,7 @@ def validar_json(ruta, default_tipo=dict):
     if not os.path.exists(ruta):
         try:
             with open(ruta, 'w', encoding='utf-8') as f: json.dump(val_inicial, f)
-        except: pass
+        except OSError: pass
         return val_inicial
     try:
         with open(ruta, 'r', encoding='utf-8') as f:
@@ -37,7 +38,7 @@ def validar_json(ruta, default_tipo=dict):
             if not isinstance(data, default_tipo):
                 return val_inicial
             return data
-    except:
+    except (OSError, json.JSONDecodeError, TypeError, ValueError):
         return val_inicial
 @eel.expose
 def cargar_diccionario():
@@ -118,7 +119,7 @@ def guardar_diccionario(data):
         with open(DB_FILE, 'w', encoding='utf-8') as f:
             json.dump(data, f, ensure_ascii=False, indent=4)
         return True
-    except: return False
+    except Exception: return False
 @eel.expose
 def cargar_atajos_desde_python():
     defaults = {
@@ -138,7 +139,7 @@ def guardar_atajos_en_python(atajos):
         with open(ARCHIVO_ATAJOS, 'w') as f:
             json.dump(atajos, f, indent=4)
         return True
-    except: return False
+    except (OSError, TypeError, ValueError): return False
 @eel.expose
 def cargar_ajustes_lectura():
     defaults = {
@@ -147,7 +148,7 @@ def cargar_ajustes_lectura():
         "colorGuia": "#00b4ff", "padGuia": 2, "llenado": False,
         "margenPDF": 20, "seguirTexto": True,
         "omitirParen": True, "omitirCorch": True, "omitirLlaves": True,
-        "omitirUrls": True, "omitirReferencias": True, "alto_rendimiento": False,
+        "omitirUrls": True, "omitirReferencias": True, "omitirSuperindices": True, "omitirSubindices": False, "alto_rendimiento": False,
         "tema_oscuro": False, "pausa_sistema": False, "ducking_volumen": False,
         "ducking_nivel": 20,
         "traduccion_activa": False,
@@ -185,25 +186,32 @@ def cargar_ajustes_lectura():
     for k, v in defaults.items():
         if k not in datos: datos[k] = v
     return datos
+def _fusionar_subdict_no_vacios(data, previos, clave, valores_ignorados=()):
+    """Preserva entradas previas de un subdiccionario cuando las nuevas llegan vacías o ignoradas."""
+    nuevo = data.get(clave)
+    prev = previos.get(clave)
+    if not (isinstance(nuevo, dict) and isinstance(prev, dict)):
+        return
+    merged = dict(prev)
+    for k, v in nuevo.items():
+        if v and str(v).strip() and str(v) not in valores_ignorados:
+            merged[k] = str(v).strip()
+    data[clave] = merged
+
+
 @eel.expose
 def guardar_ajustes_lectura(data):
     try:
         previos = validar_json(ARCHIVO_AJUSTES_LECTURA)
         if isinstance(data, dict):
             # Preservar claves de IA previas si en data viene un diccionario pero con claves vacías que antes tenían valor
-            if "ia_cloud_keys" in data and isinstance(data["ia_cloud_keys"], dict) and "ia_cloud_keys" in previos and isinstance(previos["ia_cloud_keys"], dict):
-                merged_keys = dict(previos["ia_cloud_keys"])
-                for k, v in data["ia_cloud_keys"].items():
-                    if v and str(v).strip():
-                        merged_keys[k] = str(v).strip()
-                data["ia_cloud_keys"] = merged_keys
+            _fusionar_subdict_no_vacios(data, previos, "ia_cloud_keys")
+            _fusionar_subdict_no_vacios(
+                data, previos, "ia_cloud_modelos", valores_ignorados=("__custom_model_prompt__",)
+            )
 
-            if "ia_cloud_modelos" in data and isinstance(data["ia_cloud_modelos"], dict) and "ia_cloud_modelos" in previos and isinstance(previos["ia_cloud_modelos"], dict):
-                merged_mods = dict(previos["ia_cloud_modelos"])
-                for k, v in data["ia_cloud_modelos"].items():
-                    if v and str(v).strip() and str(v) != '__custom_model_prompt__':
-                        merged_mods[k] = str(v).strip()
-                data["ia_cloud_modelos"] = merged_mods
+            if previos.get("tutorial_completado") is True:
+                data["tutorial_completado"] = True
 
         with open(ARCHIVO_AJUSTES_LECTURA, 'w', encoding='utf-8') as f:
             json.dump(data, f, indent=4, ensure_ascii=False)
@@ -243,7 +251,7 @@ def guardar_voz_default(voz):
         with open(ARCHIVO_CONFIG_VOZ, 'w', encoding='utf-8') as f:
             json.dump({"voz": voz}, f, indent=4, ensure_ascii=False)
         return True
-    except: return False
+    except (OSError, TypeError, ValueError): return False
 @eel.expose
 def cargar_lista_favoritos():
     return validar_json(ARCHIVO_FAVORITOS, default_tipo=list)
@@ -253,7 +261,7 @@ def guardar_lista_favoritos(favs):
         with open(ARCHIVO_FAVORITOS, 'w', encoding='utf-8') as f:
             json.dump(favs, f, indent=4, ensure_ascii=False)
         return True
-    except: return False
+    except (OSError, TypeError, ValueError): return False
 @eel.expose
 def cargar_diccionario_teatro():
     datos = validar_json(TEATRO_JSON)
@@ -370,4 +378,39 @@ def guardar_prompts_personalizados(lista):
         return {"exito": True}
     except Exception as e:
         return {"exito": False, "error": str(e)}
+
+
+@eel.expose
+def cargar_estado_tutorial():
+    """
+    Carga el estado del tutorial desde su archivo aislado tutorial_estado.json.
+    Si el archivo no existe todavía (primera ejecución), lo crea con {"completado": False}
+    para que el tutorial se muestre la primera vez que se abre la aplicación.
+    """
+    try:
+        if os.path.exists(ARCHIVO_TUTORIAL):
+            with open(ARCHIVO_TUTORIAL, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, dict) and "completado" in data:
+                    return {"completado": bool(data["completado"])}
+
+        estado = {"completado": False}
+        with open(ARCHIVO_TUTORIAL, "w", encoding="utf-8") as f:
+            json.dump(estado, f, ensure_ascii=False, indent=4)
+        return estado
+    except Exception:
+        return {"completado": False}
+
+
+@eel.expose
+def guardar_estado_tutorial(completado=True):
+    """Guarda de forma atómica y aislada el estado del tutorial en tutorial_estado.json."""
+    try:
+        estado = {"completado": bool(completado)}
+        with open(ARCHIVO_TUTORIAL, "w", encoding="utf-8") as f:
+            json.dump(estado, f, ensure_ascii=False, indent=4)
+        return {"ok": True, "completado": estado["completado"]}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
 

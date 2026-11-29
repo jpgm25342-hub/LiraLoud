@@ -3,56 +3,72 @@
  */
 
 window.modoEditorTextoActivo = false;
+window.catalogoFuentesEditor = [];
 let bloquesEditor = [];
 let dragInfo = null;
+let editorSelectionChangeHandler = null;
 
 // Resize handler para recalcular overlays al cambiar tamaño de ventana
 let editorResizeHandler = null;
+
+
+const _MODOS_A_DESACTIVAR_EDITOR = [
+    ['modoBorradorActivo', () => typeof toggleModoBorrador === 'function' && toggleModoBorrador(false)],
+    ['modoSubrayadorActivo', () => typeof toggleModoSubrayador === 'function' && toggleModoSubrayador(false)],
+    ['modoCuadroTextoActivo', () => typeof activarModoCuadroTexto === 'function' && activarModoCuadroTexto(false)],
+    ['modoRecorteActivo', () => typeof toggleModoRecorteExtraccion === 'function' && toggleModoRecorteExtraccion(false)],
+    ['modoMoverElementosActivo', () => typeof toggleModoMoverElementos === 'function' && toggleModoMoverElementos(false)],
+    ['capturandoCorte', () => typeof toggleCapturaCorte === 'function' && toggleCapturaCorte(false)]
+];
+
+function _desactivarOtrosModosEditor() {
+    _MODOS_A_DESACTIVAR_EDITOR.forEach(([flag, fn]) => {
+        if (window[flag]) fn();
+    });
+    const chkLimites = document.getElementById('chk-dibujar-limites');
+    if (chkLimites && chkLimites.checked) {
+        chkLimites.checked = false;
+        if (typeof toggleDibujoLimites === 'function') toggleDibujoLimites(false);
+    }
+}
+
+function _actualizarBotonesUIEditorTexto(activo) {
+    const btnGroup = document.getElementById('group-text-editor');
+    if (btnGroup) btnGroup.classList.toggle('active', activo);
+    const btn = document.getElementById('btn-text-editor');
+    if (btn) {
+        btn.classList.toggle('activo', activo);
+        btn.classList.toggle('active', activo);
+    }
+    const btnZen = document.getElementById('btn-edit-pdf');
+    if (btnZen) btnZen.classList.toggle('activo', activo);
+    document.querySelectorAll('.zen-item-editor-texto').forEach(el => {
+        el.classList.toggle('tool-active-underline', activo);
+    });
+    if (typeof window.actualizarEstadoInteractivoCapaSoloLectura === 'function') {
+        window.actualizarEstadoInteractivoCapaSoloLectura();
+    }
+}
 
 function toggleModoEditorTexto(activo) {
     console.log('[Editor] toggleModo activo=', activo);
     console.log('[Editor] rutaPDFActual=', typeof rutaPDFActual !== 'undefined' ? rutaPDFActual : 'NO DEFINIDA');
     console.log('[Editor] paginaActual=', typeof paginaActual !== 'undefined' ? paginaActual : 'NO DEFINIDA');
     window.modoEditorTextoActivo = activo;
-    const btn = document.getElementById('btn-text-editor');
-    const btnZen = document.getElementById('btn-edit-pdf');
-    const btnGroup = document.getElementById('group-text-editor');
     const capa = document.getElementById('lira-pdf-text-editor-layer');
-    
-    if (btnGroup) btnGroup.classList.toggle('active', activo);
-    if (btn) {
-        btn.classList.toggle('activo', activo);
-        btn.classList.toggle('active', activo);
-    }
-    if (btnZen) {
-        btnZen.classList.toggle('activo', activo);
-    }
-
-    // Actualizar estilo subrayado activo en botones de Modo Zen (Ctrl+U)
-    document.querySelectorAll('.zen-item-editor-texto').forEach(el => {
-        el.classList.toggle('tool-active-underline', activo);
-    });
+    _actualizarBotonesUIEditorTexto(activo);
+    window.LiraEditorCursores?.sincronizarCursorVisor?.();
 
     if (activo) {
         if (capa) capa.classList.add('activo');
-        
-        // Desactivar otros modos
-        if (typeof toggleModoBorrador === 'function' && window.modoBorradorActivo) toggleModoBorrador(false);
-        if (typeof toggleModoSubrayador === 'function' && window.modoSubrayadorActivo) toggleModoSubrayador(false);
-        if (typeof activarModoCuadroTexto === 'function' && window.modoCuadroTextoActivo) activarModoCuadroTexto(false);
-        if (typeof toggleCapturaCorte === 'function' && window.capturandoCorte) toggleCapturaCorte(false);
-        const chkLimites = document.getElementById('chk-dibujar-limites');
-        if (chkLimites && chkLimites.checked) {
-            chkLimites.checked = false;
-            if (typeof toggleDibujoLimites === 'function') toggleDibujoLimites(false);
-        }
-
+        _desactivarOtrosModosEditor();
+        if (typeof cargarCatalogoFuentesEditor === 'function') cargarCatalogoFuentesEditor(false);
         renderizarBloquesEditor();
 
-        // Registrar handler de resize para recalcular posiciones
         if (!editorResizeHandler) {
             editorResizeHandler = () => {
                 if (window.modoEditorTextoActivo) {
+                    if (typeof cargarCatalogoFuentesEditor === 'function') cargarCatalogoFuentesEditor(false);
                     renderizarBloquesEditor();
                 }
             };
@@ -64,8 +80,6 @@ function toggleModoEditorTexto(activo) {
             capa.innerHTML = '';
         }
         cerrarEditorTexto();
-
-        // Limpiar handler de resize
         if (editorResizeHandler) {
             window.removeEventListener('resize', editorResizeHandler);
             editorResizeHandler = null;
@@ -123,499 +137,68 @@ async function renderizarBloquesEditor() {
     }
 }
 
-function calcRectCanvas(bboxPdf) {
-    if (!memoriaLayout[paginaActual.toString()]) return {x:0, y:0, w:0, h:0};
+function _obtenerContextoProyeccionEditor() {
+    const memPag = (typeof memoriaLayout !== 'undefined' && memoriaLayout) ? memoriaLayout[paginaActual.toString()] : null;
+    const baseEscala = memPag?.escala || (typeof datosPagina !== 'undefined' && datosPagina?.factor_zoom) || 0;
+    if (!baseEscala) return null;
 
     const wrapper = document.getElementById('pdf-crop-wrapper');
     const canvas = document.getElementById('lienzo-pdf');
     const container = document.getElementById('visor-container');
+    if (!wrapper || !canvas || !container) return null;
 
-    if (!wrapper || !canvas || !container) return {x:0, y:0, w:0, h:0};
+    const sc = baseEscala * (typeof nivelZoomPDF !== 'undefined' ? nivelZoomPDF : 1.0);
+    return { wrapper, canvas, container, sc };
+}
 
-    const sc = (memoriaLayout[paginaActual.toString()].escala || 1.0) * (typeof nivelZoomPDF !== 'undefined' ? nivelZoomPDF : 1.0);
+function calcRectCanvas(bboxPdf) {
+    const ctx = _obtenerContextoProyeccionEditor();
+    if (!ctx) return { x: 0, y: 0, w: 0, h: 0 };
 
-    const wrapperLeft = wrapper.offsetLeft;
-    const wrapperTop = wrapper.offsetTop;
-    const canvasLeft = canvas.offsetLeft;
-    const canvasTop = canvas.offsetTop;
-
+    const { wrapper, canvas, sc } = ctx;
     const x0 = bboxPdf[0] * sc;
     const y0 = bboxPdf[1] * sc;
-    const x1 = bboxPdf[2] * sc;
-    const y1 = bboxPdf[3] * sc;
-
-    const w = Math.max(x1 - x0, 1);
-    const h = Math.max(y1 - y0, 1);
+    const w = Math.max(bboxPdf[2] * sc - x0, 1);
+    const h = Math.max(bboxPdf[3] * sc - y0, 1);
 
     const visual = {
-        x: wrapperLeft + canvasLeft + x0,
-        y: wrapperTop + canvasTop + y0,
-        w: w,
-        h: h
+        x: wrapper.offsetLeft + canvas.offsetLeft + x0,
+        y: wrapper.offsetTop + canvas.offsetTop + y0,
+        w,
+        h
     };
 
     const CLICK_MIN = 24;
     const clickW = Math.max(w, CLICK_MIN);
     const clickH = Math.max(h, CLICK_MIN);
-    const clickX = visual.x + (w - clickW) / 2;
-    const clickY = visual.y + (h - clickH) / 2;
-
     return {
         ...visual,
-        clickX: clickX,
-        clickY: clickY,
-        clickW: clickW,
-        clickH: clickH
+        clickX: visual.x + (w - clickW) / 2,
+        clickY: visual.y + (h - clickH) / 2,
+        clickW,
+        clickH
     };
 }
 
 function pdfRectFromCanvas(rectVisual) {
-    if (!memoriaLayout[paginaActual.toString()]) return [0,0,0,0];
+    const ctx = _obtenerContextoProyeccionEditor();
+    if (!ctx) return [0, 0, 0, 0];
 
-    const wrapper = document.getElementById('pdf-crop-wrapper');
-    const canvas = document.getElementById('lienzo-pdf');
-    const container = document.getElementById('visor-container');
-
-    if (!wrapper || !canvas || !container) return [0,0,0,0];
-
-    const sc = (memoriaLayout[paginaActual.toString()].escala || 1.0) * (typeof nivelZoomPDF !== 'undefined' ? nivelZoomPDF : 1.0);
-
+    const { wrapper, canvas, container, sc } = ctx;
     const containerRect = container.getBoundingClientRect();
     const wrapperRect = wrapper.getBoundingClientRect();
-    const canvasLeft = parseFloat(canvas.style.left) || 0;
-    const canvasTop = parseFloat(canvas.style.top) || 0;
+    const canvasLeft = (typeof canvas.offsetLeft === 'number') ? canvas.offsetLeft : (parseFloat(canvas.style.left) || 0);
+    const canvasTop = (typeof canvas.offsetTop === 'number') ? canvas.offsetTop : (parseFloat(canvas.style.top) || 0);
 
-    const wrapperLeft = wrapperRect.left - containerRect.left;
-    const wrapperTop = wrapperRect.top - containerRect.top;
+    const wrapperLeft = wrapperRect.left - containerRect.left + (container.scrollLeft || 0) - (container.clientLeft || 0);
+    const wrapperTop = wrapperRect.top - containerRect.top + (container.scrollTop || 0) - (container.clientTop || 0);
 
-    const x0 = (rectVisual.x - wrapperLeft - canvasLeft) / sc;
-    const y0 = (rectVisual.y - wrapperTop - canvasTop) / sc;
-    const x1 = (rectVisual.x + rectVisual.w - wrapperLeft - canvasLeft) / sc;
-    const y1 = (rectVisual.y + rectVisual.h - wrapperTop - canvasTop) / sc;
-
-    return [x0, y0, x1, y1];
-}
-
-function abrirEditorTexto(bloquePdf, rectVisual) {
-    cerrarEditorTexto();
-    const capa = document.getElementById('lira-pdf-text-editor-layer');
-    if (!capa) return;
-
-    let editor = document.createElement('div');
-    editor.id = 'lira-editor-popup';
-    editor.className = 'editor-wrapper';
-    
-    const containerRect = document.getElementById('visor-container').getBoundingClientRect();
-    let left = Math.min(rectVisual.x, containerRect.width - 600);
-    let top = Math.max(10, rectVisual.y - 36); 
-    let w = Math.max(600, rectVisual.w + 20);
-    let h = Math.max(200, rectVisual.h + 60);
-
-    editor.style.left = left + 'px';
-    editor.style.top = top + 'px';
-    editor.style.width = w + 'px';
-    editor.style.height = h + 'px';
-    editor.style.maxWidth = (containerRect.width - 20) + 'px';
-    editor.style.maxHeight = (containerRect.height - 20) + 'px';
-
-    let hasUnsavedChanges = false;
-    const originalText = bloquePdf.texto;
-
-    let barra = document.createElement('div');
-    barra.className = 'barra-superior';
-    
-    let handle = document.createElement('div');
-    handle.className = 'drag-handle';
-    handle.title = "Arrastrar para mover";
-
-    let toolbar = document.createElement('div');
-    toolbar.className = 'editor-toolbar';
-    toolbar.style.display = 'flex';
-    toolbar.style.gap = '4px';
-    toolbar.style.flexWrap = 'wrap';
-    toolbar.style.padding = '4px 6px';
-    toolbar.style.background = '#21262d';
-    toolbar.style.borderBottom = '1px solid #30363d';
-    toolbar.style.flexShrink = '0';
-
-    let selFuente = document.createElement('select');
-    selFuente.className = 'editor-font-family';
-    selFuente.title = "Familia de fuente";
-    ['helv', 'tiro', 'cour', 'symb', 'zadb', 'zb', 'zi'].forEach(f => {
-        let opt = document.createElement('option');
-        opt.value = f;
-        opt.textContent = f === 'helv' ? 'Helvetica' : f === 'tiro' ? 'Times' : f === 'cour' ? 'Courier' : f === 'symb' ? 'Symbol' : f === 'zadb' ? 'ZapfDingbats' : f.toUpperCase();
-        if (f === bloquePdf.fuente) opt.selected = true;
-        selFuente.appendChild(opt);
-    });
-
-    let inpTamano = document.createElement('input');
-    inpTamano.type = 'number';
-    inpTamano.className = 'editor-font-size';
-    inpTamano.value = bloquePdf.tamano.toFixed(1);
-    inpTamano.min = '4';
-    inpTamano.max = '72';
-    inpTamano.step = '0.5';
-    inpTamano.style.width = '55px';
-    inpTamano.title = "Tamaño";
-
-    let inpColor = document.createElement('input');
-    inpColor.type = 'color';
-    inpColor.className = 'editor-font-color';
-    inpColor.value = rgbPdfToHex(bloquePdf.color);
-    inpColor.title = "Color de fuente";
-
-    let btnColorApply = document.createElement('button');
-    btnColorApply.type = 'button';
-    btnColorApply.className = 'editor-format-btn color-apply';
-    btnColorApply.innerHTML = 'A';
-    btnColorApply.title = "Aplicar color a selección (Ctrl+Shift+C)";
-    btnColorApply.style.fontSize = '10px';
-    btnColorApply.style.width = '28px';
-    btnColorApply.style.height = '24px';
-    btnColorApply.style.background = inpColor.value;
-    btnColorApply.style.border = '1px solid #3d444d';
-    btnColorApply.style.color = '#e6edf3';
-
-    let btnBold = createFormatBtn('B', 'bold', 'Negrita (Ctrl+B)', bloquePdf.flags & 16);
-    let btnItalic = createFormatBtn('I', 'italic', 'Cursiva (Ctrl+I)', bloquePdf.flags & 2);
-    let btnUnderline = createFormatBtn('U', 'underline', 'Subrayado (Ctrl+U)', false);
-
-    let btnG = document.createElement('button');
-    btnG.className = 'btn-guardar';
-    btnG.innerText = 'Guardar';
-    btnG.style.marginLeft = 'auto';
-
-    let btnCancel = document.createElement('button');
-    btnCancel.className = 'btn-cancelar';
-    btnCancel.innerText = 'Cancelar';
-    btnCancel.style.marginLeft = '4px';
-    btnCancel.style.background = '#da3633';
-    btnCancel.style.border = '1px solid #f85149';
-    btnCancel.style.color = 'white';
-    btnCancel.style.borderRadius = '4px';
-    btnCancel.style.padding = '2px 10px';
-    btnCancel.style.fontSize = '11px';
-    btnCancel.style.fontWeight = '600';
-    btnCancel.style.cursor = 'pointer';
-    btnCancel.style.display = 'none';
-
-    toolbar.appendChild(selFuente);
-    toolbar.appendChild(inpTamano);
-    toolbar.appendChild(inpColor);
-    toolbar.appendChild(btnColorApply);
-    toolbar.appendChild(btnBold);
-    toolbar.appendChild(btnItalic);
-    toolbar.appendChild(btnUnderline);
-
-    barra.appendChild(handle);
-    barra.appendChild(toolbar);
-    barra.appendChild(btnG);
-    barra.appendChild(btnCancel);
-
-    let editorArea = document.createElement('div');
-    editorArea.id = 'editor-contenteditable';
-    editorArea.className = 'editor-contenteditable';
-    editorArea.contentEditable = 'true';
-    editorArea.spellcheck = false;
-    editorArea.style.flex = '1';
-    editorArea.style.padding = '10px';
-    editorArea.style.fontFamily = getFontFamilyName(selFuente.value);
-    editorArea.style.fontSize = (bloquePdf.tamano || 12) + 'px';
-    editorArea.style.lineHeight = '1.5';
-    editorArea.style.color = inpColor.value;
-    editorArea.style.background = 'var(--editor-bg, #161b22)';
-    editorArea.style.overflow = 'auto';
-    editorArea.style.outline = 'none';
-    editorArea.style.whiteSpace = 'pre-wrap';
-    editorArea.style.wordBreak = 'break-word';
-    editorArea.innerText = bloquePdf.texto;
-    editorArea.dataset.fontFamily = selFuente.value;
-    editorArea.dataset.fontSize = inpTamano.value;
-    editorArea.dataset.fontColor = inpColor.value;
-
-    function updateEditorTheme() {
-        const isDark = document.body.classList.contains('ui-dark-mode');
-        if (isDark) {
-            editorArea.style.background = '#161b22';
-            editorArea.style.color = editorArea.style.color || '#f0f6fc';
-        } else {
-            editorArea.style.background = '#ffffff';
-            editorArea.style.color = editorArea.style.color || '#1f2937';
-        }
-    }
-    const themeObserver = new MutationObserver(updateEditorTheme);
-    themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    updateEditorTheme();
-
-    let tooltip = document.createElement('div');
-    tooltip.className = 'editor-tooltip';
-    tooltip.innerText = `Fuente: ${selFuente.options[selFuente.selectedIndex].text} | Tamaño: ${inpTamano.value} | Color: ${inpColor.value}`;
-
-    function updateEditorStyles() {
-        editorArea.style.fontFamily = getFontFamilyName(selFuente.value);
-        editorArea.style.fontSize = inpTamano.value + 'px';
-        editorArea.style.color = inpColor.value;
-        editorArea.dataset.fontFamily = selFuente.value;
-        editorArea.dataset.fontSize = inpTamano.value;
-        editorArea.dataset.fontColor = inpColor.value;
-    }
-
-    selFuente.addEventListener('change', () => { updateEditorStyles(); updateTooltip(); });
-    inpTamano.addEventListener('input', () => { updateEditorStyles(); updateTooltip(); });
-    inpColor.addEventListener('input', () => { updateEditorStyles(); updateTooltip(); });
-
-    function applyFormat(cmd, btn) {
-        const sel = window.getSelection();
-        if (!sel.rangeCount || sel.isCollapsed) return;
-        btn.classList.toggle('activo');
-        document.execCommand(cmd, false, null);
-        updateTooltip();
-    }
-
-    function applyColorToSelection(color) {
-        const sel = window.getSelection();
-        if (!sel.rangeCount || sel.isCollapsed) return false;
-        document.execCommand('foreColor', false, color);
-        return true;
-    }
-
-    btnBold.addEventListener('click', () => applyFormat('bold', btnBold));
-    btnItalic.addEventListener('click', () => applyFormat('italic', btnItalic));
-    btnUnderline.addEventListener('click', () => applyFormat('underline', btnUnderline));
-
-    btnColorApply.addEventListener('click', () => {
-        const color = inpColor.value;
-        if (applyColorToSelection(color)) {
-            btnColorApply.style.background = color;
-            btnColorApply.classList.add('activo');
-            setTimeout(() => btnColorApply.classList.remove('activo'), 200);
-            updateTooltip();
-        }
-    });
-
-    inpColor.addEventListener('input', () => {
-        const color = inpColor.value;
-        btnColorApply.style.background = color;
-        const hadSelection = applyColorToSelection(color);
-        if (!hadSelection) {
-            updateEditorStyles();
-        }
-        updateTooltip();
-    });
-
-    editorArea.addEventListener('keydown', (e) => {
-        if (e.ctrlKey || e.metaKey) {
-            if (e.key === 'b') { e.preventDefault(); btnBold.click(); }
-            if (e.key === 'i') { e.preventDefault(); btnItalic.click(); }
-            if (e.key === 'u') { e.preventDefault(); btnUnderline.click(); }
-            if (e.key === 's') { e.preventDefault(); btnG.click(); }
-            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); btnG.click(); }
-        }
-        if (e.key === 'Escape') {
-            if (hasUnsavedChanges) { btnCancel.click(); } else { cerrarEditorTexto(); }
-        }
-    });
-
-    editorArea.addEventListener('input', () => {
-        hasUnsavedChanges = editorArea.innerText !== originalText;
-        btnG.innerText = hasUnsavedChanges ? 'Guardar cambios' : 'Guardar';
-        btnG.style.background = hasUnsavedChanges ? '#238636' : '';
-        btnCancel.style.display = hasUnsavedChanges ? 'inline-block' : 'none';
-    });
-
-    function updateTooltip() {
-        tooltip.innerText = `Fuente: ${selFuente.options[selFuente.selectedIndex].text} | Tamaño: ${inpTamano.value} | Color: ${inpColor.value} | ${btnBold.classList.contains('activo')?'B ':''}${btnItalic.classList.contains('activo')?'I ':''}${btnUnderline.classList.contains('activo')?'U ':''}`;
-    }
-
-    // --- GUARDAR ---
-    btnG.onclick = async (e) => {
-        e.stopPropagation();
-        const ew = parseFloat(editor.style.width);
-        const eh = parseFloat(editor.style.height);
-        const el = parseFloat(editor.style.left);
-        const et = parseFloat(editor.style.top) + 32;
-
-        let rectNewVisual = { x: el, y: et, w: ew, h: eh - 32 };
-        let rectPdf = pdfRectFromCanvas(rectNewVisual);
-
-        let flags = 0;
-        if (btnBold.classList.contains('activo')) flags |= 16;
-        if (btnItalic.classList.contains('activo')) flags |= 2;
-
-        const datosEnvio = {
-            id: bloquePdf.id,
-            bbox: rectPdf,
-            bbox_original: bloquePdf.bbox,
-            texto: editorArea.innerText,
-            fuente: selFuente.value,
-            flags: flags,
-            tamano: parseFloat(inpTamano.value),
-            color: hexToRgbPdf(inpColor.value)
-        };
-
-        btnG.innerText = '...';
-        btnG.disabled = true;
-        btnCancel.disabled = true;
-
-        try {
-            let r = await eel.editar_texto_pdf(rutaPDFActual, paginaActual, datosEnvio)();
-            if (r.success) {
-                hasUnsavedChanges = false;
-                cerrarEditorTexto();
-                if (typeof cargarPagina === 'function') {
-                    await cargarPagina(paginaActual);
-                }
-                await renderizarBloquesEditor();
-            } else {
-                console.error("Error de edición:", r.error);
-                if (typeof liraAlert === 'function') await liraAlert("Error guardando cambios.", "⚠️");
-                btnG.innerText = 'Guardar';
-                btnG.disabled = false;
-                btnCancel.disabled = false;
-            }
-        } catch(err) {
-            console.error(err);
-            btnG.innerText = 'Guardar';
-            btnG.disabled = false;
-            btnCancel.disabled = false;
-        }
-    };
-
-    // --- CANCELAR ---
-    btnCancel.onclick = async (e) => {
-        e.stopPropagation();
-        if (hasUnsavedChanges) {
-            if (await liraConfirm('Hay cambios sin guardar. ¿Descartar y cerrar?', '⚠️')) {
-                cerrarEditorTexto();
-            }
-        } else {
-            cerrarEditorTexto();
-        }
-    };
-
-    // --- CLIC DERECHO FUERA PARA CERRAR ---
-    editor.addEventListener('contextmenu', async (e) => {
-        if (editor.contains(e.target)) return;
-        e.preventDefault();
-        if (hasUnsavedChanges) {
-            if (typeof liraAlert === 'function') await liraAlert('Hay cambios sin guardar. Usa "Guardar" o "Cancelar".', 'ℹ️');
-        } else {
-            cerrarEditorTexto();
-        }
-    });
-
-    editor.appendChild(barra);
-    editor.appendChild(editorArea);
-    editor.appendChild(tooltip);
-    capa.appendChild(editor);
-
-    // Focus al editor y cursor al final
-    setTimeout(() => {
-        editorArea.focus();
-        const range = document.createRange();
-        range.selectNodeContents(editorArea);
-        range.collapse(false);
-        const sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(range);
-    }, 50);
-
-    // Draggable
-    handle.onmousedown = (e) => {
-        e.preventDefault();
-        dragInfo = {
-            el: editor,
-            startX: e.clientX,
-            startY: e.clientY,
-            startLeft: parseFloat(editor.style.left) || 0,
-            startTop: parseFloat(editor.style.top) || 0
-        };
-        document.addEventListener('mousemove', dragMouse);
-        document.addEventListener('mouseup', dropMouse);
-    };
-}
-
-// Helper: obtener nombre de familia legible para CSS
-function getFontFamilyName(key) {
-    const map = { 
-        helv: 'Helvetica, Arial, sans-serif', 
-        tiro: '"Times New Roman", Times, serif', 
-        cour: '"Courier New", Courier, monospace', 
-        symb: 'Symbol', 
-        zadb: 'ZapfDingbats', 
-        zb: 'ZapfDingbats', 
-        zi: 'ZapfDingbats' 
-    };
-    return map[key] || 'Helvetica, Arial, sans-serif';
-}
-
-// Helpers para botones de formato
-function createFormatBtn(text, className, title, active) {
-    let btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `editor-format-btn ${className}` + (active ? ' activo' : '');
-    btn.innerText = text;
-    btn.title = title;
-    btn.style.fontWeight = className === 'bold' ? 'bold' : 'normal';
-    btn.style.fontStyle = className === 'italic' ? 'italic' : 'normal';
-    btn.style.textDecoration = className === 'underline' ? 'underline' : 'none';
-    btn.style.width = '28px';
-    btn.style.height = '24px';
-    btn.style.fontSize = '11px';
-    btn.style.padding = '0';
-    btn.style.background = '#2d333b';
-    btn.style.border = '1px solid #3d444d';
-    btn.style.borderRadius = '3px';
-    btn.style.color = '#e6edf3';
-    btn.style.cursor = 'pointer';
-    return btn;
-}
-
-// Convertir color PDF (array [r,g,b] 0-1 o entero 0xRRGGBB) a hex
-function rgbPdfToHex(pdfColor) {
-    if (!pdfColor) return '#000000';
-    if (typeof pdfColor === 'number') {
-        const hex = (pdfColor & 0xFFFFFF).toString(16).padStart(6, '0');
-        return '#' + hex;
-    }
-    if (Array.isArray(pdfColor)) {
-        const r = Math.round(pdfColor[0] * 255).toString(16).padStart(2, '0');
-        const g = Math.round(pdfColor[1] * 255).toString(16).padStart(2, '0');
-        const b = Math.round(pdfColor[2] * 255).toString(16).padStart(2, '0');
-        return '#' + r + g + b;
-    }
-    return '#000000';
-}
-
-// Convertir hex a array RGB PDF [r, g, b] (0 a 1)
-function hexToRgbPdf(hex) {
-    if (!hex) return [0, 0, 0];
-    hex = hex.replace('#', '');
-    if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
-    const r = parseInt(hex.substring(0, 2), 16) / 255;
-    const g = parseInt(hex.substring(2, 4), 16) / 255;
-    const b = parseInt(hex.substring(4, 6), 16) / 255;
-    return [r, g, b];
-}
-
-function dragMouse(e) {
-    if (!dragInfo) return;
-    const dx = e.clientX - dragInfo.startX;
-    const dy = e.clientY - dragInfo.startY;
-    dragInfo.el.style.left = (dragInfo.startLeft + dx) + 'px';
-    dragInfo.el.style.top = (dragInfo.startTop + dy) + 'px';
-}
-
-function dropMouse(e) {
-    dragInfo = null;
-    document.removeEventListener('mousemove', dragMouse);
-    document.removeEventListener('mouseup', dropMouse);
-}
-
-function cerrarEditorTexto() {
-    const editor = document.getElementById('lira-editor-popup');
-    if (editor) editor.remove();
+    return [
+        (rectVisual.x - wrapperLeft - canvasLeft) / sc,
+        (rectVisual.y - wrapperTop - canvasTop) / sc,
+        (rectVisual.x + rectVisual.w - wrapperLeft - canvasLeft) / sc,
+        (rectVisual.y + rectVisual.h - wrapperTop - canvasTop) / sc
+    ];
 }
 
 // Atajo global: Esc para cerrar editor si no hay cambios
@@ -641,16 +224,37 @@ document.addEventListener('keydown', (e) => {
 
 let modoCuadroTextoActivo = false;
 
+function _salirModoCuadroTextoPorEvento(e) {
+    if (!modoCuadroTextoActivo) return;
+    if (e.type === 'keydown' && e.key !== 'Escape') return;
+    if (e.type === 'pointerdown') {
+        const target = e.target;
+        if (target && (target.closest('#lira-pdf-text-editor-layer') || target.closest('#btn-add-text-box') || target.id === 'lienzo-pdf')) {
+            return;
+        }
+    }
+    toggleModoCuadroTexto(false);
+}
+
+function _gestionarListenersSalidaCuadroTexto(activo) {
+    const fn = activo ? 'addEventListener' : 'removeEventListener';
+    document[fn]('keydown', _salirModoCuadroTextoPorEvento);
+    document[fn]('pointerdown', _salirModoCuadroTextoPorEvento);
+}
+
 function toggleModoCuadroTexto(activo) {
     modoCuadroTextoActivo = activo;
     const btn = document.getElementById('btn-add-text-box');
     const capa = document.getElementById('lira-pdf-text-editor-layer');
     
     if (btn) btn.classList.toggle('activo', activo);
+    _gestionarListenersSalidaCuadroTexto(activo);
     
     if (activo) {
-        if (capa) capa.classList.add('activo');
-        document.getElementById('visor-container').style.cursor = 'crosshair';
+        if (capa) {
+            capa.classList.add('activo', 'editor-editando-texto');
+        }
+        window.LiraEditorCursores?.aplicarModoCursorEditor('texto');
         
         // Desactivar modo editor si estaba activo
         if (window.modoEditorTextoActivo) {
@@ -664,10 +268,10 @@ function toggleModoCuadroTexto(activo) {
         }
     } else {
         if (capa) {
-            capa.classList.remove('activo');
+            capa.classList.remove('activo', 'editor-editando-texto');
             capa.innerHTML = '';
         }
-        document.getElementById('visor-container').style.cursor = '';
+        window.LiraEditorCursores?.aplicarModoCursorEditor('navegacion');
         const canvas = document.getElementById('lienzo-pdf');
         if (canvas) {
             canvas.removeEventListener('click', crearCuadroTextoEnClick);
@@ -712,7 +316,8 @@ function crearCuadroTextoEnClick(e) {
         .then(res => {
             if (res.success) {
                 // Recargar bloques
-                renderizarBloquesEditor();
+                if (typeof cargarCatalogoFuentesEditor === 'function') cargarCatalogoFuentesEditor(false);
+        renderizarBloquesEditor();
             } else {
                 console.error("Error creando cuadro:", res.error);
             }

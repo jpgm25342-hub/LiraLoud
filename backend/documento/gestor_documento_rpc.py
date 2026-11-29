@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 import gc
 import json
@@ -18,7 +19,12 @@ from backend.documento.ocr_engine import (
     procesar_ocr_pagina,
     esta_en_cache_ocr,
     obtener_palabras_cache_ocr,
+    es_ocr_alta_precision,
+    establecer_ocr_alta_precision,
+    establecer_idioma_ocr,
+    renderizar_pixmap_ocr,
 )
+from backend.documento.ocr_modelos import listar_idiomas_ocr, modelo_ocr_descargado
 from backend.documento.layout_engine import analizar_layout_pagina
 from backend.core.gestor_archivos import (
     cargar_ajustes_lectura,
@@ -41,189 +47,64 @@ from backend.documento.edicion_pdf import (
     obtener_bloques_texto_pagina as _obtener_bloques_texto_pagina,
     editar_texto_pdf as _editar_texto_pdf,
 )
+from backend.documento.gestor_fuentes import (
+    listar_fuentes_editor as _listar_fuentes_editor,
+    descargar_fuente_editor as _descargar_fuente_editor,
+)
+from backend.documento.elementos_pdf import (
+    obtener_elementos_pagina as _obtener_elementos_pagina,
+    mover_imagen as _mover_imagen,
+    redimensionar_imagen as _redimensionar_imagen,
+    reemplazar_imagen as _reemplazar_imagen,
+    rotar_imagen as _rotar_imagen,
+    eliminar_imagen as _eliminar_imagen,
+    insertar_imagen_pdf as _insertar_imagen_pdf,
+    recortar_zona_como_imagen_pdf as _recortar_zona_como_imagen_pdf,
+    cambiar_capa_elemento_pdf as _cambiar_capa_elemento_pdf,
+    mover_redimensionar_freetext as _mover_redimensionar_freetext,
+    eliminar_freetext as _eliminar_freetext,
+    crear_figura_pdf as _crear_figura_pdf,
+    editar_figura_pdf as _editar_figura_pdf,
+)
+from backend.documento.historial_pdf import (
+    registrar_snapshot,
+    descartar_ultimo_snapshot,
+    puede_deshacer,
+    deshacer_snapshot,
+    limpiar_historial_pdf,
+)
 
 
-def _asegurar_doc_abierto(pdf_path):
-    """Garantiza que estado_app.doc esté abierto y apunte al pdf_path actual."""
-    if (
-        (estado_app.doc is None or getattr(estado_app.doc, "is_closed", False))
-        and pdf_path
-        and os.path.exists(pdf_path)
-    ):
-        asegurar_permiso_escritura(pdf_path)
-        estado_app.doc = fitz.open(pdf_path)
-        estado_app.ruta_pdf_actual = pdf_path
-    return estado_app.doc
-
-
-def _ejecutar_full_save_seguro(pdf_path, res_original):
-    """Realiza el guardado completo protegido por Lock y autocuración de estado_app.doc."""
-    with estado_app.lock_edicion_pdf:
-        try:
-            _asegurar_doc_abierto(pdf_path)
-            if estado_app.doc is None:
-                return {
-                    "success": False,
-                    "error": "No se pudo abrir el documento PDF en memoria.",
-                }
-
-            temp_path = pdf_path + ".tmp"
-            estado_app.doc.save(temp_path, garbage=1, deflate=True)
-            estado_app.doc.close()
-            estado_app.doc = None
-
-            shutil.move(temp_path, pdf_path)
-            estado_app.doc = fitz.open(pdf_path)
-            estado_app.ruta_pdf_actual = pdf_path
-
-            salida = {"success": True}
-            if isinstance(res_original, dict) and "id_borrado" in res_original:
-                salida["id_borrado"] = res_original.get("id_borrado")
-            return salida
-        except Exception as e:
-            try:
-                if estado_app.doc is None and pdf_path and os.path.exists(pdf_path):
-                    estado_app.doc = fitz.open(pdf_path)
-                    estado_app.ruta_pdf_actual = pdf_path
-            except Exception:
-                pass
-            return {"success": False, "error": str(e)}
-
-
-# ==========================================
-# 1. EDICIÓN Y ANOTACIONES PDF
-# ==========================================
-@eel.expose
-def agregar_anotacion_freetext(pdf_path, pagina_idx, bbox, texto, config_fuente):
-    with estado_app.lock_edicion_pdf:
-        _asegurar_doc_abierto(pdf_path)
-        res = _agregar_freetext(
-            pdf_path, pagina_idx, bbox, texto, config_fuente, doc_obj=estado_app.doc
-        )
-        if not res.get("success") and res.get("error") == "NEEDS_FULL_SAVE":
-            return _ejecutar_full_save_seguro(pdf_path, res)
-        return res
 
 
 @eel.expose
-def agregar_subrayados_lote(
-    pdf_path,
-    pagina_idx,
-    coordenadas_list,
-    color_hex,
-    id_anotacion=None,
-    texto_extraido=None,
-):
-    with estado_app.lock_edicion_pdf:
-        _asegurar_doc_abierto(pdf_path)
-        res = _agregar_subrayados_lote(
-            pdf_path,
-            pagina_idx,
-            coordenadas_list,
-            color_hex,
-            id_anotacion,
-            texto_extraido,
-            doc_obj=estado_app.doc,
-        )
-        if not res.get("success") and res.get("error") == "NEEDS_FULL_SAVE":
-            return _ejecutar_full_save_seguro(pdf_path, res)
-        return res
-
-
-@eel.expose
-def eliminar_subrayados_area(pdf_path, pagina_idx, x0, y0, x1, y1):
-    with estado_app.lock_edicion_pdf:
-        _asegurar_doc_abierto(pdf_path)
-        res = _eliminar_subrayados_area(
-            pdf_path, pagina_idx, x0, y0, x1, y1, doc_obj=estado_app.doc
-        )
-        if not res.get("success") and res.get("error") == "NEEDS_FULL_SAVE":
-            return _ejecutar_full_save_seguro(pdf_path, res)
-        return res
-
-
-@eel.expose
-def eliminar_subrayado_punto(pdf_path, pagina_idx, x, y):
-    with estado_app.lock_edicion_pdf:
-        _asegurar_doc_abierto(pdf_path)
-        res = _eliminar_subrayado_punto(
-            pdf_path, pagina_idx, x, y, doc_obj=estado_app.doc
-        )
-        if not res.get("success") and res.get("error") == "NEEDS_FULL_SAVE":
-            return _ejecutar_full_save_seguro(pdf_path, res)
-        return res
-
-
-@eel.expose
-def obtener_todos_subrayados(pdf_path):
-    with estado_app.lock_edicion_pdf:
-        _asegurar_doc_abierto(pdf_path)
-        return _obtener_todos_subrayados(pdf_path, doc_obj=estado_app.doc)
-
-
-@eel.expose
-def obtener_todos_subrayados_biblioteca(rutas_pdfs=None):
-    return _obtener_todos_subrayados_biblioteca(rutas_pdfs)
-
-
-@eel.expose
-def obtener_bloques_texto_pagina(pdf_path, pagina_idx):
-    with estado_app.lock_edicion_pdf:
-        _asegurar_doc_abierto(pdf_path)
-        return _obtener_bloques_texto_pagina(
-            pdf_path, pagina_idx, doc_obj=estado_app.doc
-        )
-
-
-@eel.expose
-def editar_texto_pdf(pdf_path, pagina_idx, datos):
-    with estado_app.lock_edicion_pdf:
-        _asegurar_doc_abierto(pdf_path)
-        res = _editar_texto_pdf(
-            pdf_path, pagina_idx, datos, doc_obj=estado_app.doc
-        )
-        if not res.get("success") and res.get("error") == "NEEDS_FULL_SAVE":
-            return _ejecutar_full_save_seguro(pdf_path, res)
-        return res
-
-
-@eel.expose
-def crear_cuadro_texto_pdf(pdf_path, pagina_idx, bbox):
-    """Crea un cuadro de texto libre (FreeText annotation) en la posición indicada."""
-    with estado_app.lock_edicion_pdf:
-        _asegurar_doc_abierto(pdf_path)
-        res = _agregar_freetext(
-            pdf_path,
-            pagina_idx,
-            bbox,
-            " ",
-            {
-                "fuente": "helv",
-                "tamano": 12,
-                "color": "#000000",
-                "negrita": False,
-                "cursiva": False,
-            },
-            doc_obj=estado_app.doc,
-        )
-        if not res.get("success") and res.get("error") == "NEEDS_FULL_SAVE":
-            return _ejecutar_full_save_seguro(pdf_path, res)
-        return res
+def obtener_archivo_inicial():
+    """Devuelve y consume la ruta pasada por línea de comandos al abrir LiraLoud (ej. doble clic en PDF)."""
+    ruta = getattr(estado_app, "archivo_inicial", "") or ""
+    estado_app.archivo_inicial = ""
+    return ruta
 
 
 # ==========================================
 # 2. CARGA Y SELECCIÓN DE DOCUMENTOS (PDF / EPUB / WORD / IMÁGENES)
 # ==========================================
 @eel.expose
-def cargar_documento(ruta):
+def cargar_documento(ruta, tipo_documento=None):
     """Carga un PDF (o EPUB, Word o Imagen convertidos) directamente desde una ruta, sin diálogo."""
-    if estado_app.doc:
-        try:
-            estado_app.doc.close()
-        except Exception:
-            pass
-        estado_app.doc = None
-        gc.collect()
+    with estado_app.lock_edicion_pdf:
+        limpiar_historial_pdf()
+        if estado_app.doc:
+            try:
+                estado_app.doc.close()
+            except Exception:
+                pass
+            estado_app.doc = None
+            gc.collect()
+
+    estado_app.tipo_documento = str(tipo_documento or "pdf")
+    estado_app.cache_estructura_layout = {}
+    estado_app.layouts_por_pagina = {}
+    estado_app.layout_lookahead_token += 1
 
     if ruta and os.path.exists(ruta):
         try:
@@ -232,6 +113,8 @@ def cargar_documento(ruta):
             asegurar_permiso_escritura(ruta)
             estado_app.doc = fitz.open(ruta)
             estado_app.ruta_pdf_actual = ruta
+            if estado_app.tipo_documento != "texto_escrito":
+                _cargar_cache_layout_disco(ruta)
             return True
         except Exception as e:
             print(f"🔥 Error cargando documento {ruta}: {e}")
@@ -241,99 +124,43 @@ def cargar_documento(ruta):
 
 def _dialogo_archivo_nativo():
     """Abre el explorador de archivos nativo con latencia ultrabaja (<50ms)."""
-    if sys.platform == "win32":
-        try:
-            from ctypes import wintypes
+    from backend.core.utils import dialogo_abrir_archivo_con_fallback
 
-            class OPENFILENAME(ctypes.Structure):
-                _fields_ = [
-                    ("lStructSize", wintypes.DWORD),
-                    ("hwndOwner", wintypes.HWND),
-                    ("hInstance", wintypes.HINSTANCE),
-                    ("lpstrFilter", wintypes.LPCWSTR),
-                    ("lpstrCustomFilter", wintypes.LPWSTR),
-                    ("nMaxCustFilter", wintypes.DWORD),
-                    ("nFilterIndex", wintypes.DWORD),
-                    ("lpstrFile", wintypes.LPWSTR),
-                    ("nMaxFile", wintypes.DWORD),
-                    ("lpstrFileTitle", wintypes.LPWSTR),
-                    ("nMaxFileTitle", wintypes.DWORD),
-                    ("lpstrInitialDir", wintypes.LPCWSTR),
-                    ("lpstrTitle", wintypes.LPCWSTR),
-                    ("Flags", wintypes.DWORD),
-                    ("nFileOffset", wintypes.WORD),
-                    ("nFileExtension", wintypes.WORD),
-                    ("lpstrDefExt", wintypes.LPCWSTR),
-                    ("lCustData", wintypes.LPARAM),
-                    ("lpfnHook", ctypes.c_void_p),
-                    ("lpTemplateName", wintypes.LPCWSTR),
-                    ("pvReserved", ctypes.c_void_p),
-                    ("dwReserved", wintypes.DWORD),
-                    ("FlagsEx", wintypes.DWORD),
-                ]
-
-            buffer = ctypes.create_unicode_buffer(1024)
-            filtro = (
-                "Todos los compatibles (*.pdf, *.epub, *.docx, *.doc, *.jpg, *.png, *.webp)\0"
-                "*.pdf;*.epub;*.fb2;*.cbz;*.docx;*.doc;*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.tif;*.tiff\0"
-                "Archivos PDF (*.pdf)\0*.pdf\0"
-                "Libros EPUB y eBooks (*.epub, *.fb2, *.cbz)\0*.epub;*.fb2;*.cbz\0"
-                "Archivos Word (*.docx, *.doc)\0*.docx;*.doc\0"
-                "Imágenes (*.jpg, *.jpeg, *.png, *.webp, *.bmp, *.tiff)\0*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.tif;*.tiff\0"
-                "Todos los archivos (*.*)\0*.*\0\0"
-            )
-
-            ofn = OPENFILENAME()
-            ofn.lStructSize = ctypes.sizeof(OPENFILENAME)
-            ofn.lpstrFilter = filtro
-            ofn.lpstrFile = ctypes.cast(buffer, wintypes.LPWSTR)
-            ofn.nMaxFile = 1024
-            ofn.lpstrTitle = "Seleccionar Documento o Imagen - LiraLoud"
-            ofn.Flags = 0x00001000 | 0x00000800 | 0x00000008
-
-            try:
-                ofn.hwndOwner = ctypes.windll.user32.GetForegroundWindow()
-            except Exception:
-                ofn.hwndOwner = None
-
-            if ctypes.windll.comdlg32.GetOpenFileNameW(ctypes.byref(ofn)):
-                return buffer.value
-            return None
-        except Exception as ex_win:
-            print(f"⚠️ Fallback a pywebview tras aviso en diálogo nativo: {ex_win}")
-
-    try:
-        if puente_webview.ventana:
-            rutas = puente_webview.ventana.create_file_dialog(
-                webview.FileDialog.OPEN,
-                allow_multiple=False,
-                file_types=(
-                    "Todos los compatibles (*.pdf;*.epub;*.fb2;*.cbz;*.docx;*.doc;*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.tif;*.tiff)",
-                    "Archivos PDF (*.pdf)",
-                    "Libros EPUB y eBooks (*.epub;*.fb2;*.cbz)",
-                    "Archivos Word (*.docx;*.doc)",
-                    "Imágenes (*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.tif;*.tiff)",
-                    "Todos los archivos (*.*)",
-                ),
-            )
-            if isinstance(rutas, (tuple, list)):
-                return rutas[0] if rutas else None
-            return rutas
-    except Exception as ex_wv:
-        print(f"⚠️ Error en selector de archivos fallback pywebview: {ex_wv}")
-        return None
-    return None
+    filtro = (
+        "Todos los compatibles (*.pdf, *.epub, *.docx, *.doc, *.jpg, *.png, *.webp)\0"
+        "*.pdf;*.epub;*.fb2;*.cbz;*.docx;*.doc;*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.tif;*.tiff\0"
+        "Archivos PDF (*.pdf)\0*.pdf\0"
+        "Libros EPUB y eBooks (*.epub, *.fb2, *.cbz)\0*.epub;*.fb2;*.cbz\0"
+        "Archivos Word (*.docx, *.doc)\0*.docx;*.doc\0"
+        "Imágenes (*.jpg, *.jpeg, *.png, *.webp, *.bmp, *.tiff)\0*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.tif;*.tiff\0"
+        "Todos los archivos (*.*)\0*.*\0\0"
+    )
+    return dialogo_abrir_archivo_con_fallback(
+        titulo="Seleccionar Documento o Imagen - LiraLoud",
+        filtro_win32=filtro,
+        file_types_webview=(
+            "Todos los compatibles (*.pdf;*.epub;*.fb2;*.cbz;*.docx;*.doc;*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.tif;*.tiff)",
+            "Archivos PDF (*.pdf)",
+            "Libros EPUB y eBooks (*.epub;*.fb2;*.cbz)",
+            "Archivos Word (*.docx;*.doc)",
+            "Imágenes (*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.tif;*.tiff)",
+            "Todos los archivos (*.*)",
+        ),
+        log_prefix="Fallback a pywebview tras aviso en diálogo nativo",
+    )
 
 
 @eel.expose
 def seleccionar_archivo():
-    if estado_app.doc:
-        try:
-            estado_app.doc.close()
-        except Exception:
-            pass
-        estado_app.doc = None
-        gc.collect()
+    with estado_app.lock_edicion_pdf:
+        limpiar_historial_pdf()
+        if estado_app.doc:
+            try:
+                estado_app.doc.close()
+            except Exception:
+                pass
+            estado_app.doc = None
+            gc.collect()
 
     ruta = _dialogo_archivo_nativo()
 
@@ -355,24 +182,41 @@ def seleccionar_archivo():
 # 3. RENDERIZADO DE PÁGINAS, LAYOUT Y OCR
 # ==========================================
 @eel.expose
-def obtener_vista_rapida_pagina(num):
+def obtener_vista_rapida_pagina(num, incluir_palabras=False):
     """Devuelve rápidamente solo la imagen y dimensiones de la página para dibujarla de inmediato en el visor."""
-    doc = estado_app.doc
-    if not doc or num < 0 or num >= len(doc):
-        return None
     try:
-        pagina = doc[num]
-        zoom = 1.5
-        pix = pagina.get_pixmap(matrix=fitz.Matrix(zoom, zoom), alpha=False)
+        with estado_app.lock_edicion_pdf:
+            doc = estado_app.doc
+            if not doc or num < 0 or num >= len(doc):
+                return None
+            pagina = doc[num]
+            zoom = 1.5
+            pix = pagina.get_pixmap(matrix=fitz.Matrix(zoom, zoom), alpha=False)
+            ancho_pdf = pagina.rect.width
+            alto_pdf = pagina.rect.height
+            total_pags = len(doc)
+            doc_path = getattr(doc, "name", "doc_actual")
+            raw_words = pagina.get_text("words") if incluir_palabras else None
+
         img_data = base64.b64encode(pix.tobytes("jpg", jpg_quality=80)).decode("utf-8")
-        return {
+        res = {
             "imagen": f"data:image/jpeg;base64,{img_data}",
-            "ancho_img": int(pagina.rect.width * zoom),
-            "alto_img": int(pagina.rect.height * zoom),
-            "ancho_pagina_pdf": pagina.rect.width,
-            "alto_pagina_pdf": pagina.rect.height,
-            "total_paginas": len(doc),
+            "ancho_img": int(ancho_pdf * zoom),
+            "alto_img": int(alto_pdf * zoom),
+            "ancho_pagina_pdf": ancho_pdf,
+            "alto_pagina_pdf": alto_pdf,
+            "total_paginas": total_pags,
         }
+        if incluir_palabras:
+            if not raw_words:
+                if esta_en_cache_ocr(doc_path, num):
+                    raw_words = obtener_palabras_cache_ocr(doc_path, num) or []
+            res["palabras_rapidas"] = [
+                [round(float(w[0]), 2), round(float(w[1]), 2), round(float(w[2]), 2), round(float(w[3]), 2), str(w[4])]
+                for w in (raw_words or [])
+                if len(w) >= 5 and str(w[4]).strip()
+            ]
+        return res
     except Exception as e:
         print(f"⚠️ Error obteniendo vista rápida de página {num}: {e}")
         return None
@@ -413,163 +257,51 @@ def obtener_pagina_data(
             "chk-corch": ajustes_json.get("omitirCorch", False),
             "chk-llaves": ajustes_json.get("omitirLlaves", False),
             "chk-barras": ajustes_json.get("omitirBarras", False),
-            "chk-referencias": ajustes_json.get("omitirReferencias", True),
+            "chk-referencias": ajustes_json.get("omitirSuperindices", ajustes_json.get("omitirReferencias", True)),
+            "chk-superindices": ajustes_json.get("omitirSuperindices", ajustes_json.get("omitirReferencias", True)),
+            "chk-subindices": ajustes_json.get("omitirSubindices", False),
+            "modo_teatro": bool(ajustes_json.get("teatro_activo", False)),
+            "obra_actual": str(ajustes_json.get("obra_actual", "General") or "General"),
         }
 
-        tiene_cortes_v = bool(lista_cortes_v and len(lista_cortes_v) > 0)
-        tiene_limites_h = False
-        if limites_h and isinstance(limites_h, dict):
-            for k, lim in limites_h.items():
-                if isinstance(lim, (list, tuple)) and len(lim) >= 2:
-                    if lim[0] > 5 or lim[1] < (pagina.rect.height - 5):
-                        tiene_limites_h = True
-                        break
+        es_texto_escrito = getattr(estado_app, "tipo_documento", "pdf") == "texto_escrito"
+        if es_texto_escrito:
+            lista_cortes_v = None
+            limites_h = {}
+            zonas_excluidas = []
+            forzar_ocr = False
+            auto_ocr = False
 
-        usar_sort = not tiene_cortes_v and not tiene_limites_h
+        tiene_cortes_v, tiene_limites_h, usar_sort = _calcular_banderas_y_guardar_layout_pagina(
+            doc, pagina, num, es_texto_escrito, lista_cortes_v, limites_h, zonas_excluidas
+        )
         doc_path = getattr(doc, "name", "doc_actual")
 
-        if forzar_ocr:
-            print(f"🔍 [PY] Forzando RapidOCR en página {num}...")
-            if hasattr(eel, "notificar_inicio_ocr_pagina"):
-                try:
-                    eel.notificar_inicio_ocr_pagina(num)()
-                except Exception:
-                    pass
-            if pix is None:
-                pix = pagina.get_pixmap(matrix=fitz.Matrix(zoom, zoom), alpha=False)
-            pix_bytes = pix.tobytes("png")
-            try:
-                palabras_raw = procesar_ocr_pagina(
-                    pixmap_bytes=pix_bytes,
-                    ancho_pdf=pagina.rect.width,
-                    alto_pdf=pagina.rect.height,
-                    ancho_px=pix.width,
-                    alto_px=pix.height,
-                    doc_path=doc_path,
-                    num_pagina=num,
-                    forzar=True,
-                )
-            finally:
-                if hasattr(eel, "notificar_fin_ocr_pagina"):
-                    try:
-                        eel.notificar_fin_ocr_pagina(num)()
-                    except Exception:
-                        pass
-        else:
-            palabras_raw = pagina.get_text("words", sort=usar_sort)
-
-            auto_ocr_activo = (
-                auto_ocr if auto_ocr is not None else ajustes_json.get("auto_ocr", True)
-            )
-            esta_cacheador = esta_en_cache_ocr(doc_path, num)
-
-            if len(palabras_raw) == 0 or esta_cacheador:
-                if esta_cacheador:
-                    palabras_ocr = obtener_palabras_cache_ocr(doc_path, num)
-                    if palabras_ocr:
-                        palabras_raw = palabras_ocr
-                elif auto_ocr_activo and len(palabras_raw) == 0:
-                    print(
-                        f"🔍 [PY] Página {num} sin texto digital detectado (0 palabras) y Auto-OCR activo. Activando RapidOCR..."
-                    )
-                    if hasattr(eel, "notificar_inicio_ocr_pagina"):
-                        try:
-                            eel.notificar_inicio_ocr_pagina(num)()
-                        except Exception:
-                            pass
-                    if pix is None:
-                        pix = pagina.get_pixmap(
-                            matrix=fitz.Matrix(zoom, zoom), alpha=False
-                        )
-                    pix_bytes = pix.tobytes("png")
-                    try:
-                        palabras_ocr = procesar_ocr_pagina(
-                            pixmap_bytes=pix_bytes,
-                            ancho_pdf=pagina.rect.width,
-                            alto_pdf=pagina.rect.height,
-                            ancho_px=pix.width,
-                            alto_px=pix.height,
-                            doc_path=doc_path,
-                            num_pagina=num,
-                            forzar=False,
-                        )
-                    finally:
-                        if hasattr(eel, "notificar_fin_ocr_pagina"):
-                            try:
-                                eel.notificar_fin_ocr_pagina(num)()
-                            except Exception:
-                                pass
-                    if palabras_ocr:
-                        palabras_raw = palabras_ocr
-
-        if (
-            zonas_excluidas
-            and isinstance(zonas_excluidas, (list, tuple))
-            and len(zonas_excluidas) > 0
-        ):
-
-            def _palabra_en_exclusion(p, zonas):
-                cx = (p[0] + p[2]) / 2.0
-                cy = (p[1] + p[3]) / 2.0
-                for z in zonas:
-                    if isinstance(z, (list, tuple)) and len(z) >= 4:
-                        x0 = min(z[0], z[2])
-                        x1 = max(z[0], z[2])
-                        y0 = min(z[1], z[3])
-                        y1 = max(z[1], z[3])
-                        if x0 <= cx <= x1 and y0 <= cy <= y1:
-                            return True
-                        ix0 = max(p[0], x0)
-                        iy0 = max(p[1], y0)
-                        ix1 = min(p[2], x1)
-                        iy1 = min(p[3], y1)
-                        if ix1 > ix0 and iy1 > iy0:
-                            area_inter = (ix1 - ix0) * (iy1 - iy0)
-                            area_palabra = max(1.0, (p[2] - p[0]) * (p[3] - p[1]))
-                            if (area_inter / area_palabra) >= 0.35:
-                                return True
-                return False
-
-            palabras_raw = [
-                p for p in palabras_raw if not _palabra_en_exclusion(p, zonas_excluidas)
-            ]
-
-        recorte_val = (
-            recorte_pdf
-            if recorte_pdf is not None
-            else (kwargs.get("recorte_pdf", None) if kwargs else None)
+        palabras_raw = _obtener_palabras_pagina_con_ocr(
+            pagina=pagina,
+            num=num,
+            doc_path=doc_path,
+            zoom=zoom,
+            pix=pix,
+            ajustes_json=ajustes_json,
+            es_texto_escrito=es_texto_escrito,
+            usar_sort=usar_sort,
+            forzar_ocr=forzar_ocr,
+            auto_ocr=auto_ocr,
         )
-        if recorte_val is None:
-            recorte_val = ajustes_json.get("recortePDF", 0)
-        try:
-            recorte_val = int(recorte_val)
-        except Exception:
-            recorte_val = 0
 
-        if recorte_val > 0 and palabras_raw:
-            crop_h = (float(recorte_val) / 100.0) * pagina.rect.width * 0.20
-            crop_v = (float(recorte_val) / 100.0) * pagina.rect.height * 0.12
-            x_min_visible = crop_h
-            x_max_visible = pagina.rect.width - crop_h
-            y_min_visible = crop_v
-            y_max_visible = pagina.rect.height - crop_v
-            palabras_raw = [
-                p
-                for p in palabras_raw
-                if (x_min_visible <= (p[0] + p[2]) / 2.0 <= x_max_visible)
-                and (y_min_visible <= (p[1] + p[3]) / 2.0 <= y_max_visible)
-            ]
-
-        palabras_sin_organizar = list(palabras_raw)
-
-        if tiene_cortes_v or tiene_limites_h:
-            palabras_raw = organizar_palabras_con_cortes_y_limites(
-                palabras_raw,
-                lista_cortes_v,
-                limites_h,
-                pagina.rect.width,
-                pagina.rect.height,
-            )
+        palabras_raw, palabras_sin_organizar = _filtrar_y_organizar_palabras_pagina(
+            palabras_raw,
+            zonas_excluidas,
+            recorte_pdf,
+            kwargs,
+            ajustes_json,
+            tiene_cortes_v,
+            tiene_limites_h,
+            lista_cortes_v,
+            limites_h,
+            pagina,
+        )
 
         mapa_palabras = [
             {"texto": p[4], "bbox": [int(p[0]), int(p[1]), int(p[2]), int(p[3])]}
@@ -582,34 +314,9 @@ def obtener_pagina_data(
         estado_app.snapshot_limites_h = limites_h
         estado_app.snapshot_zonas_excluidas = zonas_excluidas
 
-        _est_ia = None
-        try:
-            _doc_key = getattr(doc, "name", "") or "doc"
-            _est_ia = estado_app.cache_estructura_layout.get((_doc_key, int(num)))
-        except Exception:
-            _est_ia = None
-
-        estado_app.snapshot_oraciones_raw = procesar_oraciones_de_palabras(
-            palabras_raw, None, estructura_ia=_est_ia
+        oraciones_finales = _segmentar_y_filtrar_oraciones_pagina(
+            doc, num, palabras_raw, dict_activo, filtros_ui
         )
-
-        def procesar_con_filtros(lista_oraciones_raw):
-            procesadas = []
-            for oracion in lista_oraciones_raw:
-                texto_crudo = " ".join([p["texto"] for p in oracion["palabras"]])
-                pack = aplicar_reemplazos(texto_crudo, dict_activo, filtros_ui)
-                texto_final = pack[0] if isinstance(pack, tuple) else pack
-
-                procesadas.append(
-                    {
-                        "texto": texto_final,
-                        "rects": oracion["rects"],
-                        "palabras": oracion["palabras"],
-                    }
-                )
-            return procesadas
-
-        oraciones_finales = procesar_con_filtros(estado_app.snapshot_oraciones_raw)
         print(f"📸 Página {num} procesada. Oraciones: {len(oraciones_finales)}")
 
         res_pagina = {
@@ -630,55 +337,42 @@ def obtener_pagina_data(
         return None
 
 
-def obtener_solo_texto_pagina_ligera(num, dict_activo):
+def obtener_solo_texto_pagina_ligera(num, dict_activo, layout_pagina=None, auto_layout=False):
     """Extrae oraciones de una página sin renderizar imágenes ni snapshots visuales."""
     doc = estado_app.doc
     if not doc or num < 0 or num >= len(doc):
         return []
     try:
         pagina = doc[num]
-        palabras_raw = pagina.get_text("words", sort=True)
-        if len(palabras_raw) == 0:
-            doc_path = getattr(doc, "name", "doc_actual")
-            if esta_en_cache_ocr(doc_path, num):
-                palabras_ocr = obtener_palabras_cache_ocr(doc_path, num)
-                if not palabras_ocr:
-                    pix = pagina.get_pixmap(dpi=150)
-                    palabras_ocr = procesar_ocr_pagina(
-                        pixmap_bytes=pix.tobytes("png"),
-                        ancho_pdf=pagina.rect.width,
-                        alto_pdf=pagina.rect.height,
-                        ancho_px=pix.width,
-                        alto_px=pix.height,
-                        doc_path=doc_path,
-                        num_pagina=num,
-                        forzar=False,
-                    )
-                if palabras_ocr:
-                    palabras_raw = palabras_ocr
+        es_texto_escrito = getattr(estado_app, "tipo_documento", "pdf") == "texto_escrito"
+        doc_key = getattr(doc, "name", "") or "doc"
 
-        ajustes_json = cargar_ajustes_lectura()
-        recorte_val = ajustes_json.get("recortePDF", 0)
-        try:
-            recorte_val = int(recorte_val)
-        except Exception:
-            recorte_val = 0
+        (
+            lista_cortes_v,
+            limites_h,
+            zonas_excluidas,
+            tiene_cortes_v,
+            tiene_limites_h,
+            usar_sort,
+        ) = _resolver_layout_pagina_ligera(
+            doc, pagina, num, doc_key, es_texto_escrito, layout_pagina, auto_layout
+        )
 
-        if recorte_val > 0 and palabras_raw:
-            crop_h = (float(recorte_val) / 100.0) * pagina.rect.width * 0.20
-            crop_v = (float(recorte_val) / 100.0) * pagina.rect.height * 0.12
-            x_min_visible = crop_h
-            x_max_visible = pagina.rect.width - crop_h
-            y_min_visible = crop_v
-            y_max_visible = pagina.rect.height - crop_v
-            palabras_raw = [
-                p
-                for p in palabras_raw
-                if (x_min_visible <= (p[0] + p[2]) / 2.0 <= x_max_visible)
-                and (y_min_visible <= (p[1] + p[3]) / 2.0 <= y_max_visible)
-            ]
+        palabras_raw = _extraer_y_filtrar_palabras_ligera(
+            doc,
+            pagina,
+            num,
+            es_texto_escrito,
+            lista_cortes_v,
+            limites_h,
+            zonas_excluidas,
+            tiene_cortes_v,
+            tiene_limites_h,
+            usar_sort,
+        )
 
-        oraciones_raw = procesar_oraciones_de_palabras(palabras_raw, None)
+        _est_ia = None if es_texto_escrito else estado_app.cache_estructura_layout.get((doc_key, int(num)))
+        oraciones_raw = procesar_oraciones_de_palabras(palabras_raw, None, estructura_ia=_est_ia)
 
         textos_limpios = []
         for oracion in oraciones_raw:
@@ -726,297 +420,81 @@ def forzar_ocr_pagina_actual(
         print(f"🔥 Error forzando OCR: {e}")
         return {"exito": False, "error": str(e)}
 
+from backend.documento.gestor_documento_export_rpc import (  # noqa: E402, F401
+    _dialogo_guardar_pdf_nativo,
+    _construir_subdocumento_pdf,
+    _construir_rangos_exportacion_pdf,
+    _preparar_plan_exportacion_pdf,
+    exportar_pdf_configurado,
+)
 
-@eel.expose
-def autodetectar_layout_pagina(num=None):
-    """Ejecuta DocLayout-YOLO en la página solicitada y devuelve cortesV, limitesH y zonasExcluidas."""
-    doc = estado_app.doc
-    if not doc:
-        return {"exito": False, "error": "No hay ningún documento abierto"}
-    target_num = estado_app.pagina_actual_global if num is None else num
-    try:
-        resultado = analizar_layout_pagina(doc, target_num)
-        if isinstance(resultado, dict) and resultado.get("exito"):
-            doc_key = getattr(doc, "name", "") or "doc"
-            estado_app.cache_estructura_layout[(doc_key, int(target_num))] = (
-                resultado.get("estructura")
-            )
-        return resultado
-    except Exception as e:
-        logger.error(f"[DOCLAYOUT] Error al detectar layout: {e}")
-        return {"exito": False, "error": str(e)}
+from backend.documento.gestor_documento_edicion_rpc import (  # noqa: E402, F401
+    _asegurar_doc_abierto,
+    _ejecutar_full_save_seguro,
+    _reabrir_estado_doc,
+    agregar_anotacion_freetext,
+    agregar_subrayados_lote,
+    eliminar_subrayados_area,
+    eliminar_subrayado_punto,
+    obtener_todos_subrayados,
+    obtener_todos_subrayados_biblioteca,
+    obtener_bloques_texto_pagina,
+    editar_texto_pdf,
+    crear_cuadro_texto_pdf,
+    _resolver_pdf_path,
+    _asegurar_doc_para_ruta,
+    _ejecutar_mutacion_elemento,
+    obtener_elementos_pagina,
+    mover_elemento_pdf,
+    redimensionar_elemento_pdf,
+    crear_figura_pdf_rpc,
+    editar_figura_pdf_rpc,
+    rotar_imagen_pdf,
+    seleccionar_imagen_reemplazo,
+    reemplazar_imagen_pdf,
+    insertar_imagen_pdf_rpc,
+    recortar_zona_como_imagen_rpc,
+    cambiar_capa_elemento_rpc,
+    eliminar_elemento_pdf,
+    deshacer_edicion_pdf,
+    limpiar_historial_edicion_pdf,
+    listar_fuentes_editor,
+    descargar_fuente_editor,
+)
 
+from backend.documento.gestor_documento_layout_rpc import (  # noqa: E402, F401
+    _huella_documento,
+    _ruta_cache_layout,
+    _cargar_cache_layout_disco,
+    _guardar_cache_layout_disco,
+    invalidar_layout_pagina,
+    iniciar_lookahead_layout,
+    _resolver_layout_pagina_con_cache,
+    autodetectar_layout_pagina,
+    _tiene_texto_nativo_en_muestreo,
+    detectar_si_documento_es_escaneado,
+    establecer_modo_ocr_precision,
+    establecer_idioma_ocr_rpc,
+    obtener_idiomas_ocr_rpc,
+    pre_cache_ocr_pagina,
+    obtener_miniatura_pagina,
+    ejecutar_batch_ocr,
+    cancelar_batch_ocr,
+)
 
-@eel.expose
-def detectar_si_documento_es_escaneado():
-    """Detecta si el documento actual es escaneado / pura imagen mediante muestreo distribuido inteligente."""
-    doc = estado_app.doc
-    if not doc or len(doc) == 0:
-        return {"es_escaneado": False, "total_paginas": 0}
-    try:
-        total = len(doc)
-        doc_path = getattr(doc, "name", "")
-
-        try:
-            bib = validar_json(ARCHIVO_BIBLIOTECA)
-            if bib and doc_path in bib and bib[doc_path].get("ocr_completado", False):
-                return {
-                    "es_escaneado": True,
-                    "total_paginas": total,
-                    "doc_path": doc_path,
-                    "paginas_en_cache": total,
-                    "completamente_cacheado": True,
-                }
-        except Exception:
-            pass
-
-        UMBRAL_PALABRAS = 5
-        pags_fase1 = [p for p in [0, 1, 2] if p < total]
-        for idx in pags_fase1:
-            pag = doc[idx]
-            palabras = pag.get_text("words")
-            if len(palabras) >= UMBRAL_PALABRAS:
-                return {
-                    "es_escaneado": False,
-                    "total_paginas": total,
-                    "doc_path": doc_path,
-                    "paginas_en_cache": 0,
-                    "completamente_cacheado": False,
-                }
-
-        puntos_muestreo = []
-        if total <= 4:
-            puntos_muestreo = [p for p in range(total) if p not in pags_fase1]
-        else:
-            num_puntos = min(8, max(5, total // 15))
-            for i in range(num_puntos):
-                pos = int((total * (i + 0.5)) / num_puntos)
-                pos = max(0, min(total - 1, pos))
-                if pos not in pags_fase1 and pos not in puntos_muestreo:
-                    puntos_muestreo.append(pos)
-
-        for idx in puntos_muestreo:
-            pag = doc[idx]
-            palabras = pag.get_text("words")
-            if len(palabras) >= UMBRAL_PALABRAS:
-                return {
-                    "es_escaneado": False,
-                    "total_paginas": total,
-                    "doc_path": doc_path,
-                    "paginas_en_cache": 0,
-                    "completamente_cacheado": False,
-                }
-
-        total_en_cache = sum(
-            1 for i in range(min(total, 10)) if esta_en_cache_ocr(doc_path, i)
-        )
-        ya_procesado = (total_en_cache >= min(total, 10)) and esta_en_cache_ocr(
-            doc_path, total - 1
-        )
-
-        return {
-            "es_escaneado": True,
-            "total_paginas": total,
-            "doc_path": doc_path,
-            "paginas_en_cache": total_en_cache,
-            "completamente_cacheado": ya_procesado,
-        }
-    except Exception as e:
-        print(f"⚠️ Error detectando tipo de documento: {e}")
-        return {"es_escaneado": False, "total_paginas": len(doc) if doc else 0}
-
-
-@eel.expose
-def pre_cache_ocr_pagina(num):
-    """Pre-escanea en segundo plano la página indicada (Lookahead OCR de solo 1 página siguiente)."""
-    doc = estado_app.doc
-    if not doc or num < 0 or num >= len(doc):
-        return False
-    doc_path = getattr(doc, "name", "")
-    if esta_en_cache_ocr(doc_path, num):
-        return True
-
-    ajustes_json = cargar_ajustes_lectura()
-    if not ajustes_json.get("auto_ocr", True):
-        return False
-
-    estado_app.pre_cache_ocr_token += 1
-    mi_token = estado_app.pre_cache_ocr_token
-
-    def worker():
-        time.sleep(0.35)
-        if mi_token != estado_app.pre_cache_ocr_token:
-            return
-        try:
-            doc_act = estado_app.doc
-            if not doc_act or num < 0 or num >= len(doc_act):
-                return
-            pag = doc_act[num]
-            if len(pag.get_text("words")) == 0 and not esta_en_cache_ocr(doc_path, num):
-                pix = pag.get_pixmap(dpi=150)
-                if mi_token != estado_app.pre_cache_ocr_token:
-                    return
-                procesar_ocr_pagina(
-                    pixmap_bytes=pix.tobytes("png"),
-                    ancho_pdf=pag.rect.width,
-                    alto_pdf=pag.rect.height,
-                    ancho_px=pix.width,
-                    alto_px=pix.height,
-                    doc_path=doc_path,
-                    num_pagina=num,
-                    forzar=False,
-                )
-        except Exception as e:
-            print(f"⚠️ Error en pre_cache_ocr página {num}: {e}")
-
-    threading.Thread(target=worker, daemon=True).start()
-    return True
-
-
-@eel.expose
-def obtener_miniatura_pagina(num):
-    """Devuelve la imagen en base64 de una página a baja resolución para vistas previas ultrarrápidas."""
-    doc = estado_app.doc
-    if not doc or num < 0 or num >= len(doc):
-        return None
-    try:
-        pag = doc[num]
-        pix = pag.get_pixmap(matrix=fitz.Matrix(0.35, 0.35), alpha=False)
-        return "data:image/jpeg;base64," + base64.b64encode(
-            pix.tobytes("jpg", jpg_quality=65)
-        ).decode("utf-8")
-    except Exception as e:
-        print(f"⚠️ Error generando miniatura de página {num}: {e}")
-        return None
-
-
-@eel.expose
-def ejecutar_batch_ocr(inicio=0, fin=None):
-    """Ejecuta el reconocimiento OCR para el rango indicado en segundo plano con notificación de progreso."""
-    doc = estado_app.doc
-    if not doc:
-        return {"exito": False, "error": "No hay documento abierto"}
-
-    estado_app.abortar_batch_ocr = False
-    doc_path = getattr(doc, "name", "")
-    total_doc = len(doc)
-
-    inicio_idx = max(0, min(total_doc - 1, int(inicio)))
-    fin_idx = (
-        total_doc
-        if (fin is None or fin == "" or int(fin) <= 0)
-        else min(total_doc, int(fin))
-    )
-    if fin_idx <= inicio_idx:
-        fin_idx = inicio_idx + 1
-
-    total_rango = fin_idx - inicio_idx
-
-    def worker_batch():
-        print(
-            f"⚡ [BATCH OCR] Iniciando escaneo de {total_rango} páginas (Págs. {inicio_idx + 1} a {fin_idx})..."
-        )
-        paginas_ocr_reales = 0
-        tiempo_ocr_real_acumulado = 0.0
-
-        for p in range(inicio_idx, fin_idx):
-            if estado_app.abortar_batch_ocr:
-                print(
-                    f"⏹️ [BATCH OCR] Cancelado por el usuario en página {p + 1}/{fin_idx}"
-                )
-                break
-            try:
-                doc_act = estado_app.doc
-                if not doc_act:
-                    break
-                if not esta_en_cache_ocr(doc_path, p):
-                    pag = doc_act[p]
-                    if len(pag.get_text("words")) == 0:
-                        t_pag_ini = time.time()
-                        pix = pag.get_pixmap(dpi=150)
-                        procesar_ocr_pagina(
-                            pixmap_bytes=pix.tobytes("png"),
-                            ancho_pdf=pag.rect.width,
-                            alto_pdf=pag.rect.height,
-                            ancho_px=pix.width,
-                            alto_px=pix.height,
-                            doc_path=doc_path,
-                            num_pagina=p,
-                            forzar=False,
-                        )
-                        dur_pag = time.time() - t_pag_ini
-                        paginas_ocr_reales += 1
-                        tiempo_ocr_real_acumulado += dur_pag
-
-                paginas_hechas = (p - inicio_idx) + 1
-                pct = int((paginas_hechas / total_rango) * 100)
-                paginas_restantes = total_rango - paginas_hechas
-
-                if paginas_ocr_reales > 0:
-                    promedio_por_pag = tiempo_ocr_real_acumulado / paginas_ocr_reales
-                else:
-                    promedio_por_pag = 1.6
-
-                segundos_est = paginas_restantes * promedio_por_pag
-
-                if paginas_restantes <= 0:
-                    tiempo_texto = "Finalizando..."
-                elif segundos_est < 60:
-                    tiempo_texto = f"~{int(segundos_est)}s restantes"
-                elif segundos_est < 3600:
-                    mins = int(segundos_est // 60)
-                    segs = int(segundos_est % 60)
-                    tiempo_texto = f"~{mins}m {segs}s restantes"
-                else:
-                    horas = int(segundos_est // 3600)
-                    mins = int((segundos_est % 3600) // 60)
-                    tiempo_texto = f"~{horas}h {mins}m restantes"
-
-                if hasattr(eel, "actualizar_progreso_ocr_batch"):
-                    try:
-                        eel.actualizar_progreso_ocr_batch(
-                            p + 1, fin_idx, pct, tiempo_texto
-                        )()
-                    except Exception:
-                        pass
-            except Exception as ex:
-                print(f"⚠️ [BATCH OCR] Error en página {p}: {ex}")
-
-        if (
-            not estado_app.abortar_batch_ocr
-            and doc_path
-            and inicio_idx == 0
-            and fin_idx >= total_doc
-        ):
-            try:
-                bib = validar_json(ARCHIVO_BIBLIOTECA)
-                if doc_path in bib:
-                    bib[doc_path]["ocr_completado"] = True
-                else:
-                    bib[doc_path] = {"ocr_completado": True}
-                with open(ARCHIVO_BIBLIOTECA, "w", encoding="utf-8") as f:
-                    json.dump(bib, f, indent=4, ensure_ascii=False)
-            except Exception as ex:
-                print(f"⚠️ Error guardando ocr_completado: {ex}")
-
-        if hasattr(eel, "finalizar_batch_ocr"):
-            try:
-                eel.finalizar_batch_ocr(not estado_app.abortar_batch_ocr)()
-            except Exception:
-                pass
-
-    estado_app.hilo_batch_ocr = threading.Thread(target=worker_batch, daemon=True)
-    estado_app.hilo_batch_ocr.start()
-    return {
-        "exito": True,
-        "total": total_rango,
-        "inicio": inicio_idx,
-        "fin": fin_idx,
-    }
-
-
-@eel.expose
-def cancelar_batch_ocr():
-    """Cancela la ejecución del lote de OCR."""
-    estado_app.abortar_batch_ocr = True
-    return True
+from backend.documento.gestor_documento_lectura import (  # noqa: E402, F401
+    _clasificar_script_span,
+    _extraer_palabras_de_linea,
+    _extraer_palabras_con_tipografia,
+    _obtener_palabras_pagina_con_ocr,
+    _tiene_limites_horizontales_activos,
+    _calcular_banderas_y_guardar_layout_pagina,
+    _segmentar_y_filtrar_oraciones_pagina,
+    _filtrar_y_organizar_palabras_pagina,
+    _palabra_en_exclusion,
+    _filtrar_palabras_por_exclusiones,
+    _filtrar_palabras_por_recorte,
+    _obtener_layout_pagina_para_lectura,
+    _resolver_layout_pagina_ligera,
+    _extraer_y_filtrar_palabras_ligera,
+)

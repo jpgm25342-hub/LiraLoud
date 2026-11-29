@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="css/ui/toolbar-sidebar.css">
     <link rel="stylesheet" href="css/ui/menus-overlays.css">
     <link rel="stylesheet" href="css/features/modals.css">
+    <link rel="stylesheet" href="css/features/creditos-modal.css">
     <link rel="stylesheet" href="css/features/lanzador.css">
     <link rel="stylesheet" href="css/features/tutorial.css">
     <link rel="stylesheet" href="css/features/pdf-editor-ocr.css">
@@ -138,6 +139,7 @@
         <!-- MODAL: CONFIGURACIÓN AVANZADA -->
         <!-- ========================================== -->
         <div data-componente="componentes/modales/configuracion-avanzada.html"></div>
+        <div data-componente="componentes/modales/creditos.html"></div>
 
 
 
@@ -154,21 +156,51 @@
             <div class="tour-card-header">
                 <span id="tour-step-badge" class="tour-step-badge" data-i18n="tut-progreso">Paso 1 de 8</span>
                 <div style="display:flex; align-items:center; gap:6px;">
-                    <button id="btn-tour-audio-toggle" class="tour-btn-skip" onclick="toggleAudioTutorial()" title="Voz del tutorial" data-i18n-title="tour-btn-voz-title" data-i18n="tour-btn-voz">🔊 Voz</button>
-                    <button class="tour-btn-skip" onclick="saltarTutorial()" title="Saltar guía" data-i18n-title="btn-saltar-tutorial" data-i18n="btn-saltar-tutorial">✕ Saltar Guía</button>
+                    <button id="btn-tour-repeat" class="tour-btn-skip" onclick="repetirAudioTutorial()" title="Repetir audio del paso" data-i18n-title="tour-btn-repetir-title" style="display:inline-flex; align-items:center; gap:4px;">
+                        <svg class="lira-svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="1 4 1 10 7 10"></polyline>
+                            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                        </svg>
+                        <span data-i18n="tour-btn-repetir">Repetir</span>
+                    </button>
+                    <button id="btn-tour-audio-toggle" class="tour-btn-skip" onclick="toggleAudioTutorial()" title="Voz del tutorial" data-i18n-title="tour-btn-voz-title" style="display:inline-flex; align-items:center; gap:4px;">
+                        <svg class="lira-svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                        <span id="tour-btn-voz-texto" data-i18n="tour-btn-voz">Voz</span>
+                    </button>
+                    <button id="btn-tour-skip" class="tour-btn-skip" onclick="saltarTutorial()" title="Saltar guía" data-i18n-title="btn-saltar-tutorial" style="display:inline-flex; align-items:center; gap:4px;">
+                        <svg class="lira-svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                        <span data-i18n="btn-saltar-tutorial">Saltar Guía</span>
+                    </button>
                 </div>
             </div>
-            <h3 id="tour-card-title" class="tour-card-title" data-i18n="tour-paso1-titulo">👋 Bienvenido a LiraLoud</h3>
+            <h3 id="tour-card-title" class="tour-card-title" style="display:flex; align-items:center; gap:8px;">
+                <svg class="lira-svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3l1.91 5.09L19 10l-5.09 1.91L12 17l-1.91-5.09L5 10l5.09-1.91L12 3z"></path>
+                </svg>
+                <span id="tour-card-title-texto" data-i18n="tour-paso1-titulo">Bienvenido a LiraLoud</span>
+            </h3>
             <div id="tour-card-body" class="tour-card-body">
                 <!-- Contenido dinámico del paso -->
             </div>
             <div class="tour-card-footer">
-                <button id="btn-tour-prev" class="tour-btn tour-btn-secondary" onclick="retrocederPasoTutorial()" data-i18n="btn-tut-anterior">
-                    ◀ Anterior
+                <button id="btn-tour-prev" class="tour-btn tour-btn-secondary" onclick="retrocederPasoTutorial()">
+                    <svg class="lira-svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                    <span data-i18n="btn-tut-anterior">Anterior</span>
                 </button>
                 <div style="flex:1;"></div>
-                <button id="btn-tour-next" class="tour-btn tour-btn-primary" onclick="avanzarPasoTutorial()" data-i18n="btn-tut-siguiente">
-                    Siguiente ➔
+                <button id="btn-tour-next" class="tour-btn tour-btn-primary" onclick="avanzarPasoTutorial()">
+                    <span id="btn-tour-next-texto" data-i18n="btn-tut-siguiente">Siguiente</span>
+                    <svg class="lira-svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
                 </button>
             </div>
         </div>
@@ -223,11 +255,15 @@
     <script src="js/core/componentes.js"></script>
     <script src="js/core/estado.js"></script>
         <script src="js/core/init.js"></script>
+        <script src="js/navegacion/soloLecturaRapida.js"></script>
         <script src="js/navegacion/pdfManager.js"></script>
+    <script src="js/navegacion/pdfCargaPagina.js"></script>
+    <script src="js/navegacion/pdfLayoutCortes.js"></script>
     <script src="js/modulos/ocrManager.js"></script>
         <script src="js/graficos/karaoke.js"></script>
         <script src="js/core/dialogos.js"></script>
     <script src="js/modulos/ui.js"></script>
+    <script src="js/modulos/creditosModal.js"></script>
     <script src="js/visor/canvasRenderer.js"></script>
     <script src="js/visor/zonasExcluidas.js"></script>
     <script src="js/visor/canvasEventos.js"></script>
@@ -241,26 +277,63 @@
     <script src="js/motorAudio/dspAudio.js"></script>
     <script src="js/motorAudio/filtrosLectura.js"></script>
     <script src="js/modulos/combosLive.js"></script>
+    <script src="js/motorAudio/bootstrapAjustesUI.js"></script>
+    <script src="js/motorAudio/bootstrapInicio.js"></script>
     <script src="js/motorAudio/bootstrap.js"></script>
     <script src="js/modulos/ducking.js"></script>
     <script src="js/modulos/traduccionUI.js"></script>
     <script src="js/modulos/exportadorMP3.js"></script>
     <script src="js/modulos/teatro.js"></script>
         <script src="js/navegacion/buscadorPDF.js"></script>
+        <script src="js/ia/liraAIProveedores.js"></script>
         <script src="js/ia/liraAI.js"></script>
+        <script src="js/ia/liraAIFuentes.js"></script>
+        <script src="js/ia/liraAIChat.js"></script>
+        <script src="js/ia/liraAIAudio.js"></script>
     <script src="js/ia/tiendaOllama.js"></script>
         <script src="js/navegacion/subrayador.js"></script>
+        <script src="js/modulos/pdfEditorCursores.js"></script>
         <script src="js/navegacion/editorTexto.js"></script>
+        <script src="js/navegacion/editorTextoFuentes.js"></script>
+        <script src="js/navegacion/editorTextoPopup.js"></script>
         <script src="js/navegacion/cuadroTexto.js"></script>
+        <script src="js/navegacion/pdfEditorUtils.js"></script>
+        <script src="js/navegacion/menuContextualElementos.js"></script>
+        <script src="js/navegacion/moverElementos.js"></script>
+    <script src="js/navegacion/moverElementosAcciones.js"></script>
+        <script src="js/navegacion/figurasPdf.js"></script>
+        <script src="js/navegacion/figurasPdfDibujo.js"></script>
         <script src="js/navegacion/capturaExtraccion.js"></script>
         <script src="js/navegacion/webReader.js"></script>
         <script src="js/modulos/notas.js"></script>
+    <script src="js/modulos/notasEditor.js"></script>
+    <script src="js/modulos/notasDictado.js"></script>
+        <script src="js/tutorial/tutorial_datos_lectura.js"></script>
+        <script src="js/tutorial/tutorial_datos_ia_trad.js"></script>
+        <script src="js/tutorial/tutorial_datos_extraccion.js"></script>
+        <script src="js/tutorial/tutorial_datos_extraccion_ext.js"></script>
         <script src="js/tutorial/tutorial_datos.js"></script>
         <script src="js/tutorial/tutorial_audio.js"></script>
         <script src="js/tutorial/tutorial_demos.js"></script>
+        <script src="js/tutorial/tutorial_demos_extraccion.js"></script>
+        <script src="js/tutorial/pasos_lectura_inicio.js"></script>
+        <script src="js/tutorial/pasos_lectura_reproduccion.js"></script>
+        <script src="js/tutorial/pasos_lectura_limites.js"></script>
+        <script src="js/tutorial/pasos_lectura_diccionario.js"></script>
+        <script src="js/tutorial/pasos_lectura_diccionario_ext.js"></script>
+        <script src="js/tutorial/pasos_lectura_teatro.js"></script>
         <script src="js/tutorial/pasos_lectura.js"></script>
+        <script src="js/tutorial/pasos_herr_ia_trad.js"></script>
+        <script src="js/tutorial/pasos_herr_edicion.js"></script>
+        <script src="js/tutorial/pasos_herr_extraccion.js"></script>
+        <script src="js/tutorial/pasos_herr_notas.js"></script>
+        <script src="js/tutorial/pasos_herr_cuaderno.js"></script>
+        <script src="js/tutorial/pasos_herr_ocr_config.js"></script>
         <script src="js/tutorial/pasos_herramientas.js"></script>
         <script src="js/tutorial/tutorial_motor.js"></script>
+        <script src="js/tutorial/tutorial_motor_hints.js"></script>
+        <script src="js/tutorial/tutorial_motor_inicio.js"></script>
+        <script src="js/tutorial/tutorial_motor_navegacion.js"></script>
 
 
     

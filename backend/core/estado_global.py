@@ -16,11 +16,15 @@ class EstadoApp:
             self.bundle_dir = self.base_dir
 
         self.directorio_piper = os.path.join(self.base_dir, "piper_voices")
-        self.icono_path = os.path.join(self.base_dir, "web", "LiraLoud.ico")
+        icono_base = os.path.join(self.base_dir, "web", "LiraLoud.ico")
+        icono_bundle = os.path.join(self.bundle_dir, "web", "LiraLoud.ico")
+        self.icono_path = icono_base if os.path.exists(icono_base) else icono_bundle
 
         self.lock_edicion_pdf = threading.RLock()
         self.doc = None
         self.ruta_pdf_actual = ""
+        self.archivo_inicial = ""
+        self.tipo_documento = "pdf"
         self.pagina_actual_global = 0
 
         # Snapshots de la página activa
@@ -30,6 +34,8 @@ class EstadoApp:
         self.snapshot_limites_h = {}
         self.snapshot_zonas_excluidas = []
         self.cache_estructura_layout = {}
+        self.layouts_por_pagina = {}
+        self.layout_lookahead_token = 0
 
         # Colas y caché de streaming de audio
         self.audio_queue = queue.Queue()
@@ -49,6 +55,8 @@ class EstadoApp:
         self.abortar_batch_ocr = False
         self.hilo_batch_ocr = None
         self.pre_cache_ocr_token = 0
+        self.ocr_alta_precision = False
+        self.ocr_idioma = "latin"
         self.exportacion_activa = False
         self.modo_privacidad_estricta = False
         self.voz_teatro_persistente = None

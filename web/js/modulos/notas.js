@@ -72,57 +72,69 @@ function cerrarPanelNotaRapida() {
     if (panel) panel.style.display = 'none';
 }
 
-async function guardarNotaRapida() {
-    const inpTitulo = document.getElementById('nota-rapida-titulo-input');
-    const inpClasif = document.getElementById('nota-rapida-clasif-input');
-    const inpPag = document.getElementById('nota-rapida-pagina');
-    const editor = document.getElementById('nota-rapida-editor-content');
-    const btnSave = document.getElementById('btn-guardar-nota-rapida');
-    
-    if (!inpTitulo || !editor) return;
-    
-    const titulo = inpTitulo.value.trim() || ("Nota Pág " + (inpPag?.value || 1));
-    const clasificacion = (inpClasif?.value.trim()) || "General";
-    const pagina = parseInt(inpPag?.value || 1) || 1;
-    const libro = obtenerNombreLibroActivo();
-    const contenido = editor.innerHTML.trim();
-    
-    if (!contenido && !titulo) {
-        await liraAlert("Escribe contenido o un título para tu nota.", "📝");
-        return;
-    }
-    
-    const notaData = {
-        titulo: titulo,
-        clasificacion: clasificacion,
-        pagina: pagina,
-        libro: libro,
-        contenido: contenido,
-        fecha_creacion: null,
-        ruta_absoluta: null
+function _leerCamposNotaDOM(ids, libroFallback) {
+    const inpTitulo = document.getElementById(ids.titulo);
+    const editor = document.getElementById(ids.editor);
+    if (!inpTitulo || !editor) return null;
+    const inpClasif = document.getElementById(ids.clasif);
+    const inpPag = document.getElementById(ids.pagina);
+    const pagVal = parseInt(inpPag?.value || 1, 10) || 1;
+    return {
+        titulo: inpTitulo.value.trim() || ("Nota Pág " + pagVal),
+        clasificacion: (inpClasif?.value.trim()) || "General",
+        pagina: pagVal,
+        libro: libroFallback || obtenerNombreLibroActivo(),
+        contenido: editor.innerHTML.trim()
     };
-    
+}
+
+async function _persistirNotaEnBackend(notaData, cfgUI) {
+    const btnSave = cfgUI.btnSave;
     try {
         if (btnSave) btnSave.innerText = "⏳ Guardando...";
         const res = await eel.notas_guardar(notaData, window.rutaNotasPersonalizada || "")();
         if (res && res.exito) {
+            if (typeof cfgUI.onExito === 'function') cfgUI.onExito(res);
             if (btnSave) {
                 btnSave.innerText = "✅ Guardada";
                 setTimeout(() => {
-                    if (btnSave) btnSave.innerText = "Guardar";
-                    cerrarPanelNotaRapida();
-                }, 700);
+                    if (btnSave) btnSave.innerText = cfgUI.textoNormal;
+                    if (typeof cfgUI.despuesFeedback === 'function') cfgUI.despuesFeedback();
+                }, cfgUI.delayMs);
             }
-            // Refrescar lista si el gestor general se abre después
-            cargarNotasDesdeBackend();
+            if (cfgUI.esperarRecarga) await cargarNotasDesdeBackend();
+            else cargarNotasDesdeBackend();
         } else {
-            await liraAlert("Error al guardar nota: " + (res?.error || "Error desconocido"), "⚠️");
-            if (btnSave) btnSave.innerText = "Guardar";
+            await liraAlert("Error al guardar nota: " + (res?.error || "Error desconocido"), "advertencia");
+            if (btnSave) btnSave.innerText = cfgUI.textoNormal;
         }
-    } catch(e) {
-        console.error('[Notas] Error al guardar nota rápida:', e);
-        if (btnSave) btnSave.innerText = "Guardar";
+    } catch (e) {
+        console.error(cfgUI.logError, e);
+        if (btnSave) btnSave.innerText = cfgUI.textoNormal;
     }
+}
+
+async function guardarNotaRapida() {
+    const campos = _leerCamposNotaDOM({
+        titulo: 'nota-rapida-titulo-input',
+        clasif: 'nota-rapida-clasif-input',
+        pagina: 'nota-rapida-pagina',
+        editor: 'nota-rapida-editor-content'
+    });
+    if (!campos) return;
+    if (!campos.contenido && !campos.titulo) {
+        await liraAlert("Escribe contenido o un título para tu nota.", "archivo");
+        return;
+    }
+    const notaData = { ...campos, fecha_creacion: null, ruta_absoluta: null };
+    await _persistirNotaEnBackend(notaData, {
+        btnSave: document.getElementById('btn-guardar-nota-rapida'),
+        textoNormal: "Guardar",
+        delayMs: 700,
+        esperarRecarga: false,
+        logError: '[Notas] Error al guardar nota rápida:',
+        despuesFeedback: cerrarPanelNotaRapida
+    });
 }
 
 async function enviarNotaRapidaAIA() {
@@ -137,7 +149,7 @@ async function enviarNotaRapidaAIA() {
     const textoNota = (editor?.innerText || editor?.textContent || '').trim();
     
     if (!textoNota) {
-        await liraAlert("La nota actual está vacía. Escribe contenido antes de enviarla a la IA.", "ℹ️");
+        await liraAlert("La nota actual está vacía. Escribe contenido antes de enviarla a la IA.", "info");
         return;
     }
     
@@ -147,7 +159,7 @@ async function enviarNotaRapidaAIA() {
     if (typeof abrirModalIA === 'function') {
         abrirModalIA();
         setTimeout(() => {
-            const inputChat = document.getElementById('ia-input-chat');
+            const inputChat = document.getElementById('ia-chat-input');
             if (inputChat) {
                 inputChat.value = promptParaIA;
                 inputChat.focus();
@@ -182,7 +194,12 @@ function abrirModalNotas() {
     
     const libroActual = obtenerNombreLibroActivo();
     const badgeLibro = document.getElementById('notas-header-libro-badge');
-    if (badgeLibro) badgeLibro.innerText = libroActual ? `📖 ${libroActual}` : '🌐 Todas las notas';
+    if (badgeLibro) {
+        const svgBadge = libroActual
+            ? '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
+            : '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
+        badgeLibro.innerHTML = `${svgBadge}<span>${libroActual || 'Todas las notas'}</span>`;
+    }
     
     cargarNotasDesdeBackend();
 }
@@ -213,27 +230,25 @@ function obtenerNombreLibroActivo() {
 }
 
 // --- CARGA Y SINCRONIZACIÓN CON BACKEND ---
+function _resolverFiltrosListadoNotas() {
+    const libroActual = obtenerNombreLibroActivo();
+    const pagActual = (typeof paginaActual !== 'undefined' && paginaActual) ? paginaActual : 1;
+    if (window.filtroNotasModo === 'pagina_actual') return { filtroLibro: libroActual, filtroPag: pagActual };
+    if (window.filtroNotasModo === 'todo_libro') return { filtroLibro: libroActual, filtroPag: null };
+    return { filtroLibro: null, filtroPag: null };
+}
+
+function _seleccionarNotaTrasCarga() {
+    if (window.notasLista.length === 0) { crearNuevaNota(); return; }
+    const rutaAct = window.notaSeleccionadaActual?.ruta_absoluta;
+    const existe = rutaAct ? window.notasLista.find(n => n.ruta_absoluta === rutaAct) : null;
+    seleccionarNota(existe || window.notasLista[0]);
+}
+
 async function cargarNotasDesdeBackend() {
     try {
         if (typeof eel === 'undefined' || !eel.notas_listar) return;
-        
-        const libroActual = obtenerNombreLibroActivo();
-        const pagActual = (typeof paginaActual !== 'undefined' && paginaActual) ? paginaActual : 1;
-        
-        let filtroLibro = null;
-        let filtroPag = null;
-        
-        if (window.filtroNotasModo === 'pagina_actual') {
-            filtroLibro = libroActual;
-            filtroPag = pagActual;
-        } else if (window.filtroNotasModo === 'todo_libro') {
-            filtroLibro = libroActual;
-            filtroPag = null;
-        } else {
-            filtroLibro = null;
-            filtroPag = null;
-        }
-        
+        const { filtroLibro, filtroPag } = _resolverFiltrosListadoNotas();
         const res = await eel.notas_listar(
             window.rutaNotasPersonalizada || "",
             filtroLibro,
@@ -241,29 +256,17 @@ async function cargarNotasDesdeBackend() {
             window.filtroNotasClasificacion,
             window.filtroNotasBusqueda
         )();
-        
-        if (res && res.exito) {
-            window.notasLista = res.notas || [];
-            window.rutaNotasBaseActual = res.ruta_base || "";
-            
-            const lblRuta = document.getElementById('notas-ruta-carpeta-lbl');
-            if (lblRuta) lblRuta.innerText = window.rutaNotasBaseActual;
-            
-            renderizarSidebarFiltros();
-            renderizarListaNotas();
-            
-            if (window.notasLista.length > 0) {
-                const existe = window.notasLista.find(n => window.notaSeleccionadaActual && n.ruta_absoluta === window.notaSeleccionadaActual.ruta_absoluta);
-                if (existe) {
-                    seleccionarNota(existe);
-                } else {
-                    seleccionarNota(window.notasLista[0]);
-                }
-            } else {
-                crearNuevaNota();
-            }
-        }
-    } catch(e) {
+        if (!res?.exito) return;
+
+        window.notasLista = res.notas || [];
+        window.rutaNotasBaseActual = res.ruta_base || "";
+        const lblRuta = document.getElementById('notas-ruta-carpeta-lbl');
+        if (lblRuta) lblRuta.innerText = window.rutaNotasBaseActual;
+
+        renderizarSidebarFiltros();
+        renderizarListaNotas();
+        _seleccionarNotaTrasCarga();
+    } catch (e) {
         console.error('[Notas] Error al cargar notas desde backend:', e);
     }
 }
@@ -304,9 +307,11 @@ async function renderizarSidebarFiltros() {
         let clasifs = (res && res.exito) ? res.clasificaciones : [];
         if (!clasifs.includes('General')) clasifs.unshift('General');
         
+        const svgAllAreas = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+        const svgTag = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>';
         container.innerHTML = `
             <button class="notas-clasif-item ${window.filtroNotasClasificacion === 'TODAS' ? 'activo' : ''}" onclick="filtrarNotasPorClasificacion('TODAS')">
-                <span>📁 Todas las áreas</span>
+                <span style="display:inline-flex; align-items:center; gap:6px;">${svgAllAreas}<span>Todas las áreas</span></span>
                 <span class="notas-badge">${window.notasLista.length}</span>
             </button>
         `;
@@ -317,7 +322,7 @@ async function renderizarSidebarFiltros() {
             btn.className = `notas-clasif-item ${window.filtroNotasClasificacion.toLowerCase() === c.toLowerCase() ? 'activo' : ''}`;
             btn.onclick = () => filtrarNotasPorClasificacion(c);
             btn.innerHTML = `
-                <span>🏷️ ${c}</span>
+                <span style="display:inline-flex; align-items:center; gap:6px;">${svgTag}<span>${c}</span></span>
                 <span class="notas-badge">${count}</span>
             `;
             container.appendChild(btn);
@@ -338,13 +343,14 @@ function renderizarListaNotas() {
     if (window.notasLista.length === 0) {
         container.innerHTML = `
             <div style="text-align: center; color: #94a3b8; padding: 30px 10px; font-size: 13px;">
-                <p>📝 No hay notas con este filtro.</p>
+                <p style="display:inline-flex; align-items:center; gap:6px; justify-content:center;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>No hay notas con este filtro.</span></p>
                 <button class="notas-btn-crear" onclick="crearNuevaNota()" style="margin: 10px auto;">+ Crear Primera Nota</button>
             </div>
         `;
         return;
     }
     
+    const svgTagCard = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>';
     window.notasLista.forEach(n => {
         const card = document.createElement('div');
         const esActiva = window.notaSeleccionadaActual && window.notaSeleccionadaActual.ruta_absoluta === n.ruta_absoluta;
@@ -360,7 +366,7 @@ function renderizarListaNotas() {
             </div>
             <div class="nota-card-snippet">${snippetLimpio || 'Nota vacía...'}</div>
             <div class="nota-card-meta">
-                <span>🏷️ ${n.clasificacion || 'General'}</span>
+                <span style="display:inline-flex; align-items:center; gap:4px;">${svgTagCard}<span>${n.clasificacion || 'General'}</span></span>
                 <span>${(n.fecha_modificacion || '').split(' ')[0]}</span>
             </div>
         `;
@@ -415,53 +421,31 @@ function crearNuevaNota() {
 }
 
 async function guardarNotaActual() {
-    const inpTitulo = document.getElementById('nota-editor-titulo');
-    const inpClasif = document.getElementById('nota-editor-clasif');
-    const inpPag = document.getElementById('nota-editor-pagina');
-    const contentDiv = document.getElementById('nota-editor-content');
-    
-    if (!inpTitulo || !contentDiv) return;
-    
-    const titulo = inpTitulo.value.trim() || ("Nota Pág " + (inpPag?.value || 1));
-    const clasificacion = (inpClasif?.value.trim()) || "General";
-    const pagina = parseInt(inpPag?.value || 1) || 1;
-    const libro = (window.notaSeleccionadaActual && window.notaSeleccionadaActual.libro) ? window.notaSeleccionadaActual.libro : obtenerNombreLibroActivo();
-    const contenido = contentDiv.innerHTML.trim();
-    
-    const notaData = {
-        titulo: titulo,
-        clasificacion: clasificacion,
-        pagina: pagina,
-        libro: libro,
-        contenido: contenido,
-        fecha_creacion: window.notaSeleccionadaActual ? window.notaSeleccionadaActual.fecha_creacion : null,
-        ruta_absoluta: window.notaSeleccionadaActual ? window.notaSeleccionadaActual.ruta_absoluta : null
-    };
-    
-    const btnSave = document.querySelector('.notas-editor-footer .notas-btn-save');
+    const campos = _leerCamposNotaDOM({
+        titulo: 'nota-editor-titulo',
+        clasif: 'nota-editor-clasif',
+        pagina: 'nota-editor-pagina',
+        editor: 'nota-editor-content'
+    }, window.notaSeleccionadaActual?.libro);
+    if (!campos) return;
 
-    try {
-        if (btnSave) btnSave.innerText = "⏳ Guardando...";
-        const res = await eel.notas_guardar(notaData, window.rutaNotasPersonalizada || "")();
-        if (res && res.exito) {
+    const notaData = {
+        ...campos,
+        fecha_creacion: window.notaSeleccionadaActual?.fecha_creacion || null,
+        ruta_absoluta: window.notaSeleccionadaActual?.ruta_absoluta || null
+    };
+    await _persistirNotaEnBackend(notaData, {
+        btnSave: document.querySelector('.notas-editor-footer .notas-btn-save'),
+        textoNormal: "Guardar Nota",
+        delayMs: 900,
+        esperarRecarga: true,
+        logError: '[Notas] Error al guardar nota:',
+        onExito: (res) => {
             notaData.ruta_absoluta = res.ruta_absoluta;
             notaData.fecha_modificacion = res.fecha_modificacion;
             window.notaSeleccionadaActual = notaData;
-            if (btnSave) {
-                btnSave.innerText = "✅ Guardada";
-                setTimeout(() => {
-                    if (btnSave) btnSave.innerText = "Guardar Nota";
-                }, 900);
-            }
-            await cargarNotasDesdeBackend();
-        } else {
-            await liraAlert("Error al guardar nota: " + (res?.error || "Error desconocido"), "⚠️");
-            if (btnSave) btnSave.innerText = "Guardar Nota";
         }
-    } catch(e) {
-        console.error('[Notas] Error al guardar nota:', e);
-        if (btnSave) btnSave.innerText = "Guardar Nota";
-    }
+    });
 }
 
 async function eliminarNotaActual() {
@@ -470,7 +454,7 @@ async function eliminarNotaActual() {
         return;
     }
     
-    if (!await liraConfirm(`¿Deseas eliminar permanentemente la nota "${window.notaSeleccionadaActual.titulo}"?`, '🗑️')) {
+    if (!await liraConfirm(`¿Deseas eliminar permanentemente la nota "${window.notaSeleccionadaActual.titulo}"?`, 'borrar')) {
         return;
     }
     
@@ -480,7 +464,7 @@ async function eliminarNotaActual() {
             window.notaSeleccionadaActual = null;
             await cargarNotasDesdeBackend();
         } else {
-            await liraAlert("Error al eliminar nota: " + (res?.error || "No se pudo eliminar"), "⚠️");
+            await liraAlert("Error al eliminar nota: " + (res?.error || "No se pudo eliminar"), "advertencia");
         }
     } catch(e) {
         console.error('[Notas] Error al eliminar nota:', e);
@@ -506,367 +490,3 @@ function onBuscarNotasInput(valor) {
         cargarNotasDesdeBackend();
     }, 250);
 }
-
-// --- FORMATEO EN EDITOR ENRIQUECIDO Y ESTADOS ACTIVOS ---
-function aplicarFormatoNota(comando, valor = null, targetEditorId = 'nota-editor-content') {
-    const editor = document.getElementById(targetEditorId);
-    if (!editor) return;
-    editor.focus();
-    
-    if (comando === 'highlight') {
-        const sel = window.getSelection();
-        if (sel && sel.rangeCount > 0) {
-            const parent = sel.anchorNode?.parentElement;
-            const tieneFondo = parent && (parent.style.backgroundColor || parent.tagName === 'MARK');
-            if (tieneFondo) {
-                document.execCommand('hiliteColor', false, 'transparent');
-            } else {
-                document.execCommand('hiliteColor', false, valor || '#fff3cd');
-            }
-        } else {
-            document.execCommand('hiliteColor', false, valor || '#fff3cd');
-        }
-    } else {
-        document.execCommand(comando, false, valor);
-    }
-
-    setTimeout(() => {
-        actualizarEstadosFormato(targetEditorId);
-    }, 15);
-}
-
-function actualizarEstadosFormato(targetEditorId = 'nota-editor-content') {
-    const esRapida = targetEditorId === 'nota-rapida-editor-content';
-    const sufijo = esRapida ? '-rapida' : '-general';
-
-    const esBold = document.queryCommandState('bold');
-    const esItalic = document.queryCommandState('italic');
-    const esUnderline = document.queryCommandState('underline');
-    const esStrike = document.queryCommandState('strikeThrough');
-
-    const btnBold = document.getElementById(`btn-fmt-bold${sufijo}`);
-    const btnItalic = document.getElementById(`btn-fmt-italic${sufijo}`);
-    const btnUnderline = document.getElementById(`btn-fmt-underline${sufijo}`);
-    const btnStrike = document.getElementById(`btn-fmt-strike${sufijo}`);
-
-    if (btnBold) btnBold.classList.toggle('activo', !!esBold);
-    if (btnItalic) btnItalic.classList.toggle('activo', !!esItalic);
-    if (btnUnderline) btnUnderline.classList.toggle('activo', !!esUnderline);
-    if (btnStrike) btnStrike.classList.toggle('activo', !!esStrike);
-}
-
-// Enlazar listeners para detectar cursor y selección
-document.addEventListener('selectionchange', () => {
-    const activeEl = document.activeElement;
-    if (activeEl && (activeEl.id === 'nota-editor-content' || activeEl.id === 'nota-rapida-editor-content')) {
-        actualizarEstadosFormato(activeEl.id);
-    }
-});
-
-// --- MENÚ CONTEXTUAL DE IA PARA NOTAS ---
-function toggleMenuIANota(tipo = 'rapida') {
-    const menu = document.getElementById(`menu-ia-nota-${tipo}`);
-    if (!menu) return;
-    const estaAbierto = menu.style.display === 'flex';
-    
-    // Cerrar otros menús
-    document.querySelectorAll('.menu-ia-nota-popup').forEach(m => m.style.display = 'none');
-    
-    if (!estaAbierto) {
-        menu.style.display = 'flex';
-    }
-}
-
-// Cerrar menús de IA al hacer clic fuera
-document.addEventListener('click', (e) => {
-    if (!e.target.closest('.notas-btn-ia') && !e.target.closest('.menu-ia-nota-popup')) {
-        document.querySelectorAll('.menu-ia-nota-popup').forEach(m => m.style.display = 'none');
-    }
-});
-
-function formatearMarkdownParaNotaHTML(textoMD) {
-    if (!textoMD) return "";
-    let html = textoMD
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-
-    // Encabezados
-    html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
-    html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
-    html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
-
-    // Negrita, Cursiva, Subrayado, Tachado
-    html = html.replace(/\*\*(.*?)\*\*/gim, '<b>$1</b>');
-    html = html.replace(/\*(.*?)\*/gim, '<i>$1</i>');
-    html = html.replace(/__(.*?)__/gim, '<u>$1</u>');
-    html = html.replace(/~~(.*?)~~/gim, '<s>$1</s>');
-
-    // Listas con viñetas
-    html = html.replace(/^\s*[-*]\s+(.*$)/gim, '<li>$1</li>');
-    html = html.replace(/(<li>.*<\/li>)/gim, '<ul>$1</ul>');
-    html = html.replace(/<\/ul>\s*<ul>/gim, '');
-
-    // Saltos de línea
-    html = html.replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
-
-    return html;
-}
-
-async function ejecutarAccionIANota(accion, editorId, tituloInputId) {
-    // Cerrar popups de IA
-    document.querySelectorAll('.menu-ia-nota-popup').forEach(m => m.style.display = 'none');
-
-    const editor = document.getElementById(editorId);
-    const inpTitulo = document.getElementById(tituloInputId);
-    const esRapida = editorId === 'nota-rapida-editor-content';
-    const btnIA = document.getElementById(esRapida ? 'btn-ia-nota-rapida' : 'btn-ia-nota-general');
-    
-    const titulo = inpTitulo?.value.trim() || 'Nota';
-    const textoNota = (editor?.innerText || editor?.textContent || '').trim();
-
-    if (!textoNota) {
-        await liraAlert("La nota está vacía. Escribe o dicta contenido para que la IA pueda trabajar sobre ella.", "ℹ️");
-        return;
-    }
-
-    let instruccion = "";
-    if (accion === 'mejorar') {
-        instruccion = "Mejora la redacción y claridad de este apunte, haciéndolo fluido, profesional y bien estructurado con viñetas limpias sin omitir ningún concepto clave.";
-    } else if (accion === 'ortografia') {
-        instruccion = "Corrige minuciosamente todas las faltas de ortografía, acentuación, puntuación y concordancia gramatical de este apunte. Devuelve únicamente el texto corregido.";
-    } else if (accion === 'expandir') {
-        instruccion = "Explica a fondo y complementa los conceptos clave de este apunte con definiciones claras y ejemplos didácticos para facilitar el estudio.";
-    } else if (accion === 'custom') {
-        const peticion = await liraPrompt("¿Qué deseas que la IA haga sobre esta nota?", "Resume los puntos principales", "✍️");
-        if (!peticion || !peticion.trim()) return;
-        instruccion = peticion.trim();
-    }
-
-    const textoBotonOriginal = btnIA ? btnIA.innerHTML : "✨ IA";
-    if (btnIA) {
-        btnIA.innerHTML = `⏳ Procesando...`;
-        btnIA.disabled = true;
-    }
-
-    try {
-        let textoGenerado = null;
-
-        if (typeof eel !== 'undefined' && eel.notas_procesar_con_ia) {
-            const res = await eel.notas_procesar_con_ia(textoNota, instruccion, accion)();
-            if (res && res.exito && res.resultado) {
-                textoGenerado = res.resultado;
-            } else if (res && res.error) {
-                console.warn("[Notas IA] Error al procesar con IA:", res.error);
-                await liraAlert("Error de IA: " + res.error, "⚠️");
-            }
-        }
-
-        if (textoGenerado) {
-            const htmlResultado = formatearMarkdownParaNotaHTML(textoGenerado);
-            
-            if (accion === 'mejorar' || accion === 'ortografia') {
-                // Reemplazar el texto in-situ directamente
-                editor.innerHTML = htmlResultado;
-            } else if (accion === 'expandir') {
-                // Insertar al final con título
-                editor.innerHTML = editor.innerHTML + `<br><hr><h3>💡 Explicación de Conceptos</h3>` + htmlResultado;
-            } else {
-                // Petición personalizada: anexar resultado
-                editor.innerHTML = editor.innerHTML + `<br><hr>` + htmlResultado;
-            }
-
-            // Sincronizar nota seleccionada si está en el gestor general
-            if (!esRapida && window.notaSeleccionadaActual) {
-                window.notaSeleccionadaActual.contenido = editor.innerHTML;
-            }
-
-            if (btnIA) btnIA.innerHTML = `✅ ¡Listo!`;
-            setTimeout(() => {
-                if (btnIA) {
-                    btnIA.innerHTML = textoBotonOriginal;
-                    btnIA.disabled = false;
-                }
-            }, 1200);
-        } else {
-            await liraAlert("No se pudo procesar la nota con la IA. Asegúrate de tener Ollama activo o una API Key configurada en Ajustes > Inteligencia Artificial.", "🤖");
-            if (btnIA) {
-                btnIA.innerHTML = textoBotonOriginal;
-                btnIA.disabled = false;
-            }
-        }
-    } catch(e) {
-        console.error('[Notas IA] Error al procesar nota con IA:', e);
-        await liraAlert("Error al procesar con IA: " + e.message, "❌");
-        if (btnIA) {
-            btnIA.innerHTML = textoBotonOriginal;
-            btnIA.disabled = false;
-        }
-    }
-}
-
-
-
-// --- CONFIGURACIÓN DE CARPETA OBSIDIAN / LOCAL ---
-async function cambiarCarpetaNotasDialogo() {
-    try {
-        const res = await eel.notas_seleccionar_carpeta_dialogo(window.rutaNotasPersonalizada || "")();
-        if (res && res.exito && res.ruta) {
-            window.rutaNotasPersonalizada = res.ruta;
-            if (typeof guardarTodosAjustes === 'function') {
-                guardarTodosAjustes(false);
-            }
-            await cargarNotasDesdeBackend();
-        }
-    } catch(e) {
-        console.error('[Notas] Error al cambiar carpeta de notas:', e);
-    }
-}
-
-async function abrirCarpetaNotasExplorador() {
-    try {
-        await eel.notas_abrir_carpeta_explorador(window.rutaNotasPersonalizada || "")();
-    } catch(e) {
-        console.error('[Notas] Error al abrir carpeta de notas en explorador:', e);
-    }
-}
-
-// ==========================================================================
-// 3. DICTADO POR VOZ Y TRANSCRIPCIÓN (SPEECH-TO-TEXT)
-// ==========================================================================
-
-let recognitionInstancia = null;
-let reconociendoVozActivo = false;
-let editorDictadoActualId = null;
-let btnDictadoActualId = null;
-
-async function toggleDictadoVoz(editorId = 'nota-editor-content', btnId = 'btn-dictar-nota-general') {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-        await liraAlert("Tu navegador o sistema no tiene habilitado el reconocimiento de voz Web Speech.", "🎤");
-        return;
-    }
-
-    if (reconociendoVozActivo) {
-        detenerDictadoVoz();
-        return;
-    }
-
-    iniciarDictadoVoz(editorId, btnId);
-}
-
-function iniciarDictadoVoz(editorId, btnId) {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) return;
-
-    try {
-        if (recognitionInstancia) {
-            try { recognitionInstancia.stop(); } catch(e){}
-        }
-
-        recognitionInstancia = new SpeechRecognition();
-        recognitionInstancia.continuous = true;
-        recognitionInstancia.interimResults = false;
-
-        // Determinar idioma (por defecto español latinoamericano/españa)
-        let langCode = 'es-ES';
-        if (typeof idiomaActual !== 'undefined' && idiomaActual) {
-            langCode = idiomaActual.startsWith('en') ? 'en-US' : 'es-ES';
-        }
-        recognitionInstancia.lang = langCode;
-
-        editorDictadoActualId = editorId;
-        btnDictadoActualId = btnId;
-
-        const btn = document.getElementById(btnId);
-        const editor = document.getElementById(editorId);
-
-        recognitionInstancia.onstart = () => {
-            reconociendoVozActivo = true;
-            if (btn) {
-                btn.classList.add('grabando');
-                btn.title = "🎙️ Escuchando... Clic para detener";
-                const spanTxt = btn.querySelector('.btn-mic-txt');
-                if (spanTxt) spanTxt.innerText = "Detener";
-            }
-        };
-
-        recognitionInstancia.onresult = (event) => {
-            const current = event.resultIndex;
-            const transcript = event.results[current][0].transcript.trim();
-            if (transcript) {
-                insertarTextoEnEditor(editorId, transcript);
-            }
-        };
-
-        recognitionInstancia.onerror = async (event) => {
-            console.warn('[Dictado] Error de reconocimiento:', event.error);
-            if (event.error === 'not-allowed') {
-                await liraAlert("Permiso de micrófono denegado. Permite el acceso al micrófono para usar el dictado.", "🎙️");
-            }
-            detenerDictadoVoz();
-        };
-
-        recognitionInstancia.onend = () => {
-            if (reconociendoVozActivo) {
-                // Si se corta por pausa breve del usuario, reiniciar automáticamente
-                try {
-                    recognitionInstancia.start();
-                } catch(e) {
-                    detenerDictadoVoz();
-                }
-            } else {
-                detenerDictadoVoz();
-            }
-        };
-
-        recognitionInstancia.start();
-    } catch(e) {
-        console.error('[Dictado] Error al iniciar reconocimiento:', e);
-        detenerDictadoVoz();
-    }
-}
-
-function detenerDictadoVoz() {
-    reconociendoVozActivo = false;
-    if (recognitionInstancia) {
-        try { recognitionInstancia.stop(); } catch(e){}
-        recognitionInstancia = null;
-    }
-
-    if (btnDictadoActualId) {
-        const btn = document.getElementById(btnDictadoActualId);
-        if (btn) {
-            btn.classList.remove('grabando');
-            btn.title = "Dictar con Micrófono";
-            const spanTxt = btn.querySelector('.btn-mic-txt');
-            if (spanTxt) spanTxt.innerText = "Dictar";
-        }
-    }
-}
-
-function insertarTextoEnEditor(editorId, texto) {
-    const editor = document.getElementById(editorId);
-    if (!editor) return;
-    editor.focus();
-
-    // Formatear mayúscula inicial
-    const textoFormateado = texto.charAt(0).toUpperCase() + texto.slice(1);
-
-    // Si el editor ya tiene texto y no termina en espacio/salto de línea, añadir espacio
-    const contenidoActual = editor.innerHTML.trim();
-    if (contenidoActual === "" || contenidoActual === "<br>") {
-        editor.innerHTML = textoFormateado + ". ";
-    } else {
-        editor.innerHTML = editor.innerHTML + " " + textoFormateado + ". ";
-    }
-
-    // Mover scroll al final del editor
-    editor.scrollTop = editor.scrollHeight;
-
-    // Disparar sincronización si es el editor general
-    if (editorId === 'nota-editor-content' && window.notaSeleccionadaActual) {
-        window.notaSeleccionadaActual.contenido = editor.innerHTML;
-    }
-}
-

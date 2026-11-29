@@ -1,40 +1,135 @@
+function cerrarTiendaOllama() {
+    const modal = document.getElementById('modal-tienda-ollama');
+    if (modal) modal.style.display = 'none';
+}
+window.cerrarTiendaOllama = cerrarTiendaOllama;
+
+function _vincularBackdropTiendaOllama() {
+    const modal = document.getElementById('modal-tienda-ollama');
+    if (modal && !modal.dataset.backdropBound) {
+        modal.dataset.backdropBound = 'true';
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) cerrarTiendaOllama();
+        });
+    }
+}
+
+function _safeIdOllama(nombre) {
+    return String(nombre || '').replace(/[^a-zA-Z0-9]/g, '_');
+}
+
+function _asegurarEstadoDescargasOllama() {
+    window._ollamaEstadoDescarga = window._ollamaEstadoDescarga || {};
+    window._ollamaUltimoPct = window._ollamaUltimoPct || {};
+    window._ollamaTipoPendiente = window._ollamaTipoPendiente || {};
+}
+
+function _toastOllama(msg, tipo) {
+    if (typeof mostrarToastLira === 'function') mostrarToastLira(msg, tipo);
+}
+
+function _renderizarAlertaOllamaNoInstalado(hwBox, mensaje) {
+    const iconoWarn = (typeof window.obtenerIconoDialogoSVG === 'function')
+        ? window.obtenerIconoDialogoSVG('advertencia', 'lira-inline-svg') : '';
+    const msgSeguro = (typeof window.escapeHtml === 'function')
+        ? window.escapeHtml(mensaje) : String(mensaje ?? '');
+    hwBox.innerHTML = `<span class="tienda-hw-alerta">${iconoWarn} <b>${msgSeguro}</b></span>`;
+}
+
+async function _obtenerHardwareEIniciarOllama(hwBox) {
+    let info = { ram_gb: 8, recomendado: "qwen2.5:3b", instalados: [], ollama_activo: false };
+    if (typeof eel !== 'undefined' && typeof eel.obtener_info_hardware_ollama === 'function') {
+        try { info = await eel.obtener_info_hardware_ollama()(); } catch (e) { }
+    }
+    if (info.ollama_activo || typeof eel === 'undefined' || typeof eel.iniciar_ollama_local !== 'function') {
+        return { info, noInstalado: false };
+    }
+    try {
+        const initRes = await eel.iniciar_ollama_local()();
+        if (initRes?.exito) {
+            info = await eel.obtener_info_hardware_ollama()();
+        } else if (initRes && !initRes.instalado) {
+            _renderizarAlertaOllamaNoInstalado(hwBox, initRes.mensaje);
+            return { info, noInstalado: true };
+        }
+    } catch (e) {}
+    return { info, noInstalado: false };
+}
+
+function _renderizarBannerHardwareOllama(hwBox, info) {
+    const svgCpu = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>';
+    const svgStar = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#f39c12" stroke-width="2" style="vertical-align:-2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+    const svgBox = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>';
+    const vramTxt = (info.vram_gb && info.vram_gb > 0) ? ` &nbsp;|&nbsp; <b>VRAM:</b> ${info.vram_gb} GB` : '';
+    const btnConsultar = `<button type="button" id="btn-consultar-modelos-hw" onclick="toggleRecomendacionHardwareOllama()" title="Consultar qué modelos soporta tu equipo" style="display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:6px; border:1px solid #6366f1; background:rgba(99,102,241,0.1); color:#4f46e5; font-size:11.5px; font-weight:700; cursor:pointer;"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Escoge modelos</span></button>`;
+
+    hwBox.innerHTML = info.ollama_activo
+        ? `${svgCpu} <b>RAM:</b> ${info.ram_gb} GB${vramTxt} &nbsp;|&nbsp; ${svgStar} ${btnConsultar} &nbsp;|&nbsp; ${svgBox} <b>Instalados:</b> ${_ollamaInstaladosCache.length}`
+        : `<b>Ollama no detectado en localhost:11434.</b> Descarga Ollama desde ollama.com para acceder a los modelos locales. &nbsp; ${btnConsultar}`;
+}
+
 async function abrirTiendaOllama() {
     const modal = document.getElementById('modal-tienda-ollama');
     const hwBox = document.getElementById('tienda-ollama-hw');
     if (!modal || !hwBox) return;
 
+    _vincularBackdropTiendaOllama();
     modal.style.display = 'flex';
     hwBox.textContent = "Verificando Ollama y RAM...";
 
-    let info = { ram_gb: 8, recomendado: "qwen2.5:3b", instalados: [], ollama_activo: false };
-    if (typeof eel !== 'undefined' && typeof eel.obtener_info_hardware_ollama === 'function') {
-        try { info = await eel.obtener_info_hardware_ollama()(); } catch (e) {}
-    }
-    if (!info.ollama_activo && typeof eel !== 'undefined' && typeof eel.iniciar_ollama_local === 'function') {
-        try {
-            const initRes = await eel.iniciar_ollama_local()();
-            if (initRes && initRes.exito) {
-                info = await eel.obtener_info_hardware_ollama()();
-            } else if (initRes && !initRes.instalado) {
-                hwBox.innerHTML = `⚠️ <b>${initRes.mensaje}</b>`;
-                await cargarCatalogoHF();
-                return;
-            }
-        } catch (e) {}
-    }
+    const { info, noInstalado } = await _obtenerHardwareEIniciarOllama(hwBox);
+    if (noInstalado) { await cargarCatalogoHF(); return; }
+
     _ollamaInstaladosCache = info.instalados || [];
+    window._ollamaHardwareInfo = info;
+    _renderizarBannerHardwareOllama(hwBox, info);
 
-    const svgCpu = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>';
-    const svgStar = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#f39c12" stroke-width="2" style="vertical-align:-2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
-    const svgBox = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>';
-
-    const vramTxt = (info.vram_gb && info.vram_gb > 0) ? ` &nbsp;|&nbsp; <b>VRAM:</b> ${info.vram_gb} GB` : '';
-    hwBox.innerHTML = info.ollama_activo
-        ? `${svgCpu} <b>RAM:</b> ${info.ram_gb} GB${vramTxt} &nbsp;|&nbsp; ${svgStar} <b>Sugerido:</b> <code>${info.recomendado}</code> &nbsp;|&nbsp; ${svgBox} <b>Instalados:</b> ${_ollamaInstaladosCache.length}`
-        : `<b>Ollama no detectado en localhost:11434.</b> Descarga Ollama desde ollama.com para acceder a los modelos locales.`;
-
+    const recomPanel = document.getElementById('tienda-ollama-recom-panel');
+    if (recomPanel) recomPanel.style.display = 'none';
     await cargarCatalogoHF();
 }
+
+function toggleRecomendacionHardwareOllama() {
+    const panel = document.getElementById('tienda-ollama-recom-panel');
+    if (!panel) return;
+    if (panel.style.display === 'block') {
+        panel.style.display = 'none';
+        return;
+    }
+    const info = window._ollamaHardwareInfo || {};
+    const esp = info.especificacion || {};
+    const q4 = Array.isArray(esp.rango_parametros_q4) ? esp.rango_parametros_q4 : [2, 4];
+    const gpuTxt = info.gpu_nombre ? `<div style="font-size:11px; opacity:0.8; margin-bottom:6px;">GPU detectada: <b>${info.gpu_nombre}</b> (${info.vram_gb || 0} GB VRAM) · RAM: <b>${info.ram_gb || 8} GB</b> · Núcleos físicos: <b>${info.nucleos_fisicos || 4}</b></div>` : '';
+    panel.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="font-size:12.5px;">Recomendación según tu equipo</strong>
+            <button type="button" onclick="toggleRecomendacionHardwareOllama()" style="background:none; border:none; cursor:pointer; font-size:15px; line-height:1; color:inherit;">&times;</button>
+        </div>
+        ${gpuTxt}
+        <ul style="margin:0 0 8px 16px; padding:0;">
+            <li><b>Modo recomendado:</b> ${esp.modo || 'Híbrido'}</li>
+            <li><b>Peso máximo del archivo:</b> ~${esp.peso_max_gb || 4.0} GB</li>
+            <li><b>Opción equilibrada (Recomendada):</b> Modelos de <b>${q4[0]}B a ${q4[1]}B</b> parámetros en <code>Q4_K_M</code></li>
+            <li><b>Opción máxima precisión:</b> Modelos de hasta <b>${esp.params_q8_max || 3}B</b> parámetros en <code>Q8_0</code></li>
+            <li><b>Hilos sugeridos (num_thread):</b> ${esp.num_thread || info.nucleos_fisicos || 4}</li>
+        </ul>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" onclick="aplicarFiltroCuantizacionHF('Q4_K_M')" style="padding:4px 10px; border-radius:6px; border:1px solid #6366f1; background:#6366f1; color:#fff; font-size:11px; font-weight:600; cursor:pointer;">Buscar Q4_K_M</button>
+            <button type="button" onclick="aplicarFiltroCuantizacionHF('Q8_0')" style="padding:4px 10px; border-radius:6px; border:1px solid #64748b; background:transparent; color:inherit; font-size:11px; font-weight:600; cursor:pointer;">Buscar Q8_0</button>
+        </div>
+    `;
+    panel.style.display = 'block';
+}
+window.toggleRecomendacionHardwareOllama = toggleRecomendacionHardwareOllama;
+
+function aplicarFiltroCuantizacionHF(qTag) {
+    const inp = document.getElementById('txt-hf-buscar');
+    if (inp) {
+        inp.value = qTag;
+        if (typeof cargarCatalogoHF === 'function') cargarCatalogoHF();
+    }
+}
+window.aplicarFiltroCuantizacionHF = aplicarFiltroCuantizacionHF;
 
 async function cargarCatalogoHF() {
     const lista = document.getElementById('tienda-ollama-lista');
@@ -44,7 +139,7 @@ async function cargarCatalogoHF() {
     lista.innerHTML = '<div style="font-size:12px; color:#636e72; padding:12px; text-align:center;">Consultando Hugging Face API...</div>';
     let res = { exito: false, modelos: [] };
     if (typeof eel !== 'undefined' && typeof eel.buscar_modelos_hf_gguf === 'function') {
-        try { res = await eel.buscar_modelos_hf_gguf(query, 15)(); } catch (e) {}
+        try { res = await eel.buscar_modelos_hf_gguf(query, 15)(); } catch (e) { }
     }
 
     if (!res.exito || !res.modelos.length) {
@@ -118,7 +213,7 @@ function asignarModeloOllamaActivo(nombre, tipo) {
         configProveedores.proveedorActivo = 'ollama';
     }
     if (typeof guardarTodosAjustes === 'function') guardarTodosAjustes(false);
-    if (typeof mostrarToastLira === 'function') mostrarToastLira(`✅ Modelo activo: ${nombre}`);
+    if (typeof mostrarToastLira === 'function') mostrarToastLira(`Modelo activo: ${nombre}`, 'exito');
 }
 
 async function instalarModeloOllama(nombre, tipo) {
@@ -157,50 +252,81 @@ function _actualizarControlesTarjetaTienda(nombre, mostrar, estaPausado) {
     }
 }
 
-function renderizarPanelDescargasOllama(nombre, pct, estado, completado, esError) {
-    const panel = document.getElementById('ollama-descargas-panel');
-    if (!panel) return;
-    if (!nombre || completado || (esError && estado === 'Cancelado')) {
-        panel.innerHTML = 'No hay modelos con descarga pendiente';
-        panel.dataset.modeloActivo = '';
-        panel.dataset.pausado = '';
-        return;
-    }
-    const estaPausado = (estado === 'Pausado');
+function _actualizarProgresoTarjetaOllama(nombre, texto, color) {
+    const prog = document.getElementById(`ollama-prog-${_safeIdOllama(nombre)}`);
+    if (!prog) return;
+    prog.style.display = 'block';
+    prog.style.color = color;
+    prog.textContent = texto;
+}
 
-    // Solo reconstruir el DOM si cambió el modelo o el estado pausado, para no destruir el botón durante el clic
-    if (panel.dataset.modeloActivo !== nombre || panel.dataset.pausado !== String(estaPausado)) {
-        panel.dataset.modeloActivo = nombre;
-        panel.dataset.pausado = String(estaPausado);
-        panel.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <div style="flex:1; min-width:0;">
-                    <div style="font-weight:600; color:#2c3e50; word-break:break-all; font-size:11.5px;">${nombre}</div>
-                    <div id="ollama-panel-status" style="font-size:11px; color:${esError ? '#d63031' : '#0984e3'}; margin-top:2px;"></div>
-                </div>
-                <div style="display:flex; gap:6px; flex-shrink:0;">
-                    ${_renderBotonesControlOllama(nombre, estaPausado, 'panel')}
-                </div>
-            </div>`;
-    }
-    const stEl = document.getElementById('ollama-panel-status');
-    if (stEl) {
-        stEl.style.color = esError ? '#d63031' : '#0984e3';
-        stEl.textContent = esError ? estado : `${estado} (${pct}%)`;
+function _actualizarRegistroPanelDescarga(nombre, pct, estado, completado, esError) {
+    window._ollamaDescargasActivas = window._ollamaDescargasActivas || {};
+    if (!nombre) return;
+    if (completado || (esError && estado === 'Cancelado')) {
+        delete window._ollamaDescargasActivas[nombre];
+    } else {
+        window._ollamaDescargasActivas[nombre] = {
+            pct: Number(pct) || 0,
+            estado: String(estado || 'Descargando...'),
+            pausado: estado === 'Pausado',
+            esError: Boolean(esError)
+        };
     }
 }
 
+function _construirFilasPanelDescargasOllama(claves) {
+    return `<div style="display:flex; flex-direction:column; gap:8px;">` + claves.map(mod => {
+        const safeId = _safeIdOllama(mod);
+        const infoM = window._ollamaDescargasActivas[mod];
+        return `
+            <div id="ollama-panel-row-${safeId}" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-bottom:6px; border-bottom:1px solid rgba(148,163,184,0.2);">
+                <div style="flex:1; min-width:0;">
+                    <div style="font-weight:600; color:inherit; word-break:break-all; font-size:11.5px;">${mod}</div>
+                    <div id="ollama-panel-status-${safeId}" style="font-size:11px; color:${infoM.esError ? '#d63031' : '#0984e3'}; margin-top:2px;"></div>
+                </div>
+                <div style="display:flex; gap:6px; flex-shrink:0;">
+                    ${_renderBotonesControlOllama(mod, infoM.pausado, 'panel-' + safeId)}
+                </div>
+            </div>`;
+    }).join('') + `</div>`;
+}
+
+function renderizarPanelDescargasOllama(nombre, pct, estado, completado, esError) {
+    const panel = document.getElementById('ollama-descargas-panel');
+    if (!panel) return;
+
+    _actualizarRegistroPanelDescarga(nombre, pct, estado, completado, esError);
+    const claves = Object.keys(window._ollamaDescargasActivas);
+    if (claves.length === 0) {
+        panel.innerHTML = 'No hay modelos con descarga pendiente';
+        panel.dataset.modelosActivos = '';
+        return;
+    }
+
+    const firma = claves.map(k => `${k}:${window._ollamaDescargasActivas[k].pausado}`).join('|');
+    if (panel.dataset.modelosActivos !== firma) {
+        panel.dataset.modelosActivos = firma;
+        panel.innerHTML = _construirFilasPanelDescargasOllama(claves);
+    }
+
+    claves.forEach(mod => {
+        const infoM = window._ollamaDescargasActivas[mod];
+        const stEl = document.getElementById(`ollama-panel-status-${_safeIdOllama(mod)}`);
+        if (!stEl) return;
+        stEl.style.color = infoM.esError ? '#d63031' : (infoM.pausado ? '#e67e22' : '#0984e3');
+        stEl.textContent = infoM.esError ? infoM.estado : `${infoM.estado} (${infoM.pct}%)`;
+    });
+}
+
 async function pausarDescargaOllama(nombre) {
-    window._ollamaEstadoDescarga = window._ollamaEstadoDescarga || {};
-    window._ollamaUltimoPct = window._ollamaUltimoPct || {};
+    _asegurarEstadoDescargasOllama();
     window._ollamaEstadoDescarga[nombre] = 'pausado';
     const pct = window._ollamaUltimoPct[nombre] || 0;
 
     renderizarPanelDescargasOllama(nombre, pct, 'Pausado', false, false);
-    const safeId = nombre.replace(/[^a-zA-Z0-9]/g, '_');
-    const prog = document.getElementById(`ollama-prog-${safeId}`);
-    const btn = document.getElementById(`btn-ollama-${safeId}`);
-    if (prog) { prog.style.display = 'block'; prog.style.color = '#e67e22'; prog.textContent = `Pausado (${pct}%)`; }
+    _actualizarProgresoTarjetaOllama(nombre, `Pausado (${pct}%)`, '#e67e22');
+    const btn = document.getElementById(`btn-ollama-${_safeIdOllama(nombre)}`);
     if (btn) { btn.disabled = true; btn.textContent = 'Pausado'; }
     _actualizarControlesTarjetaTienda(nombre, true, true);
 
@@ -215,16 +341,13 @@ async function reanudarDescargaOllama(nombre) {
 }
 
 async function cancelarDescargaOllama(nombre) {
-    window._ollamaEstadoDescarga = window._ollamaEstadoDescarga || {};
-    window._ollamaUltimoPct = window._ollamaUltimoPct || {};
+    _asegurarEstadoDescargasOllama();
     window._ollamaEstadoDescarga[nombre] = 'cancelado';
     window._ollamaUltimoPct[nombre] = 0;
 
-    renderizarPanelDescargasOllama(null);
-    const safeId = nombre.replace(/[^a-zA-Z0-9]/g, '_');
-    const prog = document.getElementById(`ollama-prog-${safeId}`);
-    const btn = document.getElementById(`btn-ollama-${safeId}`);
-    if (prog) { prog.style.display = 'block'; prog.style.color = '#d63031'; prog.textContent = 'Cancelado'; }
+    renderizarPanelDescargasOllama(nombre, 0, 'Cancelado', false, true);
+    _actualizarProgresoTarjetaOllama(nombre, 'Cancelado', '#d63031');
+    const btn = document.getElementById(`btn-ollama-${_safeIdOllama(nombre)}`);
     if (btn) { btn.disabled = false; btn.textContent = 'Instalar y Usar'; }
     _actualizarControlesTarjetaTienda(nombre, false, false);
 
@@ -233,25 +356,39 @@ async function cancelarDescargaOllama(nombre) {
     }
 }
 
+function _debeDescartarEventoOllama(estadoLocal, estado, esError) {
+    if (estadoLocal === 'cancelado' && !(esError && estado === 'Cancelado')) return true;
+    return estadoLocal === 'pausado' && estado !== 'Pausado' && !esError;
+}
+
+function _aplicarTransicionBotonOllama(nombre, btn, estado, completado, esError) {
+    if (completado) {
+        _actualizarControlesTarjetaTienda(nombre, false, false);
+        if (btn) { btn.disabled = false; btn.textContent = 'Usar modelo'; btn.style.background = '#0984e3'; }
+        asignarModeloOllamaActivo(nombre, window._ollamaTipoPendiente?.[nombre] || 'chat');
+        return;
+    }
+    if (estado === 'Pausado') {
+        _actualizarControlesTarjetaTienda(nombre, true, true);
+        if (btn) { btn.disabled = true; btn.textContent = 'Pausado'; }
+        return;
+    }
+    if (esError) {
+        _actualizarControlesTarjetaTienda(nombre, false, false);
+        if (btn) { btn.disabled = false; btn.textContent = (estado === 'Cancelado') ? 'Instalar y Usar' : 'Reintentar'; }
+        return;
+    }
+    _actualizarControlesTarjetaTienda(nombre, true, false);
+}
+
 if (typeof eel !== 'undefined' && typeof eel.expose === 'function') {
     eel.expose(actualizarProgresoOllama);
 }
 function actualizarProgresoOllama(nombre, pct, estado, completado, esError) {
-    window._ollamaEstadoDescarga = window._ollamaEstadoDescarga || {};
-    window._ollamaUltimoPct = window._ollamaUltimoPct || {};
-    const estadoLocal = window._ollamaEstadoDescarga[nombre];
+    _asegurarEstadoDescargasOllama();
+    if (_debeDescartarEventoOllama(window._ollamaEstadoDescarga[nombre], estado, esError)) return;
 
-    // Descartar eventos rezagados que venían en vuelo si el usuario ya pausó o canceló
-    if (estadoLocal === 'cancelado' && !(esError && estado === 'Cancelado')) {
-        return;
-    }
-    if (estadoLocal === 'pausado' && estado !== 'Pausado' && !esError) {
-        return;
-    }
-
-    if (!completado && !esError && estado !== 'Pausado') {
-        window._ollamaUltimoPct[nombre] = pct;
-    }
+    if (!completado && !esError && estado !== 'Pausado') window._ollamaUltimoPct[nombre] = pct;
     if (completado) {
         delete window._ollamaEstadoDescarga[nombre];
         delete window._ollamaUltimoPct[nombre];
@@ -260,31 +397,9 @@ function actualizarProgresoOllama(nombre, pct, estado, completado, esError) {
     }
 
     renderizarPanelDescargasOllama(nombre, pct, estado, completado, esError);
-    const safeId = nombre.replace(/[^a-zA-Z0-9]/g, '_');
-    const prog = document.getElementById(`ollama-prog-${safeId}`);
-    const btn = document.getElementById(`btn-ollama-${safeId}`);
-    if (prog) {
-        prog.style.display = 'block';
-        prog.style.color = esError ? '#d63031' : (estado === 'Pausado' ? '#e67e22' : '#0984e3');
-        prog.textContent = esError ? estado : `${estado} (${pct}%)`;
-    }
-    if (completado) {
-        _actualizarControlesTarjetaTienda(nombre, false, false);
-        if (btn) { btn.disabled = false; btn.textContent = 'Usar modelo'; btn.style.background = '#0984e3'; }
-        const tipo = (window._ollamaTipoPendiente && window._ollamaTipoPendiente[nombre]) || 'chat';
-        asignarModeloOllamaActivo(nombre, tipo);
-    } else if (estado === 'Pausado') {
-        _actualizarControlesTarjetaTienda(nombre, true, true);
-        if (btn) { btn.disabled = true; btn.textContent = 'Pausado'; }
-    } else if (esError) {
-        _actualizarControlesTarjetaTienda(nombre, false, false);
-        if (btn) {
-            btn.disabled = false;
-            btn.textContent = (estado === 'Cancelado') ? 'Instalar y Usar' : 'Reintentar';
-        }
-    } else {
-        _actualizarControlesTarjetaTienda(nombre, true, false);
-    }
+    const color = esError ? '#d63031' : (estado === 'Pausado' ? '#e67e22' : '#0984e3');
+    _actualizarProgresoTarjetaOllama(nombre, esError ? estado : `${estado} (${pct}%)`, color);
+    _aplicarTransicionBotonOllama(nombre, document.getElementById(`btn-ollama-${_safeIdOllama(nombre)}`), estado, completado, esError);
 }
 
 
@@ -316,10 +431,10 @@ function renderizarPromptsPersonalizados() {
     const svgDel = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffffff" stroke-width="2" style="display:block;pointer-events:none;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
 
     cont.innerHTML = _promptsPersonalizadosCache.map((p, idx) => `
-        <div style="background:#fff; border:1px solid #dfe6e9; border-radius:8px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div class="ia-prompt-saved-card" style="background:#fff; border:1px solid #dfe6e9; border-radius:8px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <div style="flex:1; min-width:0;">
-                <div style="font-weight:700; font-size:12px; color:#2c3e50; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.titulo || 'Prompt sin título'}</div>
-                <div style="font-size:11px; color:#636e72; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.prompt || ''}</div>
+                <div class="ia-prompt-saved-title" style="font-weight:700; font-size:12px; color:#2c3e50; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.titulo || 'Prompt sin título'}</div>
+                <div class="ia-prompt-saved-desc" style="font-size:11px; color:#636e72; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.prompt || ''}</div>
             </div>
             <div style="display:flex; gap:4px; flex-shrink:0;">
                 <button type="button" title="Ejecutar este prompt" onclick="ejecutarPromptGuardado(${idx})"
@@ -394,6 +509,7 @@ async function eliminarPromptGuardado(idx) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    _vincularBackdropTiendaOllama();
     setTimeout(cargarPromptsPersonalizados, 800);
 });
 
@@ -421,36 +537,39 @@ function recibirStreamIA(destino, textoParcial) {
     }
 }
 
-async function _guardarRespuestaIAEnNotas(tituloSugerido, contenidoHtmlOPlano) {
-    if (!contenidoHtmlOPlano || !String(contenidoHtmlOPlano).trim()) {
-        if (typeof mostrarToastLira === 'function') mostrarToastLira('No hay contenido para guardar en notas.');
-        return;
-    }
+function _construirDatosNotaIA(tituloSugerido, contenidoHtmlOPlano) {
     const pag = (typeof paginaActual === 'number' ? paginaActual + 1 : 1);
     const libro = (typeof obtenerNombreLibroActivo === 'function')
         ? obtenerNombreLibroActivo()
         : ((typeof rutaPDFActual === 'string' && rutaPDFActual) ? rutaPDFActual.split(/[\\/]/).pop() : 'General');
-    const notaData = {
+    return {
         titulo: tituloSugerido || `Análisis LiraAI - Pág. ${pag}`,
         clasificacion: 'LiraAI',
         pagina: pag,
-        libro: libro,
+        libro,
         contenido: String(contenidoHtmlOPlano).trim().replace(/\n/g, '<br>'),
         fecha_creacion: null,
         ruta_absoluta: null
     };
-    if (typeof eel !== 'undefined' && typeof eel.notas_guardar === 'function') {
-        try {
-            const res = await eel.notas_guardar(notaData, window.rutaNotasPersonalizada || '')();
-            if (res && res.exito) {
-                if (typeof cargarNotasDesdeBackend === 'function') cargarNotasDesdeBackend();
-                if (typeof mostrarToastLira === 'function') mostrarToastLira('✅ Respuesta importada a tus Notas');
-            } else {
-                if (typeof mostrarToastLira === 'function') mostrarToastLira('⚠️ Error al guardar en notas');
-            }
-        } catch (e) {
-            if (typeof mostrarToastLira === 'function') mostrarToastLira('⚠️ Error al guardar en notas');
+}
+
+async function _guardarRespuestaIAEnNotas(tituloSugerido, contenidoHtmlOPlano) {
+    if (!contenidoHtmlOPlano || !String(contenidoHtmlOPlano).trim()) {
+        _toastOllama('No hay contenido para guardar en notas.');
+        return;
+    }
+    if (typeof eel === 'undefined' || typeof eel.notas_guardar !== 'function') return;
+
+    try {
+        const res = await eel.notas_guardar(_construirDatosNotaIA(tituloSugerido, contenidoHtmlOPlano), window.rutaNotasPersonalizada || '')();
+        if (res && res.exito) {
+            if (typeof cargarNotasDesdeBackend === 'function') cargarNotasDesdeBackend();
+            _toastOllama('Respuesta importada a tus Notas', 'exito');
+        } else {
+            _toastOllama('Error al guardar en notas', 'advertencia');
         }
+    } catch (e) {
+        _toastOllama('Error al guardar en notas', 'advertencia');
     }
 }
 
