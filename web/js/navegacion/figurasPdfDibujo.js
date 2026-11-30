@@ -174,7 +174,7 @@
         try {
             const res = await eel.recortar_zona_como_imagen_rpc(ruta, pagIdx, p1[0], p1[1], p2[0], p2[1], Boolean(shiftKey))();
             if (res && res.success) {
-                await _notificarImagenCreadaParaMover(res, pagIdx);
+                await interno().notificarImagenCreadaParaMover?.(res, pagIdx);
             } else if (res && res.error) {
                 mostrarAvisoToast(res.error, 'error');
             }
