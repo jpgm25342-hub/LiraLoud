@@ -473,7 +473,8 @@ window.grosorBordeFigura = 2;
         limpiarSeleccionFiguraRecienCreada,
         mostrarMarcoFiguraRecienCreada,
         esContextoEditable,
-        proyectarPuntoCanvasAPdf
+        proyectarPuntoCanvasAPdf,
+        notificarImagenCreadaParaMover: _notificarImagenCreadaParaMover
     };
 
     // Atajos de teclado en modo figuras (Escape, Delete, Backspace, Ctrl+Z)

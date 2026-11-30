@@ -94,15 +94,6 @@ def _eliminar_temporal_seguro(ruta: str) -> None:
         pass
 
 
-def _vad_disponible() -> bool:
-    try:
-        import faster_whisper
-        ruta_vad = os.path.join(os.path.dirname(faster_whisper.__file__), "assets", "silero_vad_v6.onnx")
-        return os.path.exists(ruta_vad)
-    except Exception:
-        return False
-
-
 @eel.expose
 def transcribir_dictado_voz(
     audio_base64: str,
@@ -118,7 +109,7 @@ def transcribir_dictado_voz(
         ruta_tmp = _decodificar_audio_a_temporal(str(audio_base64), mime_type)
         modelo = _cargar_modelo_whisper()
         lang = _normalizar_idioma_dictado(idioma)
-        segmentos, info = modelo.transcribe(ruta_tmp, language=lang, vad_filter=_vad_disponible())
+        segmentos, info = modelo.transcribe(ruta_tmp, language=lang, vad_filter=True)
         texto = " ".join(seg.text.strip() for seg in segmentos if seg.text).strip()
         return {
             "exito": True,
