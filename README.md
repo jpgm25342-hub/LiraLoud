@@ -77,19 +77,29 @@ cosign verify-blob --bundle LiraLoud_Setup.exe.sigstore.json LiraLoud_Setup.exe
 
 Requires **Windows**, **Python 3.11**, and the **Microsoft Edge WebView2 Runtime** (pre-installed on Windows 10/11).
 
-```
+#### Automated setup (recommended)
+
+1. Clone or download the repository.
+2. Double-click **`create_environment.bat`** (or run it from the terminal) to automatically create the virtual environment and install all dependencies from `requirements.txt`.
+3. Launch LiraLoud anytime by double-clicking **`abrir_liraloud.bat`**.
+
+#### Manual setup
+
+```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python app_principal.pyw
 ```
+### Optional: Full Local AI & RAG Features (Ollama)
 
-You can also open a document directly from the command line. If an instance of LiraLoud is already running, the file is automatically forwarded to the active window via `http://127.0.0.1:54321/abrir` and the second process exits:
+LiraLoud works out of the box for reading, TTS, OCR, PDF editing, translation, and notes without installing any external AI runtime.
 
-```
-python app_principal.pyw path\to\document.pdf
-```
+To unlock the **100% offline AI Assistant & Hybrid RAG** features:
+1. Download and install **[Ollama](https://ollama.com/download)**.
+2. Open LiraLoud and go to the built-in **Ollama Store** inside the Lira AI panel to inspect your RAM/VRAM and download a GGUF model suited to your PC.
 
+*(Alternatively, you can skip Ollama and connect optional cloud LLM providers—Gemini, Groq, OpenAI, DeepSeek, or OpenRouter—from the AI settings tab.)*
 ---
 
 ## Configuration
