@@ -4,6 +4,7 @@ An **offline-first**, open-source desktop document reader and editor for Windows
 
 
 https://github.com/user-attachments/assets/2e3792b2-20b3-4eb9-98fd-905b36ffb4c1
+
 ---
 
 ## Why This Exists
