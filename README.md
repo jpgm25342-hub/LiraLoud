@@ -1,7 +1,7 @@
 #  LiraLoud v2.0
 
 An **offline-first**, open-source desktop document reader and editor for Windows (PDF, EPUB, DOCX, scanned images, and web articles). It combines multi-engine Text-to-Speech (TTS) with synchronized word-by-word highlighting (*karaoke*), local OCR and layout analysis, in-place PDF editing, real-time translation, a local AI/RAG assistant powered by Ollama, and Obsidian-compatible study tools.
-
+https://github.com/user-attachments/assets/2e3792b2-20b3-4eb9-98fd-905b36ffb4c1
 ---
 
 ## Why This Exists
