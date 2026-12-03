@@ -137,11 +137,16 @@ def rag_preguntar(
     modo_salida="trazabilidad",
     contexto_extra="",
     ignorar_pdf=False,
+    idioma_ui=None,
 ):
     """Consulta semántica y analítica al documento actual con soporte de Doble Modo y Fuentes Modulares."""
+    from backend.ia.rag_module.idioma_prompts import obtener_idioma_ui_activo
+
+    rag = _get_rag()
     doc_id = _preparar_doc_y_stream_rag(doc_id, ignorar_pdf, "chat")
+    rag.idioma_ui_activo = obtener_idioma_ui_activo(idioma_ui)
     try:
-        return _get_rag().preguntar_al_documento(
+        return rag.preguntar_al_documento(
             doc_id=doc_id,
             pregunta=pregunta,
             top_k=int(top_k),
@@ -150,7 +155,8 @@ def rag_preguntar(
             ignorar_pdf=ignorar_pdf,
         )
     finally:
-        _get_rag().stream_callback = None
+        rag.stream_callback = None
+        rag.idioma_ui_activo = None
 
 
 _ENFOQUES_RESUMEN_RAG = {
@@ -233,9 +239,14 @@ def rag_ejecutar_solicitud(
     modo_salida="trazabilidad",
     contexto_extra="",
     ignorar_pdf=False,
+    idioma_ui=None,
 ):
     """Ejecuta tareas analíticas y resúmenes sobre el documento o fuentes modulares."""
+    from backend.ia.rag_module.idioma_prompts import obtener_idioma_ui_activo
+
+    rag = _get_rag()
     doc_id = _preparar_doc_y_stream_rag(doc_id, ignorar_pdf, "solicitud")
+    rag.idioma_ui_activo = obtener_idioma_ui_activo(idioma_ui)
     try:
         return _despachar_solicitud_rag(
             tipo_solicitud=tipo_solicitud,
@@ -246,7 +257,8 @@ def rag_ejecutar_solicitud(
             ignorar_pdf=ignorar_pdf,
         )
     finally:
-        _get_rag().stream_callback = None
+        rag.stream_callback = None
+        rag.idioma_ui_activo = None
 
 
 @eel.expose

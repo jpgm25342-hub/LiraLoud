@@ -315,11 +315,16 @@ class RAGProveedoresMixin:
         key = self.cloud_api_keys.get(prov, "")
         mod = self.cloud_modelos.get(prov, self.chat_model)
 
+        from backend.ia.rag_module.idioma_prompts import inyectar_directiva_idioma_en_system_prompt
+
+        system_prompt_final = inyectar_directiva_idioma_en_system_prompt(
+            system_prompt, getattr(self, "idioma_ui_activo", None)
+        )
         provider = LLMProviderFactory.get_provider(prov, host=self.host)
         cb = stream_callback if stream_callback is not None else getattr(self, "stream_callback", None)
         kwargs_extra = {"stream_callback": cb} if (prov == "ollama" and cb is not None) else {}
         res = await provider.generar_respuesta_async(
-            system_prompt=system_prompt,
+            system_prompt=system_prompt_final,
             mensajes_previos=mensajes_previos,
             user_prompt=user_prompt,
             temperatura=temperatura,

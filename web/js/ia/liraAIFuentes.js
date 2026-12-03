@@ -394,14 +394,32 @@ function mostrarToastLira(mensaje, icono) {
 }
 window.mostrarToastLira = mostrarToastLira;
 
-const _TITULOS_SOLICITUD_IA = {
-    academico: '🎓 Síntesis Académica y Metodológica',
-    resumen: '📝 Resumen Estructurado',
-    conclusiones: '🎯 Conclusiones y Hallazgos Estadísticos',
-    conceptos: '💡 Glosario y Abreviaturas',
-    flashcards: '❓ Flashcards y Preguntas de Estudio',
-    personalizado: '✍️ Análisis Personalizado'
+const _META_TITULO_SOLICITUD_IA = {
+    academico: { key: 'lbl-ia-res-academico', fallback: 'Síntesis Académica y Metodológica' },
+    resumen: { key: 'lbl-ia-res-resumen', fallback: 'Resumen Estructurado' },
+    conclusiones: { key: 'lbl-ia-res-conclusiones', fallback: 'Conclusiones y Hallazgos Estadísticos' },
+    conceptos: { key: 'lbl-ia-res-conceptos', fallback: 'Glosario y Abreviaturas' },
+    flashcards: { key: 'lbl-ia-res-flashcards', fallback: 'Flashcards y Preguntas de Estudio' },
+    personalizado: { key: 'lbl-ia-res-personalizado', fallback: 'Análisis Personalizado' }
 };
+
+function _resolverTituloSolicitudIA(tipo) {
+    const meta = _META_TITULO_SOLICITUD_IA[tipo] || { key: 'lbl-ia-resultado-titulo', fallback: 'Resultado de Solicitud' };
+    const texto = (typeof window.t === 'function') ? window.t(meta.key, meta.fallback) : meta.fallback;
+    return { key: meta.key, texto };
+}
+
+function _renderizarRespuestaSolicitudIA(cuerpoResultado, res) {
+    const txt = (k, fb) => (typeof window.t === 'function' ? window.t(k, fb) : fb);
+    if (res && res.exito) {
+        const txtRes = res.respuesta || res.resumen || '';
+        cuerpoResultado.innerHTML = formatearMarkdown(txtRes, res.fuentes || []);
+        cuerpoResultado.setAttribute('data-texto-plano', txtRes);
+        return;
+    }
+    const msgErr = res?.error || txt('msg-ia-error-generar', 'No se pudo generar el resultado.');
+    cuerpoResultado.innerHTML = `⚠️ <span style="color:#e74c3c;"><b>Error:</b> ${msgErr}</span>`;
+}
 
 // --- SOLICITUDES RÁPIDAS (PROMPTS TEMPLATE) ---
 async function ejecutarSolicitudIA(tipo, promptCustom = null) {
@@ -411,29 +429,33 @@ async function ejecutarSolicitudIA(tipo, promptCustom = null) {
     if (!box || !cuerpoResultado) return;
 
     box.style.display = 'flex';
-    if (titulo) titulo.innerText = _TITULOS_SOLICITUD_IA[tipo] || 'Resultado de la Solicitud';
-    cuerpoResultado.innerHTML = `
-        <div style="display: flex; align-items: center; gap: 8px; color: #7f8c8d; padding: 15px 0;">
-            <span class="ia-spinner"></span>
-            <span>Generando análisis exhaustivo con IA...</span>
-        </div>
-    `;
+    if (titulo) {
+        const infoTit = _resolverTituloSolicitudIA(tipo);
+        titulo.setAttribute('data-i18n', infoTit.key);
+        titulo.innerText = infoTit.texto;
+    }
+    cuerpoResultado.innerHTML = (typeof window._construirHtmlCargandoIA === 'function')
+        ? window._construirHtmlCargandoIA('msg-ia-generando-analisis', 'Generando análisis exhaustivo con IA...')
+        : `<div class="ia-loading-respuesta"><span class="ia-spinner ia-spinner-respuesta"></span><span class="ia-loading-texto">${(typeof window.t === 'function') ? window.t('msg-ia-generando-analisis', 'Generando análisis exhaustivo con IA...') : 'Generando análisis exhaustivo con IA...'}</span></div>`;
 
     try {
         if (typeof eel !== 'undefined' && eel.rag_ejecutar_solicitud) {
             const fuentesCtx = await construirContextoFuentesParaIA();
-            const res = await eel.rag_ejecutar_solicitud(tipo, null, promptCustom, _obtenerModoSalidaActivoIA(), fuentesCtx.contextoExtra, fuentesCtx.ignorarPdf)();
-            if (res && res.exito) {
-                const txt = res.respuesta || res.resumen || '';
-                cuerpoResultado.innerHTML = formatearMarkdown(txt, res.fuentes || []);
-                cuerpoResultado.setAttribute('data-texto-plano', txt);
-            } else {
-                cuerpoResultado.innerHTML = `⚠️ <span style="color:#e74c3c;"><b>Error:</b> ${res?.error || 'No se pudo generar el resultado.'}</span>`;
-            }
+            const idiomaUi = (typeof window._obtenerIdiomaUIActivoIA === 'function') ? window._obtenerIdiomaUIActivoIA() : 'es';
+            const res = await eel.rag_ejecutar_solicitud(
+                tipo,
+                null,
+                promptCustom,
+                _obtenerModoSalidaActivoIA(),
+                fuentesCtx.contextoExtra,
+                fuentesCtx.ignorarPdf,
+                idiomaUi
+            )();
+            _renderizarRespuestaSolicitudIA(cuerpoResultado, res);
         }
     } catch (e) {
         console.error("❌ [LiraAI] Error ejecutando solicitud:", e);
-        cuerpoResultado.innerHTML = `❌ <span style="color:#e74c3c;">Excepción: ${e.message}</span>`;
+        cuerpoResultado.innerHTML = `❌ <span style="color:#e74c3c;">${e.message}</span>`;
     } finally {
         if (typeof actualizarGaugeTokensUI === 'function') actualizarGaugeTokensUI(false);
     }

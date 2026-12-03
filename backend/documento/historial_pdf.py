@@ -1,3 +1,13 @@
+"""
+Historial de deshacer (Undo) para ediciones sobre archivos PDF.
+
+Estado actual y notas de diseño:
+- Cada snapshot clona el documento PDF completo en disco (`shutil.copy2`) dentro
+  de un directorio temporal por documento, conservando hasta `MAX_SNAPSHOTS` copias.
+- El límite por peso (tamaño en bytes/MB) del archivo PDF no se contempló en el
+  diseño inicial; el tope actual se controla únicamente por cantidad de snapshots.
+"""
+
 import atexit
 import gc
 import os

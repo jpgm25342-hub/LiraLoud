@@ -102,17 +102,21 @@
         });
     }
 
-    async function rotarImagenElementoMover(el, anguloGrados) {
+    async function rotarImagenElementoMover(el, anguloGrados, absoluto = false) {
         return _ejecutarMutacionElementoPdf({
             el,
             soloImagen: true,
             rpcName: 'rotar_imagen_pdf',
-            invocar: (ruta, pagIdx) => eel.rotar_imagen_pdf(ruta, pagIdx, el, anguloGrados)(),
+            invocar: (ruta, pagIdx) => eel.rotar_imagen_pdf(ruta, pagIdx, el, anguloGrados, Boolean(absoluto))(),
             construirSeleccion: (res) => ({ tipo: 'imagen', xref: res.xref || el.xref, bbox: res.bbox || el.bbox }),
             msgError: 'No se pudo rotar la imagen.',
             logError: '[MoverElementos] Error rotando imagen:',
             redibujarEnError: true
         });
+    }
+
+    async function restablecerRotacionImagenMover(el) {
+        return rotarImagenElementoMover(el, 0, true);
     }
 
     async function eliminarElementoMover(el) {
@@ -167,7 +171,7 @@
     }
 
     // --- ROTACIÓN LIBRE INTERACTIVA ---
-    function actualizarBadgeAngulo(deg, clientX, clientY) {
+    function actualizarBadgeAngulo(deg, clientX, clientY, snapped = false) {
         let badge = document.getElementById(BADGE_ID);
         if (!badge) {
             badge = document.createElement('div');
@@ -177,6 +181,7 @@
         }
         const angEntero = Math.round(deg);
         badge.textContent = `${angEntero}°`;
+        badge.classList.toggle('snap-activo', Boolean(snapped));
 
         let left = clientX + 16;
         let top = clientY - 28;
@@ -237,9 +242,27 @@
             cx: 0,
             cy: 0,
             startPointerAngle: 0,
-            currentDeg: 0
+            currentDeg: 0,
+            totalDeg: Number(el.angulo_rotacion) || 0,
+            snapped: false
         });
-        actualizarBadgeAngulo(0);
+        actualizarBadgeAngulo(Number(el.angulo_rotacion) || 0);
+    }
+
+    function _aplicarResultadoRotacionLibre(target, confirmar) {
+        if (target.boxEl) {
+            target.boxEl.classList.remove('manipulando');
+            setEstadoManipulacion(false);
+        }
+        if (confirmar && Math.abs(target.currentDeg) >= 0.5) {
+            if (target.snapped && target.totalDeg === 0) {
+                rotarImagenElementoMover(target.el, 0, true);
+            } else {
+                rotarImagenElementoMover(target.el, target.currentDeg);
+            }
+            return;
+        }
+        if (target.boxEl) target.boxEl.style.transform = '';
     }
 
     function finalizarRotacionLibre(confirmar) {
@@ -257,19 +280,7 @@
             setEstadoManipulacion(false);
             return;
         }
-        if (target.boxEl) {
-            target.boxEl.classList.remove('manipulando');
-            setEstadoManipulacion(false);
-            if (!confirmar) {
-                target.boxEl.style.transform = '';
-            }
-        }
-
-        if (confirmar && Math.abs(target.currentDeg) >= 0.5) {
-            rotarImagenElementoMover(target.el, target.currentDeg);
-        } else if (target.boxEl) {
-            target.boxEl.style.transform = '';
-        }
+        _aplicarResultadoRotacionLibre(target, confirmar);
     }
 
     window._LiraMoverAcciones = {
@@ -283,6 +294,7 @@
     };
     window.reemplazarImagenElementoMover = reemplazarImagenElementoMover;
     window.rotarImagenElementoMover = rotarImagenElementoMover;
+    window.restablecerRotacionImagenMover = restablecerRotacionImagenMover;
     window.eliminarElementoMover = eliminarElementoMover;
     window.cambiarCapaElementoMover = cambiarCapaElementoMover;
     window.iniciarRotacionLibreElemento = iniciarRotacionLibreElemento;

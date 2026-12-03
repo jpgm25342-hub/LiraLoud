@@ -45,7 +45,7 @@ window.rotacionLibreActiva = false;
     const A = () => window._LiraMoverAcciones || {};
     function finalizarRotacionLibre(confirmar) { return A().finalizarRotacionLibre?.(confirmar); }
     function iniciarArrastreRotacion(e) { return A().iniciarArrastreRotacion?.(e); }
-    function actualizarBadgeAngulo(deg, x, y) { return A().actualizarBadgeAngulo?.(deg, x, y); }
+    function actualizarBadgeAngulo(deg, x, y, snapped) { return A().actualizarBadgeAngulo?.(deg, x, y, snapped); }
     function ejecutarMoverElemento(el, bbox) { return A().ejecutarMoverElemento?.(el, bbox); }
     function ejecutarRedimensionarElemento(el, bbox) { return A().ejecutarRedimensionarElemento?.(el, bbox); }
     function eliminarElementoMover(el) { return A().eliminarElementoMover?.(el); }
@@ -205,7 +205,7 @@ window.rotacionLibreActiva = false;
         };
         box.classList.add('manipulando');
         setEstadoManipulacion(true);
-        window.LiraEditorCursores?.setEstadoArrastreCursorEditor(true, modo === 'resize' ? dir : null);
+        window.LiraEditorCursores?.setEstadoArrastreCursorEditor(true, modo === 'resize' ? handle : null);
     }
 
     function agregarHandlesACaja(box, el) {
@@ -239,38 +239,59 @@ window.rotacionLibreActiva = false;
         return Boolean(el && ['imagen', 'freetext', 'figura'].includes(el.tipo));
     }
 
+    function _actualizarCursorHoverCajaElemento(box, el, e) {
+        if (operacionActiva || window.rotacionLibreActiva || e.target?.classList?.contains('mover-handle')) return;
+        const cursores = window.LiraEditorCursores;
+        if (el.tipo === 'figura') {
+            box.style.cursor = 'move';
+            return;
+        }
+        const cursorInterior = (el.tipo === 'freetext') ? 'move' : 'grab';
+        if (cursores && typeof cursores.aplicarCursorHoverBorde === 'function') {
+            cursores.aplicarCursorHoverBorde(box, e.clientX, e.clientY, cursorInterior, 8);
+        } else {
+            box.style.cursor = 'move';
+        }
+    }
+
+    function _onMouseDownCajaElemento(box, el, rectInicial, e) {
+        if (e.button !== 0 || mutacionEnCurso || e.target?.classList.contains('mover-handle')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof window.cerrarMenuContextualElementos === 'function') window.cerrarMenuContextualElementos();
+
+        if (window.rotacionLibreActiva && rotacionLibreTarget) {
+            if (rotacionLibreTarget.el.id === el.id) iniciarArrastreRotacion(e);
+            return;
+        }
+        seleccionarElementoMover(el.id);
+        _iniciarOperacionCajaMover('move', el, box, e, rectInicial);
+    }
+
+    function _onContextMenuCajaElemento(el, e) {
+        if (!window.modoMoverElementosActivo || mutacionEnCurso) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (window.rotacionLibreActiva) finalizarRotacionLibre(false);
+        seleccionarElementoMover(el.id);
+        if (typeof window.abrirMenuContextualElemento === 'function') {
+            window.abrirMenuContextualElemento(el, e.clientX, e.clientY);
+        }
+    }
+
     function _vincularEventosCajaElemento(box, el, rectInicial) {
+        box.addEventListener('mousemove', (e) => _actualizarCursorHoverCajaElemento(box, el, e));
+        box.addEventListener('mouseleave', () => {
+            if (!operacionActiva && !window.rotacionLibreActiva) box.style.cursor = '';
+        });
         box.addEventListener('dblclick', (e) => {
             if (el.tipo !== 'figura' || typeof window.abrirPopoverEstiloFigura !== 'function') return;
             e.preventDefault();
             e.stopPropagation();
             window.abrirPopoverEstiloFigura(el, box);
         });
-
-        box.addEventListener('mousedown', (e) => {
-            if (e.button !== 0 || mutacionEnCurso || e.target?.classList.contains('mover-handle')) return;
-            e.preventDefault();
-            e.stopPropagation();
-            if (typeof window.cerrarMenuContextualElementos === 'function') window.cerrarMenuContextualElementos();
-
-            if (window.rotacionLibreActiva && rotacionLibreTarget) {
-                if (rotacionLibreTarget.el.id === el.id) iniciarArrastreRotacion(e);
-                return;
-            }
-            seleccionarElementoMover(el.id);
-            _iniciarOperacionCajaMover('move', el, box, e, rectInicial);
-        });
-
-        box.addEventListener('contextmenu', (e) => {
-            if (!window.modoMoverElementosActivo || mutacionEnCurso) return;
-            e.preventDefault();
-            e.stopPropagation();
-            if (window.rotacionLibreActiva) finalizarRotacionLibre(false);
-            seleccionarElementoMover(el.id);
-            if (typeof window.abrirMenuContextualElemento === 'function') {
-                window.abrirMenuContextualElemento(el, e.clientX, e.clientY);
-            }
-        });
+        box.addEventListener('mousedown', (e) => _onMouseDownCajaElemento(box, el, rectInicial, e));
+        box.addEventListener('contextmenu', (e) => _onContextMenuCajaElemento(el, e));
     }
 
     function renderizarElementosDesdeCache() {
@@ -395,13 +416,17 @@ window.rotacionLibreActiva = false;
     function _actualizarRotacionLibreEnMove(e) {
         const t = rotacionLibreTarget;
         const curAngle = Math.atan2(e.clientY - t.cy, e.clientX - t.cx) * (180 / Math.PI);
-        let delta = curAngle - t.startPointerAngle;
-        while (delta > 180) delta -= 360;
-        while (delta < -180) delta += 360;
-        if (e.shiftKey) delta = Math.round(delta / 15) * 15;
-        t.currentDeg = Math.round(delta * 10) / 10;
+        const baseAngle = Number(t.el?.angulo_rotacion) || 0;
+        const snap = window.LiraPdfEditorUtils.aplicarImanRotacion(
+            curAngle - t.startPointerAngle,
+            baseAngle,
+            { shiftKey: Boolean(e.shiftKey) }
+        );
+        t.currentDeg = snap.delta;
+        t.totalDeg = snap.total;
+        t.snapped = snap.snapped;
         if (t.boxEl) t.boxEl.style.transform = `rotate(${t.currentDeg}deg)`;
-        actualizarBadgeAngulo(t.currentDeg, e.clientX, e.clientY);
+        actualizarBadgeAngulo(t.totalDeg, e.clientX, e.clientY, t.snapped);
     }
 
     function _onDocMouseMoveMover(e) {

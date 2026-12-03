@@ -156,6 +156,53 @@
         };
     }
 
+    const ANGULOS_SNAP_CARDINALES = [0, 90, 180, 270, 360];
+    const TOLERANCIA_SNAP_ROTACION = 4;
+
+    function _normalizarDeltaAngulo(delta) {
+        let d = Number(delta) || 0;
+        while (d > 180) d -= 360;
+        while (d < -180) d += 360;
+        return d;
+    }
+
+    function aplicarImanRotacion(deltaGrados, anguloBase = 0, opciones = {}) {
+        const base = ((Number(anguloBase) || 0) % 360 + 360) % 360;
+        const delta = _normalizarDeltaAngulo(deltaGrados);
+        const pasoShift = Number(opciones.pasoShift) || 15;
+        const tolerancia = (typeof opciones.tolerancia === 'number') ? opciones.tolerancia : TOLERANCIA_SNAP_ROTACION;
+
+        if (opciones.shiftKey) {
+            const totalShift = Math.round((base + delta) / pasoShift) * pasoShift;
+            const deltaSnap = _normalizarDeltaAngulo(totalShift - base);
+            return {
+                delta: Math.round(deltaSnap * 10) / 10,
+                total: ((totalShift % 360) + 360) % 360,
+                snapped: true
+            };
+        }
+
+        const totalRaw = ((base + delta) % 360 + 360) % 360;
+        const objetivo = ANGULOS_SNAP_CARDINALES.find((ang) => Math.abs(totalRaw - ang) <= tolerancia);
+        if (typeof objetivo === 'number') {
+            const totalSnap = objetivo % 360;
+            const deltaSnap = _normalizarDeltaAngulo(totalSnap - base);
+            return {
+                delta: Math.round(deltaSnap * 10) / 10,
+                total: totalSnap,
+                snapped: true
+            };
+        }
+
+        const deltaRedondeado = Math.round(delta * 10) / 10;
+        const totalNorm = ((base + deltaRedondeado) % 360 + 360) % 360;
+        return {
+            delta: deltaRedondeado,
+            total: Math.round(totalNorm * 10) / 10,
+            snapped: false
+        };
+    }
+
     window.LiraPdfEditorUtils = {
         clamp,
         txt,
@@ -165,6 +212,7 @@
         proyectarCanvasAPdf,
         proyectarPuntoCanvasAPdf,
         obtenerLimitesPaginaCanvas,
-        calcularRectRedimensionado
+        calcularRectRedimensionado,
+        aplicarImanRotacion
     };
 })();

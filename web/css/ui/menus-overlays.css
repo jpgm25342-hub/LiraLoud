@@ -671,17 +671,20 @@ body.ui-dark-mode #btn-confirmar-captura:hover {
     justify-content: center;
     transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
 }
+
 .btn-tienda-ayuda:hover {
     background: #e0f2fe;
     border-color: #3498db;
     color: #0369a1;
     transform: translateY(-1px);
 }
+
 body.ui-dark-mode .btn-tienda-ayuda {
     background: #21262d;
     border-color: #30363d;
     color: #e6edf3;
 }
+
 body.ui-dark-mode .btn-tienda-ayuda:hover {
     background: #30363d;
     border-color: #58a6ff;
@@ -697,6 +700,7 @@ body.ui-dark-mode .btn-tienda-ayuda:hover {
     font-weight: 600;
     transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
 }
+
 .btn-tienda-descargar:hover:not(:disabled) {
     background: #bbf7d0;
     border-color: #4ade80;
@@ -716,19 +720,24 @@ body.ui-dark-mode .btn-tienda-ayuda:hover {
     gap: 6px;
     transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease, opacity 0.18s ease;
 }
+
 .btn-tienda-eliminar:hover:not(:disabled) {
     background: #fecaca;
     border-color: #f87171;
     transform: translateY(-1px);
 }
+
 .btn-tienda-eliminar:disabled {
     opacity: 0.78;
     cursor: wait;
 }
 
 @keyframes tiendaSpin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
+
 .tienda-spinner {
     width: 12px;
     height: 12px;
@@ -741,11 +750,13 @@ body.ui-dark-mode .btn-tienda-ayuda:hover {
     display: inline-block;
     animation: tiendaSpin 0.65s linear infinite;
 }
+
 .tienda-voz-eliminando {
     opacity: 0.72;
     pointer-events: none;
     transition: opacity 0.2s ease, transform 0.25s ease, max-height 0.25s ease, padding 0.25s ease;
 }
+
 .tienda-voz-eliminada {
     opacity: 0 !important;
     transform: translateX(22px);
@@ -764,6 +775,7 @@ body.ui-dark-mode .btn-tienda-ayuda:hover {
     font-size: 12px;
     transition: background-color 0.18s ease, border-color 0.18s ease;
 }
+
 .btn-tienda-pausar:hover {
     background: #fde68a;
     border-color: #f59e0b;
@@ -780,6 +792,7 @@ body.ui-dark-mode .btn-tienda-ayuda:hover {
     font-size: 12px;
     transition: background-color 0.18s ease, border-color 0.18s ease;
 }
+
 .btn-tienda-cancelar:hover {
     background: #fecaca;
     border-color: #ef4444;
@@ -799,17 +812,20 @@ body.ui-dark-mode .btn-tienda-ayuda:hover {
     flex-shrink: 0;
     transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
 }
+
 .btn-tienda-token:hover {
     background: #fef3c7;
     border-color: #f59e0b;
     color: #92400e;
     transform: translateY(-1px);
 }
+
 .btn-tienda-token.activo {
     background: #dcfce7;
     border-color: #4ade80;
     color: #166534;
 }
+
 .panel-tienda-token {
     margin-bottom: 10px;
     padding: 10px 12px;
@@ -820,6 +836,7 @@ body.ui-dark-mode .btn-tienda-ayuda:hover {
     color: #334155;
     line-height: 1.45;
 }
+
 .badge-token-estado {
     font-size: 11px;
     font-weight: 600;
@@ -828,10 +845,12 @@ body.ui-dark-mode .btn-tienda-ayuda:hover {
     background: #e2e8f0;
     color: #475569;
 }
+
 .badge-token-estado.activo {
     background: #dcfce7;
     color: #166534;
 }
+
 .badge-tienda-gated {
     display: inline-flex;
     align-items: center;
@@ -846,6 +865,7 @@ body.ui-dark-mode .btn-tienda-ayuda:hover {
     font-weight: 600;
     vertical-align: middle;
 }
+
 .btn-tienda-hf-link {
     width: 30px;
     height: 30px;
@@ -859,21 +879,25 @@ body.ui-dark-mode .btn-tienda-ayuda:hover {
     justify-content: center;
     transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
+
 .btn-tienda-hf-link:hover {
     background: #e0f2fe;
     border-color: #38bdf8;
     color: #0369a1;
 }
+
 body.ui-dark-mode .btn-tienda-token {
     background: #21262d;
     border-color: #30363d;
     color: #e6edf3;
 }
+
 body.ui-dark-mode .panel-tienda-token {
     background: #161b22;
     border-color: #30363d;
     color: #c9d1d9;
 }
+
 body.ui-dark-mode .btn-tienda-hf-link {
     background: #21262d;
     border-color: #30363d;
@@ -1315,6 +1339,31 @@ body.ui-dark-mode .btn-captura-copiar:hover {
     font-style: italic;
 }
 
+.buscador-btn-mas {
+    display: block;
+    width: calc(100% - 16px);
+    margin: 8px auto 6px auto;
+    padding: 7px 12px;
+    border-radius: 6px;
+    border: 1px solid #d5c8f2;
+    background: #f5f0ff;
+    color: #5b3aa6;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.buscador-btn-mas:hover:not(:disabled) {
+    background: #ebe2ff;
+    border-color: #7d54c4;
+}
+
+.buscador-btn-mas:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
 body.ui-dark-mode #panel-busqueda.buscador-panel,
 body.ui-dark-mode .buscador-panel {
     background: #161b22;
@@ -1382,6 +1431,18 @@ body.ui-dark-mode .buscador-resultado-item:hover {
 
 body.ui-dark-mode .buscador-resultado-frase {
     color: #c9d1d9;
+}
+
+body.ui-dark-mode .buscador-btn-mas {
+    background: #21262d;
+    border-color: #30363d;
+    color: #58a6ff;
+}
+
+body.ui-dark-mode .buscador-btn-mas:hover:not(:disabled) {
+    background: #1f2937;
+    border-color: #58a6ff;
+    color: #ffffff;
 }
 
 /* ==========================================================================

@@ -38,6 +38,7 @@ function _scrollAResultadoBusqueda(coords) {
 function cerrarBuscadorPDF() {
     document.getElementById('panel-busqueda').style.display = 'none';
     window.busquedaResultadosPorPagina = null;
+    window._busquedaEstadoPaginacion = null;
     limpiarResaltadoBusqueda(true);
 }
 
@@ -48,87 +49,214 @@ if (_inpBusqPdf) {
     });
 }
 
+function _escHtmlBusqueda(s) {
+    if (typeof window.escapeHtml === 'function') return window.escapeHtml(s);
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function _traducirBusqueda(key, fallback, params) {
+    return (typeof window.t === 'function') ? window.t(key, fallback, params) : fallback;
+}
+
+function _normalizarRespuestaBusqueda(resp) {
+    if (Array.isArray(resp)) {
+        return { resultados: resp, hayMas: false, siguientePagina: null, siguienteOffset: 0 };
+    }
+    if (resp && Array.isArray(resp.resultados)) {
+        return {
+            resultados: resp.resultados,
+            hayMas: Boolean(resp.hay_mas),
+            siguientePagina: (typeof resp.siguiente_pagina === 'number') ? resp.siguiente_pagina : null,
+            siguienteOffset: Number(resp.siguiente_offset) || 0,
+        };
+    }
+    return { resultados: [], hayMas: false, siguientePagina: null, siguienteOffset: 0 };
+}
+
+function _claveCoincidenciaBusqueda(res) {
+    const pag = parseInt(res?.pagina, 10) || 0;
+    const coords = Array.isArray(res?.coords)
+        ? res.coords.map((n) => Math.round(Number(n) * 10)).join(',')
+        : '';
+    return `${pag}|${coords}|${String(res?.frase || '').slice(0, 40)}`;
+}
+
+function _agregarResultadoAMapaPagina(res) {
+    if (!window.busquedaResultadosPorPagina) window.busquedaResultadosPorPagina = {};
+    const pIdx = parseInt(res.pagina, 10) - 1;
+    if (!window.busquedaResultadosPorPagina[pIdx]) {
+        window.busquedaResultadosPorPagina[pIdx] = [];
+    }
+    if (res.coords) {
+        window.busquedaResultadosPorPagina[pIdx].push(res.coords);
+    }
+}
+
+function _actualizarContadorBusqueda() {
+    const cnt = document.getElementById('busqueda-contador');
+    if (!cnt) return;
+    const total = Array.isArray(window._busquedaListaGlobal) ? window._busquedaListaGlobal.length : 0;
+    if (total === 0) {
+        cnt.textContent = '0/0';
+        return;
+    }
+    const idx = (typeof window._busquedaIdxActual === 'number' && window._busquedaIdxActual >= 0)
+        ? window._busquedaIdxActual
+        : 0;
+    const sufijo = window._busquedaEstadoPaginacion?.hayMas ? '+' : '';
+    cnt.textContent = `${idx + 1}/${total}${sufijo}`;
+}
+
+function _seleccionarCoincidenciaBusqueda(res, idxRes) {
+    window._busquedaIdxActual = idxRes;
+    _actualizarContadorBusqueda();
+    resaltadoBusqueda = res.coords;
+    window.resaltadoBusqueda = res.coords;
+    window.resaltadoBBox = null;
+    window.resaltadoPagina = parseInt(res.pagina, 10) - 1;
+    window._preservarResaltadoEnSalto = true;
+    const inpPag = document.getElementById('input-pagina-actual');
+    if (inpPag) inpPag.value = res.pagina;
+    if (typeof irAPaginaDirecta === 'function') irAPaginaDirecta();
+    _scrollAResultadoBusqueda(res.coords);
+}
+
+function _crearItemResultadoBusqueda(res, idxRes) {
+    const div = document.createElement('div');
+    div.className = 'buscador-resultado-item';
+    div.onclick = () => _seleccionarCoincidenciaBusqueda(res, idxRes);
+    const lblPagina = _traducirBusqueda('lbl-pagina-num', `Página ${res.pagina}`, { num: res.pagina });
+    div.innerHTML = `
+        <div class="buscador-resultado-pag">${_escHtmlBusqueda(lblPagina)}</div>
+        <div class="buscador-resultado-frase">"${_escHtmlBusqueda(res.frase)}"</div>
+    `;
+    return div;
+}
+
+function _actualizarBotonBuscarMas(contenedor) {
+    const existente = document.getElementById('btn-buscar-mas-pdf');
+    if (existente) existente.remove();
+
+    const est = window._busquedaEstadoPaginacion;
+    if (!contenedor || !est || !est.hayMas) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'btn-buscar-mas-pdf';
+    btn.type = 'button';
+    btn.className = 'buscador-btn-mas';
+    btn.textContent = _traducirBusqueda('btn-buscar-mas-pdf', 'Buscar más');
+    btn.onclick = () => buscarMasResultadosPDF();
+    contenedor.appendChild(btn);
+}
+
+function _anexarLoteResultadosBusqueda(contenedor, lote) {
+    const est = window._busquedaEstadoPaginacion;
+    const lista = window._busquedaListaGlobal;
+    const vistos = est.clavesVistas;
+    let agregados = 0;
+
+    lote.resultados.forEach((res) => {
+        const clave = _claveCoincidenciaBusqueda(res);
+        if (vistos.has(clave)) return;
+        vistos.add(clave);
+        const idxRes = lista.length;
+        lista.push(res);
+        _agregarResultadoAMapaPagina(res);
+        contenedor.appendChild(_crearItemResultadoBusqueda(res, idxRes));
+        agregados += 1;
+    });
+
+    est.hayMas = lote.hayMas;
+    est.siguientePagina = lote.siguientePagina;
+    est.siguienteOffset = lote.siguienteOffset;
+    _actualizarContadorBusqueda();
+    _actualizarBotonBuscarMas(contenedor);
+    if (typeof dibujar === 'function') dibujar();
+    return agregados;
+}
+
+function _mostrarEstadoBuscando(contenedor) {
+    const rawBuscando = _traducirBusqueda('msg-buscando-doc', 'Buscando en el documento...');
+    const txtBuscando = (typeof window.limpiarTextoEmoji === 'function') ? window.limpiarTextoEmoji(rawBuscando).texto : rawBuscando;
+    const svgBuscando = (typeof window.obtenerIconoDialogoSVG === 'function')
+        ? window.obtenerIconoDialogoSVG('buscar', 'buscador-estado-icon')
+        : '<svg class="lira-svg-icon buscador-estado-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+    contenedor.innerHTML = `<div class="buscador-estado-msg">${svgBuscando}<span>${_escHtmlBusqueda(txtBuscando)}</span></div>`;
+}
+
 async function ejecutarBusquedaPDF() {
     const query = document.getElementById('input-busqueda-pdf').value.trim();
     if (query.length < 3) return;
 
     const contenedor = document.getElementById('resultados-busqueda');
-    const esc = (typeof window.escapeHtml === 'function')
-        ? window.escapeHtml
-        : (s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
-    const rawBuscando = (typeof window.t === 'function') ? window.t('msg-buscando-doc', 'Buscando en el documento...') : 'Buscando en el documento...';
-    const txtBuscando = (typeof window.limpiarTextoEmoji === 'function') ? window.limpiarTextoEmoji(rawBuscando).texto : rawBuscando;
-    const svgBuscando = (typeof window.obtenerIconoDialogoSVG === 'function')
-        ? window.obtenerIconoDialogoSVG('buscar', 'buscador-estado-icon')
-        : '<svg class="lira-svg-icon buscador-estado-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
-    contenedor.innerHTML = `<div class="buscador-estado-msg">${svgBuscando}<span>${esc(txtBuscando)}</span></div>`;
+    _mostrarEstadoBuscando(contenedor);
 
     try {
-        const resultados = await eel.buscar_texto_avanzado(query)();
+        const resp = await eel.buscar_texto_avanzado(query, 0, 0)();
+        const lote = _normalizarRespuestaBusqueda(resp);
         contenedor.innerHTML = "";
 
-        if (!resultados || resultados.length === 0) {
+        if (lote.resultados.length === 0) {
             window.busquedaResultadosPorPagina = null;
             window._busquedaListaGlobal = [];
             window._busquedaIdxActual = -1;
-            const cnt = document.getElementById('busqueda-contador');
-            if (cnt) cnt.textContent = '0/0';
+            window._busquedaEstadoPaginacion = null;
+            _actualizarContadorBusqueda();
             if (typeof dibujar === 'function') dibujar();
-            const txtSinCoincidencias = (typeof window.t === 'function') ? window.t('msg-sin-coincidencias', 'Sin coincidencias.') : 'Sin coincidencias.';
-            contenedor.innerHTML = `<div class="buscador-estado-msg buscador-estado-vacio">${esc(txtSinCoincidencias)}</div>`;
+            const txtSinCoincidencias = _traducirBusqueda('msg-sin-coincidencias', 'Sin coincidencias.');
+            contenedor.innerHTML = `<div class="buscador-estado-msg buscador-estado-vacio">${_escHtmlBusqueda(txtSinCoincidencias)}</div>`;
             return;
         }
 
-        window._busquedaListaGlobal = resultados;
+        window._busquedaListaGlobal = [];
         window._busquedaIdxActual = 0;
-        const cnt = document.getElementById('busqueda-contador');
-        if (cnt) cnt.textContent = `1/${resultados.length}`;
-
         window.busquedaResultadosPorPagina = {};
-        resultados.forEach(res => {
-            const pIdx = parseInt(res.pagina) - 1;
-            if (!window.busquedaResultadosPorPagina[pIdx]) {
-                window.busquedaResultadosPorPagina[pIdx] = [];
-            }
-            if (res.coords) {
-                window.busquedaResultadosPorPagina[pIdx].push(res.coords);
-            }
-        });
-        if (typeof dibujar === 'function') dibujar();
+        window._busquedaEstadoPaginacion = {
+            query,
+            hayMas: false,
+            siguientePagina: null,
+            siguienteOffset: 0,
+            cargando: false,
+            clavesVistas: new Set(),
+        };
 
-        resultados.forEach((res, idxRes) => {
-            const div = document.createElement('div');
-            div.className = 'buscador-resultado-item';
-
-            div.onclick = () => {
-                window._busquedaIdxActual = idxRes;
-                const cntEl = document.getElementById('busqueda-contador');
-                if (cntEl) cntEl.textContent = `${idxRes + 1}/${resultados.length}`;
-
-                resaltadoBusqueda = res.coords;
-                window.resaltadoBusqueda = res.coords;
-                window.resaltadoBBox = null;
-                window.resaltadoPagina = parseInt(res.pagina) - 1;
-                window._preservarResaltadoEnSalto = true;
-
-                document.getElementById('input-pagina-actual').value = res.pagina;
-                irAPaginaDirecta();
-                _scrollAResultadoBusqueda(res.coords);
-            };
-
-            const lblPagina = (typeof window.t === 'function') ? window.t('lbl-pagina-num', 'Página {num}', { num: res.pagina }) : `Página ${res.pagina}`;
-            div.innerHTML = `
-                <div class="buscador-resultado-pag">${esc(lblPagina)}</div>
-                <div class="buscador-resultado-frase">"${esc(res.frase)}"</div>
-            `;
-            contenedor.appendChild(div);
-        });
+        _anexarLoteResultadosBusqueda(contenedor, lote);
     } catch (error) {
         console.error("Error en búsqueda:", error);
-        const txtErrBusqueda = (typeof window.t === 'function') ? window.t('msg-error-busqueda', 'Error en el motor de búsqueda.') : 'Error en el motor de búsqueda.';
-        contenedor.innerHTML = `<div class="buscador-estado-msg buscador-estado-error">${esc(txtErrBusqueda)}</div>`;
+        const txtErrBusqueda = _traducirBusqueda('msg-error-busqueda', 'Error en el motor de búsqueda.');
+        contenedor.innerHTML = `<div class="buscador-estado-msg buscador-estado-error">${_escHtmlBusqueda(txtErrBusqueda)}</div>`;
     }
 }
+
+function _setEstadoBotonBuscarMas(btn, cargando) {
+    if (!btn) return;
+    btn.disabled = Boolean(cargando);
+    btn.textContent = cargando
+        ? _traducirBusqueda('msg-buscando-mas-pdf', 'Buscando más...')
+        : _traducirBusqueda('btn-buscar-mas-pdf', 'Buscar más');
+}
+
+async function buscarMasResultadosPDF() {
+    const est = window._busquedaEstadoPaginacion;
+    const contenedor = document.getElementById('resultados-busqueda');
+    if (!est || !est.hayMas || est.cargando || !contenedor) return;
+
+    est.cargando = true;
+    const btn = document.getElementById('btn-buscar-mas-pdf');
+    _setEstadoBotonBuscarMas(btn, true);
+
+    try {
+        const resp = await eel.buscar_texto_avanzado(est.query, est.siguientePagina || 0, est.siguienteOffset || 0)();
+        if (btn) btn.remove();
+        _anexarLoteResultadosBusqueda(contenedor, _normalizarRespuestaBusqueda(resp));
+    } catch (error) {
+        console.error("Error cargando más resultados:", error);
+        _setEstadoBotonBuscarMas(btn, false);
+    } finally {
+        est.cargando = false;
+    }
+}
+window.buscarMasResultadosPDF = buscarMasResultadosPDF;
 
 function navegarBusquedaPDF(delta) {
     const lista = window._busquedaListaGlobal;
@@ -136,22 +264,9 @@ function navegarBusquedaPDF(delta) {
     let idx = (typeof window._busquedaIdxActual === 'number') ? window._busquedaIdxActual + delta : 0;
     if (idx < 0) idx = lista.length - 1;
     if (idx >= lista.length) idx = 0;
-    window._busquedaIdxActual = idx;
-
-    const cnt = document.getElementById('busqueda-contador');
-    if (cnt) cnt.textContent = `${idx + 1}/${lista.length}`;
-
     const res = lista[idx];
     if (!res) return;
-    resaltadoBusqueda = res.coords;
-    window.resaltadoBusqueda = res.coords;
-    window.resaltadoBBox = null;
-    window.resaltadoPagina = parseInt(res.pagina) - 1;
-    window._preservarResaltadoEnSalto = true;
-    const inpPag = document.getElementById('input-pagina-actual');
-    if (inpPag) inpPag.value = res.pagina;
-    if (typeof irAPaginaDirecta === 'function') irAPaginaDirecta();
-    _scrollAResultadoBusqueda(res.coords);
+    _seleccionarCoincidenciaBusqueda(res, idx);
 }
 
 function limpiarResaltadoBusqueda(redibujar = false) {

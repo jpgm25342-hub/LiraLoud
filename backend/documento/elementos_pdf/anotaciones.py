@@ -1,4 +1,13 @@
 # LiraLoud - Operaciones sobre anotaciones FreeText y Figuras vectoriales PDF
+"""
+Gestión de anotaciones FreeText y figuras vectoriales sobre páginas PDF.
+
+Estado actual y comportamiento observado:
+- Los subrayados, notas/cuadros de texto y el arrastre/redimensionado operan de
+  forma fluida sobre documentos estándar.
+- En PDFs antiguos o con matrices de página/CropBox heredados pueden presentarse
+  desfases geométricos ocasionales entre las coordenadas visuales y las internas.
+"""
 import pymupdf as fitz
 
 from backend.documento.edicion_pdf import asegurar_permiso_escritura

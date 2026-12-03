@@ -12,9 +12,26 @@ from backend.documento.gestor_documento_rpc import obtener_solo_texto_pagina_lig
 # BÚSQUEDA AVANZADA Y TRADUCCIÓN
 # ==========================================
 @eel.expose
-def buscar_texto_avanzado(query):
-    from backend.documento.buscador_pdf import buscar_texto_en_doc
-    return buscar_texto_en_doc(estado_app.doc, query)
+def buscar_texto_avanzado(query, pagina_inicio=0, offset_en_pagina=0, max_resultados=None):
+    from backend.core.gestor_archivos import cargar_ajustes_lectura
+    from backend.documento.buscador_pdf import (
+        DEFAULT_MAX_RESULTADOS,
+        buscar_texto_en_doc_paginado,
+    )
+
+    limite = max_resultados
+    if limite is None:
+        ajustes = cargar_ajustes_lectura() or {}
+        limite = ajustes.get("maxResultadosBusqueda", DEFAULT_MAX_RESULTADOS)
+
+    with estado_app.lock_edicion_pdf:
+        return buscar_texto_en_doc_paginado(
+            estado_app.doc,
+            query,
+            max_resultados=limite,
+            pagina_inicio=pagina_inicio,
+            offset_en_pagina=offset_en_pagina,
+        )
 
 
 @eel.expose
