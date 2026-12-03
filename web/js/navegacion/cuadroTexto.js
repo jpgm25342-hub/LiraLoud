@@ -97,6 +97,59 @@ function iniciarCreacionCuadroTexto(e) {
     crearCajaTextoFlotante(x, y);
 }
 
+function _actualizarCursorCuadroTexto(div, e, margen = 8) {
+    const cursores = window.LiraEditorCursores;
+    if (cursores && typeof cursores.aplicarCursorHoverBorde === 'function') {
+        return cursores.aplicarCursorHoverBorde(div, e.clientX, e.clientY, 'text', margen);
+    }
+    const rect = div.getBoundingClientRect();
+    const enBorde = e.clientX <= rect.left + margen || e.clientX >= rect.right - margen ||
+                    e.clientY <= rect.top + margen || e.clientY >= rect.bottom - margen;
+    const cursor = enBorde ? 'move' : 'text';
+    div.style.cursor = cursor;
+    return cursor;
+}
+
+function _vincularEventosArrastreCuadroTexto(div) {
+    const BORDER_MARGIN = 8;
+    let isDragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    div.addEventListener('mousemove', function(e) {
+        if (!isDragging) _actualizarCursorCuadroTexto(div, e, BORDER_MARGIN);
+    });
+
+    div.addEventListener('mouseleave', function() {
+        if (!isDragging) div.style.cursor = '';
+    });
+
+    div.addEventListener('mousedown', function(e) {
+        e.stopPropagation(); // Evitar que el clic en una caja existente cree otra
+        const cursor = _actualizarCursorCuadroTexto(div, e, BORDER_MARGIN);
+        if (cursor === 'move') {
+            isDragging = true;
+            offsetX = e.clientX - div.offsetLeft;
+            offsetY = e.clientY - div.offsetTop;
+            e.preventDefault(); // Solo prevenir foco/cursor si realmente se arrastra desde el borde
+        }
+        seleccionarCuadroTexto(div);
+    });
+
+    document.addEventListener('mousemove', function(e) {
+        if (!isDragging) return;
+        div.style.left = (e.clientX - offsetX) + 'px';
+        div.style.top = (e.clientY - offsetY) + 'px';
+        posicionarToolbar(div);
+    });
+
+    document.addEventListener('mouseup', function(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        _actualizarCursorCuadroTexto(div, e, BORDER_MARGIN);
+    });
+}
+
 function crearCajaTextoFlotante(x, y) {
     const div = document.createElement('div');
     div.className = 'caja-texto-flotante caja-texto-activa';
@@ -122,48 +175,8 @@ function crearCajaTextoFlotante(x, y) {
         window.textoEditandoActivo = true;
     }, 10);
     seleccionarCuadroTexto(div);
-    
-    // Eventos de arrastre y edición
-    let isDragging = false;
-    let offsetX, offsetY;
-    
-    div.addEventListener('mousedown', function(e) {
-        e.stopPropagation(); // Evitar que el clic en una caja existente cree otra
-        
-        const rect = div.getBoundingClientRect();
-        const BORDER_MARGIN = 8;
-        const borderClick = e.clientX < rect.left + BORDER_MARGIN || 
-                            e.clientX > rect.right - BORDER_MARGIN || 
-                            e.clientY < rect.top + BORDER_MARGIN || 
-                            e.clientY > rect.bottom - BORDER_MARGIN;
-        
-        if (borderClick) {
-            isDragging = true;
-            offsetX = e.clientX - div.offsetLeft;
-            offsetY = e.clientY - div.offsetTop;
-            div.style.cursor = 'move';
-            e.preventDefault(); // Solo prevenir foco/cursor si realmente se arrastra desde el borde
-        } else {
-            div.style.cursor = 'text';
-        }
-        seleccionarCuadroTexto(div);
-    });
-    
-    document.addEventListener('mousemove', function(e) {
-        if (isDragging) {
-            div.style.left = (e.clientX - offsetX) + 'px';
-            div.style.top = (e.clientY - offsetY) + 'px';
-            posicionarToolbar(div);
-        }
-    });
-    
-    document.addEventListener('mouseup', function(e) {
-        if (isDragging) {
-            isDragging = false;
-            div.style.cursor = 'text';
-        }
-    });
-    
+    _vincularEventosArrastreCuadroTexto(div);
+
     div.addEventListener('focus', function() {
         window.textoEditandoActivo = true;
         seleccionarCuadroTexto(div);

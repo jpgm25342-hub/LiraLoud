@@ -6,7 +6,7 @@
     position: absolute;
     border: 1px dashed rgba(52, 152, 219, 0.6);
     background-color: rgba(52, 152, 219, 0.05);
-    cursor: pointer;
+    cursor: text;
     box-sizing: border-box;
 }
 .bbox-overlay:hover {
@@ -442,6 +442,11 @@ body.dark-mode .zen-ocr-item.tool-active-underline svg {
 .mover-el-box[data-tipo="freetext"]:hover {
     border-color: #16a34a;
     background-color: rgba(22, 163, 74, 0.10);
+    cursor: move;
+}
+
+.mover-el-box[data-tipo="figura"]:hover {
+    cursor: move;
 }
 
 .mover-el-box.seleccionado {
@@ -585,6 +590,11 @@ body.editor-redimensionando-ew * {
     pointer-events: none;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     white-space: nowrap;
+}
+
+.mover-angulo-badge.snap-activo {
+    background: #0f766e;
+    border-color: #5eead4;
 }
 
 /* Menú contextual de elementos (compatible modo claro, body.ui-dark-mode y body.dark-mode) */

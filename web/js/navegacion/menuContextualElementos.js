@@ -165,9 +165,24 @@
             return subItem;
         });
 
+        const itemRestablecerCero = construirItem(
+            `<span class="ctx-item-label"><span>${txt('ctx-mover-rotar-restablecer-0', 'Restablecer 0°')}</span></span>`,
+            'borde-top',
+            () => {
+                cerrarMenuContextualElementos();
+                if (typeof window.restablecerRotacionImagenMover === 'function') {
+                    window.restablecerRotacionImagenMover(elemento);
+                } else if (typeof window.rotarImagenElementoMover === 'function') {
+                    window.rotarImagenElementoMover(elemento, 0, true);
+                }
+            }
+        );
+        itemRestablecerCero.dataset.accion = 'restablecer-0';
+        subItemsRotar.push(itemRestablecerCero);
+
         const itemRotarLibre = construirItem(
             `<span class="ctx-item-label">${ICONOS.rotarLibre}<span>${txt('ctx-mover-rotar-libre', 'Rotación libre')}</span></span>`,
-            'borde-top',
+            '',
             () => {
                 cerrarMenuContextualElementos();
                 if (typeof window.iniciarRotacionLibreElemento === 'function') {

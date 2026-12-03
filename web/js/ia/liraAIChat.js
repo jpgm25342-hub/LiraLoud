@@ -47,16 +47,60 @@ async function cargarHistorialChatDocumento(docIdParam = null) {
     mostrarSaludoInicialChat(nombreDoc);
 }
 
+function _txtIA(key, fallback, params) {
+    return (typeof window.t === 'function') ? window.t(key, fallback, params) : fallback;
+}
+
+function _construirHtmlCargandoIA(claveI18n, fallback) {
+    const msg = _txtIA(claveI18n, fallback);
+    return `
+        <div class="ia-loading-respuesta" role="status" aria-live="polite">
+            <span class="ia-spinner ia-spinner-respuesta" aria-hidden="true"></span>
+            <span class="ia-loading-texto" data-i18n="${claveI18n}">${escaparHTML(msg)}</span>
+            <span class="ia-loading-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        </div>
+    `;
+}
+window._construirHtmlCargandoIA = _construirHtmlCargandoIA;
+
+function _obtenerIdiomaUIActivoIA() {
+    if (typeof currentLanguage === 'string' && currentLanguage) return currentLanguage;
+    const radio = document.querySelector('input[name="radio-idioma"]:checked');
+    if (radio && radio.value) return radio.value;
+    try {
+        if (typeof localStorage !== 'undefined') {
+            return localStorage.getItem('liraloud_idioma_ui') || 'es';
+        }
+    } catch (e) {}
+    return 'es';
+}
+window._obtenerIdiomaUIActivoIA = _obtenerIdiomaUIActivoIA;
+
+const _CHIPS_SUGERENCIA_IA = {
+    trata: ['prompt-ia-chip-trata', '¿De qué trata este documento?'],
+    puntos: ['prompt-ia-chip-puntos', '¿Cuáles son los puntos o resultados más importantes?'],
+    metodo: ['prompt-ia-chip-metodo', '¿Qué metodología o enfoque se utilizó?'],
+};
+
+function enviarSugerenciaChipIA(clave) {
+    const entrada = _CHIPS_SUGERENCIA_IA[clave];
+    const texto = entrada ? _txtIA(entrada[0], entrada[1]) : String(clave || '');
+    return enviarMensajeChatIA(texto);
+}
+window.enviarSugerenciaChipIA = enviarSugerenciaChipIA;
+
 function mostrarSaludoInicialChat(nombreDoc = "este documento") {
     const historial = document.getElementById('ia-chat-historial');
     if (!historial) return;
     const svgAvatarIA = `<div class="ia-avatar"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" class="ia-avatar-svg" aria-hidden="true" role="img"><path fill="#FFAC33" d="M34.347 16.893l-8.899-3.294l-3.323-10.891a1 1 0 0 0-1.912 0l-3.322 10.891l-8.9 3.294a1 1 0 0 0 0 1.876l8.895 3.293l3.324 11.223a1 1 0 0 0 1.918-.001l3.324-11.223l8.896-3.293a.998.998 0 0 0-.001-1.875z"></path><path fill="#FFCC4D" d="M14.347 27.894l-2.314-.856l-.9-3.3a.998.998 0 0 0-1.929-.001l-.9 3.3l-2.313.856a1 1 0 0 0 0 1.876l2.301.853l.907 3.622a1 1 0 0 0 1.94-.001l.907-3.622l2.301-.853a.997.997 0 0 0 0-1.874zM10.009 6.231l-2.364-.875l-.876-2.365a.999.999 0 0 0-1.876 0l-.875 2.365l-2.365.875a1 1 0 0 0 0 1.876l2.365.875l.875 2.365a1 1 0 0 0 1.876 0l.875-2.365l2.365-.875a1 1 0 0 0 0-1.876z"></path></svg></div>`;
+    const saludo1 = _txtIA('lbl-ia-saludo-1', '¡Hola! Soy <b>LiraAI</b>, tu asistente offline para este documento.');
+    const saludo2 = _txtIA('lbl-ia-saludo-2', 'Puedo responder preguntas específicas, analizar datos o resumir conceptos basados en el contenido del PDF indexado.');
     historial.innerHTML = `
         <div class="ia-mensaje ai">
             ${svgAvatarIA}
             <div class="ia-burbuja">
-                <p>¡Hola! Soy <b>LiraAI</b>, tu asistente offline para este documento.</p>
-                <p>Puedo responder preguntas específicas, analizar datos o resumir conceptos basados en el contenido de este PDF.</p>
+                <p data-i18n="lbl-ia-saludo-1">${saludo1}</p>
+                <p data-i18n="lbl-ia-saludo-2">${saludo2}</p>
             </div>
         </div>
     `;
@@ -73,7 +117,7 @@ async function reiniciarChatIA() {
     }
 
     mostrarSaludoInicialChat(nombreDoc);
-    mostrarToastLira("Conversación reiniciada para este documento.", 'reiniciar');
+    mostrarToastLira(_txtIA('msg-ia-chat-reiniciado', 'Conversación reiniciada para este documento.'), 'reiniciar');
 }
 
 
@@ -84,15 +128,23 @@ function _obtenerModoSalidaActivoIA() {
 async function _consultarChatBackendIA(pregunta, loadingId) {
     if (typeof eel === 'undefined' || !eel.rag_preguntar) {
         removerMensajeChat(loadingId);
-        agregarMensajeAIChat("⚠️ El backend de LiraAI no está conectado a Eel.");
+        agregarMensajeAIChat(`⚠️ ${_txtIA('msg-ia-sin-conexion-eel', 'El backend de LiraAI no está conectado.')}`);
         return;
     }
     const docId = _obtenerNombreDocumentoActivoIA(null, null);
     const fuentesCtx = await construirContextoFuentesParaIA();
-    const res = await eel.rag_preguntar(pregunta, docId, 10, _obtenerModoSalidaActivoIA(), fuentesCtx.contextoExtra, fuentesCtx.ignorarPdf)();
+    const res = await eel.rag_preguntar(
+        pregunta,
+        docId,
+        10,
+        _obtenerModoSalidaActivoIA(),
+        fuentesCtx.contextoExtra,
+        fuentesCtx.ignorarPdf,
+        _obtenerIdiomaUIActivoIA()
+    )();
     removerMensajeChat(loadingId);
     if (res && res.exito) agregarMensajeAIChat(res.respuesta, res.fuentes);
-    else agregarMensajeAIChat(`⚠️ **Nota de LiraAI:** ${res?.error || 'No se pudo generar respuesta.'}`);
+    else agregarMensajeAIChat(`⚠️ **${_txtIA('lbl-ia-nota-aviso', 'Nota de LiraAI:')}** ${res?.error || _txtIA('msg-ia-error-generar', 'No se pudo generar el resultado.')}`);
 }
 
 // --- CHAT CON EL DOCUMENTO ---
@@ -163,14 +215,14 @@ function agregarMensajeAIChat(textoMarkdown, fuentes = []) {
             return `
             <div class="ia-fuente-item">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                    <span style="font-weight:700; color:#4338ca;">📑 [Fragmento ${i + 1} | ${tagPag}]</span>
-                    <span style="font-size:10px; color:#747d8c; font-weight:600;">Relevancia: ${relev}%</span>
+                    <span style="font-weight:700; color:#4338ca;">📑 [F${i + 1} | ${tagPag}]</span>
+                    <span style="font-size:10px; color:#747d8c; font-weight:600;">${escaparHTML(_txtIA('lbl-ia-relevancia', `Relevancia: ${relev}%`, { pct: relev }))}</span>
                 </div>
                 <div style="color:#2f3542; font-size:11.5px; line-height:1.4; margin-bottom:6px;">
                     ${escaparHTML(f.texto || '')}
                 </div>
                 <button class="ia-btn-ir-fuente" onclick="liraNavegarYResaltarFuente(${numPag}, '${snipKey}')">
-                    🎯 Saltar a ${tagPag} y resaltar en PDF
+                    🎯 ${escaparHTML(_txtIA('btn-ia-saltar-fuente', `Saltar a ${tagPag} y resaltar en PDF`, { pag: tagPag }))}
                 </button>
             </div>
             `;
@@ -179,7 +231,7 @@ function agregarMensajeAIChat(textoMarkdown, fuentes = []) {
         fuentesHTML = `
             <div class="ia-fuentes-box">
                 <button class="ia-fuentes-toggle" onclick="toggleFuentesIA('${msgId}-fuentes')">
-                    🔍 <span>Ver ${fuentes.length} fuentes consultadas (con acceso directo a páginas)</span> ▼
+                    🔍 <span>${escaparHTML(_txtIA('btn-ia-ver-fuentes', `Ver ${fuentes.length} fuentes consultadas (con acceso directo a páginas)`, { n: fuentes.length }))}</span> ▼
                 </button>
                 <div id="${msgId}-fuentes" class="ia-fuentes-lista" style="display:none;">
                     ${fuentesItems}
@@ -196,14 +248,14 @@ function agregarMensajeAIChat(textoMarkdown, fuentes = []) {
             <div>${formatearMarkdown(textoMarkdown, fuentes)}</div>
             ${fuentesHTML}
             <div class="ia-msg-acciones">
-                <button class="ia-btn-accion-msg" id="btn-escuchar-${msgId}" onclick="liraToggleLecturaMensaje('${msgId}')" title="Escuchar respuesta con la voz activa">
-                    <span class="ia-btn-icon">🔊</span> <span class="ia-btn-texto">Escuchar</span>
+                <button class="ia-btn-accion-msg" id="btn-escuchar-${msgId}" onclick="liraToggleLecturaMensaje('${msgId}')" title="${escaparAttr(_txtIA('ttl-ia-escuchar', 'Escuchar respuesta con la voz activa'))}">
+                    <span class="ia-btn-icon">🔊</span> <span class="ia-btn-texto" data-i18n="btn-ia-escuchar">${escaparHTML(_txtIA('btn-ia-escuchar', 'Escuchar'))}</span>
                 </button>
-                <button class="ia-btn-accion-msg" onclick="liraCopiarTextoMensaje('${msgId}')" title="Copiar texto al portapapeles">
-                    <span class="ia-btn-icon">📋</span> <span>Copiar</span>
+                <button class="ia-btn-accion-msg" onclick="liraCopiarTextoMensaje('${msgId}')" title="${escaparAttr(_txtIA('ttl-copiar-texto', 'Copiar texto al portapapeles'))}">
+                    <span class="ia-btn-icon">📋</span> <span data-i18n="btn-copiar">${escaparHTML(_txtIA('btn-copiar', 'Copiar'))}</span>
                 </button>
-                <button class="ia-btn-accion-msg" onclick="liraImportarMensajeANotas('${msgId}')" title="Guardar respuesta como nota del documento">
-                    <span class="ia-btn-icon"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg></span> <span>A Notas</span>
+                <button class="ia-btn-accion-msg" onclick="liraImportarMensajeANotas('${msgId}')" title="${escaparAttr(_txtIA('ttl-ia-a-notas', 'Guardar respuesta como nota del documento'))}">
+                    <span class="ia-btn-icon"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg></span> <span data-i18n="btn-ia-a-notas">${escaparHTML(_txtIA('btn-ia-a-notas', 'A Notas'))}</span>
                 </button>
             </div>
         </div>
@@ -223,9 +275,8 @@ function agregarMensajeLoadingChat(id) {
     const svgAvatarIA = `<div class="ia-avatar"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" class="ia-avatar-svg" aria-hidden="true" role="img"><path fill="#FFAC33" d="M34.347 16.893l-8.899-3.294l-3.323-10.891a1 1 0 0 0-1.912 0l-3.322 10.891l-8.9 3.294a1 1 0 0 0 0 1.876l8.895 3.293l3.324 11.223a1 1 0 0 0 1.918-.001l3.324-11.223l8.896-3.293a.998.998 0 0 0-.001-1.875z"></path><path fill="#FFCC4D" d="M14.347 27.894l-2.314-.856l-.9-3.3a.998.998 0 0 0-1.929-.001l-.9 3.3l-2.313.856a1 1 0 0 0 0 1.876l2.301.853l.907 3.622a1 1 0 0 0 1.94-.001l.907-3.622l2.301-.853a.997.997 0 0 0 0-1.874zM10.009 6.231l-2.364-.875l-.876-2.365a.999.999 0 0 0-1.876 0l-.875 2.365l-2.365.875a1 1 0 0 0 0 1.876l2.365.875l.875 2.365a1 1 0 0 0 1.876 0l.875-2.365l2.365-.875a1 1 0 0 0 0-1.876z"></path></svg></div>`;
     div.innerHTML = `
         ${svgAvatarIA}
-        <div class="ia-burbuja" style="display:flex; align-items:center; gap:8px;">
-            <span class="ia-spinner" style="border-top-color:#6c5ce7; border-color:rgba(108,92,231,0.2);"></span>
-            <span style="color:#747d8c; font-style:italic;">Analizando documento y generando respuesta exhaustiva...</span>
+        <div class="ia-burbuja">
+            ${_construirHtmlCargandoIA('msg-ia-analizando-respuesta', 'Analizando documento y generando respuesta exhaustiva...')}
         </div>
     `;
     historial.appendChild(div);

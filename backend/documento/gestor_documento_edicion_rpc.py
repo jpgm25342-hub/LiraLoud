@@ -408,12 +408,12 @@ def editar_figura_pdf_rpc(
     )
 
 @eel.expose
-def rotar_imagen_pdf(pdf_path, pagina_idx, elemento, angulo_grados):
+def rotar_imagen_pdf(pdf_path, pagina_idx, elemento, angulo_grados, absoluto=False):
     """Rota una imagen (múltiplos de 90° o ángulo libre RGBA con transparencia)."""
     if not isinstance(elemento, dict) or elemento.get("tipo") != "imagen":
         return {"success": False, "error": "Solo las imágenes pueden rotarse."}
     return _ejecutar_mutacion_elemento(
-        pdf_path, pagina_idx, _rotar_imagen, elemento, angulo_grados
+        pdf_path, pagina_idx, _rotar_imagen, elemento, angulo_grados, bool(absoluto)
     )
 
 @eel.expose

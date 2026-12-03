@@ -12,6 +12,7 @@ from backend.ia.rag_module.comun import (
     run_async_safely,
     logger,
 )
+from backend.ia.rag_module.idioma_prompts import localizar_plantilla_subpreguntas
 
 
 from backend.ia.rag_module.consultas_subpreguntas import RAGConsultasSubpreguntasMixin
@@ -27,22 +28,27 @@ class RAGConsultasMixin(RAGConsultasSubpreguntasMixin):
         ("academico", (
             "resumen academico", "resumen académico", "sintesis academica", "síntesis académica",
             "articulo academico", "artículo académico", "cientifico", "científico",
+            "academic summary", "academic synthesis", "scientific synthesis",
         )),
         ("resumen", (
             "resumen", "resumir", "de que trata", "de qué trata", "sobre que trata", "sobre qué trata",
             "de que va", "de qué va", "explica el documento", "explicame el documento", "explícame el documento",
             "puntos principales", "puntos clave", "de que habla", "de qué habla",
+            "summary", "summarize", "what is this document about", "main points", "key points",
         )),
         ("conceptos", (
             "glosario", "conceptos clave", "terminos tecnicos", "términos técnicos",
             "abreviaturas", "definiciones", "conceptos",
+            "glossary", "key concepts", "technical terms", "abbreviations", "definitions",
         )),
         ("conclusiones", (
             "conclusiones principales", "conclusiones del estudio", "extraer conclusiones",
             "conclusiones", "hallazgos principales",
+            "key conclusions", "main conclusions", "key findings", "main findings",
         )),
         ("analisis_critico", (
             "analisis critico", "análisis crítico", "fortalezas y limitaciones", "critica", "crítica",
+            "critical analysis", "strengths and limitations",
         )),
     )
 
@@ -53,17 +59,18 @@ class RAGConsultasMixin(RAGConsultasSubpreguntasMixin):
         - Vía 2: Desglose Dinámico con Structured Output (prompts libres largos > 180 chars o con múltiples intenciones).
         - Vía 3: Pase Directo (preguntas cortas / puntuales <= 180 chars).
         """
+        idioma_ui = getattr(self, "idioma_ui_activo", None)
         # Vía 1: Solicitudes con plantilla explícita
         if tipo_solicitud and str(tipo_solicitud).lower() in PLANTILLAS_SUBPREGUNTAS:
-            return ("via_1", PLANTILLAS_SUBPREGUNTAS[str(tipo_solicitud).lower()])
+            return ("via_1", localizar_plantilla_subpreguntas(PLANTILLAS_SUBPREGUNTAS[str(tipo_solicitud).lower()], idioma_ui))
 
         preg_norm = (pregunta or "").strip().lower()
         if not preg_norm:
-            return ("via_1", PLANTILLAS_SUBPREGUNTAS["resumen"])
+            return ("via_1", localizar_plantilla_subpreguntas(PLANTILLAS_SUBPREGUNTAS["resumen"], idioma_ui))
 
         for clave_plantilla, keywords in self._REGLAS_PLANTILLA_KEYWORDS:
             if any(kw in preg_norm for kw in keywords):
-                return ("via_1", PLANTILLAS_SUBPREGUNTAS[clave_plantilla])
+                return ("via_1", localizar_plantilla_subpreguntas(PLANTILLAS_SUBPREGUNTAS[clave_plantilla], idioma_ui))
 
         # Vía 2: Desglose Dinámico para preguntas libres extensas (> 180 caracteres)
         if len(pregunta.strip()) > 180 or ("?" in pregunta and pregunta.count("?") >= 2):

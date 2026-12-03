@@ -224,7 +224,7 @@ async function indexarDocumentoActualIA() {
     if (!btn) return;
 
     btn.disabled = true;
-    btn.innerHTML = `<span class="ia-spinner"></span> Indexando documento en ChromaDB...`;
+    btn.innerHTML = `<span class="ia-spinner"></span> ${(typeof window.t === 'function') ? window.t('msg-ia-indexando-doc', 'Indexando documento en ChromaDB...') : 'Indexando documento en ChromaDB...'}`;
     if (contProgreso) contProgreso.style.display = 'block';
     if (barProgreso) barProgreso.style.width = '30%';
     if (txtProgreso) txtProgreso.innerText = 'Extrayendo texto, oraciones y calculando embeddings...';

@@ -7,6 +7,7 @@
         navegacion: 'default',
         figura: 'crosshair',
         mover: 'grab',
+        borde: 'move',
         arrastrando: 'grabbing',
         texto: 'text'
     };
@@ -98,6 +99,34 @@
         body.classList.add('editor-arrastrando');
     }
 
+    function estaEnBordeElemento(clientX, clientY, rect, margen = 8) {
+        if (!rect || typeof clientX !== 'number' || typeof clientY !== 'number') return false;
+        const m = Math.max(2, Number(margen) || 8);
+        return (
+            clientX <= rect.left + m ||
+            clientX >= rect.right - m ||
+            clientY <= rect.top + m ||
+            clientY >= rect.bottom - m
+        );
+    }
+
+    function resolverCursorElementoEditable(clientX, clientY, rect, margen = 8, cursorInterior = 'text') {
+        return estaEnBordeElemento(clientX, clientY, rect, margen) ? 'move' : cursorInterior;
+    }
+
+    function aplicarCursorHoverBorde(el, clientX, clientY, cursorInterior = 'text', margen = 8) {
+        if (!el || typeof el.getBoundingClientRect !== 'function') return cursorInterior;
+        const cursor = resolverCursorElementoEditable(
+            clientX,
+            clientY,
+            el.getBoundingClientRect(),
+            margen,
+            cursorInterior
+        );
+        el.style.cursor = cursor;
+        return cursor;
+    }
+
     window.LiraEditorCursores = {
         MAPA_CURSORES_EDITOR,
         MAPA_CURSORES_HANDLE,
@@ -106,6 +135,9 @@
         resolverModoCursorActivo,
         sincronizarCursorVisor,
         aplicarModoCursorEditor,
-        setEstadoArrastreCursorEditor
+        setEstadoArrastreCursorEditor,
+        estaEnBordeElemento,
+        resolverCursorElementoEditable,
+        aplicarCursorHoverBorde
     };
 })();

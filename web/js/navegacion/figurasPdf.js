@@ -528,7 +528,7 @@ window.grosorBordeFigura = 2;
             }
         });
         observerZen.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    } catch (_) {}
+    } catch (_) { }
 
     window.toggleModoFiguras = toggleModoFiguras;
     window.limpiarSeleccionFiguraRecienCreada = limpiarSeleccionFiguraRecienCreada;

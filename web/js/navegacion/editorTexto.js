@@ -117,6 +117,13 @@ async function renderizarBloquesEditor() {
                 div.dataset.visualH = r.h;
 
                 
+                div.addEventListener('mousemove', (e) => {
+                    window.LiraEditorCursores?.aplicarCursorHoverBorde?.(div, e.clientX, e.clientY, 'text', 6);
+                });
+                div.addEventListener('mouseleave', () => {
+                    div.style.cursor = '';
+                });
+
                 div.onclick = (e) => {
                     e.stopPropagation();
                     // Reconstruir rect visual preciso para el editor

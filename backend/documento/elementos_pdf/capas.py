@@ -23,6 +23,8 @@ from .imagenes import (
     _extraer_bgra_de_elemento,
     _hornear_transform_bgra,
     _localizar_info_imagen,
+    _propagar_meta_rotacion_tras_reubicacion,
+    obtener_meta_rotacion_imagen,
 )
 from .stream_xobjects import _remover_instancia_imagen
 
@@ -116,39 +118,46 @@ def _serializar_anotacion_elemento(annot, page):
     return None
 
 
+def _serializar_imagen_elemento(doc, page, pagina_idx, idx, info, pdf_path=None):
+    """Convierte la metadata de una imagen de PyMuPDF en el diccionario de elemento editable."""
+    xref = int(info.get("xref") or 0)
+    vis_rect = _rect_a_visible(info["bbox"], page)
+    bbox = [float(vis_rect.x0), float(vis_rect.y0), float(vis_rect.x1), float(vis_rect.y1)]
+    raw_tr = info.get("transform", (1.0, 0.0, 0.0, 1.0, info["bbox"][0], info["bbox"][1]))
+    transform = list(_transform_visible(raw_tr, page))
+    meta_rot = obtener_meta_rotacion_imagen(doc, pagina_idx, xref, pdf_path=pdf_path)
+    if meta_rot is not None:
+        angulo_rot = round(float(meta_rot.get("angulo_acum", 0.0)) % 360.0, 2)
+    else:
+        angulo_rot = float(_detectar_rotacion_recta_90(transform) or 0.0)
+    return {
+        "id": f"img-{int(pagina_idx)}-{idx}-{xref}",
+        "tipo": "imagen",
+        "index": idx,
+        "xref": xref,
+        "bbox": bbox,
+        "width": int(info.get("width") or 0),
+        "height": int(info.get("height") or 0),
+        "transform": transform,
+        "angulo_rotacion": angulo_rot,
+    }
+
+
 def obtener_elementos_pagina(pdf_path, pagina_idx, doc_obj=None):
     """Lista únicamente imágenes y anotaciones FreeText de la página indicada."""
     doc = None
     owns_doc = False
     try:
         doc, page, owns_doc = _abrir_doc_pagina(pdf_path, pagina_idx, doc_obj=doc_obj)
-        elementos = []
+        elementos = [
+            _serializar_imagen_elemento(doc, page, pagina_idx, idx, info, pdf_path=pdf_path)
+            for idx, info in enumerate(page.get_image_info(xrefs=True))
+        ]
 
-        for idx, info in enumerate(page.get_image_info(xrefs=True)):
-            xref = int(info.get("xref") or 0)
-            vis_rect = _rect_a_visible(info["bbox"], page)
-            bbox = [float(vis_rect.x0), float(vis_rect.y0), float(vis_rect.x1), float(vis_rect.y1)]
-            raw_tr = info.get("transform", (1.0, 0.0, 0.0, 1.0, info["bbox"][0], info["bbox"][1]))
-            transform = list(_transform_visible(raw_tr, page))
-            elementos.append(
-                {
-                    "id": f"img-{int(pagina_idx)}-{idx}-{xref}",
-                    "tipo": "imagen",
-                    "index": idx,
-                    "xref": xref,
-                    "bbox": bbox,
-                    "width": int(info.get("width") or 0),
-                    "height": int(info.get("height") or 0),
-                    "transform": transform,
-                }
-            )
-
-        annots = page.annots()
-        if annots:
-            for annot in annots:
-                elem = _serializar_anotacion_elemento(annot, page)
-                if elem is not None:
-                    elementos.append(elem)
+        for annot in (page.annots() or []):
+            elem = _serializar_anotacion_elemento(annot, page)
+            if elem is not None:
+                elementos.append(elem)
 
         return {
             "success": True,
@@ -338,6 +347,9 @@ def _reordenar_capa_imagen(doc, page, pdf_path, doc_obj, elemento, accion_norm):
 
     page = _recargar_pagina_segura(doc, page)
     r_vis = target_snap["rect_dest_vis"]
+    _propagar_meta_rotacion_tras_reubicacion(
+        doc, page.number, target_snap["xref"], new_xref, r_vis, r_vis, pdf_path=pdf_path
+    )
     return _llamar_guardar_cambio_pdf(
         doc,
         pdf_path,

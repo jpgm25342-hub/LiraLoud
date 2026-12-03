@@ -36,6 +36,72 @@ from .imagenes_raster import (
 )
 
 
+_ORIG_ROTACION_IMAGENES = {}
+
+
+def _clave_doc_rotacion(doc, pdf_path=None):
+    ruta = pdf_path or getattr(doc, "name", "") or ""
+    if ruta:
+        return os.path.normcase(os.path.abspath(str(ruta)))
+    return f"mem:{id(doc)}"
+
+
+def obtener_meta_rotacion_imagen(doc, pagina_idx, xref, pdf_path=None):
+    """Devuelve metadatos de rotación acumulada de una imagen si existen en memoria."""
+    if not xref:
+        return None
+    clave = (_clave_doc_rotacion(doc, pdf_path), int(pagina_idx), int(xref))
+    return _ORIG_ROTACION_IMAGENES.get(clave)
+
+
+def _registrar_meta_rotacion_imagen(doc, pagina_idx, xref, meta, pdf_path=None):
+    if not xref or not meta:
+        return
+    clave = (_clave_doc_rotacion(doc, pdf_path), int(pagina_idx), int(xref))
+    _ORIG_ROTACION_IMAGENES[clave] = meta
+
+
+def _propagar_meta_rotacion_tras_reubicacion(
+    doc, pagina_idx, old_xref, new_xref, vis_rect_orig, rect_dest_vis, pdf_path=None
+):
+    meta = obtener_meta_rotacion_imagen(doc, pagina_idx, old_xref, pdf_path=pdf_path)
+    if not meta:
+        return
+    sx = float(rect_dest_vis.width) / max(1e-4, float(vis_rect_orig.width))
+    sy = float(rect_dest_vis.height) / max(1e-4, float(vis_rect_orig.height))
+    nueva_meta = {
+        "bgra_orig": meta["bgra_orig"],
+        "w_orig": max(2.0, float(meta["w_orig"]) * sx),
+        "h_orig": max(2.0, float(meta["h_orig"]) * sy),
+        "angulo_acum": float(meta.get("angulo_acum", 0.0)),
+    }
+    _registrar_meta_rotacion_imagen(doc, pagina_idx, new_xref, nueva_meta, pdf_path=pdf_path)
+
+
+def _recortar_margen_transparente(bgra, rect_vis):
+    """Recorta filas/columnas totalmente transparentes y ajusta rect_vis proporcionalmente."""
+    if bgra is None or bgra.ndim != 3 or bgra.shape[2] < 4:
+        return bgra, rect_vis
+    alpha = bgra[:, :, 3]
+    ys, xs = np.where(alpha > 0)
+    if len(xs) == 0 or len(ys) == 0:
+        return bgra, rect_vis
+    h, w = bgra.shape[:2]
+    x0, x1 = int(xs.min()), int(xs.max()) + 1
+    y0, y1 = int(ys.min()), int(ys.max()) + 1
+    if x0 == 0 and y0 == 0 and x1 == w and y1 == h:
+        return bgra, rect_vis
+    rw = float(rect_vis.width)
+    rh = float(rect_vis.height)
+    nuevo_rect = fitz.Rect(
+        float(rect_vis.x0) + (x0 / float(w)) * rw,
+        float(rect_vis.y0) + (y0 / float(h)) * rh,
+        float(rect_vis.x0) + (x1 / float(w)) * rw,
+        float(rect_vis.y0) + (y1 / float(h)) * rh,
+    )
+    return bgra[y0:y1, x0:x1].copy(), nuevo_rect
+
+
 def _reubicar_imagen(pdf_path, pagina_idx, elemento, nuevo_bbox, doc_obj=None):
     doc = None
     owns_doc = False
@@ -84,6 +150,9 @@ def _reubicar_imagen(pdf_path, pagina_idx, elemento, nuevo_bbox, doc_obj=None):
                 overlay=usar_overlay,
             )
 
+        _propagar_meta_rotacion_tras_reubicacion(
+            doc, pagina_idx, target_xref, new_xref, fitz.Rect(*vis_bbox), rect_dest_vis, pdf_path=pdf_path
+        )
         return _guardar_resultado_imagen(doc, page, pdf_path, doc_obj, rect_dest_vis, new_xref)
     except Exception as e:
         return {"success": False, "error": str(e)}
@@ -91,7 +160,9 @@ def _reubicar_imagen(pdf_path, pagina_idx, elemento, nuevo_bbox, doc_obj=None):
         _cerrar_si_propio(doc, owns_doc)
 
 
-def _guardar_resultado_imagen(doc, page, pdf_path, doc_obj, rect_dest, new_xref, incluir_tipo=False):
+def _guardar_resultado_imagen(
+    doc, page, pdf_path, doc_obj, rect_dest, new_xref, incluir_tipo=False, extra_fields=None
+):
     """Recarga la página, guarda el cambio del PDF y construye el payload estándar de imagen."""
     _recargar_pagina_segura(doc, page)
     extra = {
@@ -105,6 +176,8 @@ def _guardar_resultado_imagen(doc, page, pdf_path, doc_obj, rect_dest, new_xref,
     }
     if incluir_tipo:
         extra["tipo"] = "imagen"
+    if extra_fields:
+        extra.update(extra_fields)
     return _llamar_guardar_cambio_pdf(doc, pdf_path, doc_obj, extra_result=extra)
 
 
@@ -297,17 +370,157 @@ def _rotar_imagen_multiplo_90(
     return page, rect_dest_vis, new_xref
 
 
-def rotar_imagen(pdf_path, pagina_idx, elemento, angulo_grados, doc_obj=None):
+def _normalizar_angulo_360(ang):
+    a = float(ang) % 360.0
+    if abs(a) < 1e-4 or abs(a - 360.0) < 1e-4:
+        return 0.0
+    return a
+
+
+def _es_multiplo_90(ang):
+    dist = min(ang % 90.0, 90.0 - (ang % 90.0))
+    return dist < 1e-3
+
+
+_CV2_ROTATE_POR_ANGULO = {
+    90: cv2.ROTATE_90_CLOCKWISE,
+    180: cv2.ROTATE_180,
+    270: cv2.ROTATE_90_COUNTERCLOCKWISE,
+}
+
+
+def _rotar_bgra_por_grados_90(bgra, ang_90):
+    code = _CV2_ROTATE_POR_ANGULO.get(int(ang_90) % 360)
+    return cv2.rotate(bgra, code) if code is not None else bgra.copy()
+
+
+def _renderizar_bgra_rotado(bgra_base, w_base, h_base, ang_total, cx, cy, recortar_alpha=False):
+    """Genera (rot_bgra, rect_dest_vis) rotando `bgra_base` desde su estado sin rotar."""
+    ang = _normalizar_angulo_360(ang_total)
+    if _es_multiplo_90(ang):
+        ang_90 = int(round(ang / 90.0) * 90) % 360
+        rot_bgra = _rotar_bgra_por_grados_90(bgra_base, ang_90)
+        new_w, new_h = (h_base, w_base) if ang_90 in (90, 270) else (w_base, h_base)
+        rect_dest = fitz.Rect(cx - new_w / 2.0, cy - new_h / 2.0, cx + new_w / 2.0, cy + new_h / 2.0)
+        return rot_bgra, rect_dest
+
+    src_h, src_w = bgra_base.shape[:2]
+    px_scale = max(1.0, min(4.0, max(src_w / w_base, src_h / h_base)))
+    if max(w_base, h_base) * px_scale > 2400.0:
+        px_scale = max(1.0, 2400.0 / max(w_base, h_base))
+
+    base_w = max(2, int(round(w_base * px_scale)))
+    base_h = max(2, int(round(h_base * px_scale)))
+    if (src_w, src_h) != (base_w, base_h):
+        interp = cv2.INTER_AREA if (base_w < src_w and base_h < src_h) else cv2.INTER_CUBIC
+        base_bgra = cv2.resize(bgra_base, (base_w, base_h), interpolation=interp)
+    else:
+        base_bgra = bgra_base
+
+    rad = math.radians(ang)
+    cos_a = abs(math.cos(rad))
+    sin_a = abs(math.sin(rad))
+
+    new_cw = max(2, int(round(base_w * cos_a + base_h * sin_a)))
+    new_ch = max(2, int(round(base_w * sin_a + base_h * cos_a)))
+    M = cv2.getRotationMatrix2D((base_w / 2.0, base_h / 2.0), -ang, 1.0)
+    M[0, 2] += (new_cw - base_w) / 2.0
+    M[1, 2] += (new_ch - base_h) / 2.0
+
+    rot_bgra = cv2.warpAffine(
+        base_bgra,
+        M,
+        (new_cw, new_ch),
+        flags=cv2.INTER_CUBIC,
+        borderMode=cv2.BORDER_CONSTANT,
+        borderValue=(0, 0, 0, 0),
+    )
+
+    new_w_pdf = w_base * cos_a + h_base * sin_a
+    new_h_pdf = w_base * sin_a + h_base * cos_a
+    rect_dest = fitz.Rect(
+        cx - new_w_pdf / 2.0,
+        cy - new_h_pdf / 2.0,
+        cx + new_w_pdf / 2.0,
+        cy + new_h_pdf / 2.0,
+    )
+    if recortar_alpha:
+        rot_bgra, rect_dest = _recortar_margen_transparente(rot_bgra, rect_dest)
+    return rot_bgra, rect_dest
+
+
+def _rotar_imagen_desde_meta(
+    doc, page, idx_info, target_xref, bbox_unrot, rot_pag, cx, cy, meta, ang_total, pagina_idx, pdf_path
+):
+    """Rota una imagen re-renderizando desde su estado original para evitar crecimiento acumulativo del bbox."""
+    rot_bgra, rect_dest_vis = _renderizar_bgra_rotado(
+        meta["bgra_orig"], meta["w_orig"], meta["h_orig"], ang_total, cx, cy, recortar_alpha=False
+    )
+    png_bytes = _codificar_png(rot_bgra)
+    page, new_xref = _reemplazar_instancia_por_stream(
+        doc, page, target_xref, bbox_unrot, idx_info, rect_dest_vis, png_bytes, rot_pag
+    )
+    nueva_meta = {
+        "bgra_orig": meta["bgra_orig"],
+        "w_orig": meta["w_orig"],
+        "h_orig": meta["h_orig"],
+        "angulo_acum": ang_total,
+    }
+    _registrar_meta_rotacion_imagen(doc, pagina_idx, new_xref, nueva_meta, pdf_path=pdf_path)
+    return page, rect_dest_vis, new_xref
+
+
+def _respuesta_sin_cambio_rotacion(vis_rect, target_xref, angulo):
+    return {
+        "success": True,
+        "bbox": [float(vis_rect.x0), float(vis_rect.y0), float(vis_rect.x1), float(vis_rect.y1)],
+        "xref": target_xref,
+        "angulo_rotacion": round(angulo, 2),
+    }
+
+
+def _rotar_imagen_sin_meta(
+    doc, page, info, idx_info, target_xref, bbox_unrot, vis_bbox, transform_vis,
+    rot_pag, w_pdf, h_pdf, cx, cy, ang_delta, ang_final, pagina_idx, pdf_path
+):
+    """Aplica rotación inicial (múltiplo de 90° o ángulo libre) cuando no hay estado original en memoria."""
+    if _es_multiplo_90(ang_delta):
+        return _rotar_imagen_multiplo_90(
+            doc, page, info, idx_info, target_xref, bbox_unrot, vis_bbox,
+            transform_vis, rot_pag, w_pdf, h_pdf, cx, cy, ang_delta,
+        )
+
+    bgra_orig = _extraer_bgra_de_elemento(doc, page, info)
+    if target_xref > 0:
+        bgra_orig = _hornear_transform_bgra(bgra_orig, transform_vis, vis_bbox)
+    rot_bgra, rect_dest_vis = _renderizar_bgra_rotado(
+        bgra_orig, w_pdf, h_pdf, ang_delta, cx, cy, recortar_alpha=True
+    )
+    png_bytes = _codificar_png(rot_bgra)
+    page, new_xref = _reemplazar_instancia_por_stream(
+        doc, page, target_xref, bbox_unrot, idx_info, rect_dest_vis, png_bytes, rot_pag
+    )
+    _registrar_meta_rotacion_imagen(
+        doc,
+        pagina_idx,
+        new_xref,
+        {"bgra_orig": bgra_orig, "w_orig": w_pdf, "h_orig": h_pdf, "angulo_acum": ang_final},
+        pdf_path=pdf_path,
+    )
+    return page, rect_dest_vis, new_xref
+
+
+def rotar_imagen(pdf_path, pagina_idx, elemento, angulo_grados, absoluto=False, doc_obj=None):
     """
     Rota una imagen alrededor de su centro original.
     Convención: `angulo_grados > 0` = sentido horario ("a la derecha").
+    Si `absoluto=True`, lleva la imagen al ángulo objetivo (ej. `0°`) restaurando sus dimensiones originales.
     """
     doc = None
     owns_doc = False
     try:
         if pdf_path:
             asegurar_permiso_escritura(pdf_path)
-        ang = float(angulo_grados) % 360.0
         doc, page, owns_doc = _abrir_doc_pagina(pdf_path, pagina_idx, doc_obj=doc_obj)
         idx_info, info = _localizar_info_imagen(page, elemento)
         target_xref = int(info.get("xref") or 0)
@@ -317,95 +530,39 @@ def rotar_imagen(pdf_path, pagina_idx, elemento, angulo_grados, doc_obj=None):
         transform_vis = _transform_visible(info.get("transform"), page)
         rot_pag = getattr(page, "rotation", 0) % 360
 
-        if abs(ang) < 1e-4 or abs(ang - 360.0) < 1e-4:
-            return {
-                "success": True,
-                "bbox": [
-                    float(vis_rect.x0),
-                    float(vis_rect.y0),
-                    float(vis_rect.x1),
-                    float(vis_rect.y1),
-                ],
-                "xref": target_xref,
-            }
-
         w_pdf = max(2.0, float(vis_rect.width))
         h_pdf = max(2.0, float(vis_rect.height))
         cx = (float(vis_rect.x0) + float(vis_rect.x1)) / 2.0
         cy = (float(vis_rect.y0) + float(vis_rect.y1)) / 2.0
 
-        dist_90 = min(ang % 90.0, 90.0 - (ang % 90.0))
-        es_multiplo_90 = dist_90 < 1e-3
-
-        if es_multiplo_90:
-            page, rect_dest_vis, new_xref = _rotar_imagen_multiplo_90(
-                doc, page, info, idx_info, target_xref, bbox_unrot, vis_bbox,
-                transform_vis, rot_pag, w_pdf, h_pdf, cx, cy, ang,
+        meta = obtener_meta_rotacion_imagen(doc, pagina_idx, target_xref, pdf_path=pdf_path)
+        if meta is not None:
+            ang_actual = _normalizar_angulo_360(meta.get("angulo_acum", 0.0))
+            ang_total = _normalizar_angulo_360(angulo_grados if absoluto else (ang_actual + float(angulo_grados)))
+            if _normalizar_angulo_360(ang_total - ang_actual) == 0.0:
+                return _respuesta_sin_cambio_rotacion(vis_rect, target_xref, ang_actual)
+            page, rect_dest_vis, new_xref = _rotar_imagen_desde_meta(
+                doc, page, idx_info, target_xref, bbox_unrot, rot_pag, cx, cy, meta, ang_total, pagina_idx, pdf_path
             )
-        else:
-            bgra = _extraer_bgra_de_elemento(doc, page, info)
-            if target_xref > 0:
-                bgra = _hornear_transform_bgra(bgra, transform_vis, vis_bbox)
-            src_h, src_w = bgra.shape[:2]
-
-            px_scale = max(1.0, min(4.0, max(src_w / w_pdf, src_h / h_pdf)))
-            if max(w_pdf, h_pdf) * px_scale > 2400.0:
-                px_scale = max(1.0, 2400.0 / max(w_pdf, h_pdf))
-
-            base_w = max(2, int(round(w_pdf * px_scale)))
-            base_h = max(2, int(round(h_pdf * px_scale)))
-            if (src_w, src_h) != (base_w, base_h):
-                interp = (
-                    cv2.INTER_AREA
-                    if (base_w < src_w and base_h < src_h)
-                    else cv2.INTER_CUBIC
-                )
-                base_bgra = cv2.resize(bgra, (base_w, base_h), interpolation=interp)
-            else:
-                base_bgra = bgra
-
-            rad = math.radians(ang)
-            cos_a = abs(math.cos(rad))
-            sin_a = abs(math.sin(rad))
-
-            new_cw = max(2, int(round(base_w * cos_a + base_h * sin_a)))
-            new_ch = max(2, int(round(base_w * sin_a + base_h * cos_a)))
-            M = cv2.getRotationMatrix2D((base_w / 2.0, base_h / 2.0), -ang, 1.0)
-            M[0, 2] += (new_cw - base_w) / 2.0
-            M[1, 2] += (new_ch - base_h) / 2.0
-
-            rot_bgra = cv2.warpAffine(
-                base_bgra,
-                M,
-                (new_cw, new_ch),
-                flags=cv2.INTER_CUBIC,
-                borderMode=cv2.BORDER_CONSTANT,
-                borderValue=(0, 0, 0, 0),
+            return _guardar_resultado_imagen(
+                doc, page, pdf_path, doc_obj, rect_dest_vis, new_xref,
+                extra_fields={"angulo_rotacion": round(ang_total, 2)},
             )
 
-            new_w_pdf = w_pdf * cos_a + h_pdf * sin_a
-            new_h_pdf = w_pdf * sin_a + h_pdf * cos_a
-            rect_dest_vis = fitz.Rect(
-                cx - new_w_pdf / 2.0,
-                cy - new_h_pdf / 2.0,
-                cx + new_w_pdf / 2.0,
-                cy + new_h_pdf / 2.0,
-            )
-            rect_insert = _rect_para_insert_image(rect_dest_vis, page)
+        ang_base = float(_detectar_rotacion_recta_90(transform_vis) or 0.0)
+        ang_delta = _normalizar_angulo_360((float(angulo_grados) - ang_base) if absoluto else float(angulo_grados))
+        if ang_delta == 0.0:
+            return _respuesta_sin_cambio_rotacion(vis_rect, target_xref, ang_base)
 
-            png_bytes = _codificar_png(rot_bgra)
-            page, _ = _remover_instancia_imagen(
-                doc, page, target_xref, bbox_unrot, index=idx_info
-            )
-            new_xref = page.insert_image(
-                rect_insert,
-                stream=png_bytes,
-                rotate=rot_pag,
-                keep_proportion=False,
-                overlay=True,
-            )
-
-        return _guardar_resultado_imagen(doc, page, pdf_path, doc_obj, rect_dest_vis, new_xref)
+        ang_final = _normalizar_angulo_360(ang_base + ang_delta)
+        page, rect_dest_vis, new_xref = _rotar_imagen_sin_meta(
+            doc, page, info, idx_info, target_xref, bbox_unrot, vis_bbox, transform_vis,
+            rot_pag, w_pdf, h_pdf, cx, cy, ang_delta, ang_final, pagina_idx, pdf_path,
+        )
+        return _guardar_resultado_imagen(
+            doc, page, pdf_path, doc_obj, rect_dest_vis, new_xref,
+            extra_fields={"angulo_rotacion": round(ang_final, 2)},
+        )
     except Exception as e:
         return {"success": False, "error": str(e)}
     finally:
