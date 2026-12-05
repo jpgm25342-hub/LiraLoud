@@ -47,6 +47,21 @@ export interface LegacyWindowReadView {
   toggleModalNotas?: () => void;
   dbDiccionario?: unknown;
   seccionActual?: unknown;
+  dbTeatro?: unknown;
+  obraActualTeatro?: unknown;
+  velocidadLectura?: unknown;
+  pitchLectura?: unknown;
+  vozPredeterminada?: unknown;
+  recolectarVocesDisponibles?: (langFilter?: string) => unknown;
+  poblarSelectVocesSimples?: (
+    selVoz: HTMLSelectElement,
+    voces: Array<{ id: string; nombre: string; origen: string }>,
+    opts?: Record<string, unknown>
+  ) => void;
+  guardarTodosAjustes?: () => void;
+  reproducirSecuencia?: (indice?: number) => void;
+  renderizarSidebarTeatro?: () => void;
+  renderizarActores?: () => void;
 }
 
 function getLegacyReadWindow(): LegacyWindowReadView | null {
@@ -283,4 +298,130 @@ export function leerDbDiccionarioLegacy(): unknown {
 export function leerSeccionActualDiccionarioLegacy(): string | null {
   const sec = getLegacyReadWindow()?.seccionActual;
   return typeof sec === 'string' && sec.trim() ? sec : null;
+}
+
+export function leerDbTeatroLegacy(): unknown {
+  return getLegacyReadWindow()?.dbTeatro;
+}
+
+export function leerObraActualTeatroLegacy(): string | null {
+  const obra = getLegacyReadWindow()?.obraActualTeatro;
+  return typeof obra === 'string' && obra.trim() ? obra : null;
+}
+
+function leerVozLiveDOMLegacy(): string {
+  if (typeof document === 'undefined') return '';
+  const el = document.getElementById('selector-voz-live');
+  return el instanceof HTMLSelectElement ? el.value : '';
+}
+
+function leerOracionesDatosPaginaLegacy(): Array<Record<string, unknown>> {
+  const datos = getLegacyReadWindow()?.datosPagina;
+  if (typeof datos !== 'object' || datos === null) return [];
+  const oracs = (datos as Record<string, unknown>).oraciones;
+  return Array.isArray(oracs) ? (oracs as Array<Record<string, unknown>>) : [];
+}
+
+export function leerContextoLecturaTeatroLegacy(): {
+  rutaDoc: string;
+  oraciones: Array<Record<string, unknown>>;
+  velocidad: number;
+  pitch: number;
+  vozDefault: string;
+} {
+  const win = getLegacyReadWindow();
+  const rutaDoc = typeof win?.rutaPDFActual === 'string' ? win.rutaPDFActual : '';
+  const velNum = Number(win?.velocidadLectura);
+  const pitchNum = Number(win?.pitchLectura);
+  const vozWin = typeof win?.vozPredeterminada === 'string' ? win.vozPredeterminada : '';
+  return {
+    rutaDoc,
+    oraciones: leerOracionesDatosPaginaLegacy(),
+    velocidad: Number.isFinite(velNum) && velNum > 0 ? velNum : 1.0,
+    pitch: Number.isFinite(pitchNum) && pitchNum > 0 ? pitchNum : 1.0,
+    vozDefault: vozWin || leerVozLiveDOMLegacy(),
+  };
+}
+
+export interface VozTeatroLegacyItem {
+  id: string;
+  nombre: string;
+  origen: string;
+}
+
+export function recolectarVocesDisponiblesLegacy(
+  langFilter = 'es'
+): VozTeatroLegacyItem[] {
+  const win = getLegacyReadWindow();
+  if (!win || typeof win.recolectarVocesDisponibles !== 'function') {
+    return [];
+  }
+  const raw = win.recolectarVocesDisponibles(langFilter);
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((v): v is Record<string, unknown> => typeof v === 'object' && v !== null)
+    .map((v) => ({
+      id: typeof v.id === 'string' ? v.id : '',
+      nombre: typeof v.nombre === 'string' ? v.nombre : '',
+      origen: typeof v.origen === 'string' ? v.origen : '',
+    }))
+    .filter((v) => v.id.length > 0);
+}
+
+export function guardarTodosAjustesLegacy(): void {
+  const win = getLegacyReadWindow();
+  if (win && typeof win.guardarTodosAjustes === 'function') {
+    win.guardarTodosAjustes();
+  }
+}
+
+export function reproducirSecuenciaLegacy(indiceOrac = 0): void {
+  const win = getLegacyReadWindow();
+  if (win && typeof win.reproducirSecuencia === 'function') {
+    win.reproducirSecuencia(indiceOrac);
+  }
+}
+
+export function refrescarUiTeatroLegacy(): void {
+  const win = getLegacyReadWindow();
+  if (!win) return;
+  if (typeof win.renderizarSidebarTeatro === 'function') {
+    win.renderizarSidebarTeatro();
+  }
+  if (typeof win.renderizarActores === 'function') {
+    win.renderizarActores();
+  }
+}
+
+export async function cargarPaginaSiDifiereLegacy(
+  numPagina: number
+): Promise<void> {
+  const win = getLegacyReadWindow();
+  if (!win || typeof win.cargarPagina !== 'function') return;
+  const actual = Number(win.paginaActual);
+  if (Number.isFinite(actual) && actual !== numPagina) {
+    await win.cargarPagina(numPagina);
+  }
+}
+
+export function poblarSelectVocesSimplesLegacy(
+  selVoz: HTMLSelectElement,
+  voces: VozTeatroLegacyItem[]
+): void {
+  const win = getLegacyReadWindow();
+  if (win && typeof win.poblarSelectVocesSimples === 'function') {
+    win.poblarSelectVocesSimples(selVoz, voces, {
+      piperColor: '#2980b9',
+      piperWeight: '500',
+      inputBusquedaId: 'busqueda-voz-teatro',
+    });
+    return;
+  }
+  selVoz.innerHTML = '';
+  for (const voz of voces) {
+    const opt = document.createElement('option');
+    opt.value = voz.id;
+    opt.textContent = voz.nombre || voz.id;
+    selVoz.appendChild(opt);
+  }
 }

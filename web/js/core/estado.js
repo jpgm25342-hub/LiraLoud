@@ -64,7 +64,7 @@ let bloqueoCambioPagina = false; // "Semáforo" de seguridad
 
 // TEATRO
 window.obraActualTeatro = null;
-let dbTeatro = {};
+var dbTeatro = {};
 window.libroTeatro = {
     rutaDoc: "",
     obra: null,

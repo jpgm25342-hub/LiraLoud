@@ -12,15 +12,20 @@ export {
   abrirCuadernoDesdeNotaRapidaLegacy,
   abrirModalIAConPromptLegacy,
   actualizarFiltrosSnapshotLegacy,
+  cargarPaginaSiDifiereLegacy,
   cerrarOtrasFuncionesPrincipalesLegacy,
   confirmarAccionLegacy,
   detenerLecturaLegacy,
   dibujarCanvasLegacy,
   esTutorialActivoLegacy,
+  guardarTodosAjustesLegacy,
   hayDatosPaginaLegacy,
   leerContextoDocumentoNotasLegacy,
+  leerContextoLecturaTeatroLegacy,
   leerDbDiccionarioLegacy,
+  leerDbTeatroLegacy,
   leerIdiomaDictadoLegacy,
+  leerObraActualTeatroLegacy,
   leerPreferenciasNotasLegacy,
   leerPrivacidadLegacyDOM,
   leerProveedorIAActivoLegacy,
@@ -29,7 +34,11 @@ export {
   mostrarAlertaLegacy,
   mostrarToastLegacy,
   poblarSelectIdiomasLegacy,
+  poblarSelectVocesSimplesLegacy,
   recargarPaginaActualLegacy,
+  recolectarVocesDisponiblesLegacy,
+  refrescarUiTeatroLegacy,
+  reproducirSecuenciaLegacy,
   solicitarTextoLegacy,
   traducirTextoLegacy,
 } from './legacyWindowHelpers';
@@ -88,6 +97,22 @@ interface LegacyWindowExtensions extends LegacyWindowReadView {
   renderizarTerminos?: () => void;
   guardarOrdenTrasDeslizamiento?: () => Promise<void> | void;
   modoEdicionDiccionario?: boolean;
+  libroTeatro?: unknown;
+  leyendo?: boolean;
+  reiniciarLibroTeatro?: (rutaDoc?: string) => void;
+  sincronizarVocesLibroTeatro?: () => void;
+  compilarLibroTeatroPagina?: (numPagina: number, oracionesPag?: unknown) => unknown;
+  obtenerIntervencionesLibroTeatro?: (pagIni?: number | null, pagFin?: number | null) => unknown[];
+  reproducirDesdeLibroTeatro?: (numPagina: number, indiceOrac?: number) => Promise<void>;
+  seleccionarObraTeatro?: (nombre: string) => void;
+  crearObraTeatro?: () => Promise<void>;
+  eliminarObraTeatro?: (nombre: string) => Promise<void>;
+  agregarActor?: () => Promise<void>;
+  toggleActorIndividual?: (personaje: string, estado: boolean) => Promise<void>;
+  borrarActor?: (personaje: string) => Promise<void>;
+  reordenarActoresTeatro?: (origen: string, destino: string, antes: boolean) => void;
+  guardarOrdenActoresTeatro?: () => Promise<void>;
+  filtrarVocesTeatroClon?: () => void;
   vocesPython?: unknown[];
   llenarTodosLosSelectores?: () => void;
   actualizarListaVocesUI?: () => void;
@@ -364,5 +389,66 @@ export function sincronizarEstadoIALegacy(
         selectEl.value = nombre;
       }
     }
+  }
+}
+
+export interface PuenteTeatroMotorCallbacks {
+  reiniciarLibro: (rutaDoc?: string) => void;
+  sincronizarVocesLibro: () => void;
+  compilarLibroPagina: (numPagina: number, oracionesPag?: unknown) => unknown;
+  obtenerIntervenciones: (pagIni?: number | null, pagFin?: number | null) => unknown[];
+  reproducirDesdeLibro: (numPagina: number, indiceOrac?: number) => Promise<void>;
+  seleccionarObra: (nombre: string) => void;
+  crearObra: () => Promise<void>;
+  eliminarObra: (nombre: string) => Promise<void>;
+  agregarActor: () => Promise<void>;
+  toggleActor: (personaje: string, estado: boolean) => Promise<void>;
+  borrarActor: (personaje: string) => Promise<void>;
+  reordenarActores: (origen: string, destino: string, antes: boolean) => void;
+  guardarOrdenActores: () => Promise<void>;
+  filtrarVocesClon: () => void;
+}
+
+/**
+ * Expone el motor y acciones CRUD de Modo Teatro para compatibilidad con
+ * `exportadorMP3.js`, `karaoke.js`, `teatro.html` y `tutorial/`.
+ */
+export function registrarPuenteTeatroMotor(
+  callbacks: PuenteTeatroMotorCallbacks
+): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  win.reiniciarLibroTeatro = callbacks.reiniciarLibro;
+  win.sincronizarVocesLibroTeatro = callbacks.sincronizarVocesLibro;
+  win.compilarLibroTeatroPagina = callbacks.compilarLibroPagina;
+  win.obtenerIntervencionesLibroTeatro = callbacks.obtenerIntervenciones;
+  win.reproducirDesdeLibroTeatro = callbacks.reproducirDesdeLibro;
+  win.seleccionarObraTeatro = callbacks.seleccionarObra;
+  win.crearObraTeatro = callbacks.crearObra;
+  win.eliminarObraTeatro = callbacks.eliminarObra;
+  win.agregarActor = callbacks.agregarActor;
+  win.toggleActorIndividual = callbacks.toggleActor;
+  win.borrarActor = callbacks.borrarActor;
+  win.reordenarActoresTeatro = callbacks.reordenarActores;
+  win.guardarOrdenActoresTeatro = callbacks.guardarOrdenActores;
+  win.filtrarVocesTeatroClon = callbacks.filtrarVocesClon;
+}
+
+export function sincronizarEstadoTeatroLegacy(
+  db: unknown,
+  obra: string | null,
+  libro: unknown
+): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  win.dbTeatro = db;
+  win.obraActualTeatro = obra;
+  win.libroTeatro = libro;
+}
+
+export function establecerLeyendoLegacy(activo: boolean): void {
+  const win = getLegacyWindow();
+  if (win) {
+    win.leyendo = activo;
   }
 }

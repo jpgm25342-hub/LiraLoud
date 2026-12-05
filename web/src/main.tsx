@@ -4,6 +4,7 @@ import {
   registrarPuenteModalNotas,
   registrarPuenteNotaRapida,
   registrarPuenteNotasDictadoIA,
+  registrarPuenteTeatroMotor,
   registrarPuenteTiendaOllama,
   registrarPuenteTiendaVoces,
 } from './compat/tutorialBridge';
@@ -66,6 +67,24 @@ import {
   registrarBridgeEelOllama,
   TiendaOllamaModal,
 } from './components/tiendaOllama';
+import {
+  agregarActorTeatro,
+  borrarActorTeatro,
+  compilarLibroTeatroPagina,
+  crearObraTeatro,
+  eliminarObraTeatro,
+  filtrarVocesTeatroDesdeDOM,
+  guardarOrdenActoresDesdeDOM,
+  hidratarTeatroDesdeBackend,
+  obtenerIntervencionesLibroTeatro,
+  reiniciarLibroTeatro,
+  reordenarActoresTeatro,
+  reproducirDesdeLibroTeatro,
+  seleccionarObraTeatro,
+  sincronizarVocesLibroTeatro,
+  toggleActorIndividualTeatro,
+  type OracionTeatroInput,
+} from './components/teatro';
 import {
   abrirTiendaVoces,
   cerrarTiendaVoces,
@@ -155,6 +174,28 @@ registrarPuenteDiccionario({
   guardarOrdenTerminos: guardarOrdenTerminosDesdeDOM,
 });
 void hidratarDiccionarioDesdeBackend();
+
+registrarPuenteTeatroMotor({
+  reiniciarLibro: reiniciarLibroTeatro,
+  sincronizarVocesLibro: sincronizarVocesLibroTeatro,
+  compilarLibroPagina: (numPagina, oracionesPag) =>
+    compilarLibroTeatroPagina(
+      numPagina,
+      Array.isArray(oracionesPag) ? (oracionesPag as OracionTeatroInput[]) : null
+    ),
+  obtenerIntervenciones: obtenerIntervencionesLibroTeatro,
+  reproducirDesdeLibro: reproducirDesdeLibroTeatro,
+  seleccionarObra: seleccionarObraTeatro,
+  crearObra: () => crearObraTeatro(),
+  eliminarObra: eliminarObraTeatro,
+  agregarActor: () => agregarActorTeatro(),
+  toggleActor: toggleActorIndividualTeatro,
+  borrarActor: borrarActorTeatro,
+  reordenarActores: reordenarActoresTeatro,
+  guardarOrdenActores: guardarOrdenActoresDesdeDOM,
+  filtrarVocesClon: filtrarVocesTeatroDesdeDOM,
+});
+void hidratarTeatroDesdeBackend();
 
 const mountPoint = document.getElementById('v3-spa-root');
 if (mountPoint) {
