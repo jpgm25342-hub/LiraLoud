@@ -18,8 +18,14 @@ interface LegacyConfigProveedores {
 interface LegacyWindowExtensions {
   abrirTiendaOllama?: () => void | Promise<void>;
   cerrarTiendaOllama?: () => void;
+  abrirTiendaVoces?: () => void | Promise<void>;
+  cerrarTiendaVoces?: () => void;
   t?: (key: string, fallback?: string) => unknown;
   mostrarToastLira?: (msg: string, tipo?: string) => void;
+  liraAlert?: (msg: string, tipo?: string) => Promise<unknown> | void;
+  vocesPython?: unknown[];
+  llenarTodosLosSelectores?: () => void;
+  actualizarListaVocesUI?: () => void;
   estadoIA?: LegacyEstadoIA;
   configProveedores?: LegacyConfigProveedores;
   modoPrivacidadEstricta?: unknown;
@@ -52,6 +58,50 @@ export function registrarPuenteTiendaOllama(
   if (!win) return;
   win.abrirTiendaOllama = callbacks.abrir;
   win.cerrarTiendaOllama = callbacks.cerrar;
+}
+
+/**
+ * Expone `window.abrirTiendaVoces` y `window.cerrarTiendaVoces` como puente
+ * temporal para `panel-voz.html` y `filtrosLectura.js`.
+ */
+export function registrarPuenteTiendaVoces(
+  callbacks: PuenteTiendaOllamaCallbacks
+): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  win.abrirTiendaVoces = callbacks.abrir;
+  win.cerrarTiendaVoces = callbacks.cerrar;
+}
+
+export async function mostrarAlertaLegacy(
+  msg: string,
+  tipo?: string
+): Promise<void> {
+  const win = getLegacyWindow();
+  if (win && typeof win.liraAlert === 'function') {
+    await win.liraAlert(msg, tipo);
+  }
+}
+
+export async function recargarCatalogoVocesLegacy(): Promise<void> {
+  if (typeof window === 'undefined') return;
+  if (typeof window.eel?.obtener_voces_disponibles !== 'function') return;
+  try {
+    const nuevasVoces = await window.eel.obtener_voces_disponibles()();
+    if (!Array.isArray(nuevasVoces)) return;
+    const win = getLegacyWindow();
+    if (win) {
+      win.vocesPython = nuevasVoces;
+      if (typeof win.llenarTodosLosSelectores === 'function') {
+        win.llenarTodosLosSelectores();
+      }
+      if (typeof win.actualizarListaVocesUI === 'function') {
+        win.actualizarListaVocesUI();
+      }
+    }
+  } catch {
+    // Ignorar error al refrescar selectores legados
+  }
 }
 
 export function traducirTextoLegacy(key: string, fallback: string): string {

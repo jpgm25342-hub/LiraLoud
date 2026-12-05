@@ -1,5 +1,8 @@
 import { render } from 'preact';
-import { registrarPuenteTiendaOllama } from './compat/tutorialBridge';
+import {
+  registrarPuenteTiendaOllama,
+  registrarPuenteTiendaVoces,
+} from './compat/tutorialBridge';
 import {
   abrirTiendaOllama,
   cerrarTiendaOllama,
@@ -7,6 +10,12 @@ import {
   registrarBridgeEelOllama,
   TiendaOllamaModal,
 } from './components/tiendaOllama';
+import {
+  abrirTiendaVoces,
+  cerrarTiendaVoces,
+  registrarBridgeEelTiendaVoces,
+  TiendaVocesModal,
+} from './components/tiendaVoces';
 
 registrarBridgeEelOllama();
 registrarPuenteTiendaOllama({
@@ -14,9 +23,21 @@ registrarPuenteTiendaOllama({
   cerrar: cerrarTiendaOllama,
 });
 
+registrarBridgeEelTiendaVoces();
+registrarPuenteTiendaVoces({
+  abrir: abrirTiendaVoces,
+  cerrar: cerrarTiendaVoces,
+});
+
 const mountPoint = document.getElementById('v3-spa-root');
 if (mountPoint) {
-  render(<TiendaOllamaModal />, mountPoint);
+  render(
+    <>
+      <TiendaOllamaModal />
+      <TiendaVocesModal />
+    </>,
+    mountPoint
+  );
 }
 
 const descargasPanel = document.getElementById('ollama-descargas-panel');
