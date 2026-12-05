@@ -5,6 +5,7 @@ import { NotasEditor } from './NotasEditor';
 import { NotasList } from './NotasList';
 import { NotasSidebar } from './NotasSidebar';
 import { vincularListenerSeleccionNotas } from './notasFormato';
+import { vincularCierreMenuIANotaExterior } from './notasIA';
 import {
   $modalLibroActivo,
   $modalNotasAbierto,
@@ -83,7 +84,12 @@ export function NotasModal() {
   useModalNotasFocusAndEscape(abierta);
 
   useEffect(() => {
-    return vincularListenerSeleccionNotas();
+    const limpiarSeleccion = vincularListenerSeleccionNotas();
+    const limpiarMenuIA = vincularCierreMenuIANotaExterior();
+    return () => {
+      limpiarSeleccion();
+      limpiarMenuIA();
+    };
   }, []);
 
   const etiquetaCarpeta =

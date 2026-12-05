@@ -39,10 +39,19 @@ interface LegacyWindowExtensions {
   cambiarCarpetaNotasDialogo?: () => Promise<boolean> | void;
   cargarNotasDesdeBackend?: () => Promise<void> | void;
   aplicarFormatoNota?: (cmd: string, val?: string | null, editorId?: string) => void;
-  toggleDictadoVoz?: (editorId: string, btnId: string) => void;
-  toggleMenuIANota?: (tipo?: string) => void;
-  ejecutarAccionIANota?: (accion: string, editorId: string, tituloId: string) => void;
+  toggleDictadoVoz?: (editorId?: string, btnId?: string) => Promise<void> | void;
+  inicializarSelectorIdiomaDictado?: (valorInicial?: string | null) => void;
+  toggleMenuIANota?: (tipo?: 'rapida' | 'general') => void;
+  ejecutarAccionIANota?: (
+    accion: 'mejorar' | 'ortografia' | 'expandir' | 'custom',
+    editorId: string,
+    tituloId?: string
+  ) => Promise<boolean> | void;
+  enviarNotaRapidaAIA?: () => Promise<boolean> | void;
   cerrarOtrasFuncionesPrincipales?: (excepcion?: string) => void;
+  abrirModalIA?: () => void;
+  poblarSelectIdiomas?: (sel: HTMLSelectElement) => void;
+  idiomaDictadoActual?: string;
   notasLista?: unknown[];
   notaSeleccionadaActual?: unknown;
   filtroNotasModo?: string;
@@ -55,6 +64,7 @@ interface LegacyWindowExtensions {
   mostrarToastLira?: (msg: string, tipo?: string) => void;
   liraAlert?: (msg: string, tipo?: string) => Promise<unknown> | void;
   liraConfirm?: (msg: string, tipo?: string) => Promise<boolean> | boolean;
+  liraPrompt?: (msg: string, defecto?: string, tipo?: string) => Promise<string | null> | string | null;
   vocesPython?: unknown[];
   llenarTodosLosSelectores?: () => void;
   actualizarListaVocesUI?: () => void;
@@ -177,13 +187,6 @@ export function leerRutaNotasPersonalizadaLegacy(): string {
     : '';
 }
 
-export function cerrarModalNotasLegacy(): void {
-  const win = getLegacyWindow();
-  if (win && typeof win.cerrarModalNotas === 'function') {
-    win.cerrarModalNotas();
-  }
-}
-
 export function abrirCuadernoDesdeNotaRapidaLegacy(): void {
   const win = getLegacyWindow();
   if (win && typeof win.toggleModalNotas === 'function') {
@@ -191,47 +194,90 @@ export function abrirCuadernoDesdeNotaRapidaLegacy(): void {
   }
 }
 
-export function recargarNotasLegacySiExiste(): void {
-  const win = getLegacyWindow();
-  if (win && typeof win.cargarNotasDesdeBackend === 'function') {
-    void win.cargarNotasDesdeBackend();
-  }
+export interface PuenteNotasDictadoIACallbacks {
+  toggleDictado: (editorId?: string, btnId?: string) => Promise<void>;
+  inicializarIdiomaDictado: (valorInicial?: string | null) => void;
+  toggleMenuIA: (tipo?: 'rapida' | 'general') => void;
+  ejecutarAccionIA: (
+    accion: 'mejorar' | 'ortografia' | 'expandir' | 'custom',
+    editorId: string,
+    tituloId?: string
+  ) => Promise<boolean>;
+  enviarNotaRapidaAIA: () => Promise<boolean>;
 }
 
-export function aplicarFormatoNotaLegacy(
-  cmd: string,
-  val: string | null,
-  editorId: string
+/**
+ * Expone los handlers globales de dictado por voz y acciones IA de notas
+ * como puente temporal para `bootstrapAjustesUI.js`, `lira-ai` y tests legados.
+ */
+export function registrarPuenteNotasDictadoIA(
+  callbacks: PuenteNotasDictadoIACallbacks
 ): void {
   const win = getLegacyWindow();
-  if (win && typeof win.aplicarFormatoNota === 'function') {
-    win.aplicarFormatoNota(cmd, val, editorId);
+  if (!win) return;
+  win.toggleDictadoVoz = callbacks.toggleDictado;
+  win.inicializarSelectorIdiomaDictado = callbacks.inicializarIdiomaDictado;
+  win.toggleMenuIANota = callbacks.toggleMenuIA;
+  win.ejecutarAccionIANota = callbacks.ejecutarAccionIA;
+  win.enviarNotaRapidaAIA = callbacks.enviarNotaRapidaAIA;
+}
+
+export async function solicitarTextoLegacy(
+  msg: string,
+  defecto: string,
+  tipo: string
+): Promise<string | null> {
+  const win = getLegacyWindow();
+  if (!win || typeof win.liraPrompt !== 'function') return null;
+  const res = await win.liraPrompt(msg, defecto, tipo);
+  const limpio = typeof res === 'string' ? res.trim() : '';
+  return limpio.length > 0 ? limpio : null;
+}
+
+export function abrirModalIAConPromptLegacy(prompt: string): void {
+  const win = getLegacyWindow();
+  if (!win || typeof win.abrirModalIA !== 'function') return;
+  win.abrirModalIA();
+  setTimeout(() => {
+    const inputChat = document.getElementById('ia-chat-input');
+    if (
+      inputChat instanceof HTMLTextAreaElement ||
+      inputChat instanceof HTMLInputElement
+    ) {
+      inputChat.value = prompt;
+      inputChat.focus();
+    }
+  }, 150);
+}
+
+export function leerIdiomaDictadoLegacy(): string {
+  const win = getLegacyWindow();
+  return typeof win?.idiomaDictadoActual === 'string' && win.idiomaDictadoActual
+    ? win.idiomaDictadoActual
+    : 'auto';
+}
+
+export function sincronizarIdiomaDictadoLegacy(val: string): void {
+  const win = getLegacyWindow();
+  if (win) {
+    win.idiomaDictadoActual = val;
   }
 }
 
-export function toggleDictadoVozLegacy(editorId: string, btnId: string): void {
+export function poblarSelectIdiomasLegacy(sel: HTMLSelectElement): void {
   const win = getLegacyWindow();
-  if (win && typeof win.toggleDictadoVoz === 'function') {
-    win.toggleDictadoVoz(editorId, btnId);
+  if (win && typeof win.poblarSelectIdiomas === 'function') {
+    win.poblarSelectIdiomas(sel);
   }
 }
 
-export function toggleMenuIANotaLegacy(tipo: string): void {
+export function leerProveedorIAActivoLegacy(): string {
   const win = getLegacyWindow();
-  if (win && typeof win.toggleMenuIANota === 'function') {
-    win.toggleMenuIANota(tipo);
+  if (isObjectRecord(win?.configProveedores)) {
+    const prov = win.configProveedores.proveedorActivo;
+    if (typeof prov === 'string' && prov) return prov;
   }
-}
-
-export function ejecutarAccionIANotaLegacy(
-  accion: string,
-  editorId: string,
-  tituloId: string
-): void {
-  const win = getLegacyWindow();
-  if (win && typeof win.ejecutarAccionIANota === 'function') {
-    win.ejecutarAccionIANota(accion, editorId, tituloId);
-  }
+  return '';
 }
 
 export interface PuenteModalNotasCallbacks {

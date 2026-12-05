@@ -1,6 +1,27 @@
 export { NotaRapidaPanel } from './NotaRapidaPanel';
 export { NotasModal } from './NotasModal';
+export {
+  $dictadoEstadoPorBoton,
+  detenerDictadoVoz,
+  inicializarSelectorIdiomaDictado,
+  insertarTextoDictadoEnEditor,
+  toggleDictadoVoz,
+  type EstadoDictadoBtn,
+} from './notasDictado';
 export { aplicarFormatoNota } from './notasFormato';
+export {
+  $iaEstadoPorTipo,
+  $menuIANotaAbierto,
+  cerrarMenuIANota,
+  ejecutarAccionIANota,
+  enviarNotaRapidaAIA,
+  estaIAExternaBloqueadaPorPrivacidad,
+  formatearMarkdownParaNotaHTML,
+  toggleMenuIANota,
+  type AccionIANota,
+  type EstadoBtnIANota,
+  type TipoMenuIANota,
+} from './notasIA';
 export {
   $clasificacionesNotas,
   $editorClasificacion,

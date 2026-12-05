@@ -2,6 +2,7 @@ import { render } from 'preact';
 import {
   registrarPuenteModalNotas,
   registrarPuenteNotaRapida,
+  registrarPuenteNotasDictadoIA,
   registrarPuenteTiendaOllama,
   registrarPuenteTiendaVoces,
 } from './compat/tutorialBridge';
@@ -16,15 +17,20 @@ import {
   cerrarModalNotas,
   cerrarPanelNotaRapida,
   crearNuevaNota,
+  ejecutarAccionIANota,
   eliminarNotaActual,
+  enviarNotaRapidaAIA,
   establecerFiltroNotasClasificacion,
   establecerFiltroNotasModo,
   guardarNotaActual,
   guardarNotaRapida,
+  inicializarSelectorIdiomaDictado,
   NotaRapidaPanel,
   NotasModal,
   seleccionarNota,
   sincronizarListaDesdeTutorial,
+  toggleDictadoVoz,
+  toggleMenuIANota,
   toggleModalNotas,
   togglePanelNotaRapida,
   type NotaRegistro,
@@ -92,6 +98,16 @@ registrarPuenteModalNotas({
   },
   sincronizarLista: sincronizarListaDesdeTutorial,
 });
+
+registrarPuenteNotasDictadoIA({
+  toggleDictado: toggleDictadoVoz,
+  inicializarIdiomaDictado: inicializarSelectorIdiomaDictado,
+  toggleMenuIA: toggleMenuIANota,
+  ejecutarAccionIA: ejecutarAccionIANota,
+  enviarNotaRapidaAIA,
+});
+
+inicializarSelectorIdiomaDictado();
 
 const mountPoint = document.getElementById('v3-spa-root');
 if (mountPoint) {

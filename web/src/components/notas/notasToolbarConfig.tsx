@@ -1,5 +1,20 @@
+import { useStore } from '@nanostores/preact';
 import { traducirTextoLegacy } from '../../compat/tutorialBridge';
+import {
+  $dictadoEstadoPorBoton,
+  CONFIG_UI_DICTADO,
+  toggleDictadoVoz,
+} from './notasDictado';
 import { aplicarFormatoNota } from './notasFormato';
+import {
+  $iaEstadoPorTipo,
+  $menuIANotaAbierto,
+  ejecutarAccionIANota,
+  toggleMenuIANota,
+  type AccionIANota,
+  type EstadoBtnIANota,
+  type TipoMenuIANota,
+} from './notasIA';
 
 export interface FormatoBtnSpec {
   suffix: string;
@@ -26,7 +41,7 @@ export const FORMATOS_ENCABEZADO: ReadonlyArray<FormatoBtnSpec> = [
 ];
 
 export interface AccionIANotaSpec {
-  accion: 'mejorar' | 'ortografia' | 'expandir' | 'custom';
+  accion: AccionIANota;
   i18nKey: string;
   fallback: string;
   iconoEmoji: string;
@@ -53,7 +68,7 @@ export function GrupoBotonesFormato({
   editorId,
 }: {
   items: ReadonlyArray<FormatoBtnSpec>;
-  idSufijo: 'rapida' | 'general';
+  idSufijo: TipoMenuIANota;
   editorId: string;
 }) {
   return (
@@ -73,5 +88,119 @@ export function GrupoBotonesFormato({
         </button>
       ))}
     </>
+  );
+}
+
+export function BotonDictadoNotas({
+  btnId,
+  editorId,
+  iconSize,
+  titleKey,
+}: {
+  btnId: string;
+  editorId: string;
+  iconSize: number;
+  titleKey: string;
+}) {
+  const estados = useStore($dictadoEstadoPorBoton);
+  const estado = estados[btnId] ?? 'inactivo';
+  const cfg = CONFIG_UI_DICTADO[estado];
+  const label =
+    estado === 'inactivo'
+      ? traducirTextoLegacy('btn-dictar', cfg.texto)
+      : cfg.texto;
+
+  return (
+    <button
+      type="button"
+      className={cfg.grabando ? 'notas-btn-mic grabando' : 'notas-btn-mic'}
+      id={btnId}
+      disabled={estado === 'procesando'}
+      onClick={() => void toggleDictadoVoz(editorId, btnId)}
+      title={estado === 'inactivo' ? traducirTextoLegacy(titleKey, cfg.title) : cfg.title}
+      data-i18n-title={titleKey}
+    >
+      <svg viewBox="0 0 24 24" width={iconSize} height={iconSize} fill="currentColor" aria-hidden="true">
+        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" />
+        <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z" />
+      </svg>
+      <span className="btn-mic-txt">{label}</span>
+    </button>
+  );
+}
+
+function BotonIALabel({
+  tipo,
+  estado,
+}: {
+  tipo: TipoMenuIANota;
+  estado: EstadoBtnIANota;
+}) {
+  if (estado === 'procesando') return <>⏳ Procesando...</>;
+  if (estado === 'listo') return <>✅ ¡Listo!</>;
+  if (tipo === 'rapida') {
+    return <>{traducirTextoLegacy('notas-btn-ia', '✨ IA')}</>;
+  }
+  return (
+    <>
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+        <path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2zm7 12l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3zM5 15l.8 2.2L8 18l-2.2.8L5 21l-.8-2.2L2 18l2.2-.8L5 15z" />
+      </svg>
+      <span>{traducirTextoLegacy('btn-ia-nota', 'IA')}</span>
+    </>
+  );
+}
+
+export function MenuIANotas({
+  tipo,
+  editorId,
+  tituloId,
+  titleKey,
+}: {
+  tipo: TipoMenuIANota;
+  editorId: string;
+  tituloId: string;
+  titleKey: string;
+}) {
+  const menuAbierto = useStore($menuIANotaAbierto);
+  const estados = useStore($iaEstadoPorTipo);
+  const estado = estados[tipo] ?? 'idle';
+
+  return (
+    <div style="position:relative; margin-left:auto;">
+      <button
+        type="button"
+        className="notas-btn-ia"
+        id={`btn-ia-nota-${tipo}`}
+        disabled={estado === 'procesando'}
+        onClick={() => toggleMenuIANota(tipo)}
+        title={traducirTextoLegacy(titleKey, 'Opciones de Inteligencia Artificial para esta nota')}
+        data-i18n-title={titleKey}
+        style={tipo === 'general' ? 'display:inline-flex; align-items:center; gap:5px;' : undefined}
+      >
+        <BotonIALabel tipo={tipo} estado={estado} />
+      </button>
+
+      <div
+        id={`menu-ia-nota-${tipo}`}
+        className="menu-ia-nota-popup"
+        style={`display:${menuAbierto === tipo ? 'flex' : 'none'};`}
+      >
+        {ACCIONES_IA_NOTAS.map((item) => (
+          <button
+            key={item.accion}
+            type="button"
+            className="menu-ia-nota-item"
+            onClick={() => void ejecutarAccionIANota(item.accion, editorId, tituloId)}
+            style={tipo === 'general' ? 'display:flex; align-items:center; gap:7px;' : undefined}
+          >
+            <span>{item.iconoEmoji}</span>{' '}
+            <span data-i18n={item.i18nKey}>
+              {traducirTextoLegacy(item.i18nKey, item.fallback)}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
