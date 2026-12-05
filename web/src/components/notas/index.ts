@@ -1,0 +1,33 @@
+export { NotaRapidaPanel } from './NotaRapidaPanel';
+export {
+  $clasificacionesNotas,
+  $filtroNotasBusqueda,
+  $filtroNotasClasificacion,
+  $filtroNotasModo,
+  $librosNotas,
+  $notaRapidaAbierta,
+  $notaRapidaClasificacion,
+  $notaRapidaEstadoGuardado,
+  $notaRapidaPagina,
+  $notaRapidaTitulo,
+  $notaSeleccionada,
+  $notasLista,
+  $rutaNotasBaseActual,
+  abrirPanelNotaRapida,
+  cargarClasificacionesNotas,
+  cargarNotasDesdeBackend,
+  cerrarPanelNotaRapida,
+  eliminarNotaPorRuta,
+  establecerFiltroNotasBusqueda,
+  establecerFiltroNotasClasificacion,
+  establecerFiltroNotasModo,
+  guardarNotaRapida,
+  seleccionarNotaActiva,
+  togglePanelNotaRapida,
+} from './notasStore';
+export type {
+  EstadoGuardadoNota,
+  FiltroNotasModo,
+  NotaGuardarPayload,
+  NotaRegistro,
+} from './types';

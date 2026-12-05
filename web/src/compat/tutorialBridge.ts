@@ -20,6 +20,21 @@ interface LegacyWindowExtensions {
   cerrarTiendaOllama?: () => void;
   abrirTiendaVoces?: () => void | Promise<void>;
   cerrarTiendaVoces?: () => void;
+  abrirPanelNotaRapida?: () => void;
+  cerrarPanelNotaRapida?: () => void;
+  togglePanelNotaRapida?: () => void;
+  guardarNotaRapida?: () => Promise<boolean> | void;
+  cerrarModalNotas?: () => void;
+  toggleModalNotas?: () => void;
+  cargarNotasDesdeBackend?: () => Promise<void> | void;
+  aplicarFormatoNota?: (cmd: string, val?: string | null, editorId?: string) => void;
+  toggleDictadoVoz?: (editorId: string, btnId: string) => void;
+  toggleMenuIANota?: (tipo?: string) => void;
+  ejecutarAccionIANota?: (accion: string, editorId: string, tituloId: string) => void;
+  paginaActual?: unknown;
+  rutaPDFActual?: unknown;
+  nombreArchivoActual?: unknown;
+  rutaNotasPersonalizada?: unknown;
   t?: (key: string, fallback?: string) => unknown;
   mostrarToastLira?: (msg: string, tipo?: string) => void;
   liraAlert?: (msg: string, tipo?: string) => Promise<unknown> | void;
@@ -71,6 +86,135 @@ export function registrarPuenteTiendaVoces(
   if (!win) return;
   win.abrirTiendaVoces = callbacks.abrir;
   win.cerrarTiendaVoces = callbacks.cerrar;
+}
+
+export interface PuenteNotaRapidaCallbacks {
+  abrir: () => void;
+  cerrar: () => void;
+  toggle: () => void;
+  guardar: () => Promise<boolean> | void;
+}
+
+/**
+ * Expone `abrirPanelNotaRapida`, `cerrarPanelNotaRapida`, `togglePanelNotaRapida`
+ * y `guardarNotaRapida` como puente temporal hasta completar los Subcomponentes 2 y 3.
+ */
+export function registrarPuenteNotaRapida(
+  callbacks: PuenteNotaRapidaCallbacks
+): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  win.abrirPanelNotaRapida = callbacks.abrir;
+  win.cerrarPanelNotaRapida = callbacks.cerrar;
+  win.togglePanelNotaRapida = callbacks.toggle;
+  win.guardarNotaRapida = callbacks.guardar;
+}
+
+function quitarExtensionArchivo(nombre: string): string {
+  return nombre.replace(/\.[^/.]+$/, '').trim();
+}
+
+function leerNombreLibroDesdeDOM(): string {
+  if (typeof document === 'undefined') return 'General';
+  const lbl =
+    document.getElementById('nombre-pdf') ||
+    document.getElementById('titulo-pdf');
+  const txt = lbl?.innerText?.trim() ?? '';
+  if (txt && txt !== 'Sin archivo' && txt !== 'LiraLoud') {
+    return quitarExtensionArchivo(txt) || 'General';
+  }
+  return 'General';
+}
+
+function extraerNombreArchivoSinExt(ruta: string): string {
+  const base = ruta.split('\\').pop()?.split('/').pop() ?? '';
+  if (!base || base === 'Sin archivo') return '';
+  return quitarExtensionArchivo(base);
+}
+
+function leerLibroActivoLegacy(win: LegacyWindowExtensions | null): string {
+  if (typeof win?.rutaPDFActual === 'string') {
+    const deRuta = extraerNombreArchivoSinExt(win.rutaPDFActual);
+    if (deRuta) return deRuta;
+  }
+  if (typeof win?.nombreArchivoActual === 'string' && win.nombreArchivoActual) {
+    return quitarExtensionArchivo(win.nombreArchivoActual) || 'General';
+  }
+  return leerNombreLibroDesdeDOM();
+}
+
+export function leerContextoDocumentoNotasLegacy(): {
+  pagina: number;
+  libro: string;
+} {
+  const win = getLegacyWindow();
+  const pagRaw = Number(win?.paginaActual);
+  const pagina = Number.isFinite(pagRaw) && pagRaw >= 1 ? Math.trunc(pagRaw) : 1;
+  return { pagina, libro: leerLibroActivoLegacy(win) };
+}
+
+export function leerRutaNotasPersonalizadaLegacy(): string {
+  const win = getLegacyWindow();
+  return typeof win?.rutaNotasPersonalizada === 'string'
+    ? win.rutaNotasPersonalizada
+    : '';
+}
+
+export function cerrarModalNotasLegacy(): void {
+  const win = getLegacyWindow();
+  if (win && typeof win.cerrarModalNotas === 'function') {
+    win.cerrarModalNotas();
+  }
+}
+
+export function abrirCuadernoDesdeNotaRapidaLegacy(): void {
+  const win = getLegacyWindow();
+  if (win && typeof win.toggleModalNotas === 'function') {
+    win.toggleModalNotas();
+  }
+}
+
+export function recargarNotasLegacySiExiste(): void {
+  const win = getLegacyWindow();
+  if (win && typeof win.cargarNotasDesdeBackend === 'function') {
+    void win.cargarNotasDesdeBackend();
+  }
+}
+
+export function aplicarFormatoNotaLegacy(
+  cmd: string,
+  val: string | null,
+  editorId: string
+): void {
+  const win = getLegacyWindow();
+  if (win && typeof win.aplicarFormatoNota === 'function') {
+    win.aplicarFormatoNota(cmd, val, editorId);
+  }
+}
+
+export function toggleDictadoVozLegacy(editorId: string, btnId: string): void {
+  const win = getLegacyWindow();
+  if (win && typeof win.toggleDictadoVoz === 'function') {
+    win.toggleDictadoVoz(editorId, btnId);
+  }
+}
+
+export function toggleMenuIANotaLegacy(tipo: string): void {
+  const win = getLegacyWindow();
+  if (win && typeof win.toggleMenuIANota === 'function') {
+    win.toggleMenuIANota(tipo);
+  }
+}
+
+export function ejecutarAccionIANotaLegacy(
+  accion: string,
+  editorId: string,
+  tituloId: string
+): void {
+  const win = getLegacyWindow();
+  if (win && typeof win.ejecutarAccionIANota === 'function') {
+    win.ejecutarAccionIANota(accion, editorId, tituloId);
+  }
 }
 
 export async function mostrarAlertaLegacy(

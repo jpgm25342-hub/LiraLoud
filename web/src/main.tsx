@@ -1,8 +1,16 @@
 import { render } from 'preact';
 import {
+  registrarPuenteNotaRapida,
   registrarPuenteTiendaOllama,
   registrarPuenteTiendaVoces,
 } from './compat/tutorialBridge';
+import {
+  abrirPanelNotaRapida,
+  cerrarPanelNotaRapida,
+  guardarNotaRapida,
+  NotaRapidaPanel,
+  togglePanelNotaRapida,
+} from './components/notas';
 import {
   abrirTiendaOllama,
   cerrarTiendaOllama,
@@ -29,12 +37,23 @@ registrarPuenteTiendaVoces({
   cerrar: cerrarTiendaVoces,
 });
 
+registrarPuenteNotaRapida({
+  abrir: abrirPanelNotaRapida,
+  cerrar: cerrarPanelNotaRapida,
+  toggle: togglePanelNotaRapida,
+  guardar: () => {
+    const editor = document.getElementById('nota-rapida-editor-content');
+    return guardarNotaRapida(editor?.innerHTML ?? '');
+  },
+});
+
 const mountPoint = document.getElementById('v3-spa-root');
 if (mountPoint) {
   render(
     <>
       <TiendaOllamaModal />
       <TiendaVocesModal />
+      <NotaRapidaPanel />
     </>,
     mountPoint
   );
