@@ -5,6 +5,7 @@ import {
   registrarPuenteNotaRapida,
   registrarPuenteNotasDictadoIA,
   registrarPuenteTeatroMotor,
+  registrarPuenteTeatroUi,
   registrarPuenteTiendaOllama,
   registrarPuenteTiendaVoces,
 } from './compat/tutorialBridge';
@@ -68,20 +69,30 @@ import {
   TiendaOllamaModal,
 } from './components/tiendaOllama';
 import {
+  abrirTeatro,
   agregarActorTeatro,
   borrarActorTeatro,
+  cargarIdiomasTeatroDesdeDOM,
+  cerrarTeatro,
   compilarLibroTeatroPagina,
   crearObraTeatro,
   eliminarObraTeatro,
   filtrarVocesTeatroDesdeDOM,
   guardarOrdenActoresDesdeDOM,
   hidratarTeatroDesdeBackend,
+  inicializarListenersTeatroZen,
+  mostrarAvisoModoTeatro,
   obtenerIntervencionesLibroTeatro,
+  prepararEdicionActorTeatro,
+  refrescarTeatroDesdeGlobal,
   reiniciarLibroTeatro,
   reordenarActoresTeatro,
   reproducirDesdeLibroTeatro,
   seleccionarObraTeatro,
+  sincronizarIndicadorTeatroZen,
   sincronizarVocesLibroTeatro,
+  TeatroAvisoZen,
+  TeatroModal,
   toggleActorIndividualTeatro,
   type OracionTeatroInput,
 } from './components/teatro';
@@ -195,6 +206,17 @@ registrarPuenteTeatroMotor({
   guardarOrdenActores: guardarOrdenActoresDesdeDOM,
   filtrarVocesClon: filtrarVocesTeatroDesdeDOM,
 });
+registrarPuenteTeatroUi({
+  abrir: abrirTeatro,
+  cerrar: cerrarTeatro,
+  prepararEdicionActor: prepararEdicionActorTeatro,
+  cargarIdiomas: cargarIdiomasTeatroDesdeDOM,
+  sincronizarIndicadorZen: sincronizarIndicadorTeatroZen,
+  mostrarAvisoModoTeatro,
+  renderizarSidebar: refrescarTeatroDesdeGlobal,
+  renderizarActores: refrescarTeatroDesdeGlobal,
+});
+inicializarListenersTeatroZen();
 void hidratarTeatroDesdeBackend();
 
 const mountPoint = document.getElementById('v3-spa-root');
@@ -206,6 +228,8 @@ if (mountPoint) {
       <NotaRapidaPanel />
       <NotasModal />
       <DiccionarioModal />
+      <TeatroModal />
+      <TeatroAvisoZen />
     </>,
     mountPoint
   );

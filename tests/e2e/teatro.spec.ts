@@ -43,6 +43,8 @@ interface TestTeatroWindowBridge {
   borrarActor?: (personaje: string) => Promise<void>;
   reordenarActoresTeatro?: (origen: string, destino: string, antes: boolean) => void;
   filtrarVocesTeatroClon?: () => void;
+  mostrarAvisoModoTeatro?: () => void;
+  prepararEdicionActor?: (personaje: string) => void;
   dbTeatro?: Record<string, { active: boolean; actors: Record<string, { voz: string; on: boolean }> }>;
   obraActualTeatro?: string | null;
   libroTeatro?: LibroTeatroMockSnapshot;
@@ -298,6 +300,104 @@ test.describe('LiraLoud v3 — Teatro · Subcomponente 2 (Motor + Store)', () =>
       return Object.keys(win.dbTeatro?.ObraUno?.actors ?? {});
     });
     expect(keysTrasBorrar).toEqual(['Sergio:']);
+
+    expect(pageErrors, `Excepciones no capturadas: ${pageErrors.join('\n')}`).toEqual([]);
+    expect(consoleErrors, `Errores de consola: ${consoleErrors.join('\n')}`).toEqual([]);
+  });
+
+  test('abre en menos de 1000 ms, soporta Modo Captura en #input-personaje, prepararEdicionActor y #buscador-actores', async ({
+    page,
+  }) => {
+    const { consoleErrors, pageErrors } = attachErrorListeners(page);
+    await prepararAppTeatro(page, {
+      cargar_diccionario_teatro: {
+        ObraUI: { active: true, actors: {} },
+      },
+    });
+
+    const inicioMs = Date.now();
+    await page.evaluate(() => {
+      const win = window as unknown as TestTeatroWindowBridge;
+      void win.abrirTeatro?.();
+    });
+    const modal = page.getByTestId('modal-teatro');
+    await expect(modal).toBeVisible();
+    expect(Date.now() - inicioMs).toBeLessThan(1000);
+
+    await page.evaluate(() => {
+      const inp = document.getElementById('input-personaje');
+      if (inp instanceof HTMLInputElement) {
+        inp.value = 'Hamlet:';
+      }
+    });
+    await page.locator('.btn-guardar-actor').click();
+    await expect(page.locator('#tabla-actores .fila-actor')).toHaveCount(1);
+
+    await page.locator('#input-personaje').fill('Ofelia');
+    await page.locator('.btn-guardar-actor').click();
+    await expect(page.locator('#tabla-actores .fila-actor')).toHaveCount(2);
+
+    await page.locator('#tabla-actores .btn-editar-term').first().click();
+    await expect(page.locator('#input-personaje')).toHaveValue('Hamlet:');
+
+    await page.locator('#buscador-actores').fill('Ofel');
+    await expect(page.locator('#tabla-actores .fila-actor')).toHaveCount(1);
+    await expect(page.locator('#tabla-actores')).toContainText('Ofelia:');
+    await page.locator('#buscador-actores').fill('');
+    await expect(page.locator('#tabla-actores .fila-actor')).toHaveCount(2);
+
+    expect(pageErrors, `Excepciones no capturadas: ${pageErrors.join('\n')}`).toEqual([]);
+    expect(consoleErrors, `Errores de consola: ${consoleErrors.join('\n')}`).toEqual([]);
+  });
+
+  test('sincroniza #chk-teatro-global, popover #modal-aviso-teatro-zen y cierres con Escape blindado', async ({
+    page,
+  }) => {
+    const { consoleErrors, pageErrors } = attachErrorListeners(page);
+    await prepararAppTeatro(page);
+
+    await page.evaluate(() => {
+      const win = window as unknown as TestTeatroWindowBridge;
+      void win.abrirTeatro?.();
+    });
+    const modal = page.getByTestId('modal-teatro');
+    await expect(modal).toBeVisible();
+
+    const chkGlobal = page.locator('#chk-teatro-global');
+    await chkGlobal.check();
+    await expect(page.locator('body')).toHaveClass(/teatro-activo/);
+
+    await page.evaluate(() => {
+      const win = window as unknown as TestTeatroWindowBridge;
+      win.mostrarAvisoModoTeatro?.();
+    });
+    const popover = page.getByTestId('modal-aviso-teatro-zen');
+    await expect(popover).toBeVisible();
+    await page.locator('#btn-aviso-apagar-teatro').click();
+
+    await expect(popover).toBeHidden();
+    await expect(chkGlobal).not.toBeChecked();
+    await expect(page.locator('body')).not.toHaveClass(/teatro-activo/);
+
+    await modal.locator('.btn-listo-teatro').click();
+    await expect(modal).toBeHidden();
+    const calls = await getEelMockCalls(page);
+    expect(calls.some((c) => c.method === 'guardar_reglas_libro')).toBe(true);
+
+    await page.evaluate(() => {
+      const win = window as unknown as TestTeatroWindowBridge;
+      void win.abrirTeatro?.();
+      document.getElementById('lira-dialog-overlay')?.classList.add('activo');
+    });
+    await expect(modal).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(modal).toBeVisible();
+
+    await page.evaluate(() => {
+      document.getElementById('lira-dialog-overlay')?.classList.remove('activo');
+    });
+    await page.keyboard.press('Escape');
+    await expect(modal).toBeHidden();
 
     expect(pageErrors, `Excepciones no capturadas: ${pageErrors.join('\n')}`).toEqual([]);
     expect(consoleErrors, `Errores de consola: ${consoleErrors.join('\n')}`).toEqual([]);

@@ -59,6 +59,7 @@ export interface LegacyWindowReadView {
     opts?: Record<string, unknown>
   ) => void;
   guardarTodosAjustes?: () => void;
+  guardarAjustesTeatro?: () => void;
   reproducirSecuencia?: (indice?: number) => void;
   renderizarSidebarTeatro?: () => void;
   renderizarActores?: () => void;
@@ -423,5 +424,12 @@ export function poblarSelectVocesSimplesLegacy(
     opt.value = voz.id;
     opt.textContent = voz.nombre || voz.id;
     selVoz.appendChild(opt);
+  }
+}
+
+export function guardarAjustesTeatroLegacy(): void {
+  const win = getLegacyReadWindow();
+  if (win && typeof win.guardarAjustesTeatro === 'function') {
+    win.guardarAjustesTeatro();
   }
 }

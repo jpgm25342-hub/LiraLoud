@@ -1,3 +1,7 @@
+export { TeatroActores } from './TeatroActores';
+export { TeatroAvisoZen } from './TeatroAvisoZen';
+export { TeatroModal } from './TeatroModal';
+export { TeatroSidebar } from './TeatroSidebar';
 export {
   compilarPaginaEnLibro,
   construirEntradaPersonajeTeatro,
@@ -9,6 +13,7 @@ export {
   sincronizarVocesEnLibro,
 } from './teatroLibroEngine';
 export {
+  $avisoTeatroZen,
   $busquedaActoresTeatro,
   $dbTeatro,
   $idiomaTeatroFiltro,
@@ -17,11 +22,16 @@ export {
   $teatroAbierto,
   $teatroActivoGlobal,
   $vocesTeatroDisponibles,
+  abrirTeatro,
   actualizarBusquedaActoresTeatro,
   agregarActorTeatro,
+  apagarModoTeatroDesdeAviso,
   borrarActorTeatro,
+  cargarIdiomasTeatroDesdeDOM,
   cargarReglasLibroTeatro,
   cargarVocesTeatroPorIdioma,
+  cerrarAvisoModoTeatro,
+  cerrarTeatro,
   compilarLibroTeatroPagina,
   crearObraTeatro,
   eliminarObraTeatro,
@@ -30,15 +40,20 @@ export {
   guardarOrdenActoresDesdeDOM,
   guardarTeatroPersistente,
   hidratarTeatroDesdeBackend,
+  inicializarListenersTeatroZen,
+  mostrarAvisoModoTeatro,
   obtenerIntervencionesLibroTeatro,
+  prepararEdicionActorTeatro,
   refrescarTeatroDesdeGlobal,
   reiniciarLibroTeatro,
   reordenarActoresTeatro,
   reproducirDesdeLibroTeatro,
   seleccionarObraTeatro,
+  sincronizarIndicadorTeatroZen,
   sincronizarVocesLibroTeatro,
   toggleActorIndividualTeatro,
 } from './teatroStore';
+export type { AvisoTeatroZenState } from './teatroState';
 export type {
   ActorTeatroUI,
   EntradaPersonajeTeatro,

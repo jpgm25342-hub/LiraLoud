@@ -1,28 +1,17 @@
-import { atom } from 'nanostores';
 import {
   cargarPaginaSiDifiereLegacy,
+  cerrarOtrasFuncionesPrincipalesLegacy,
   confirmarAccionLegacy,
+  detenerLecturaLegacy,
   establecerLeyendoLegacy,
-  guardarTodosAjustesLegacy,
-  leerContextoLecturaTeatroLegacy,
-  leerDbTeatroLegacy,
-  leerObraActualTeatroLegacy,
-  leerPrivacidadLegacyDOM,
+  guardarAjustesTeatroLegacy,
   mostrarAlertaLegacy,
+  poblarSelectIdiomasLegacy,
   poblarSelectVocesSimplesLegacy,
   recolectarVocesDisponiblesLegacy,
   refrescarUiTeatroLegacy,
   reproducirSecuenciaLegacy,
-  sincronizarEstadoTeatroLegacy,
 } from '../../compat/tutorialBridge';
-import {
-  $ajustes,
-  $ajustesHidratados,
-  $modoPrivacidad,
-  guardarAjustesParciales,
-  hidratarAjustesDesdeBackend,
-} from '../../store';
-import type { AjustesLectura } from '../../types/bridge';
 import {
   compilarPaginaEnLibro,
   crearLibroTeatroVacio,
@@ -30,14 +19,33 @@ import {
   sincronizarVocesEnLibro,
 } from './teatroLibroEngine';
 import {
+  $avisoTeatroZen,
+  $busquedaActoresTeatro,
+  $dbTeatro,
+  $idiomaTeatroFiltro,
+  $libroTeatro,
+  $obraActualTeatro,
+  $teatroAbierto,
+  $teatroActivoGlobal,
+  $vocesTeatroDisponibles,
+  cargarReglasLibroTeatro,
+  esVozLocalOffline,
+  estaPrivacidadActivaTeatro,
+  guardarEsteLibroTeatroFireAndForget,
+  guardarTeatroPersistente,
+  hidratarTeatroDesdeBackend,
+  leerContextoLecturaActual,
+  leerElementoValue,
+  limpiarInputDOM,
+  obtenerRepartoObraActiva,
+  persistirAjustesTeatro,
+  publicarEstadoTeatro,
+  sincronizarDesdeLegacySiCambio,
+} from './teatroState';
+import {
   normalizarClavePersonaje,
-  normalizarDbTeatro,
-  normalizarObraEsteLibro,
   reordenarActoresPorOrden,
   reordenarListaActores,
-  serializarDbTeatroSinEsteLibro,
-  serializarObraParaBridge,
-  type ActorTeatroUI,
   type IntervencionLibroTeatro,
   type LibroTeatroEstado,
   type OracionTeatroInput,
@@ -45,151 +53,25 @@ import {
   type VozTeatroOption,
 } from './types';
 
-export const $teatroAbierto = atom<boolean>(false);
-export const $dbTeatro = atom<TeatroMap>({
-  'Cuento General': { active: true, actors: {} },
-});
-export const $obraActualTeatro = atom<string | null>('Cuento General');
-export const $libroTeatro = atom<LibroTeatroEstado>(crearLibroTeatroVacio());
-export const $teatroActivoGlobal = atom<boolean>(false);
-export const $idiomaTeatroFiltro = atom<string>('es');
-export const $busquedaActoresTeatro = atom<string>('');
-export const $vocesTeatroDisponibles = atom<VozTeatroOption[]>([]);
+export {
+  $avisoTeatroZen,
+  $busquedaActoresTeatro,
+  $dbTeatro,
+  $idiomaTeatroFiltro,
+  $libroTeatro,
+  $obraActualTeatro,
+  $teatroAbierto,
+  $teatroActivoGlobal,
+  $vocesTeatroDisponibles,
+  cargarReglasLibroTeatro,
+  guardarTeatroPersistente,
+  hidratarTeatroDesdeBackend,
+};
 
-function getEelBridge() {
-  return typeof window !== 'undefined' ? window.eel : undefined;
-}
-
-function leerElementoValue(id: string): string {
-  if (typeof document === 'undefined') return '';
-  const el = document.getElementById(id);
-  if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement) {
-    return el.value;
-  }
-  return '';
-}
-
-function limpiarInputDOM(id: string, focus = false): void {
-  if (typeof document === 'undefined') return;
-  const el = document.getElementById(id);
-  if (el instanceof HTMLInputElement) {
-    el.value = '';
-    if (focus) el.focus();
-  }
-}
-
-function resolverObraActiva(db: TeatroMap, candidata: string | null): string | null {
-  if (candidata && candidata in db) return candidata;
-  return Object.keys(db)[0] || null;
-}
-
-function publicarEstadoTeatro(
-  db: TeatroMap,
-  obra: string | null = $obraActualTeatro.get(),
-  libro: LibroTeatroEstado = $libroTeatro.get()
-): void {
-  const obraFinal = resolverObraActiva(db, obra);
-  $dbTeatro.set(db);
-  $obraActualTeatro.set(obraFinal);
-  $libroTeatro.set(libro);
-  sincronizarEstadoTeatroLegacy(db, obraFinal, libro);
-}
-
-function hayObjetoNoVacio(val: unknown): val is Record<string, unknown> {
-  return typeof val === 'object' && val !== null && Object.keys(val).length > 0;
-}
-
-function sincronizarDesdeLegacySiCambio(): void {
-  const legDb = leerDbTeatroLegacy();
-  if (!hayObjetoNoVacio(legDb)) return;
-  const normDb = normalizarDbTeatro(legDb);
-  const legObra = leerObraActualTeatroLegacy();
-  publicarEstadoTeatro(normDb, legObra ?? $obraActualTeatro.get());
-}
-
-function obtenerRepartoObraActiva(): Record<string, ActorTeatroUI> {
-  const db = $dbTeatro.get();
-  const obra = $obraActualTeatro.get();
-  return obra && db[obra] ? db[obra].actors : {};
-}
-
-async function asegurarAjustesHidratados(): Promise<boolean> {
-  if ($ajustesHidratados.get()) return true;
-  const bridge = getEelBridge();
-  if (typeof bridge?.cargar_ajustes_lectura !== 'function') {
-    return false;
-  }
-  try {
-    await hidratarAjustesDesdeBackend();
-    return $ajustesHidratados.get();
-  } catch {
-    return false;
-  }
-}
-
-async function persistirAjustesTeatro(
-  patch: Partial<Pick<AjustesLectura, 'obra_actual' | 'teatro_activo'>>
-): Promise<void> {
-  const hidratado = await asegurarAjustesHidratados();
-  if (!hidratado) {
-    guardarTodosAjustesLegacy();
-    return;
-  }
-  await guardarAjustesParciales(patch);
-}
-
-export async function hidratarTeatroDesdeBackend(): Promise<void> {
-  await asegurarAjustesHidratados();
-  const obraAj = $ajustes.get().obra_actual;
-  const legDb = leerDbTeatroLegacy();
-  if (hayObjetoNoVacio(legDb)) {
-    const norm = normalizarDbTeatro(legDb);
-    const candidata = typeof obraAj === 'string' && obraAj in norm ? obraAj : null;
-    publicarEstadoTeatro(norm, leerObraActualTeatroLegacy() ?? candidata);
-    return;
-  }
-  const bridge = getEelBridge();
-  if (typeof bridge?.cargar_diccionario_teatro !== 'function') return;
-  try {
-    const raw: unknown = await bridge.cargar_diccionario_teatro()();
-    const norm = normalizarDbTeatro(raw);
-    const candidata = typeof obraAj === 'string' && obraAj in norm ? obraAj : null;
-    publicarEstadoTeatro(norm, candidata);
-  } catch {
-    // Conservar reparto por defecto si Python aún no responde
-  }
-}
-
-export async function cargarReglasLibroTeatro(): Promise<void> {
-  const bridge = getEelBridge();
-  if (typeof bridge?.cargar_reglas_libro !== 'function') return;
-  try {
-    const reglas: unknown = await bridge.cargar_reglas_libro()();
-    const esteLibro = normalizarObraEsteLibro(reglas);
-    publicarEstadoTeatro({ ...$dbTeatro.get(), 'Este Libro': esteLibro });
-  } catch {
-    // Ignorar fallo transitorio de reglas exclusivas
-  }
-}
-
-export async function guardarTeatroPersistente(): Promise<void> {
-  const db = $dbTeatro.get();
-  const bridge = getEelBridge();
-  const esteLibro = db['Este Libro'];
-  if (esteLibro && typeof bridge?.guardar_reglas_libro === 'function') {
-    await bridge.guardar_reglas_libro(
-      '',
-      'teatro',
-      serializarObraParaBridge(esteLibro)
-    )();
-  }
-  if (typeof bridge?.guardar_diccionario_teatro === 'function') {
-    await bridge.guardar_diccionario_teatro(serializarDbTeatroSinEsteLibro(db))();
-  }
-}
+let listenersTeatroZenRegistrados = false;
 
 export function reiniciarLibroTeatro(rutaDoc?: string): void {
-  const ctx = leerContextoLecturaTeatroLegacy();
+  const ctx = leerContextoLecturaActual();
   const libro = crearLibroTeatroVacio(
     rutaDoc || ctx.rutaDoc,
     $obraActualTeatro.get()
@@ -199,7 +81,7 @@ export function reiniciarLibroTeatro(rutaDoc?: string): void {
 
 export function sincronizarVocesLibroTeatro(): void {
   sincronizarDesdeLegacySiCambio();
-  const ctx = leerContextoLecturaTeatroLegacy();
+  const ctx = leerContextoLecturaActual();
   const actualizado = sincronizarVocesEnLibro(
     $libroTeatro.get(),
     $obraActualTeatro.get(),
@@ -214,7 +96,7 @@ export function compilarLibroTeatroPagina(
   oracionesPag: OracionTeatroInput[] | null = null
 ): LibroTeatroEstado {
   sincronizarDesdeLegacySiCambio();
-  const ctx = leerContextoLecturaTeatroLegacy();
+  const ctx = leerContextoLecturaActual();
   const actual = $libroTeatro.get();
   const base =
     actual.rutaDoc === ctx.rutaDoc
@@ -248,7 +130,7 @@ export async function reproducirDesdeLibroTeatro(
   indiceOrac = 0
 ): Promise<void> {
   await cargarPaginaSiDifiereLegacy(numPagina);
-  const ctx = leerContextoLecturaTeatroLegacy();
+  const ctx = leerContextoLecturaActual();
   if (ctx.oraciones.length > 0) {
     compilarLibroTeatroPagina(numPagina, ctx.oraciones as OracionTeatroInput[]);
   }
@@ -375,6 +257,34 @@ export async function borrarActorTeatro(personaje: string): Promise<void> {
   refrescarUiTeatroLegacy();
 }
 
+function sincronizarInputBusquedaVoz(
+  selVoz: HTMLSelectElement,
+  vozId: string
+): void {
+  const inpVozTeatro = document.getElementById('busqueda-voz-teatro');
+  if (!(inpVozTeatro instanceof HTMLInputElement)) return;
+  const opt = Array.from(selVoz.options).find((o) => o.value === vozId);
+  if (opt) inpVozTeatro.value = opt.text;
+}
+
+export function prepararEdicionActorTeatro(personaje: string): void {
+  if (typeof document === 'undefined') return;
+  const obra = $obraActualTeatro.get();
+  const db = $dbTeatro.get();
+  const data = obra ? db[obra]?.actors[personaje] : undefined;
+  if (!data) return;
+
+  const inpP = document.getElementById('input-personaje');
+  if (inpP instanceof HTMLInputElement) {
+    inpP.value = personaje;
+  }
+  const selVoz = document.getElementById('select-voz-teatro');
+  if (selVoz instanceof HTMLSelectElement) {
+    selVoz.value = data.voz;
+    sincronizarInputBusquedaVoz(selVoz, data.voz);
+  }
+}
+
 export function reordenarActoresTeatro(
   origen: string,
   destino: string,
@@ -425,24 +335,6 @@ export function actualizarBusquedaActoresTeatro(valor: string): void {
   $busquedaActoresTeatro.set(valor);
 }
 
-function esVozLocalOffline(voz: VozTeatroOption): boolean {
-  if (voz.origen === 'edge' || voz.origen === 'sistema') return false;
-  return (
-    voz.id.startsWith('Local-') ||
-    voz.origen === 'piper' ||
-    voz.origen === 'kokoro' ||
-    voz.origen === 'pocket'
-  );
-}
-
-function estaPrivacidadActivaTeatro(): boolean {
-  return (
-    $modoPrivacidad.get() ||
-    Boolean($ajustes.get().modo_privacidad) ||
-    leerPrivacidadLegacyDOM()
-  );
-}
-
 export function cargarVocesTeatroPorIdioma(langFilter = 'es'): VozTeatroOption[] {
   $idiomaTeatroFiltro.set(langFilter);
   const recolectadas = recolectarVocesDisponiblesLegacy(langFilter);
@@ -463,6 +355,33 @@ export function filtrarVocesTeatroDesdeDOM(): void {
   }
 }
 
+export function cargarIdiomasTeatroDesdeDOM(): void {
+  if (typeof document === 'undefined') return;
+  const selIdioma = document.getElementById('select-idioma-teatro');
+  if (!(selIdioma instanceof HTMLSelectElement)) return;
+
+  const valorPrevio = selIdioma.value;
+  selIdioma.innerHTML = '';
+  poblarSelectIdiomasLegacy(selIdioma);
+  selIdioma.value = valorPrevio || 'es';
+  filtrarVocesTeatroDesdeDOM();
+}
+
+export function abrirTeatro(): void {
+  detenerLecturaLegacy();
+  cerrarOtrasFuncionesPrincipalesLegacy('teatro');
+  sincronizarDesdeLegacySiCambio();
+  $teatroAbierto.set(true);
+  cargarIdiomasTeatroDesdeDOM();
+  void cargarReglasLibroTeatro();
+}
+
+export function cerrarTeatro(): void {
+  $teatroAbierto.set(false);
+  guardarEsteLibroTeatroFireAndForget($dbTeatro.get()['Este Libro']);
+  guardarAjustesTeatroLegacy();
+}
+
 export function establecerTeatroActivoGlobal(activo: boolean): void {
   $teatroActivoGlobal.set(activo);
   void persistirAjustesTeatro({ teatro_activo: activo });
@@ -470,4 +389,97 @@ export function establecerTeatroActivoGlobal(activo: boolean): void {
 
 export function refrescarTeatroDesdeGlobal(): void {
   sincronizarDesdeLegacySiCambio();
+}
+
+function posicionarBotonAvisoZen(
+  btnAviso: HTMLElement,
+  btnSolo: HTMLElement | null
+): void {
+  if (document.body.classList.contains('zen-unir-solo-lectura')) {
+    btnAviso.style.left = '';
+    return;
+  }
+  if (btnSolo) {
+    const rectSolo = btnSolo.getBoundingClientRect();
+    if (rectSolo.width > 0) {
+      btnAviso.style.left = `${Math.round(rectSolo.right + 8)}px`;
+    }
+  }
+}
+
+export function sincronizarIndicadorTeatroZen(): void {
+  if (typeof document === 'undefined') return;
+  const chk = document.getElementById('chk-teatro-global');
+  const activo =
+    chk instanceof HTMLInputElement ? chk.checked : $teatroActivoGlobal.get();
+  $teatroActivoGlobal.set(activo);
+  document.body.classList.toggle('teatro-activo', activo);
+
+  const btnAviso = document.getElementById('btn-zen-teatro-aviso');
+  const btnSolo = document.getElementById('btn-solo-lectura');
+  if (
+    btnAviso &&
+    document.body.classList.contains('modo-minimalista') &&
+    activo
+  ) {
+    posicionarBotonAvisoZen(btnAviso, btnSolo);
+  }
+}
+
+export function cerrarAvisoModoTeatro(): void {
+  if (!$avisoTeatroZen.get().abierto) return;
+  $avisoTeatroZen.set({ ...$avisoTeatroZen.get(), abierto: false });
+}
+
+function calcularPosicionAvisoZen(): { top: number; left: number } {
+  if (typeof document === 'undefined') return { top: 68, left: 25 };
+  const rect = document
+    .getElementById('btn-zen-teatro-aviso')
+    ?.getBoundingClientRect();
+  if (!rect) return { top: 68, left: 25 };
+  return {
+    top: rect.bottom > 0 ? Math.round(rect.bottom + 8) : 68,
+    left: rect.left > 0 ? Math.max(16, Math.round(rect.left - 40)) : 25,
+  };
+}
+
+export function mostrarAvisoModoTeatro(): void {
+  const actual = $avisoTeatroZen.get();
+  if (actual.abierto) {
+    cerrarAvisoModoTeatro();
+    return;
+  }
+  const pos = calcularPosicionAvisoZen();
+  $avisoTeatroZen.set({ abierto: true, top: pos.top, left: pos.left });
+}
+
+export function apagarModoTeatroDesdeAviso(): void {
+  if (typeof document !== 'undefined') {
+    const chk = document.getElementById('chk-teatro-global');
+    if (chk instanceof HTMLInputElement) {
+      chk.checked = false;
+      chk.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+  $teatroActivoGlobal.set(false);
+  sincronizarIndicadorTeatroZen();
+  void persistirAjustesTeatro({ teatro_activo: false });
+  cerrarAvisoModoTeatro();
+}
+
+export function inicializarListenersTeatroZen(): void {
+  if (listenersTeatroZenRegistrados || typeof window === 'undefined') return;
+  listenersTeatroZenRegistrados = true;
+  document.addEventListener('change', (e) => {
+    const target = e.target;
+    if (target instanceof HTMLElement && target.id === 'chk-teatro-global') {
+      sincronizarIndicadorTeatroZen();
+    }
+  });
+  document.addEventListener('DOMContentLoaded', sincronizarIndicadorTeatroZen);
+  window.addEventListener('resize', sincronizarIndicadorTeatroZen);
+  window.addEventListener('lira:idioma-cambiado', () =>
+    setTimeout(sincronizarIndicadorTeatroZen, 60)
+  );
+  setTimeout(sincronizarIndicadorTeatroZen, 600);
 }

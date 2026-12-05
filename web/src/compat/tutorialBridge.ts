@@ -6,7 +6,16 @@
  * (verificado por `scripts/check-v3-rules.mjs`).
  */
 
-import type { LegacyWindowReadView } from './legacyWindowHelpers';
+import type {
+  LegacyWindowExtensions,
+  PuenteDiccionarioCallbacks,
+  PuenteModalNotasCallbacks,
+  PuenteNotaRapidaCallbacks,
+  PuenteNotasDictadoIACallbacks,
+  PuenteTeatroMotorCallbacks,
+  PuenteTeatroUiCallbacks,
+  PuenteTiendaOllamaCallbacks,
+} from './bridgeTypes';
 
 export {
   abrirCuadernoDesdeNotaRapidaLegacy,
@@ -18,6 +27,7 @@ export {
   detenerLecturaLegacy,
   dibujarCanvasLegacy,
   esTutorialActivoLegacy,
+  guardarAjustesTeatroLegacy,
   guardarTodosAjustesLegacy,
   hayDatosPaginaLegacy,
   leerContextoDocumentoNotasLegacy,
@@ -43,95 +53,23 @@ export {
   traducirTextoLegacy,
 } from './legacyWindowHelpers';
 
-interface LegacyWindowExtensions extends LegacyWindowReadView {
-  abrirTiendaOllama?: () => void | Promise<void>;
-  cerrarTiendaOllama?: () => void;
-  abrirTiendaVoces?: () => void | Promise<void>;
-  cerrarTiendaVoces?: () => void;
-  abrirPanelNotaRapida?: () => void;
-  cerrarPanelNotaRapida?: () => void;
-  togglePanelNotaRapida?: () => void;
-  guardarNotaRapida?: () => Promise<boolean> | void;
-  abrirModalNotas?: () => void;
-  cerrarModalNotas?: () => void;
-  toggleModalNotas?: () => void;
-  seleccionarNota?: (nota: unknown) => void;
-  renderizarListaNotas?: () => void;
-  crearNuevaNota?: () => void;
-  guardarNotaActual?: () => Promise<boolean> | void;
-  eliminarNotaActual?: () => Promise<boolean> | void;
-  filtrarNotasPorModo?: (modo: string) => void;
-  filtrarNotasPorClasificacion?: (clasif: string) => void;
-  onBuscarNotasInput?: (valor: string) => void;
-  abrirCarpetaNotasExplorador?: () => Promise<void> | void;
-  cambiarCarpetaNotasDialogo?: () => Promise<boolean> | void;
-  cargarNotasDesdeBackend?: () => Promise<void> | void;
-  aplicarFormatoNota?: (cmd: string, val?: string | null, editorId?: string) => void;
-  toggleDictadoVoz?: (editorId?: string, btnId?: string) => Promise<void> | void;
-  inicializarSelectorIdiomaDictado?: (valorInicial?: string | null) => void;
-  toggleMenuIANota?: (tipo?: 'rapida' | 'general') => void;
-  ejecutarAccionIANota?: (
-    accion: 'mejorar' | 'ortografia' | 'expandir' | 'custom',
-    editorId: string,
-    tituloId?: string
-  ) => Promise<boolean> | void;
-  enviarNotaRapidaAIA?: () => Promise<boolean> | void;
-  abrirDiccionario?: () => void | Promise<void>;
-  cerrarDiccionario?: () => void;
-  obtenerDiccionarioConsolidado?: () => Record<string, string>;
-  abrirRenombrarSeccionActual?: () => Promise<void> | void;
-  eliminarSeccionDesdeMenu?: () => Promise<void> | void;
-  renombrarSeccion?: (viejo: string, nuevo: string) => Promise<void> | void;
-  ['cambiarPestañaDiccionario']?: (nombreSec: string) => void;
-  toggleSeccion?: (nombre: string, estado: boolean) => Promise<void> | void;
-  crearSeccion?: () => Promise<void> | void;
-  toggleTerminoIndividual?: (sigla: string, estado: boolean) => Promise<void> | void;
-  agregarTermino?: () => Promise<void> | void;
-  eliminarSeccion?: (nombre: string) => Promise<void> | void;
-  moverTerminoABloque?: (sigla: string, destino: string) => Promise<void> | void;
-  borrarTermino?: (sigla: string) => Promise<void> | void;
-  filtrarTerminosUI?: () => void;
-  abrirDiccionarioConPalabra?: (palabra: string) => void | Promise<void>;
-  prepararEdicion?: (sigla: string) => void;
-  renderizarSidebar?: () => void;
-  renderizarTerminos?: () => void;
-  guardarOrdenTrasDeslizamiento?: () => Promise<void> | void;
-  modoEdicionDiccionario?: boolean;
-  libroTeatro?: unknown;
-  leyendo?: boolean;
-  reiniciarLibroTeatro?: (rutaDoc?: string) => void;
-  sincronizarVocesLibroTeatro?: () => void;
-  compilarLibroTeatroPagina?: (numPagina: number, oracionesPag?: unknown) => unknown;
-  obtenerIntervencionesLibroTeatro?: (pagIni?: number | null, pagFin?: number | null) => unknown[];
-  reproducirDesdeLibroTeatro?: (numPagina: number, indiceOrac?: number) => Promise<void>;
-  seleccionarObraTeatro?: (nombre: string) => void;
-  crearObraTeatro?: () => Promise<void>;
-  eliminarObraTeatro?: (nombre: string) => Promise<void>;
-  agregarActor?: () => Promise<void>;
-  toggleActorIndividual?: (personaje: string, estado: boolean) => Promise<void>;
-  borrarActor?: (personaje: string) => Promise<void>;
-  reordenarActoresTeatro?: (origen: string, destino: string, antes: boolean) => void;
-  guardarOrdenActoresTeatro?: () => Promise<void>;
-  filtrarVocesTeatroClon?: () => void;
-  vocesPython?: unknown[];
-  llenarTodosLosSelectores?: () => void;
-  actualizarListaVocesUI?: () => void;
-}
+export type {
+  PuenteDiccionarioCallbacks,
+  PuenteModalNotasCallbacks,
+  PuenteNotaRapidaCallbacks,
+  PuenteNotasDictadoIACallbacks,
+  PuenteTeatroMotorCallbacks,
+  PuenteTeatroUiCallbacks,
+  PuenteTiendaOllamaCallbacks,
+} from './bridgeTypes';
 
 function getLegacyWindow(): LegacyWindowExtensions | null {
-  if (typeof window === 'undefined') {
-    return null;
-  }
+  if (typeof window === 'undefined') return null;
   return window as unknown as LegacyWindowExtensions;
 }
 
 function isObjectRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
-}
-
-export interface PuenteTiendaOllamaCallbacks {
-  abrir: () => void | Promise<void>;
-  cerrar: () => void;
 }
 
 export function registrarPuenteTiendaOllama(
@@ -152,13 +90,6 @@ export function registrarPuenteTiendaVoces(
   win.cerrarTiendaVoces = callbacks.cerrar;
 }
 
-export interface PuenteNotaRapidaCallbacks {
-  abrir: () => void;
-  cerrar: () => void;
-  toggle: () => void;
-  guardar: () => Promise<boolean> | void;
-}
-
 export function registrarPuenteNotaRapida(
   callbacks: PuenteNotaRapidaCallbacks
 ): void {
@@ -168,18 +99,6 @@ export function registrarPuenteNotaRapida(
   win.cerrarPanelNotaRapida = callbacks.cerrar;
   win.togglePanelNotaRapida = callbacks.toggle;
   win.guardarNotaRapida = callbacks.guardar;
-}
-
-export interface PuenteNotasDictadoIACallbacks {
-  toggleDictado: (editorId?: string, btnId?: string) => Promise<void>;
-  inicializarIdiomaDictado: (valorInicial?: string | null) => void;
-  toggleMenuIA: (tipo?: 'rapida' | 'general') => void;
-  ejecutarAccionIA: (
-    accion: 'mejorar' | 'ortografia' | 'expandir' | 'custom',
-    editorId: string,
-    tituloId?: string
-  ) => Promise<boolean>;
-  enviarNotaRapidaAIA: () => Promise<boolean>;
 }
 
 export function registrarPuenteNotasDictadoIA(
@@ -199,24 +118,6 @@ export function sincronizarIdiomaDictadoLegacy(val: string): void {
   if (win) {
     win.idiomaDictadoActual = val;
   }
-}
-
-export interface PuenteModalNotasCallbacks {
-  abrir: () => void;
-  cerrar: () => void;
-  toggle: () => void;
-  cargar: () => Promise<void>;
-  crearNueva: () => void;
-  guardar: () => Promise<boolean>;
-  eliminar: () => Promise<boolean>;
-  filtrarModo: (modo: string) => void;
-  filtrarClasif: (clasif: string) => void;
-  buscar: (valor: string) => void;
-  abrirCarpeta: () => Promise<void>;
-  cambiarCarpeta: () => Promise<boolean>;
-  aplicarFormato: (cmd: string, val?: string | null, editorId?: string) => void;
-  seleccionar: (nota: unknown) => void;
-  sincronizarLista: (lista: unknown[]) => void;
 }
 
 export function registrarPuenteModalNotas(
@@ -245,32 +146,6 @@ export function registrarPuenteModalNotas(
   };
 }
 
-export interface PuenteDiccionarioCallbacks {
-  abrir: () => void | Promise<void>;
-  cerrar: () => void;
-  obtenerConsolidado: () => Record<string, string>;
-  abrirRenombrarActual: () => Promise<void>;
-  eliminarDesdeMenu: () => Promise<void>;
-  renombrarSeccion: (viejo: string, nuevo: string) => Promise<void>;
-  cambiarPestana: (nombreSec: string) => void;
-  toggleSeccion: (nombre: string, estado: boolean) => Promise<void>;
-  crearSeccion: () => Promise<void>;
-  toggleTermino: (sigla: string, estado: boolean) => Promise<void>;
-  agregarTermino: () => Promise<void>;
-  eliminarSeccion: (nombre: string) => Promise<void>;
-  moverTermino: (sigla: string, destino: string) => Promise<void>;
-  borrarTermino: (sigla: string) => Promise<void>;
-  filtrarTerminos: () => void;
-  abrirConPalabra: (palabra: string) => void | Promise<void>;
-  prepararEdicion: (sigla: string) => void;
-  refrescarDesdeGlobal: () => void;
-  guardarOrdenTerminos: () => Promise<void>;
-}
-
-/**
- * Expone los handlers globales de `#modal-diccionario` como puente temporal
- * para `canvasEventos.js`, `ocrManager.js`, `exportadorMP3.js`, `filtrosLectura.js` y `tutorial/`.
- */
 export function registrarPuenteDiccionario(
   callbacks: PuenteDiccionarioCallbacks
 ): void {
@@ -311,14 +186,10 @@ export function sincronizarDbDiccionarioLegacy(
 }
 
 export function desactivarModoEdicionDiccionarioLegacy(): void {
-  const win = getLegacyReadAsMutable();
+  const win = getLegacyWindow();
   if (win) {
     win.modoEdicionDiccionario = false;
   }
-}
-
-function getLegacyReadAsMutable(): LegacyWindowExtensions | null {
-  return getLegacyWindow();
 }
 
 export function sincronizarPreferenciasNotasLegacy(prefs: {
@@ -392,27 +263,6 @@ export function sincronizarEstadoIALegacy(
   }
 }
 
-export interface PuenteTeatroMotorCallbacks {
-  reiniciarLibro: (rutaDoc?: string) => void;
-  sincronizarVocesLibro: () => void;
-  compilarLibroPagina: (numPagina: number, oracionesPag?: unknown) => unknown;
-  obtenerIntervenciones: (pagIni?: number | null, pagFin?: number | null) => unknown[];
-  reproducirDesdeLibro: (numPagina: number, indiceOrac?: number) => Promise<void>;
-  seleccionarObra: (nombre: string) => void;
-  crearObra: () => Promise<void>;
-  eliminarObra: (nombre: string) => Promise<void>;
-  agregarActor: () => Promise<void>;
-  toggleActor: (personaje: string, estado: boolean) => Promise<void>;
-  borrarActor: (personaje: string) => Promise<void>;
-  reordenarActores: (origen: string, destino: string, antes: boolean) => void;
-  guardarOrdenActores: () => Promise<void>;
-  filtrarVocesClon: () => void;
-}
-
-/**
- * Expone el motor y acciones CRUD de Modo Teatro para compatibilidad con
- * `exportadorMP3.js`, `karaoke.js`, `teatro.html` y `tutorial/`.
- */
 export function registrarPuenteTeatroMotor(
   callbacks: PuenteTeatroMotorCallbacks
 ): void {
@@ -432,6 +282,21 @@ export function registrarPuenteTeatroMotor(
   win.reordenarActoresTeatro = callbacks.reordenarActores;
   win.guardarOrdenActoresTeatro = callbacks.guardarOrdenActores;
   win.filtrarVocesTeatroClon = callbacks.filtrarVocesClon;
+}
+
+export function registrarPuenteTeatroUi(
+  callbacks: PuenteTeatroUiCallbacks
+): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  win.abrirTeatro = callbacks.abrir;
+  win.cerrarTeatro = callbacks.cerrar;
+  win.prepararEdicionActor = callbacks.prepararEdicionActor;
+  win.cargarIdiomasTeatro = callbacks.cargarIdiomas;
+  win.sincronizarIndicadorTeatroZen = callbacks.sincronizarIndicadorZen;
+  win.mostrarAvisoModoTeatro = callbacks.mostrarAvisoModoTeatro;
+  win.renderizarSidebarTeatro = callbacks.renderizarSidebar;
+  win.renderizarActores = callbacks.renderizarActores;
 }
 
 export function sincronizarEstadoTeatroLegacy(
