@@ -24,13 +24,29 @@ interface LegacyWindowExtensions {
   cerrarPanelNotaRapida?: () => void;
   togglePanelNotaRapida?: () => void;
   guardarNotaRapida?: () => Promise<boolean> | void;
+  abrirModalNotas?: () => void;
   cerrarModalNotas?: () => void;
   toggleModalNotas?: () => void;
+  seleccionarNota?: (nota: unknown) => void;
+  renderizarListaNotas?: () => void;
+  crearNuevaNota?: () => void;
+  guardarNotaActual?: () => Promise<boolean> | void;
+  eliminarNotaActual?: () => Promise<boolean> | void;
+  filtrarNotasPorModo?: (modo: string) => void;
+  filtrarNotasPorClasificacion?: (clasif: string) => void;
+  onBuscarNotasInput?: (valor: string) => void;
+  abrirCarpetaNotasExplorador?: () => Promise<void> | void;
+  cambiarCarpetaNotasDialogo?: () => Promise<boolean> | void;
   cargarNotasDesdeBackend?: () => Promise<void> | void;
   aplicarFormatoNota?: (cmd: string, val?: string | null, editorId?: string) => void;
   toggleDictadoVoz?: (editorId: string, btnId: string) => void;
   toggleMenuIANota?: (tipo?: string) => void;
   ejecutarAccionIANota?: (accion: string, editorId: string, tituloId: string) => void;
+  cerrarOtrasFuncionesPrincipales?: (excepcion?: string) => void;
+  notasLista?: unknown[];
+  notaSeleccionadaActual?: unknown;
+  filtroNotasModo?: string;
+  filtroNotasClasificacion?: string;
   paginaActual?: unknown;
   rutaPDFActual?: unknown;
   nombreArchivoActual?: unknown;
@@ -38,6 +54,7 @@ interface LegacyWindowExtensions {
   t?: (key: string, fallback?: string) => unknown;
   mostrarToastLira?: (msg: string, tipo?: string) => void;
   liraAlert?: (msg: string, tipo?: string) => Promise<unknown> | void;
+  liraConfirm?: (msg: string, tipo?: string) => Promise<boolean> | boolean;
   vocesPython?: unknown[];
   llenarTodosLosSelectores?: () => void;
   actualizarListaVocesUI?: () => void;
@@ -214,6 +231,104 @@ export function ejecutarAccionIANotaLegacy(
   const win = getLegacyWindow();
   if (win && typeof win.ejecutarAccionIANota === 'function') {
     win.ejecutarAccionIANota(accion, editorId, tituloId);
+  }
+}
+
+export interface PuenteModalNotasCallbacks {
+  abrir: () => void;
+  cerrar: () => void;
+  toggle: () => void;
+  cargar: () => Promise<void>;
+  crearNueva: () => void;
+  guardar: () => Promise<boolean>;
+  eliminar: () => Promise<boolean>;
+  filtrarModo: (modo: string) => void;
+  filtrarClasif: (clasif: string) => void;
+  buscar: (valor: string) => void;
+  abrirCarpeta: () => Promise<void>;
+  cambiarCarpeta: () => Promise<boolean>;
+  aplicarFormato: (cmd: string, val?: string | null, editorId?: string) => void;
+  seleccionar: (nota: unknown) => void;
+  sincronizarLista: (lista: unknown[]) => void;
+}
+
+/**
+ * Expone los handlers globales de `#modal-notas` como puente temporal
+ * hasta completar el Subcomponente 3 y retirar `notas.js`/`notasEditor.js`.
+ */
+export function registrarPuenteModalNotas(
+  callbacks: PuenteModalNotasCallbacks
+): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  win.abrirModalNotas = callbacks.abrir;
+  win.cerrarModalNotas = callbacks.cerrar;
+  win.toggleModalNotas = callbacks.toggle;
+  win.cargarNotasDesdeBackend = callbacks.cargar;
+  win.crearNuevaNota = callbacks.crearNueva;
+  win.guardarNotaActual = callbacks.guardar;
+  win.eliminarNotaActual = callbacks.eliminar;
+  win.filtrarNotasPorModo = callbacks.filtrarModo;
+  win.filtrarNotasPorClasificacion = callbacks.filtrarClasif;
+  win.onBuscarNotasInput = callbacks.buscar;
+  win.abrirCarpetaNotasExplorador = callbacks.abrirCarpeta;
+  win.cambiarCarpetaNotasDialogo = callbacks.cambiarCarpeta;
+  win.aplicarFormatoNota = callbacks.aplicarFormato;
+  win.seleccionarNota = callbacks.seleccionar;
+  win.renderizarListaNotas = () => {
+    if (Array.isArray(win.notasLista)) {
+      callbacks.sincronizarLista(win.notasLista);
+    }
+  };
+}
+
+export async function confirmarAccionLegacy(
+  msg: string,
+  tipo?: string
+): Promise<boolean> {
+  const win = getLegacyWindow();
+  if (win && typeof win.liraConfirm === 'function') {
+    return Boolean(await win.liraConfirm(msg, tipo));
+  }
+  return true;
+}
+
+export function cerrarOtrasFuncionesPrincipalesLegacy(excepcion: string): void {
+  const win = getLegacyWindow();
+  if (win && typeof win.cerrarOtrasFuncionesPrincipales === 'function') {
+    win.cerrarOtrasFuncionesPrincipales(excepcion);
+  }
+}
+
+export function leerPreferenciasNotasLegacy(): {
+  ruta: string;
+  modo: string;
+  clasif: string;
+} {
+  const win = getLegacyWindow();
+  return {
+    ruta: typeof win?.rutaNotasPersonalizada === 'string' ? win.rutaNotasPersonalizada : '',
+    modo: typeof win?.filtroNotasModo === 'string' ? win.filtroNotasModo : 'pagina_actual',
+    clasif: typeof win?.filtroNotasClasificacion === 'string' ? win.filtroNotasClasificacion : 'TODAS',
+  };
+}
+
+export function sincronizarPreferenciasNotasLegacy(prefs: {
+  ruta: string;
+  modo: string;
+  clasif: string;
+}): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  win.rutaNotasPersonalizada = prefs.ruta;
+  win.filtroNotasModo = prefs.modo;
+  win.filtroNotasClasificacion = prefs.clasif;
+}
+
+export function sincronizarNotaSeleccionadaLegacy(nota: unknown): void {
+  const win = getLegacyWindow();
+  if (win) {
+    win.notaSeleccionadaActual = nota;
   }
 }
 

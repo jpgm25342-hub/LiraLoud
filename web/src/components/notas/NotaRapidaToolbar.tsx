@@ -1,81 +1,20 @@
 import {
-  aplicarFormatoNotaLegacy,
   ejecutarAccionIANotaLegacy,
   toggleDictadoVozLegacy,
   toggleMenuIANotaLegacy,
   traducirTextoLegacy,
 } from '../../compat/tutorialBridge';
+import { aplicarFormatoNota } from './notasFormato';
+import {
+  ACCIONES_IA_NOTAS,
+  FORMATOS_BASICOS,
+  FORMATOS_ENCABEZADO,
+  GrupoBotonesFormato,
+} from './notasToolbarConfig';
 
 const EDITOR_RAPIDA_ID = 'nota-rapida-editor-content';
 const TITULO_RAPIDA_ID = 'nota-rapida-titulo-input';
 const BTN_DICTADO_ID = 'btn-dictar-nota-rapida';
-
-interface FormatoBtnConfig {
-  id: string;
-  cmd: string;
-  arg: string | null;
-  titleKey: string;
-  titleFallback: string;
-  label: string;
-  tag: 'b' | 'i' | 'u' | 's' | 'text';
-  preventMouseDown?: boolean;
-}
-
-const BOTONES_FORMATO_BASICO: ReadonlyArray<FormatoBtnConfig> = [
-  { id: 'btn-fmt-bold-rapida', cmd: 'bold', arg: null, titleKey: 'fmt-negrita', titleFallback: 'Negrita (B)', label: 'B', tag: 'b' },
-  { id: 'btn-fmt-italic-rapida', cmd: 'italic', arg: null, titleKey: 'fmt-cursiva', titleFallback: 'Cursiva (I)', label: 'I', tag: 'i' },
-  { id: 'btn-fmt-underline-rapida', cmd: 'underline', arg: null, titleKey: 'fmt-subrayado', titleFallback: 'Subrayado (U)', label: 'U', tag: 'u' },
-  { id: 'btn-fmt-strike-rapida', cmd: 'strikeThrough', arg: null, titleKey: 'fmt-tachado', titleFallback: 'Tachado', label: 'S', tag: 's' },
-];
-
-const BOTONES_ENCABEZADO: ReadonlyArray<FormatoBtnConfig> = [
-  { id: 'btn-fmt-h1-rapida', cmd: 'heading', arg: '<h1>', titleKey: 'fmt-h1', titleFallback: 'Encabezado 1', label: 'H1', tag: 'text', preventMouseDown: true },
-  { id: 'btn-fmt-h2-rapida', cmd: 'heading', arg: '<h2>', titleKey: 'fmt-h2', titleFallback: 'Encabezado 2', label: 'H2', tag: 'text', preventMouseDown: true },
-  { id: 'btn-fmt-h3-rapida', cmd: 'heading', arg: '<h3>', titleKey: 'fmt-h3', titleFallback: 'Encabezado 3', label: 'H3', tag: 'text', preventMouseDown: true },
-];
-
-interface AccionIAConfig {
-  accion: 'mejorar' | 'ortografia' | 'expandir' | 'custom';
-  icono: string;
-  i18nKey: string;
-  fallback: string;
-}
-
-const ACCIONES_IA_RAPIDA: ReadonlyArray<AccionIAConfig> = [
-  { accion: 'mejorar', icono: '✍️', i18nKey: 'notas-ia-mejorar', fallback: 'Mejorar redacción' },
-  { accion: 'ortografia', icono: '🔤', i18nKey: 'notas-ia-ortografia', fallback: 'Corregir ortografía' },
-  { accion: 'expandir', icono: '💡', i18nKey: 'notas-ia-expandir', fallback: 'Explicar conceptos' },
-  { accion: 'custom', icono: '🎯', i18nKey: 'notas-ia-custom', fallback: 'Petición personalizada...' },
-];
-
-function renderEtiquetaFormato(tag: FormatoBtnConfig['tag'], label: string) {
-  if (tag === 'b') return <b>{label}</b>;
-  if (tag === 'i') return <i>{label}</i>;
-  if (tag === 'u') return <u>{label}</u>;
-  if (tag === 's') return <s>{label}</s>;
-  return label;
-}
-
-function GrupoBotonesFormato({ items }: { items: ReadonlyArray<FormatoBtnConfig> }) {
-  return (
-    <>
-      {items.map((btn) => (
-        <button
-          key={btn.id}
-          type="button"
-          className="notas-fmt-btn"
-          id={btn.id}
-          onMouseDown={btn.preventMouseDown ? (e) => e.preventDefault() : undefined}
-          onClick={() => aplicarFormatoNotaLegacy(btn.cmd, btn.arg, EDITOR_RAPIDA_ID)}
-          title={traducirTextoLegacy(btn.titleKey, btn.titleFallback)}
-          data-i18n-title={btn.titleKey}
-        >
-          {renderEtiquetaFormato(btn.tag, btn.label)}
-        </button>
-      ))}
-    </>
-  );
-}
 
 export function NotaRapidaToolbar() {
   return (
@@ -83,15 +22,15 @@ export function NotaRapidaToolbar() {
       className="notas-format-toolbar"
       style="padding:4px 0; background:transparent; border-bottom:none; position:relative;"
     >
-      <GrupoBotonesFormato items={BOTONES_FORMATO_BASICO} />
+      <GrupoBotonesFormato items={FORMATOS_BASICOS} idSufijo="rapida" editorId={EDITOR_RAPIDA_ID} />
       <div className="notas-fmt-sep" />
-      <GrupoBotonesFormato items={BOTONES_ENCABEZADO} />
+      <GrupoBotonesFormato items={FORMATOS_ENCABEZADO} idSufijo="rapida" editorId={EDITOR_RAPIDA_ID} />
       <div className="notas-fmt-sep" />
 
       <button
         type="button"
         className="notas-fmt-btn"
-        onClick={() => aplicarFormatoNotaLegacy('insertUnorderedList', null, EDITOR_RAPIDA_ID)}
+        onClick={() => aplicarFormatoNota('insertUnorderedList', null, EDITOR_RAPIDA_ID)}
         title={traducirTextoLegacy('fmt-lista', 'Lista')}
         data-i18n-title="fmt-lista"
       >
@@ -100,7 +39,7 @@ export function NotaRapidaToolbar() {
       <button
         type="button"
         className="notas-fmt-btn"
-        onClick={() => aplicarFormatoNotaLegacy('highlight', '#fff3cd', EDITOR_RAPIDA_ID)}
+        onClick={() => aplicarFormatoNota('highlight', '#fff3cd', EDITOR_RAPIDA_ID)}
         title={traducirTextoLegacy('fmt-resaltador', 'Resaltador')}
         data-i18n-title="fmt-resaltador"
         style="background:#fff3cd; color:#856404; font-size:10px;"
@@ -138,14 +77,14 @@ export function NotaRapidaToolbar() {
           {traducirTextoLegacy('notas-btn-ia', '✨ IA')}
         </button>
         <div id="menu-ia-nota-rapida" className="menu-ia-nota-popup">
-          {ACCIONES_IA_RAPIDA.map((item) => (
+          {ACCIONES_IA_NOTAS.map((item) => (
             <button
               key={item.accion}
               type="button"
               className="menu-ia-nota-item"
               onClick={() => ejecutarAccionIANotaLegacy(item.accion, EDITOR_RAPIDA_ID, TITULO_RAPIDA_ID)}
             >
-              <span>{item.icono}</span>{' '}
+              <span>{item.iconoEmoji}</span>{' '}
               <span data-i18n={item.i18nKey}>
                 {traducirTextoLegacy(item.i18nKey, item.fallback)}
               </span>

@@ -91,10 +91,10 @@ export function NotaRapidaPanel() {
       editorRef.current?.replaceChildren();
       return;
     }
-    const timer = setTimeout(() => {
+    const rafId = requestAnimationFrame(() => {
       editorRef.current?.focus();
-    }, 50);
-    return () => clearTimeout(timer);
+    });
+    return () => cancelAnimationFrame(rafId);
   }, [abierta, resetSeq]);
 
   const handleGuardar = () => {

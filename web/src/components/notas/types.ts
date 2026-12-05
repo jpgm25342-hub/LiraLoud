@@ -46,6 +46,11 @@ export interface ResultadoClasificacionesNotas {
   libros: string[];
 }
 
+export interface ResultadoCarpetaDialogo {
+  exito: boolean;
+  ruta: string;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
@@ -143,4 +148,43 @@ export function resolverFiltrosListado(
     return { filtroLibro: libroActual, filtroPag: null };
   }
   return { filtroLibro: null, filtroPag: null };
+}
+
+export function normalizarModoFiltro(raw: unknown): FiltroNotasModo {
+  if (raw === 'todo_libro' || raw === 'global') return raw;
+  return 'pagina_actual';
+}
+
+export function normalizarResultadoCarpeta(raw: unknown): ResultadoCarpetaDialogo {
+  if (!isRecord(raw)) return { exito: false, ruta: '' };
+  return {
+    exito: Boolean(raw.exito),
+    ruta: readStr(raw, 'ruta'),
+  };
+}
+
+export function extraerSnippetNota(html: string): string {
+  const plano = html.replace(/<[^>]*>?/gm, '').trim();
+  return plano.slice(0, 80);
+}
+
+export function crearBorradorNotaNueva(
+  libro: string,
+  pagina: number,
+  filtroClasif: string
+): NotaRegistro {
+  const pag = sanearPaginaNota(pagina);
+  const clasif = filtroClasif && filtroClasif !== 'TODAS' ? filtroClasif : 'General';
+  return {
+    id: 'Nueva Nota',
+    titulo: `Nota - Pág. ${pag}`,
+    libro: libro || 'General',
+    pagina: pag,
+    clasificacion: clasif,
+    contenido: '',
+    fecha_creacion: '',
+    fecha_modificacion: '',
+    ruta_relativa: '',
+    ruta_absoluta: null,
+  };
 }
