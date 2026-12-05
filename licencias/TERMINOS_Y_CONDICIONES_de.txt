@@ -1,0 +1,77 @@
+﻿========================================================================
+              LIRALOUD 2.0 — NUTZUNGSBEDINGUNGEN
+========================================================================
+
+Bitte lesen Sie diese Nutzungsbedingungen sorgfältig durch, bevor Sie
+LiraLoud installieren oder verwenden. Mit dem Markieren von
+„Ich akzeptiere die Vereinbarung“, dem Installieren oder Ausführen der
+Anwendung erklären Sie sich mit den folgenden Bedingungen einverstanden.
+
+1. ART DES PROJEKTS (UNABHÄNGIGE ENTWICKLUNG)
+------------------------------------------------------------------------
+LiraLoud ist ein unabhängiges Open-Source-Softwareprojekt, das von einer
+Einzelperson (José Pablo González Macías) mit Unterstützung KI-gestützter
+Entwicklungswerkzeuge entwickelt und gepflegt wird.
+
+Als unabhängiges, sich kontinuierlich weiterentwickelndes Projekt kann
+die Software Fehler („Bugs“), unerwartetes Verhalten oder
+Inkompatibilitäten mit bestimmten Dateien enthalten. Es besteht kein
+Anspruch auf garantierten Support oder regelmäßige Updates.
+
+2. LIZENZ UND URHEBERRECHT
+------------------------------------------------------------------------
+Copyright (C) 2026 José Pablo González Macías.
+
+- LiraLoud wird unter den Bedingungen der GNU General Public License
+  Version 3 (GNU GPL v3) vertrieben. Der vollständige Lizenztext ist in
+  der Datei „LICENSE“ enthalten.
+- Die Urheberpersönlichkeitsrechte am ursprünglichen Quellcode liegen
+  beim Autor gemäß geltendem Recht.
+- LiraLoud integriert Bibliotheken, Engines und Modelle von Drittanbietern
+  unter deren jeweiligen Open-Source-Lizenzen (siehe „CREDITS.txt“).
+
+3. HAFTUNGSAUSSCHLUSS UND GEWÄHRLEISTUNG
+------------------------------------------------------------------------
+LiraLoud wird strikt „WIE BESEHEN“ („AS IS“) ohne ausdrückliche oder
+stillschweigende Gewährleistung jeglicher Art bereitgestellt.
+
+Soweit gesetzlich zulässig, haftet der Autor in keinem Fall für direkte,
+indirekte, zufällige oder Folgeschäden aus der Nutzung oder
+Unmöglichkeit der Nutzung der Software, einschließlich Datenverlust oder
+Dateibeschädigung.
+
+4. VERANTWORTUNGSVOLLE NUTZUNG SPEZIELLER FUNKTIONEN
+------------------------------------------------------------------------
+Der Nutzer trägt die volle und alleinige Verantwortung für:
+
+a) Stimmenklonen (Pocket TTS und lokale Modelle):
+   Nur mit Aufnahmen der eigenen Stimme oder mit ausdrücklicher,
+   nachweisbarer Genehmigung Dritter zu verwenden.
+
+b) OCR, Übersetzung und KI-Assistent:
+   RapidOCR, Übersetzung und KI-Assistent (lokal oder Cloud) sind
+   Hilfsmittel, die Fehler oder erfundene Angaben („Halluzinationen“)
+   enthalten können. Wichtige Informationen sind stets am Original zu
+   überprüfen.
+
+c) PDF-Bearbeitung und Audio-Export (MP3):
+   Vor dem Bearbeiten wichtiger Dokumente werden Sicherungskopien
+   empfohlen. Der Nutzer ist allein verantwortlich für die erforderlichen
+   Rechte an den verwendeten Dokumenten.
+
+5. DATENSCHUTZ UND OPTIONALE DRITTANBIETERDIENSTE
+------------------------------------------------------------------------
+LiraLoud arbeitet primär lokal und bietet einen Offline-Datenschutzmodus.
+Optionale Online-Funktionen (z. B. Edge-TTS, Hugging Face, Cloud-KI über
+persönliche API-Schlüssel) unterliegen den Bedingungen der jeweiligen
+Anbieter.
+
+6. ANNAHME UND ÄNDERUNGEN
+------------------------------------------------------------------------
+Die fortgesetzte Nutzung von LiraLoud gilt als Zustimmung zu diesen
+Bedingungen. Der Autor kann dieses Dokument in zukünftigen Versionen
+aktualisieren.
+
+========================================================================
+             Copyright (C) 2026 José Pablo González Macías
+========================================================================

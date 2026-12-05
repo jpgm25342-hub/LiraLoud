@@ -93,13 +93,17 @@ export const $configFuentesIA = atom<ConfigFuentesIA>({
 });
 
 export function toggleOpcionesSubrayadosUI(mostrar: boolean): void {
-  const box = document.getElementById('ia-sub-opciones-subrayados');
-  if (box) box.style.display = mostrar ? 'block' : 'none';
+  $configFuentesIA.set({
+    ...$configFuentesIA.get(),
+    subrayados: Boolean(mostrar),
+  });
 }
 
 export function toggleOpcionesNotasUI(mostrar: boolean): void {
-  const box = document.getElementById('ia-sub-opciones-notas');
-  if (box) box.style.display = mostrar ? 'block' : 'none';
+  $configFuentesIA.set({
+    ...$configFuentesIA.get(),
+    notas: Boolean(mostrar),
+  });
 }
 
 export function seleccionarTodosColoresSubrayados(seleccionar = true): void {
@@ -218,7 +222,10 @@ function etiquetaAlcanceResumen(
 }
 
 export function construirTextoResumenFuentesIA(
-  config: ConfigFuentesCalculada
+  config: Pick<
+    ConfigFuentesIA,
+    'pdf' | 'subrayados' | 'notas' | 'subAlcance' | 'notasAlcance'
+  >
 ): string {
   const partes: string[] = [];
   if (config.pdf) partes.push('PDF');
@@ -231,19 +238,7 @@ export function construirTextoResumenFuentesIA(
 }
 
 export function actualizarEstadoFuentesUI(): void {
-  const config = obtenerConfigFuentesIA();
-  const textoResumen = construirTextoResumenFuentesIA(config);
-  const bannerTexto = document.getElementById('ia-fuentes-resumen-texto');
-  const badgeChat = document.getElementById('ia-badge-fuentes-activas');
-
-  if (bannerTexto) bannerTexto.innerText = textoResumen;
-  if (!badgeChat) return;
-
-  const esc = textoResumen.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  badgeChat.innerHTML = `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle; margin-right:2px;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Fuentes: ${esc}`;
-  badgeChat.style.background = !config.pdf ? '#fef3c7' : '#e0e7ff';
-  badgeChat.style.color = !config.pdf ? '#92400e' : '#3730a3';
-  badgeChat.style.borderColor = !config.pdf ? '#fde68a' : '#c7d2fe';
+  obtenerConfigFuentesIA();
 }
 
 function formatearSubrayadosParaContexto(

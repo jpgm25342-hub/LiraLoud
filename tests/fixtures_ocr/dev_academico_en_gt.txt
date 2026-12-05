@@ -1,0 +1,10 @@
+Background: In this multicenter randomized clinical trial, we evaluated 482 patients
+admitted with acute respiratory failure and baseline SpO2 <= 88.5% on room air.
+Primary endpoint: Mean arterial oxygen saturation improved by 46.7% (95% CI: 41.2-52.1)
+within 4.5 hours of high-flow nasal cannula therapy compared to 19.3% in controls.
+Biomarker analysis revealed median HbA1c of 6.45%, CRP 12.8 mg/L, and D-dimer 0.84 ug/mL
+(p < 0.001, Mann-Whitney U test). Arterial blood gas showed PaCO2 38.2 mmHg and pH 7.39.
+Subgroup stratification by COPD, CKD stage III, and BMI >= 30.0 kg/m2 confirmed
+consistent efficacy across cohorts without significant elevation of adverse events (2.1%).
+Conclusion: Early protocolized oxygenation reduces ICU length of stay by 3.4 days
+and lowers 28-day all-cause mortality from 14.6% to 8.9% in high-risk adults.

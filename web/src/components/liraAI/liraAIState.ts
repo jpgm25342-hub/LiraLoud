@@ -11,7 +11,6 @@ import {
   hidratarAjustesDesdeBackend,
 } from '../../store';
 import {
-  COLORES_BADGE_PROVEEDOR,
   crearConfigProveedoresInicial,
   crearEstadoIAInicial,
   crearStatsTokensInicial,
@@ -21,6 +20,7 @@ import type {
   ConfigProveedoresIA,
   EstadoLiraIA,
   EstadoMensajeUIIA,
+  EstadoOllamaUIIA,
   EstadoProgresoIndexacionIA,
   ModeloCloudItem,
   ModoSalidaIA,
@@ -37,11 +37,18 @@ export const $estadoIA = atom<EstadoLiraIA>(crearEstadoIAInicial());
 export const $modoSalidaIA = atom<ModoSalidaIA>('trazabilidad');
 export const $statsTokensIA = atom<StatsTokensIA>(crearStatsTokensInicial());
 export const $estadoOllamaHtml = atom<string>('');
+export const $estadoOllamaUI = atom<EstadoOllamaUIIA>({
+  estado: 'verificando',
+  detalle: '',
+});
 export const $progresoIndexacion = atom<EstadoProgresoIndexacionIA>({
   visible: false,
   porcentaje: 0,
   textoHtml: '',
   enCurso: false,
+  tono: 'info',
+  titulo: '',
+  detalle: '',
 });
 export const $estadoTestCloud = atom<EstadoMensajeUIIA>({
   tono: 'neutral',
@@ -55,6 +62,8 @@ export const $modelosCloudLista = atom<ModeloCloudItem[]>([]);
 export const $apiKeyVisible = atom<boolean>(false);
 export const $conectandoOllama = atom<boolean>(false);
 export const $iniciandoOllama = atom<boolean>(false);
+export const $refrescandoModelosCloud = atom<boolean>(false);
+export const $probandoConexionCloud = atom<boolean>(false);
 
 let syncInicialIACompletada = false;
 let promesaSyncInicialIA: Promise<void> | null = null;
@@ -133,23 +142,8 @@ export function actualizarEstadoIAState(
   return siguiente;
 }
 
-export function actualizarBadgeEstadoIA(proveedor: string): void {
-  const badgeDot = document.getElementById('ia-status-dot');
-  const badgeTexto = document.getElementById('ia-status-texto');
-  if (!badgeDot || !badgeTexto) return;
-
-  if (proveedor === 'ollama' || !esProveedorCloud(proveedor)) {
-    badgeDot.style.background = '';
-    const online = $estadoIA.get().ollamaOnline;
-    badgeDot.className = online ? 'ia-status-dot' : 'ia-status-dot offline';
-    badgeTexto.innerText = online ? 'Local' : 'Local (Offline)';
-    return;
-  }
-
-  const meta = COLORES_BADGE_PROVEEDOR[proveedor];
-  badgeDot.className = 'ia-status-dot';
-  badgeDot.style.background = meta.color;
-  badgeTexto.innerText = meta.etiqueta;
+export function actualizarBadgeEstadoIA(_proveedor: string): void {
+  // Badge #ia-status-badge gestionado reactivamente por LiraAIHeader.tsx
 }
 
 export async function persistirAjustesIA(): Promise<void> {

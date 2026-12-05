@@ -7,7 +7,6 @@ import {
   cerrarOtrasFuncionesPrincipalesLegacy,
   mostrarAlertaLegacy,
   mostrarToastLegacy,
-  traducirTextoLegacy,
 } from '../../compat/tutorialBridge';
 import { $ajustes } from '../../store';
 import {
@@ -20,7 +19,6 @@ import {
   esProveedorCloud,
   normalizarProveedorIA,
 } from './liraAIProveedoresCatalogo';
-import { setBotonEstadoDOM } from './liraAIProveedoresDOM';
 import {
   cambiarModoSalidaIA,
   cambiarProveedorIA,
@@ -30,6 +28,7 @@ import {
   $conectandoOllama,
   $estadoIA,
   $estadoOllamaHtml,
+  $estadoOllamaUI,
   $iniciandoOllama,
   $liraAIAbierto,
   $progresoIndexacion,
@@ -44,7 +43,7 @@ import {
   persistirAjustesIA,
   registrarPromesaSyncInicialIA,
 } from './liraAIState';
-import type { ProveedorCloudId, TabIAId } from './types';
+import type { EstadoOllamaUIIA, ProveedorCloudId, TabIAId } from './types';
 
 function normalizarTabIA(tabId: string): TabIAId {
   if (tabId === 'solicitudes' || tabId === 'fuentes' || tabId === 'config') {
@@ -82,23 +81,16 @@ export function cerrarModalIA(): void {
 export function cambiarTabIA(tabId: string): void {
   const tab = normalizarTabIA(tabId);
   $tabIAActivo.set(tab);
-
-  document
-    .querySelectorAll('.tab-ia-btn')
-    .forEach((btn) => btn.classList.remove('active'));
-  document
-    .querySelectorAll('.ia-tab-panel')
-    .forEach((panel) => panel.classList.remove('active'));
-
-  document.getElementById(`btn-tab-${tab}`)?.classList.add('active');
-  document.getElementById(`ia-tab-${tab}`)?.classList.add('active');
   void actualizarGaugeTokensUI(false);
 }
 
-function setEstadoOllamaDOM(html: string): void {
-  $estadoOllamaHtml.set(html);
-  const txtStatus = document.getElementById('ia-config-ollama-status');
-  if (txtStatus) txtStatus.innerHTML = html;
+function actualizarEstadoOllamaUI(
+  estado: EstadoOllamaUIIA['estado'],
+  detalle: string,
+  htmlLegacy: string
+): void {
+  $estadoOllamaUI.set({ estado, detalle });
+  $estadoOllamaHtml.set(htmlLegacy);
 }
 
 function escaparHtmlBasico(texto: string): string {
@@ -125,7 +117,9 @@ export function marcarIAOffline(errorMsg: string): void {
   actualizarEstadoIAState((prev) => ({ ...prev, ollamaOnline: false }));
   actualizarBadgeEstadoIA($configProveedores.get().proveedorActivo);
   const safeMsg = escaparHtmlBasico(errorMsg);
-  setEstadoOllamaDOM(
+  actualizarEstadoOllamaUI(
+    'offline',
+    errorMsg,
     `<span style="color:#e74c3c; font-weight:bold;">🔴 Desconectado</span> <br><small style="color:#7f8c8d;">${safeMsg}</small>`
   );
 }
@@ -142,40 +136,29 @@ function seleccionarPrimerModeloSiFalta(modelos: string[]): string {
   return primero;
 }
 
-export function poblarSelectoresModelos(modelos: string[]): void {
-  const selectChat = document.getElementById('ia-select-modelo-chat');
-  if (!(selectChat instanceof HTMLSelectElement)) return;
-
-  selectChat.innerHTML = '';
-  if (!modelos || modelos.length === 0) {
-    const opt = document.createElement('option');
-    opt.value = 'llama3.2';
-    opt.text = 'llama3.2 (No detectado aún)';
-    selectChat.appendChild(opt);
-    return;
+export async function seleccionarModeloChatOllama(
+  nuevoModelo: string
+): Promise<void> {
+  actualizarEstadoIAState((prev) => ({
+    ...prev,
+    modeloChatSeleccionado: nuevoModelo,
+  }));
+  try {
+    await invocarCambiarModelosEel(nuevoModelo, null);
+  } catch (err) {
+    console.warn('⚠️ [LiraAI] Error cambiando modelo:', err);
   }
+  void persistirAjustesIA();
+}
 
-  const seleccionado = seleccionarPrimerModeloSiFalta(modelos);
-  selectChat.onchange = async () => {
-    const nuevoModelo = selectChat.value;
-    actualizarEstadoIAState((prev) => ({
-      ...prev,
-      modeloChatSeleccionado: nuevoModelo,
-    }));
-    try {
-      await invocarCambiarModelosEel(nuevoModelo, null);
-    } catch (err) {
-      console.warn('⚠️ [LiraAI] Error cambiando modelo:', err);
-    }
-    void persistirAjustesIA();
-  };
-
-  for (const m of modelos) {
-    const opt = document.createElement('option');
-    opt.value = m;
-    opt.text = m;
-    opt.selected = m === seleccionado;
-    selectChat.appendChild(opt);
+export function poblarSelectoresModelos(modelos: string[]): void {
+  const lista = Array.isArray(modelos) ? modelos : [];
+  actualizarEstadoIAState((prev) => ({
+    ...prev,
+    modelosChat: lista,
+  }));
+  if (lista.length > 0) {
+    seleccionarPrimerModeloSiFalta(lista);
   }
 }
 
@@ -194,8 +177,11 @@ function aplicarEstadoOllamaOnline(res: Record<string, unknown>): void {
   }));
   actualizarBadgeEstadoIA($configProveedores.get().proveedorActivo);
   const sufijo = modelos.length === 1 ? '' : 's';
-  setEstadoOllamaDOM(
-    `<span style="color:#27ae60; font-weight:bold;">🟢 Conectado</span> (Puerto 11434, ${modelos.length} modelo${sufijo})`
+  const detalle = `Puerto 11434, ${modelos.length} modelo${sufijo}`;
+  actualizarEstadoOllamaUI(
+    'online',
+    detalle,
+    `<span style="color:#27ae60; font-weight:bold;">🟢 Conectado</span> (${detalle})`
   );
   poblarSelectoresModelos(modelos);
 }
@@ -223,36 +209,14 @@ export async function verificarEstadoIA(): Promise<void> {
   }
 }
 
-function obtenerElementosProgresoIndexacion(): {
-  btn: HTMLButtonElement | null;
-  txtProgreso: HTMLElement | null;
-  barProgreso: HTMLElement | null;
-  contProgreso: HTMLElement | null;
-} {
-  const btnEl = document.getElementById('btn-ia-indexar');
-  return {
-    btn: btnEl instanceof HTMLButtonElement ? btnEl : null,
-    txtProgreso:
-      document.getElementById('ia-index-progreso-texto') ||
-      document.getElementById('ia-txt-progreso-index'),
-    barProgreso:
-      document.getElementById('ia-index-progreso') ||
-      document.getElementById('ia-progress-bar'),
-    contProgreso: document.getElementById('ia-progress-container'),
-  };
-}
-
-function registrarExitoIndexacion(
-  res: Record<string, unknown>,
-  barProgreso: HTMLElement | null,
-  txtProgreso: HTMLElement | null
-): void {
+function registrarExitoIndexacion(res: Record<string, unknown>): void {
   const totalChunks = Number(res.total_chunks) || 0;
   const totalPaginas = Number(res.total_paginas) || 1;
   const docIdRaw =
     typeof res.doc_id === 'string' && res.doc_id ? res.doc_id : 'PDF';
   const docIdHtml = escaparHtmlBasico(docIdRaw);
-  const textoHtml = `✅ <b>Indexado con éxito:</b> ${totalChunks} fragmentos estructurados (${totalPaginas} páginas).`;
+  const detalle = `${totalChunks} fragmentos estructurados (${totalPaginas} páginas).`;
+  const textoHtml = `✅ <b>Indexado con éxito:</b> ${detalle}`;
 
   actualizarEstadoIAState((prev) => ({
     ...prev,
@@ -264,21 +228,20 @@ function registrarExitoIndexacion(
     porcentaje: 100,
     textoHtml,
     enCurso: false,
+    tono: 'exito',
+    titulo: 'Indexado con éxito:',
+    detalle,
   });
-  if (barProgreso) barProgreso.style.width = '100%';
-  if (txtProgreso) txtProgreso.innerHTML = textoHtml;
   agregarMensajeAIChat(
     `He indexado el documento actual (**${docIdHtml}**) con **${totalChunks} fragmentos semánticos** y memoria completa. ¡Ahora puedes hacerme cualquier consulta clínica, metodológica o pedirme resúmenes detallados!`
   );
 }
 
 function aplicarResultadoIndexacion(
-  res: Record<string, unknown> | null | undefined,
-  barProgreso: HTMLElement | null,
-  txtProgreso: HTMLElement | null
+  res: Record<string, unknown> | null | undefined
 ): void {
   if (res && res.exito) {
-    registrarExitoIndexacion(res, barProgreso, txtProgreso);
+    registrarExitoIndexacion(res);
     return;
   }
 
@@ -290,44 +253,33 @@ function aplicarResultadoIndexacion(
     porcentaje: 0,
     textoHtml: errHtml,
     enCurso: false,
+    tono: 'error',
+    titulo: 'Error al indexar:',
+    detalle: msgErr,
   });
-  if (txtProgreso) txtProgreso.innerHTML = errHtml;
 }
 
-function iniciarVisualIndexacion(
-  elems: ReturnType<typeof obtenerElementosProgresoIndexacion>
-): void {
-  const labelCargando = traducirTextoLegacy(
-    'msg-ia-indexando-doc',
-    'Indexando documento en ChromaDB...'
-  );
-  if (elems.btn) {
-    elems.btn.disabled = true;
-    elems.btn.innerHTML = `<span class="ia-spinner"></span> ${labelCargando}`;
-  }
+function iniciarVisualIndexacion(): void {
   const msg = 'Extrayendo texto, oraciones y calculando embeddings...';
   $progresoIndexacion.set({
     visible: true,
     porcentaje: 30,
     textoHtml: msg,
     enCurso: true,
+    tono: 'info',
+    titulo: '',
+    detalle: msg,
   });
-  if (elems.contProgreso) elems.contProgreso.style.display = 'block';
-  if (elems.barProgreso) elems.barProgreso.style.width = '30%';
-  if (elems.txtProgreso) elems.txtProgreso.innerText = msg;
 }
 
 export async function indexarDocumentoActualIA(): Promise<void> {
   const rpc = window.eel?.rag_indexar_documento_actual;
-  const elems = obtenerElementosProgresoIndexacion();
-  if (!elems.btn && typeof rpc !== 'function') return;
+  if (typeof rpc !== 'function') return;
 
-  iniciarVisualIndexacion(elems);
+  iniciarVisualIndexacion();
   try {
-    if (typeof rpc === 'function') {
-      const res = await rpc(leerDiccionarioUsuarioLegacy())();
-      aplicarResultadoIndexacion(res, elems.barProgreso, elems.txtProgreso);
-    }
+    const res = await rpc(leerDiccionarioUsuarioLegacy())();
+    aplicarResultadoIndexacion(res);
   } catch (err) {
     console.error('❌ [LiraAI] Error indexando documento:', err);
     const msg = err instanceof Error ? err.message : String(err);
@@ -337,13 +289,10 @@ export async function indexarDocumentoActualIA(): Promise<void> {
       porcentaje: 0,
       textoHtml: errHtml,
       enCurso: false,
+      tono: 'error',
+      titulo: 'Excepción:',
+      detalle: msg,
     });
-    if (elems.txtProgreso) elems.txtProgreso.innerHTML = errHtml;
-  } finally {
-    if (elems.btn) {
-      elems.btn.disabled = false;
-      elems.btn.innerHTML = '📥 Indexar / Re-indexar Documento Actual';
-    }
   }
 }
 
@@ -371,7 +320,6 @@ async function ejecutarInicioOllamaRpc(): Promise<{
 
 export async function conectarOIniciarOllama(): Promise<void> {
   $conectandoOllama.set(true);
-  setBotonEstadoDOM('btn-conectar-ollama', true, 'Conectando...');
   try {
     const res = await ejecutarInicioOllamaRpc();
     if (res && !res.instalado) {
@@ -384,13 +332,11 @@ export async function conectarOIniciarOllama(): Promise<void> {
     mostrarToastLegacy('Error al conectar con Ollama', 'error');
   } finally {
     $conectandoOllama.set(false);
-    setBotonEstadoDOM('btn-conectar-ollama', false, 'Conectar / Iniciar Ollama');
   }
 }
 
 export async function iniciarOllamaDesdeUI(): Promise<void> {
   $iniciandoOllama.set(true);
-  setBotonEstadoDOM('btn-iniciar-ollama', true, 'Iniciando...');
   try {
     const res = await ejecutarInicioOllamaRpc();
     if (res) {
@@ -403,7 +349,6 @@ export async function iniciarOllamaDesdeUI(): Promise<void> {
     mostrarToastLegacy('Error al iniciar Ollama', 'error');
   } finally {
     $iniciandoOllama.set(false);
-    setBotonEstadoDOM('btn-iniciar-ollama', false, '▶ Iniciar Ollama');
   }
 }
 

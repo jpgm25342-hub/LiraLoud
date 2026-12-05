@@ -8,19 +8,11 @@ import {
 import { leerRutaNotasPersonalizadaLegacy } from '../../compat/tutorialBridge';
 import type { NotaItem } from '../../types/bridge';
 import { mostrarToastLira } from './liraAICitasNav';
-import { escaparHTML } from './liraAIMarkdown';
 import { ejecutarSolicitudPersonalizada } from './liraAISolicitudesStore';
 import type { PromptPersonalizadoIA } from './types';
 
 export const $promptsPersonalizados = atom<PromptPersonalizadoIA[]>([]);
 export const $promptEditandoIdx = atom<number>(-1);
-
-const SVG_PLAY =
-  '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffffff" stroke-width="2.5" style="display:block;pointer-events:none;"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
-const SVG_EDIT =
-  '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffffff" stroke-width="2" style="display:block;pointer-events:none;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
-const SVG_DEL =
-  '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ffffff" stroke-width="2" style="display:block;pointer-events:none;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
 
 function normalizarListaPrompts(raw: unknown): PromptPersonalizadoIA[] {
   if (!Array.isArray(raw)) return [];
@@ -41,41 +33,7 @@ function normalizarListaPrompts(raw: unknown): PromptPersonalizadoIA[] {
 }
 
 export function renderizarPromptsPersonalizadosDOM(): void {
-  const cont = document.getElementById('ia-lista-prompts-guardados');
-  if (!cont) return;
-  const lista = $promptsPersonalizados.get();
-  if (!lista.length) {
-    cont.innerHTML =
-      '<div style="font-size:11.5px; color:#7f8c8d; text-align:center; padding:6px;">No tienes prompts guardados aún.</div>';
-    return;
-  }
-
-  cont.innerHTML = lista
-    .map(
-      (p, idx) => `
-    <div class="ia-prompt-saved-card" style="background:#fff; border:1px solid #dfe6e9; border-radius:8px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-      <div style="flex:1; min-width:0;">
-        <div class="ia-prompt-saved-title" style="font-weight:700; font-size:12px; color:#2c3e50; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escaparHTML(p.titulo || 'Prompt sin título')}</div>
-        <div class="ia-prompt-saved-desc" style="font-size:11px; color:#636e72; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escaparHTML(p.prompt)}</div>
-      </div>
-      <div style="display:flex; gap:4px; flex-shrink:0;">
-        <button type="button" title="Ejecutar este prompt" onclick="ejecutarPromptGuardado(${idx})"
-          style="width:28px; min-width:28px; height:28px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:6px; cursor:pointer; background:#6c5ce7;">
-          ${SVG_PLAY}
-        </button>
-        <button type="button" title="Editar prompt" onclick="editarPromptGuardado(${idx})"
-          style="width:28px; min-width:28px; height:28px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:6px; cursor:pointer; background:#0984e3;">
-          ${SVG_EDIT}
-        </button>
-        <button type="button" title="Eliminar prompt" onclick="eliminarPromptGuardado(${idx})"
-          style="width:28px; min-width:28px; height:28px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:6px; cursor:pointer; background:#d63031;">
-          ${SVG_DEL}
-        </button>
-      </div>
-    </div>
-  `
-    )
-    .join('');
+  // Lista de prompts renderizada declarativamente por ListaPromptsGuardados en LiraAISolicitudesTab.tsx
 }
 
 export async function cargarPromptsPersonalizados(): Promise<void> {

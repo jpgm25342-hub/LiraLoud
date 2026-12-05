@@ -56,11 +56,19 @@ export interface EstadoMensajeUIIA {
   texto: string;
 }
 
+export interface EstadoOllamaUIIA {
+  estado: 'verificando' | 'online' | 'offline';
+  detalle: string;
+}
+
 export interface EstadoProgresoIndexacionIA {
   visible: boolean;
   porcentaje: number;
   textoHtml: string;
   enCurso: boolean;
+  tono?: 'info' | 'exito' | 'error';
+  titulo?: string;
+  detalle?: string;
 }
 
 export type ColorSubrayadoIA =

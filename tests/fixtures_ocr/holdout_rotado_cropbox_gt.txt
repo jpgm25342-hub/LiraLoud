@@ -1,0 +1,6 @@
+Documento con CropBox desplazado y rotación de noventa grados.
+La transformación de coordenadas debe mapear cada palabra al
+espacio visible de la página sin perder alineación vertical.
+Las líneas consecutivas deben conservar su secuencia exacta
+desde el borde superior hasta el borde inferior del texto.
+Incluso con márgenes recortados, el OCR no debe omitir filas.

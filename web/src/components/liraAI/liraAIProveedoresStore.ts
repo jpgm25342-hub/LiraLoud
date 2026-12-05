@@ -15,23 +15,20 @@ import {
   SUGERENCIAS_MODELO_CLOUD,
 } from './liraAIProveedoresCatalogo';
 import {
-  actualizarMetaTarjetaCloudDOM,
-  alternarTarjetasProveedorDOM,
   insertarOpcionCustomSelectCloud,
   leerValorInputDOM,
   limpiarEstadosCloudDOM,
   poblarSelectModelosCloudDOM,
   restaurarSelectModeloCloudDOM,
-  setBotonEstadoDOM,
   setEstadoModelosCloudUI,
   setEstadoTestCloudUI,
-  sincronizarSelectProveedorDOM,
-  sincronizarSelectsModoSalidaDOM,
 } from './liraAIProveedoresDOM';
 import {
   $apiKeyVisible,
   $configProveedores,
   $modoSalidaIA,
+  $probandoConexionCloud,
+  $refrescandoModelosCloud,
   actualizarBadgeEstadoIA,
   actualizarConfigProveedoresState,
   estaPrivacidadActivaIA,
@@ -82,8 +79,6 @@ function aplicarBloqueoPrivacidadOllama(accion: string): false {
     ...prev,
     proveedorActivo: 'ollama',
   }));
-  sincronizarSelectProveedorDOM('ollama');
-  alternarTarjetasProveedorDOM(true);
   actualizarBadgeEstadoIA('ollama');
   invocarConfigurarProveedorEel('ollama', '', '');
   return false;
@@ -92,7 +87,6 @@ function aplicarBloqueoPrivacidadOllama(accion: string): false {
 export function cambiarModoSalidaIA(nuevoModo: string): void {
   $modoSalidaIA.set(normalizarModoSalidaIA(nuevoModo));
   sincronizarEstadoConLegacyIA();
-  sincronizarSelectsModoSalidaDOM();
 }
 
 function absorberLegacyAntesDeSync(): void {
@@ -116,7 +110,6 @@ function configurarProveedorCloudActivo(prov: ProveedorCloudId): void {
   const activeKey = cfg.keys[prov] || '';
   const activeModel = cfg.modelos[prov] || info.defaultModelo;
 
-  actualizarMetaTarjetaCloudDOM(info, activeKey);
   poblarSelectModelosCloudDOM(
     info.modelos,
     activeModel,
@@ -145,11 +138,9 @@ export function cambiarProveedorIA(
     proveedorActivo: provNormalizado,
   }));
 
-  sincronizarSelectProveedorDOM(provNormalizado);
   limpiarEstadosCloudDOM();
 
   const esOllama = provNormalizado === 'ollama';
-  alternarTarjetasProveedorDOM(esOllama);
 
   if (esOllama) {
     actualizarBadgeEstadoIA('ollama');
@@ -276,7 +267,7 @@ export async function refrescarModelosProveedorActual(
   const prov = $configProveedores.get().proveedorActivo;
   if (!esProveedorCloud(prov)) return;
 
-  setBotonEstadoDOM('btn-refrescar-modelos-cloud', false, '⏳ Cargando...');
+  $refrescandoModelosCloud.set(true);
   setEstadoModelosCloudUI(
     'info',
     '#747d8c',
@@ -293,11 +284,7 @@ export async function refrescarModelosProveedorActual(
       '⚠️ Error consultando lista en vivo.'
     );
   } finally {
-    setBotonEstadoDOM(
-      'btn-refrescar-modelos-cloud',
-      false,
-      '🔄 Actualizar lista'
-    );
+    $refrescandoModelosCloud.set(false);
   }
 }
 
@@ -398,12 +385,7 @@ export function abrirConsolaProveedorActual(): void {
 }
 
 export function toggleVisibilidadApiKey(): void {
-  const next = !$apiKeyVisible.get();
-  $apiKeyVisible.set(next);
-  const txt = document.getElementById('txt-ia-api-key');
-  if (txt instanceof HTMLInputElement) {
-    txt.type = next ? 'text' : 'password';
-  }
+  $apiKeyVisible.set(!$apiKeyVisible.get());
 }
 
 function aplicarResultadoPruebaCloud(
@@ -454,7 +436,7 @@ export async function probarConexionCloudIA(): Promise<void> {
     return;
   }
 
-  setBotonEstadoDOM('btn-ia-test-cloud', true, '⏳ Verificando conexión...');
+  $probandoConexionCloud.set(true);
   setEstadoTestCloudUI(
     'info',
     '#747d8c',
@@ -473,10 +455,6 @@ export async function probarConexionCloudIA(): Promise<void> {
     setEstadoTestCloudUI('error', '#e74c3c', `❌ Error de comunicación: ${msg}`);
     await actualizarGaugeTokensUI(true);
   } finally {
-    setBotonEstadoDOM(
-      'btn-ia-test-cloud',
-      false,
-      '⚡ Probar Conexión con Proveedor'
-    );
+    $probandoConexionCloud.set(false);
   }
 }

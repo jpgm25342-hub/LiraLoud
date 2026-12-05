@@ -1,3 +1,4 @@
+export { LiraAIModal } from './LiraAIModal';
 export {
   $cargandoChatIA,
   $docNombreChatIA,
@@ -69,6 +70,7 @@ export {
   iniciarOllamaDesdeUI,
   marcarIAOffline,
   poblarSelectoresModelos,
+  seleccionarModeloChatOllama,
   sincronizarAjustesInicialesIA,
   verificarEstadoIA,
 } from './liraAIOllamaTokensStore';
@@ -103,12 +105,15 @@ export {
   $estadoIA,
   $estadoModelosCloud,
   $estadoOllamaHtml,
+  $estadoOllamaUI,
   $estadoTestCloud,
   $iniciandoOllama,
   $liraAIAbierto,
   $modelosCloudLista,
   $modoSalidaIA,
+  $probandoConexionCloud,
   $progresoIndexacion,
+  $refrescandoModelosCloud,
   $statsTokensIA,
   $tabIAActivo,
   actualizarBadgeEstadoIA,
@@ -125,6 +130,7 @@ export type {
   ConfigProveedoresIA,
   EstadoLiraIA,
   EstadoMensajeUIIA,
+  EstadoOllamaUIIA,
   EstadoProgresoIndexacionIA,
   FuenteCitaIA,
   MensajeChatIA,

@@ -239,6 +239,7 @@ export function autoAjustarTextarea(textarea: HTMLTextAreaElement): void {
 }
 
 export function manejarKeydownChat(event: KeyboardEvent): void {
+  if (event.isComposing || event.keyCode === 229) return;
   if (event.key === 'Enter' && !event.shiftKey) {
     event.preventDefault();
     void enviarMensajeChatIA();
@@ -280,11 +281,6 @@ export async function cargarHistorialChatDocumento(
 ): Promise<void> {
   const nombreDoc = obtenerNombreDocumentoActivo(docIdParam, 'Documento actual');
   $docNombreChatIA.set(nombreDoc);
-  const lblDoc = document.getElementById('ia-chat-doc-nombre');
-  if (lblDoc) {
-    lblDoc.innerText = `📄 ${nombreDoc}`;
-    lblDoc.title = nombreDoc;
-  }
 
   const historial = document.getElementById('ia-chat-historial');
   if (!historial) return;

@@ -1,0 +1,89 @@
+﻿========================================================================
+            LIRALOUD 2.0 — CONDITIONS GÉNÉRALES D'UTILISATION
+========================================================================
+
+Veuillez lire attentivement ces Conditions Générales avant d'installer
+ou d'utiliser LiraLoud. En cochant « J'accepte le contrat », en
+installant ou en exécutant l'application, vous acceptez d'être lié par
+les conditions décrites ci-dessous.
+
+1. NATURE DU PROJET (DÉVELOPPEMENT INDÉPENDANT)
+------------------------------------------------------------------------
+LiraLoud est un projet logiciel indépendant et open source développé et
+maintenu par une seule personne (José Pablo González Macías), avec
+l'aide d'outils d'ingénierie assistée par IA.
+
+S'agissant d'un projet indépendant en évolution continue, le logiciel
+peut contenir des erreurs techniques (« bugs »), des comportements
+inattendus, des incompatibilités avec certains fichiers ou des
+interruptions de service. Il n'existe aucune obligation de support
+technique garanti ni de mises à jour périodiques.
+
+2. LICENCE ET DROITS D'AUTEUR
+------------------------------------------------------------------------
+Copyright (C) 2026 José Pablo González Macías.
+
+- LiraLoud est distribué selon les termes de la Licence Publique
+  Générale GNU version 3 (GNU GPL v3). Le texte intégral de cette
+  licence se trouve dans le fichier « LICENSE » inclus dans
+  l'installation.
+- Les droits moraux d'auteur sur le code source original appartiennent
+  à son créateur conformément à la législation applicable.
+- LiraLoud intègre des bibliothèques, moteurs et modèles tiers sous
+  leurs licences open source respectives (détaillées dans « CREDITS.txt »).
+  Toute redistribution ou œuvre dérivée doit respecter la GPL v3 ainsi
+  que les licences de ces composants.
+
+3. EXCLUSION DE GARANTIES ET LIMITATION DE RESPONSABILITÉ
+------------------------------------------------------------------------
+LiraLoud est fourni strictement « TEL QUEL » (« AS IS »), sans garantie
+d'aucune sorte, expresse ou implicite, y compris les garanties de
+qualité marchande, d'adéquation à un usage particulier ou d'absence
+d'erreurs.
+
+Dans toute la mesure permise par la loi applicable, l'auteur ne pourra
+en aucun cas être tenu responsable des dommages directs, indirects,
+accessoires, spéciaux ou consécutifs résultant de l'utilisation ou de
+l'impossibilité d'utiliser le logiciel, y compris la perte de données ou
+la corruption de fichiers.
+
+4. UTILISATION RESPONSABLE DES FONCTIONNALITÉS SPÉCIFIQUES
+------------------------------------------------------------------------
+En utilisant les outils inclus dans LiraLoud, l'utilisateur assume
+l'entière et exclusive responsabilité de son usage :
+
+a) Clonage vocal (Pocket TTS et modèles locaux) :
+   L'utilisateur s'engage à n'utiliser le clonage vocal qu'avec des
+   échantillons de sa propre voix ou de tiers disposant d'une
+   autorisation expresse et vérifiable.
+
+b) Reconnaissance optique (OCR), traduction et assistant IA :
+   Les fonctions d'OCR (RapidOCR), de détection de mise en page, de
+   traduction et d'assistant IA (local ou cloud) sont des outils d'aide
+   pouvant contenir des omissions, erreurs ou réponses inventées
+   (« hallucinations »). Vérifiez toujours les informations importantes
+   par rapport au document original.
+
+c) Édition PDF et exportation audio (MP3) :
+   Il est recommandé de conserver des copies de sauvegarde avant de
+   modifier des documents importants. L'utilisateur est seul responsable
+   des droits légaux sur les documents qu'il ouvre, édite, traduit ou
+   convertit en audio.
+
+5. CONFIDENTIALITÉ ET SERVICES TIERS OPTIONNELS
+------------------------------------------------------------------------
+LiraLoud est conçu pour fonctionner principalement en local et inclut un
+mode de confidentialité hors ligne. Certaines fonctions optionnelles se
+connectent à des services externes uniquement lorsque l'utilisateur les
+active (ex. Edge-TTS, Hugging Face ou fournisseurs IA via clé API
+personnelle), selon leurs propres conditions et politiques.
+
+6. ACCEPTATION ET MODIFICATIONS
+------------------------------------------------------------------------
+L'utilisation continue de LiraLoud implique l'acceptation de ces
+conditions. L'auteur pourra mettre à jour ce document dans de futures
+versions du logiciel.
+
+========================================================================
+             Copyright (C) 2026 José Pablo González Macías
+========================================================================

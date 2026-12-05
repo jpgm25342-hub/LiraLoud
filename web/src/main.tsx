@@ -77,7 +77,6 @@ import {
 import {
   abrirTiendaOllama,
   cerrarTiendaOllama,
-  OllamaDescargasPanel,
   registrarBridgeEelOllama,
   TiendaOllamaModal,
 } from './components/tiendaOllama';
@@ -149,6 +148,7 @@ import {
   importarResultadoIAANotas,
   indexarDocumentoActualIA,
   iniciarOllamaDesdeUI,
+  LiraAIModal,
   liraImportarMensajeANotas,
   liraNavegarYResaltarFuente,
   manejarKeydownChat,
@@ -401,14 +401,8 @@ if (mountPoint) {
       <DiccionarioModal />
       <TeatroModal />
       <TeatroAvisoZen />
+      <LiraAIModal />
     </>,
     mountPoint
   );
-}
-
-const descargasPanel = document.getElementById('ollama-descargas-panel');
-if (descargasPanel) {
-  descargasPanel.removeAttribute('data-i18n');
-  descargasPanel.replaceChildren();
-  render(<OllamaDescargasPanel />, descargasPanel);
 }

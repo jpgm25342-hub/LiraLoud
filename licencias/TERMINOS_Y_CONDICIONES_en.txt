@@ -1,0 +1,90 @@
+﻿========================================================================
+              LIRALOUD 2.0 — TERMS AND CONDITIONS OF USE
+========================================================================
+
+Please read these Terms and Conditions carefully before installing or
+using LiraLoud. By checking "I accept the agreement", installing, or
+running the application, you agree to be bound by the terms described
+below.
+
+1. NATURE OF THE PROJECT (INDEPENDENT DEVELOPMENT)
+------------------------------------------------------------------------
+LiraLoud is an independent open-source software project developed and
+maintained by a single individual (José Pablo González Macías), with the
+assistance of AI-assisted engineering tools.
+
+As an independent project in continuous evolution, the software may
+contain technical errors ("bugs"), unexpected behavior, incompatibilities
+with certain files, or service interruptions. There is no obligation to
+provide guaranteed technical support or periodic updates.
+
+2. LICENSE AND COPYRIGHT
+------------------------------------------------------------------------
+Copyright (C) 2026 José Pablo González Macías.
+
+- LiraLoud is distributed under the terms of the GNU General Public
+  License version 3 (GNU GPL v3). The full text of this license is
+  available in the "LICENSE" file included in the installation.
+- Moral authorship rights over the original source code belong to its
+  creator in accordance with applicable intellectual property law.
+- LiraLoud integrates third-party libraries, engines, and models under
+  their respective open-source licenses (detailed in "CREDITS.txt").
+  Any redistribution or derivative work must comply with both GPL v3
+  and the licenses of those components.
+
+3. DISCLAIMER OF WARRANTIES AND LIMITATION OF LIABILITY
+------------------------------------------------------------------------
+LiraLoud is provided strictly "AS IS", without warranties of any kind,
+express or implied, including but not limited to warranties of
+merchantability, fitness for a particular purpose, or absence of errors.
+
+To the maximum extent permitted by applicable law, the author shall in
+no event be liable for any direct, indirect, incidental, special, or
+consequential damages arising from the use or inability to use the
+software, including data loss, file corruption, or decisions made based
+on its results.
+
+4. RESPONSIBLE USE OF SPECIFIC FEATURES
+------------------------------------------------------------------------
+When using the tools included in LiraLoud, the user assumes full and
+exclusive responsibility for their use:
+
+a) Voice cloning (Pocket TTS and local models):
+   The user agrees to use the voice cloning feature solely with audio
+   samples of their own voice or of third parties from whom they have
+   express, verifiable authorization. Any misuse, impersonation, or
+   infringement of voice, image, or intellectual property rights is the
+   sole responsibility of the user.
+
+b) Optical Character Recognition (OCR), translation, and AI assistant:
+   OCR (RapidOCR), layout detection, translation, and AI assistant
+   features (local or cloud) are assistive tools that may contain
+   omissions, reading errors, inaccuracies, or fabricated responses
+   ("hallucinations"). The user must always verify any important
+   information against the original document.
+
+c) PDF editing and audio export (MP3):
+   Keeping backup copies before editing or overwriting important
+   documents is recommended. The user is solely responsible for holding
+   the necessary legal rights or permissions for any document they open,
+   edit, translate, or convert to audio.
+
+5. PRIVACY AND OPTIONAL THIRD-PARTY SERVICES
+------------------------------------------------------------------------
+LiraLoud is designed to run primarily locally on the user's device and
+includes an offline privacy mode. However, certain optional features
+connect to external services when the user chooses to enable them (for
+example: cloud voices such as Edge-TTS, downloading models or voices
+from Hugging Face, or AI providers using personal API keys). Use of
+such services is subject to the terms, limits, and privacy policies of
+their respective providers.
+
+6. ACCEPTANCE AND MODIFICATIONS
+------------------------------------------------------------------------
+Continued use of LiraLoud implies acceptance of these terms. The author
+may update this document in future versions of the software to reflect
+new features or legal requirements.
+
+========================================================================
+             Copyright (C) 2026 José Pablo González Macías
+========================================================================

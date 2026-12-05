@@ -185,7 +185,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 3 (Chat RAG, Markdown & P
     // Guardar nuevo prompt con posible XSS en título
     await page.locator('#ia-prompt-titulo').fill('<img src=x onerror=alert(1)>Seguro');
     await page.locator('#ia-input-solicitud-custom').fill('Extrae métricas clave');
-    await page.locator('button[onclick="guardarPromptPersonalizado()"]').click();
+    await page.locator('[data-testid="btn-ia-guardar-prompt"]').click();
 
     await expect(page.locator('#ia-lista-prompts-guardados')).toContainText(
       '<img src=x onerror=alert(1)>Seguro'
@@ -208,7 +208,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 3 (Chat RAG, Markdown & P
       'Parcial solicitud MD'
     );
 
-    await page.locator('button[onclick="importarResultadoIAANotas()"]').click();
+    await page.locator('[data-testid="btn-ia-importar-notas"]').click();
 
     // Editar y eliminar prompt
     await page.locator('#ia-lista-prompts-guardados button[title="Editar prompt"]').first().click();

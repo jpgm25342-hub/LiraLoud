@@ -1,0 +1,96 @@
+========================================================================
+              LIRALOUD 2.0 — TÉRMINOS Y CONDICIONES DE USO
+========================================================================
+
+Por favor, lee detenidamente estos Términos y Condiciones antes de
+instalar o utilizar LiraLoud. Al marcar "Acepto el acuerdo", instalar o
+ejecutar la aplicación, aceptas quedar sujeto a los términos descritos a
+continuación.
+
+1. NATURALEZA DEL PROYECTO (DESARROLLO INDEPENDIENTE)
+------------------------------------------------------------------------
+LiraLoud es un proyecto de software independiente y de código abierto
+desarrollado y mantenido por una sola persona (José Pablo González
+Macías), con apoyo de herramientas de ingeniería asistida por IA.
+
+Al tratarse de un proyecto independiente en evolución continua, el
+software puede contener errores técnicos ("bugs"), comportamientos
+inesperados, incompatibilidades con ciertos archivos o interrupciones de
+servicio. No existe obligación de soporte técnico garantizado ni de
+actualizaciones periódicas.
+
+2. LICENCIA Y DERECHOS DE AUTOR
+------------------------------------------------------------------------
+Copyright (C) 2026 José Pablo González Macías.
+
+- LiraLoud se distribuye bajo los términos de la Licencia Pública
+  General de GNU versión 3 (GNU GPL v3). El texto íntegro de dicha
+  licencia se encuentra en el archivo "LICENSE" incluido en la
+  instalación.
+- Los derechos morales de autoría sobre el código fuente original
+  pertenecen a su creador conforme a la legislación aplicable en materia
+  de propiedad intelectual.
+- LiraLoud integra bibliotecas, motores y modelos de terceros bajo sus
+  respectivas licencias de código abierto (detalladas en "CREDITS.txt").
+  Cualquier redistribución o obra derivada debe respetar tanto la GPL v3
+  como las licencias de dichos componentes.
+
+3. EXCLUSIÓN DE GARANTÍAS Y DESCARGO DE RESPONSABILIDAD
+------------------------------------------------------------------------
+LiraLoud se proporciona estrictamente "TAL CUAL" ("AS IS"), sin
+garantías de ningún tipo, ya sean expresas o implícitas, incluyendo,
+entre otras, garantías de comerciabilidad, idoneidad para un propósito
+particular o ausencia de errores.
+
+En la máxima medida permitida por la ley aplicable, el autor NO será
+responsable en ningún caso por daños directos, indirectos, incidentales,
+especiales o consecuentes derivados del uso o imposibilidad de uso del
+software, incluyendo pérdida de datos, corrupción de archivos o
+decisiones tomadas a partir de sus resultados.
+
+4. USO RESPONSABLE DE FUNCIONES ESPECÍFICAS
+------------------------------------------------------------------------
+Al utilizar las herramientas incluidas en LiraLoud, el usuario asume
+plena y exclusiva responsabilidad sobre su uso:
+
+a) Clonación de voz (Pocket TTS y modelos locales):
+   El usuario se compromete a utilizar la función de clonación de voz
+   únicamente con muestras de audio de su propia voz o de terceros de
+   quienes cuente con autorización expresa y comprobable. Queda bajo
+   responsabilidad exclusiva del usuario cualquier uso indebido,
+   suplantación de identidad o infracción a derechos de voz, imagen o
+   propiedad intelectual.
+
+b) Reconocimiento óptico (OCR), traducción y asistente de IA:
+   Las funciones de OCR (RapidOCR), detección de diseño, traducción y
+   asistente de IA (local o en la nube) son herramientas de apoyo que
+   pueden presentar omisiones, errores de lectura, imprecisiones o
+   respuestas inventadas ("alucinaciones"). El usuario debe verificar
+   siempre cualquier información relevante contra el documento original.
+
+c) Edición de documentos PDF y exportación de audio (MP3):
+   Se recomienda mantener copias de respaldo antes de editar o
+   sobrescribir documentos importantes. Asimismo, el usuario es el único
+   responsable de contar con los derechos o permisos legales necesarios
+   sobre los documentos que abra, edite, traduzca o convierta a audio.
+
+5. PRIVACIDAD Y SERVICIOS DE TERCEROS OPCIONALES
+------------------------------------------------------------------------
+LiraLoud está diseñado para funcionar principalmente de manera local en
+el equipo del usuario e incluye un modo de privacidad offline. No
+obstante, ciertas funciones opcionales se conectan a servicios externos
+cuando el usuario decide activarlas (por ejemplo: voces en la nube como
+Edge-TTS, descarga de modelos o voces desde Hugging Face, o proveedores
+de IA mediante claves API personales). El uso de dichos servicios queda
+sujeto a los términos, límites y políticas de privacidad de sus
+respectivos proveedores.
+
+6. ACEPTACIÓN Y MODIFICACIONES
+------------------------------------------------------------------------
+El uso continuado de LiraLoud implica la aceptación de estos términos.
+El autor podrá actualizar este documento en futuras versiones del
+software para reflejar nuevas funciones o requisitos legales.
+
+========================================================================
+             Copyright (C) 2026 José Pablo González Macías
+========================================================================
