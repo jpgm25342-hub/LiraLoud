@@ -54,8 +54,8 @@ let arrastre = { tipo: null, index: -1, colKey: null, cual: null };
 let memoriaLayout = {}; 
 let rutaPDFActual = ""; 
 
-let dbDiccionario = {}; 
-let seccionActual = null; 
+var dbDiccionario = {}; 
+var seccionActual = null; 
 let misAtajos = {}; 
 
 // --- VARIABLES DE OPTIMIZACIÓN ---

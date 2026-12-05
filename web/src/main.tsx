@@ -1,11 +1,35 @@
 import { render } from 'preact';
 import {
+  registrarPuenteDiccionario,
   registrarPuenteModalNotas,
   registrarPuenteNotaRapida,
   registrarPuenteNotasDictadoIA,
   registrarPuenteTiendaOllama,
   registrarPuenteTiendaVoces,
 } from './compat/tutorialBridge';
+import {
+  abrirDiccionario,
+  abrirDiccionarioConPalabra,
+  abrirRenombrarSeccionActual,
+  agregarTerminoDiccionario,
+  borrarTerminoDiccionario,
+  cambiarPestanaDiccionario,
+  cerrarDiccionario,
+  crearSeccionDiccionario,
+  DiccionarioModal,
+  eliminarSeccionDesdeMenu,
+  eliminarSeccionDiccionario,
+  filtrarTerminosDesdeDOM,
+  guardarOrdenTerminosDesdeDOM,
+  hidratarDiccionarioDesdeBackend,
+  moverTerminoABloqueDiccionario,
+  obtenerDiccionarioConsolidado,
+  prepararEdicionTermino,
+  refrescarDiccionarioDesdeGlobal,
+  renombrarSeccionDiccionario,
+  toggleSeccionDiccionario,
+  toggleTerminoIndividualDiccionario,
+} from './components/diccionario';
 import {
   abrirCarpetaNotasExplorador,
   abrirModalNotas,
@@ -109,6 +133,29 @@ registrarPuenteNotasDictadoIA({
 
 inicializarSelectorIdiomaDictado();
 
+registrarPuenteDiccionario({
+  abrir: abrirDiccionario,
+  cerrar: cerrarDiccionario,
+  obtenerConsolidado: obtenerDiccionarioConsolidado,
+  abrirRenombrarActual: abrirRenombrarSeccionActual,
+  eliminarDesdeMenu: eliminarSeccionDesdeMenu,
+  renombrarSeccion: renombrarSeccionDiccionario,
+  cambiarPestana: cambiarPestanaDiccionario,
+  toggleSeccion: toggleSeccionDiccionario,
+  crearSeccion: crearSeccionDiccionario,
+  toggleTermino: toggleTerminoIndividualDiccionario,
+  agregarTermino: agregarTerminoDiccionario,
+  eliminarSeccion: eliminarSeccionDiccionario,
+  moverTermino: moverTerminoABloqueDiccionario,
+  borrarTermino: borrarTerminoDiccionario,
+  filtrarTerminos: filtrarTerminosDesdeDOM,
+  abrirConPalabra: abrirDiccionarioConPalabra,
+  prepararEdicion: prepararEdicionTermino,
+  refrescarDesdeGlobal: refrescarDiccionarioDesdeGlobal,
+  guardarOrdenTerminos: guardarOrdenTerminosDesdeDOM,
+});
+void hidratarDiccionarioDesdeBackend();
+
 const mountPoint = document.getElementById('v3-spa-root');
 if (mountPoint) {
   render(
@@ -117,6 +164,7 @@ if (mountPoint) {
       <TiendaVocesModal />
       <NotaRapidaPanel />
       <NotasModal />
+      <DiccionarioModal />
     </>,
     mountPoint
   );

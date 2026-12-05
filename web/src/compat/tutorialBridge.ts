@@ -6,16 +6,35 @@
  * (verificado por `scripts/check-v3-rules.mjs`).
  */
 
-interface LegacyEstadoIA {
-  modeloChatSeleccionado?: string;
-  modeloEmbedSeleccionado?: string;
-}
+import type { LegacyWindowReadView } from './legacyWindowHelpers';
 
-interface LegacyConfigProveedores {
-  proveedorActivo?: string;
-}
+export {
+  abrirCuadernoDesdeNotaRapidaLegacy,
+  abrirModalIAConPromptLegacy,
+  actualizarFiltrosSnapshotLegacy,
+  cerrarOtrasFuncionesPrincipalesLegacy,
+  confirmarAccionLegacy,
+  detenerLecturaLegacy,
+  dibujarCanvasLegacy,
+  esTutorialActivoLegacy,
+  hayDatosPaginaLegacy,
+  leerContextoDocumentoNotasLegacy,
+  leerDbDiccionarioLegacy,
+  leerIdiomaDictadoLegacy,
+  leerPreferenciasNotasLegacy,
+  leerPrivacidadLegacyDOM,
+  leerProveedorIAActivoLegacy,
+  leerRutaNotasPersonalizadaLegacy,
+  leerSeccionActualDiccionarioLegacy,
+  mostrarAlertaLegacy,
+  mostrarToastLegacy,
+  poblarSelectIdiomasLegacy,
+  recargarPaginaActualLegacy,
+  solicitarTextoLegacy,
+  traducirTextoLegacy,
+} from './legacyWindowHelpers';
 
-interface LegacyWindowExtensions {
+interface LegacyWindowExtensions extends LegacyWindowReadView {
   abrirTiendaOllama?: () => void | Promise<void>;
   cerrarTiendaOllama?: () => void;
   abrirTiendaVoces?: () => void | Promise<void>;
@@ -48,29 +67,30 @@ interface LegacyWindowExtensions {
     tituloId?: string
   ) => Promise<boolean> | void;
   enviarNotaRapidaAIA?: () => Promise<boolean> | void;
-  cerrarOtrasFuncionesPrincipales?: (excepcion?: string) => void;
-  abrirModalIA?: () => void;
-  poblarSelectIdiomas?: (sel: HTMLSelectElement) => void;
-  idiomaDictadoActual?: string;
-  notasLista?: unknown[];
-  notaSeleccionadaActual?: unknown;
-  filtroNotasModo?: string;
-  filtroNotasClasificacion?: string;
-  paginaActual?: unknown;
-  rutaPDFActual?: unknown;
-  nombreArchivoActual?: unknown;
-  rutaNotasPersonalizada?: unknown;
-  t?: (key: string, fallback?: string) => unknown;
-  mostrarToastLira?: (msg: string, tipo?: string) => void;
-  liraAlert?: (msg: string, tipo?: string) => Promise<unknown> | void;
-  liraConfirm?: (msg: string, tipo?: string) => Promise<boolean> | boolean;
-  liraPrompt?: (msg: string, defecto?: string, tipo?: string) => Promise<string | null> | string | null;
+  abrirDiccionario?: () => void | Promise<void>;
+  cerrarDiccionario?: () => void;
+  obtenerDiccionarioConsolidado?: () => Record<string, string>;
+  abrirRenombrarSeccionActual?: () => Promise<void> | void;
+  eliminarSeccionDesdeMenu?: () => Promise<void> | void;
+  renombrarSeccion?: (viejo: string, nuevo: string) => Promise<void> | void;
+  ['cambiarPestañaDiccionario']?: (nombreSec: string) => void;
+  toggleSeccion?: (nombre: string, estado: boolean) => Promise<void> | void;
+  crearSeccion?: () => Promise<void> | void;
+  toggleTerminoIndividual?: (sigla: string, estado: boolean) => Promise<void> | void;
+  agregarTermino?: () => Promise<void> | void;
+  eliminarSeccion?: (nombre: string) => Promise<void> | void;
+  moverTerminoABloque?: (sigla: string, destino: string) => Promise<void> | void;
+  borrarTermino?: (sigla: string) => Promise<void> | void;
+  filtrarTerminosUI?: () => void;
+  abrirDiccionarioConPalabra?: (palabra: string) => void | Promise<void>;
+  prepararEdicion?: (sigla: string) => void;
+  renderizarSidebar?: () => void;
+  renderizarTerminos?: () => void;
+  guardarOrdenTrasDeslizamiento?: () => Promise<void> | void;
+  modoEdicionDiccionario?: boolean;
   vocesPython?: unknown[];
   llenarTodosLosSelectores?: () => void;
   actualizarListaVocesUI?: () => void;
-  estadoIA?: LegacyEstadoIA;
-  configProveedores?: LegacyConfigProveedores;
-  modoPrivacidadEstricta?: unknown;
 }
 
 function getLegacyWindow(): LegacyWindowExtensions | null {
@@ -89,10 +109,6 @@ export interface PuenteTiendaOllamaCallbacks {
   cerrar: () => void;
 }
 
-/**
- * Expone `window.abrirTiendaOllama` y `window.cerrarTiendaOllama` como puente
- * temporal hasta migrar `liraAI` y los botones inline de `lira-ai.html`.
- */
 export function registrarPuenteTiendaOllama(
   callbacks: PuenteTiendaOllamaCallbacks
 ): void {
@@ -102,10 +118,6 @@ export function registrarPuenteTiendaOllama(
   win.cerrarTiendaOllama = callbacks.cerrar;
 }
 
-/**
- * Expone `window.abrirTiendaVoces` y `window.cerrarTiendaVoces` como puente
- * temporal para `panel-voz.html` y `filtrosLectura.js`.
- */
 export function registrarPuenteTiendaVoces(
   callbacks: PuenteTiendaOllamaCallbacks
 ): void {
@@ -122,10 +134,6 @@ export interface PuenteNotaRapidaCallbacks {
   guardar: () => Promise<boolean> | void;
 }
 
-/**
- * Expone `abrirPanelNotaRapida`, `cerrarPanelNotaRapida`, `togglePanelNotaRapida`
- * y `guardarNotaRapida` como puente temporal hasta completar los Subcomponentes 2 y 3.
- */
 export function registrarPuenteNotaRapida(
   callbacks: PuenteNotaRapidaCallbacks
 ): void {
@@ -135,63 +143,6 @@ export function registrarPuenteNotaRapida(
   win.cerrarPanelNotaRapida = callbacks.cerrar;
   win.togglePanelNotaRapida = callbacks.toggle;
   win.guardarNotaRapida = callbacks.guardar;
-}
-
-function quitarExtensionArchivo(nombre: string): string {
-  return nombre.replace(/\.[^/.]+$/, '').trim();
-}
-
-function leerNombreLibroDesdeDOM(): string {
-  if (typeof document === 'undefined') return 'General';
-  const lbl =
-    document.getElementById('nombre-pdf') ||
-    document.getElementById('titulo-pdf');
-  const txt = lbl?.innerText?.trim() ?? '';
-  if (txt && txt !== 'Sin archivo' && txt !== 'LiraLoud') {
-    return quitarExtensionArchivo(txt) || 'General';
-  }
-  return 'General';
-}
-
-function extraerNombreArchivoSinExt(ruta: string): string {
-  const base = ruta.split('\\').pop()?.split('/').pop() ?? '';
-  if (!base || base === 'Sin archivo') return '';
-  return quitarExtensionArchivo(base);
-}
-
-function leerLibroActivoLegacy(win: LegacyWindowExtensions | null): string {
-  if (typeof win?.rutaPDFActual === 'string') {
-    const deRuta = extraerNombreArchivoSinExt(win.rutaPDFActual);
-    if (deRuta) return deRuta;
-  }
-  if (typeof win?.nombreArchivoActual === 'string' && win.nombreArchivoActual) {
-    return quitarExtensionArchivo(win.nombreArchivoActual) || 'General';
-  }
-  return leerNombreLibroDesdeDOM();
-}
-
-export function leerContextoDocumentoNotasLegacy(): {
-  pagina: number;
-  libro: string;
-} {
-  const win = getLegacyWindow();
-  const pagRaw = Number(win?.paginaActual);
-  const pagina = Number.isFinite(pagRaw) && pagRaw >= 1 ? Math.trunc(pagRaw) : 1;
-  return { pagina, libro: leerLibroActivoLegacy(win) };
-}
-
-export function leerRutaNotasPersonalizadaLegacy(): string {
-  const win = getLegacyWindow();
-  return typeof win?.rutaNotasPersonalizada === 'string'
-    ? win.rutaNotasPersonalizada
-    : '';
-}
-
-export function abrirCuadernoDesdeNotaRapidaLegacy(): void {
-  const win = getLegacyWindow();
-  if (win && typeof win.toggleModalNotas === 'function') {
-    win.toggleModalNotas();
-  }
 }
 
 export interface PuenteNotasDictadoIACallbacks {
@@ -206,10 +157,6 @@ export interface PuenteNotasDictadoIACallbacks {
   enviarNotaRapidaAIA: () => Promise<boolean>;
 }
 
-/**
- * Expone los handlers globales de dictado por voz y acciones IA de notas
- * como puente temporal para `bootstrapAjustesUI.js`, `lira-ai` y tests legados.
- */
 export function registrarPuenteNotasDictadoIA(
   callbacks: PuenteNotasDictadoIACallbacks
 ): void {
@@ -222,62 +169,11 @@ export function registrarPuenteNotasDictadoIA(
   win.enviarNotaRapidaAIA = callbacks.enviarNotaRapidaAIA;
 }
 
-export async function solicitarTextoLegacy(
-  msg: string,
-  defecto: string,
-  tipo: string
-): Promise<string | null> {
-  const win = getLegacyWindow();
-  if (!win || typeof win.liraPrompt !== 'function') return null;
-  const res = await win.liraPrompt(msg, defecto, tipo);
-  const limpio = typeof res === 'string' ? res.trim() : '';
-  return limpio.length > 0 ? limpio : null;
-}
-
-export function abrirModalIAConPromptLegacy(prompt: string): void {
-  const win = getLegacyWindow();
-  if (!win || typeof win.abrirModalIA !== 'function') return;
-  win.abrirModalIA();
-  setTimeout(() => {
-    const inputChat = document.getElementById('ia-chat-input');
-    if (
-      inputChat instanceof HTMLTextAreaElement ||
-      inputChat instanceof HTMLInputElement
-    ) {
-      inputChat.value = prompt;
-      inputChat.focus();
-    }
-  }, 150);
-}
-
-export function leerIdiomaDictadoLegacy(): string {
-  const win = getLegacyWindow();
-  return typeof win?.idiomaDictadoActual === 'string' && win.idiomaDictadoActual
-    ? win.idiomaDictadoActual
-    : 'auto';
-}
-
 export function sincronizarIdiomaDictadoLegacy(val: string): void {
   const win = getLegacyWindow();
   if (win) {
     win.idiomaDictadoActual = val;
   }
-}
-
-export function poblarSelectIdiomasLegacy(sel: HTMLSelectElement): void {
-  const win = getLegacyWindow();
-  if (win && typeof win.poblarSelectIdiomas === 'function') {
-    win.poblarSelectIdiomas(sel);
-  }
-}
-
-export function leerProveedorIAActivoLegacy(): string {
-  const win = getLegacyWindow();
-  if (isObjectRecord(win?.configProveedores)) {
-    const prov = win.configProveedores.proveedorActivo;
-    if (typeof prov === 'string' && prov) return prov;
-  }
-  return '';
 }
 
 export interface PuenteModalNotasCallbacks {
@@ -298,10 +194,6 @@ export interface PuenteModalNotasCallbacks {
   sincronizarLista: (lista: unknown[]) => void;
 }
 
-/**
- * Expone los handlers globales de `#modal-notas` como puente temporal
- * hasta completar el Subcomponente 3 y retirar `notas.js`/`notasEditor.js`.
- */
 export function registrarPuenteModalNotas(
   callbacks: PuenteModalNotasCallbacks
 ): void {
@@ -328,35 +220,80 @@ export function registrarPuenteModalNotas(
   };
 }
 
-export async function confirmarAccionLegacy(
-  msg: string,
-  tipo?: string
-): Promise<boolean> {
-  const win = getLegacyWindow();
-  if (win && typeof win.liraConfirm === 'function') {
-    return Boolean(await win.liraConfirm(msg, tipo));
-  }
-  return true;
+export interface PuenteDiccionarioCallbacks {
+  abrir: () => void | Promise<void>;
+  cerrar: () => void;
+  obtenerConsolidado: () => Record<string, string>;
+  abrirRenombrarActual: () => Promise<void>;
+  eliminarDesdeMenu: () => Promise<void>;
+  renombrarSeccion: (viejo: string, nuevo: string) => Promise<void>;
+  cambiarPestana: (nombreSec: string) => void;
+  toggleSeccion: (nombre: string, estado: boolean) => Promise<void>;
+  crearSeccion: () => Promise<void>;
+  toggleTermino: (sigla: string, estado: boolean) => Promise<void>;
+  agregarTermino: () => Promise<void>;
+  eliminarSeccion: (nombre: string) => Promise<void>;
+  moverTermino: (sigla: string, destino: string) => Promise<void>;
+  borrarTermino: (sigla: string) => Promise<void>;
+  filtrarTerminos: () => void;
+  abrirConPalabra: (palabra: string) => void | Promise<void>;
+  prepararEdicion: (sigla: string) => void;
+  refrescarDesdeGlobal: () => void;
+  guardarOrdenTerminos: () => Promise<void>;
 }
 
-export function cerrarOtrasFuncionesPrincipalesLegacy(excepcion: string): void {
+/**
+ * Expone los handlers globales de `#modal-diccionario` como puente temporal
+ * para `canvasEventos.js`, `ocrManager.js`, `exportadorMP3.js`, `filtrosLectura.js` y `tutorial/`.
+ */
+export function registrarPuenteDiccionario(
+  callbacks: PuenteDiccionarioCallbacks
+): void {
   const win = getLegacyWindow();
-  if (win && typeof win.cerrarOtrasFuncionesPrincipales === 'function') {
-    win.cerrarOtrasFuncionesPrincipales(excepcion);
+  if (!win) return;
+  win.abrirDiccionario = callbacks.abrir;
+  win.cerrarDiccionario = callbacks.cerrar;
+  win.obtenerDiccionarioConsolidado = callbacks.obtenerConsolidado;
+  win.abrirRenombrarSeccionActual = callbacks.abrirRenombrarActual;
+  win.eliminarSeccionDesdeMenu = callbacks.eliminarDesdeMenu;
+  win.renombrarSeccion = callbacks.renombrarSeccion;
+  win['cambiarPestañaDiccionario'] = callbacks.cambiarPestana;
+  win.toggleSeccion = callbacks.toggleSeccion;
+  win.crearSeccion = callbacks.crearSeccion;
+  win.toggleTerminoIndividual = callbacks.toggleTermino;
+  win.agregarTermino = callbacks.agregarTermino;
+  win.eliminarSeccion = callbacks.eliminarSeccion;
+  win.moverTerminoABloque = callbacks.moverTermino;
+  win.borrarTermino = callbacks.borrarTermino;
+  win.filtrarTerminosUI = callbacks.filtrarTerminos;
+  win.abrirDiccionarioConPalabra = callbacks.abrirConPalabra;
+  win.prepararEdicion = callbacks.prepararEdicion;
+  win.renderizarSidebar = callbacks.refrescarDesdeGlobal;
+  win.renderizarTerminos = callbacks.refrescarDesdeGlobal;
+  win.guardarOrdenTrasDeslizamiento = callbacks.guardarOrdenTerminos;
+}
+
+export function sincronizarDbDiccionarioLegacy(
+  db: unknown,
+  seccionActiva?: string | null
+): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  win.dbDiccionario = db;
+  if (seccionActiva !== undefined) {
+    win.seccionActual = seccionActiva;
   }
 }
 
-export function leerPreferenciasNotasLegacy(): {
-  ruta: string;
-  modo: string;
-  clasif: string;
-} {
-  const win = getLegacyWindow();
-  return {
-    ruta: typeof win?.rutaNotasPersonalizada === 'string' ? win.rutaNotasPersonalizada : '',
-    modo: typeof win?.filtroNotasModo === 'string' ? win.filtroNotasModo : 'pagina_actual',
-    clasif: typeof win?.filtroNotasClasificacion === 'string' ? win.filtroNotasClasificacion : 'TODAS',
-  };
+export function desactivarModoEdicionDiccionarioLegacy(): void {
+  const win = getLegacyReadAsMutable();
+  if (win) {
+    win.modoEdicionDiccionario = false;
+  }
+}
+
+function getLegacyReadAsMutable(): LegacyWindowExtensions | null {
+  return getLegacyWindow();
 }
 
 export function sincronizarPreferenciasNotasLegacy(prefs: {
@@ -378,16 +315,6 @@ export function sincronizarNotaSeleccionadaLegacy(nota: unknown): void {
   }
 }
 
-export async function mostrarAlertaLegacy(
-  msg: string,
-  tipo?: string
-): Promise<void> {
-  const win = getLegacyWindow();
-  if (win && typeof win.liraAlert === 'function') {
-    await win.liraAlert(msg, tipo);
-  }
-}
-
 export async function recargarCatalogoVocesLegacy(): Promise<void> {
   if (typeof window === 'undefined') return;
   if (typeof window.eel?.obtener_voces_disponibles !== 'function') return;
@@ -406,24 +333,6 @@ export async function recargarCatalogoVocesLegacy(): Promise<void> {
     }
   } catch {
     // Ignorar error al refrescar selectores legados
-  }
-}
-
-export function traducirTextoLegacy(key: string, fallback: string): string {
-  const win = getLegacyWindow();
-  if (win && typeof win.t === 'function') {
-    const res = win.t(key, fallback);
-    if (typeof res === 'string' && res.length > 0) {
-      return res;
-    }
-  }
-  return fallback;
-}
-
-export function mostrarToastLegacy(msg: string, tipo?: string): void {
-  const win = getLegacyWindow();
-  if (win && typeof win.mostrarToastLira === 'function') {
-    win.mostrarToastLira(msg, tipo);
   }
 }
 
@@ -456,15 +365,4 @@ export function sincronizarEstadoIALegacy(
       }
     }
   }
-}
-
-export function leerPrivacidadLegacyDOM(): boolean {
-  if (typeof document !== 'undefined') {
-    const chk = document.getElementById('chk-modo-privacidad') as HTMLInputElement | null;
-    if (chk?.checked) {
-      return true;
-    }
-  }
-  const win = getLegacyWindow();
-  return win?.modoPrivacidadEstricta === true;
 }

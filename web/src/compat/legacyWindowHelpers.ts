@@ -1,0 +1,286 @@
+/**
+ * Helpers de solo lectura e invocación hacia el entorno legado (`window.*` / DOM).
+ * Prohibido asignar propiedades en `window.*` aquí; las asignaciones están
+ * centralizadas exclusivamente en `web/src/compat/tutorialBridge.ts`.
+ */
+
+interface LegacyEstadoIA {
+  modeloChatSeleccionado?: string;
+  modeloEmbedSeleccionado?: string;
+}
+
+interface LegacyConfigProveedores {
+  proveedorActivo?: string;
+}
+
+export interface LegacyWindowReadView {
+  cerrarOtrasFuncionesPrincipales?: (excepcion?: string) => void;
+  abrirModalIA?: () => void;
+  poblarSelectIdiomas?: (sel: HTMLSelectElement) => void;
+  idiomaDictadoActual?: string;
+  notasLista?: unknown[];
+  notaSeleccionadaActual?: unknown;
+  filtroNotasModo?: string;
+  filtroNotasClasificacion?: string;
+  paginaActual?: unknown;
+  rutaPDFActual?: unknown;
+  nombreArchivoActual?: unknown;
+  rutaNotasPersonalizada?: unknown;
+  t?: (key: string, fallback?: string) => unknown;
+  mostrarToastLira?: (msg: string, tipo?: string) => void;
+  liraAlert?: (msg: string, tipo?: string) => Promise<unknown> | void;
+  liraConfirm?: (msg: string, tipo?: string) => Promise<boolean> | boolean;
+  liraPrompt?: (
+    msg: string,
+    defecto?: string,
+    tipo?: string
+  ) => Promise<string | null> | string | null;
+  estadoIA?: LegacyEstadoIA;
+  configProveedores?: LegacyConfigProveedores;
+  modoPrivacidadEstricta?: unknown;
+  detenerLectura?: () => void;
+  actualizarFiltrosSnapshot?: (resegmentar?: boolean) => Promise<unknown> | void;
+  tutorialActivo?: unknown;
+  dibujar?: () => void;
+  datosPagina?: unknown;
+  cargarPagina?: (pagina: number) => Promise<unknown> | void;
+  toggleModalNotas?: () => void;
+  dbDiccionario?: unknown;
+  seccionActual?: unknown;
+}
+
+function getLegacyReadWindow(): LegacyWindowReadView | null {
+  if (typeof window === 'undefined') return null;
+  return window as unknown as LegacyWindowReadView;
+}
+
+function quitarExtensionArchivo(nombre: string): string {
+  return nombre.replace(/\.[^/.]+$/, '').trim();
+}
+
+function leerNombreLibroDesdeDOM(): string {
+  if (typeof document === 'undefined') return 'General';
+  const lbl =
+    document.getElementById('nombre-pdf') ||
+    document.getElementById('titulo-pdf');
+  const txt = lbl?.innerText?.trim() ?? '';
+  if (txt && txt !== 'Sin archivo' && txt !== 'LiraLoud') {
+    return quitarExtensionArchivo(txt) || 'General';
+  }
+  return 'General';
+}
+
+function extraerNombreArchivoSinExt(ruta: string): string {
+  const base = ruta.split('\\').pop()?.split('/').pop() ?? '';
+  if (!base || base === 'Sin archivo') return '';
+  return quitarExtensionArchivo(base);
+}
+
+function leerLibroActivoLegacy(win: LegacyWindowReadView | null): string {
+  if (typeof win?.rutaPDFActual === 'string') {
+    const deRuta = extraerNombreArchivoSinExt(win.rutaPDFActual);
+    if (deRuta) return deRuta;
+  }
+  if (typeof win?.nombreArchivoActual === 'string' && win.nombreArchivoActual) {
+    return quitarExtensionArchivo(win.nombreArchivoActual) || 'General';
+  }
+  return leerNombreLibroDesdeDOM();
+}
+
+export function leerContextoDocumentoNotasLegacy(): {
+  pagina: number;
+  libro: string;
+} {
+  const win = getLegacyReadWindow();
+  const pagRaw = Number(win?.paginaActual);
+  const pagina = Number.isFinite(pagRaw) && pagRaw >= 1 ? Math.trunc(pagRaw) : 1;
+  return { pagina, libro: leerLibroActivoLegacy(win) };
+}
+
+export function leerRutaNotasPersonalizadaLegacy(): string {
+  const win = getLegacyReadWindow();
+  return typeof win?.rutaNotasPersonalizada === 'string'
+    ? win.rutaNotasPersonalizada
+    : '';
+}
+
+export function abrirCuadernoDesdeNotaRapidaLegacy(): void {
+  const win = getLegacyReadWindow();
+  if (win && typeof win.toggleModalNotas === 'function') {
+    win.toggleModalNotas();
+  }
+}
+
+export async function solicitarTextoLegacy(
+  msg: string,
+  defecto: string,
+  tipo: string
+): Promise<string | null> {
+  const win = getLegacyReadWindow();
+  if (!win || typeof win.liraPrompt !== 'function') return null;
+  const res = await win.liraPrompt(msg, defecto, tipo);
+  const limpio = typeof res === 'string' ? res.trim() : '';
+  return limpio.length > 0 ? limpio : null;
+}
+
+export function abrirModalIAConPromptLegacy(prompt: string): void {
+  const win = getLegacyReadWindow();
+  if (!win || typeof win.abrirModalIA !== 'function') return;
+  win.abrirModalIA();
+  setTimeout(() => {
+    const inputChat = document.getElementById('ia-chat-input');
+    if (
+      inputChat instanceof HTMLTextAreaElement ||
+      inputChat instanceof HTMLInputElement
+    ) {
+      inputChat.value = prompt;
+      inputChat.focus();
+    }
+  }, 150);
+}
+
+export function leerIdiomaDictadoLegacy(): string {
+  const win = getLegacyReadWindow();
+  return typeof win?.idiomaDictadoActual === 'string' && win.idiomaDictadoActual
+    ? win.idiomaDictadoActual
+    : 'auto';
+}
+
+export function poblarSelectIdiomasLegacy(sel: HTMLSelectElement): void {
+  const win = getLegacyReadWindow();
+  if (win && typeof win.poblarSelectIdiomas === 'function') {
+    win.poblarSelectIdiomas(sel);
+  }
+}
+
+export function leerProveedorIAActivoLegacy(): string {
+  const win = getLegacyReadWindow();
+  const prov = win?.configProveedores?.proveedorActivo;
+  return typeof prov === 'string' && prov ? prov : '';
+}
+
+export async function confirmarAccionLegacy(
+  msg: string,
+  tipo?: string
+): Promise<boolean> {
+  const win = getLegacyReadWindow();
+  if (win && typeof win.liraConfirm === 'function') {
+    return Boolean(await win.liraConfirm(msg, tipo));
+  }
+  return true;
+}
+
+export function cerrarOtrasFuncionesPrincipalesLegacy(excepcion: string): void {
+  const win = getLegacyReadWindow();
+  if (win && typeof win.cerrarOtrasFuncionesPrincipales === 'function') {
+    win.cerrarOtrasFuncionesPrincipales(excepcion);
+  }
+}
+
+export function leerPreferenciasNotasLegacy(): {
+  ruta: string;
+  modo: string;
+  clasif: string;
+} {
+  const win = getLegacyReadWindow();
+  return {
+    ruta: typeof win?.rutaNotasPersonalizada === 'string' ? win.rutaNotasPersonalizada : '',
+    modo: typeof win?.filtroNotasModo === 'string' ? win.filtroNotasModo : 'pagina_actual',
+    clasif:
+      typeof win?.filtroNotasClasificacion === 'string'
+        ? win.filtroNotasClasificacion
+        : 'TODAS',
+  };
+}
+
+export async function mostrarAlertaLegacy(
+  msg: string,
+  tipo?: string
+): Promise<void> {
+  const win = getLegacyReadWindow();
+  if (win && typeof win.liraAlert === 'function') {
+    await win.liraAlert(msg, tipo);
+  }
+}
+
+export function traducirTextoLegacy(key: string, fallback: string): string {
+  const win = getLegacyReadWindow();
+  if (win && typeof win.t === 'function') {
+    const res = win.t(key, fallback);
+    if (typeof res === 'string' && res.length > 0) {
+      return res;
+    }
+  }
+  return fallback;
+}
+
+export function mostrarToastLegacy(msg: string, tipo?: string): void {
+  const win = getLegacyReadWindow();
+  if (win && typeof win.mostrarToastLira === 'function') {
+    win.mostrarToastLira(msg, tipo);
+  }
+}
+
+export function leerPrivacidadLegacyDOM(): boolean {
+  if (typeof document !== 'undefined') {
+    const chk = document.getElementById('chk-modo-privacidad') as HTMLInputElement | null;
+    if (chk?.checked) {
+      return true;
+    }
+  }
+  const win = getLegacyReadWindow();
+  return win?.modoPrivacidadEstricta === true;
+}
+
+export function detenerLecturaLegacy(): void {
+  const win = getLegacyReadWindow();
+  if (win && typeof win.detenerLectura === 'function') {
+    win.detenerLectura();
+  }
+}
+
+export async function actualizarFiltrosSnapshotLegacy(
+  resegmentar?: boolean
+): Promise<void> {
+  const win = getLegacyReadWindow();
+  if (win && typeof win.actualizarFiltrosSnapshot === 'function') {
+    await win.actualizarFiltrosSnapshot(resegmentar);
+  }
+}
+
+export function esTutorialActivoLegacy(): boolean {
+  return Boolean(getLegacyReadWindow()?.tutorialActivo);
+}
+
+export function dibujarCanvasLegacy(): void {
+  const win = getLegacyReadWindow();
+  if (win && typeof win.dibujar === 'function') {
+    win.dibujar();
+  }
+}
+
+export function hayDatosPaginaLegacy(): boolean {
+  return Boolean(getLegacyReadWindow()?.datosPagina);
+}
+
+export async function recargarPaginaActualLegacy(): Promise<void> {
+  const win = getLegacyReadWindow();
+  const pag = Number(win?.paginaActual);
+  if (
+    win &&
+    typeof win.cargarPagina === 'function' &&
+    Number.isFinite(pag) &&
+    pag >= 1
+  ) {
+    await win.cargarPagina(pag);
+  }
+}
+
+export function leerDbDiccionarioLegacy(): unknown {
+  return getLegacyReadWindow()?.dbDiccionario;
+}
+
+export function leerSeccionActualDiccionarioLegacy(): string | null {
+  const sec = getLegacyReadWindow()?.seccionActual;
+  return typeof sec === 'string' && sec.trim() ? sec : null;
+}
