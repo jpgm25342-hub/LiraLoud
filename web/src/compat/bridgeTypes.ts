@@ -3,6 +3,7 @@
  * Sin código de ejecución ni asignaciones globales.
  */
 
+import type { FuenteCitaIA } from '../components/liraAI/types';
 import type { LegacyWindowReadView } from './legacyWindowHelpers';
 
 export interface LegacyWindowExtensions extends LegacyWindowReadView {
@@ -87,6 +88,33 @@ export interface LegacyWindowExtensions extends LegacyWindowReadView {
   vocesPython?: unknown[];
   llenarTodosLosSelectores?: () => void;
   actualizarListaVocesUI?: () => void;
+  modoSalidaIA?: string;
+  cambiarProveedorIA?: (proveedor?: string) => boolean | void;
+  validarProveedorIA?: (selectEl: HTMLSelectElement) => boolean;
+  cambiarModoSalidaIA?: (nuevoModo: string) => void;
+  actualizarApiKeyProveedorActual?: (val: string) => void;
+  actualizarModeloCloudActual?: (val: string) => Promise<void> | void;
+  refrescarModelosProveedorActual?: (notificarUsuario?: boolean) => Promise<void>;
+  abrirConsolaProveedorActual?: () => void;
+  toggleVisibilidadApiKey?: () => void;
+  probarConexionCloudIA?: () => Promise<void>;
+  actualizarGaugeTokensUI?: (forzarSyncAPI?: boolean) => Promise<void>;
+  verificarEstadoIA?: () => Promise<void>;
+  indexarDocumentoActualIA?: () => Promise<void>;
+  indexarDocumentoActual?: () => Promise<void>;
+  conectarOIniciarOllama?: () => Promise<void>;
+  iniciarOllamaDesdeUI?: () => Promise<void>;
+  cerrarModalIA?: () => void;
+  cambiarTabIA?: (tabId: string) => void;
+  actualizarBadgeEstadoIA?: (proveedor: string) => void;
+  _liraSnippetsMap?: Record<string, string>;
+  _liraSnippetSeq?: number;
+  _iaToastTimer?: ReturnType<typeof setTimeout>;
+  resaltadoBusqueda?: unknown;
+  resaltadoBBox?: unknown;
+  resaltadoPagina?: unknown;
+  liraAIAudioState?: unknown;
+  _liraTextosMap?: Record<string, string>;
 }
 
 export interface PuenteTiendaOllamaCallbacks {
@@ -179,4 +207,114 @@ export interface PuenteTeatroUiCallbacks {
   mostrarAvisoModoTeatro: () => void;
   renderizarSidebar: () => void;
   renderizarActores: () => void;
+}
+
+export interface PuenteLiraAIProveedoresCallbacks {
+  cambiarProveedor: (proveedor?: string) => boolean | void;
+  validarProveedor: (selectEl: HTMLSelectElement) => boolean;
+  cambiarModoSalida: (nuevoModo: string) => void;
+  actualizarApiKey: (val: string) => void;
+  actualizarModeloCloud: (val: string) => Promise<void>;
+  refrescarModelos: (notificarUsuario?: boolean) => Promise<void>;
+  abrirConsolaProveedor: () => void;
+  toggleVisibilidadApiKey: () => void;
+  probarConexionCloud: () => Promise<void>;
+  actualizarGaugeTokens: (forzarSyncAPI?: boolean) => Promise<void>;
+  verificarEstado: () => Promise<void>;
+  indexarDocumento: () => Promise<void>;
+  conectarOIniciarOllama: () => Promise<void>;
+  iniciarOllamaDesdeUI: () => Promise<void>;
+  abrirModal: () => void;
+  cerrarModal: () => void;
+  cambiarTab: (tabId: string) => void;
+  actualizarBadgeEstado: (proveedor: string) => void;
+}
+
+export interface PuenteLiraAIFuentesAudioCallbacks {
+  toggleOpcionesSubrayadosUI: (mostrar: boolean) => void;
+  toggleOpcionesNotasUI: (mostrar: boolean) => void;
+  seleccionarTodosColoresSubrayados: (seleccionar?: boolean) => void;
+  parsearRangoPaginas: (strRango: string) => Set<number> | null;
+  clasificarColorHex: (hex: string) => string;
+  obtenerConfigFuentesIA: () => unknown;
+  actualizarEstadoFuentesUI: () => void;
+  construirContextoFuentesParaIA: () => Promise<{
+    contextoExtra: string;
+    ignorarPdf: boolean;
+  }>;
+  registrarSnippetCitaIA: (texto: string) => string;
+  liraNavegarYResaltarFuente: (
+    pagina: number,
+    textoSnippet: string,
+    btnEl?: HTMLElement | null,
+    paginaFin?: number | null
+  ) => Promise<void>;
+  mostrarToastLira: (mensaje: string, icono?: string) => void;
+  ejecutarSolicitudIA: (tipo: string, promptCustom?: string | null) => Promise<void>;
+  ejecutarSolicitudPersonalizada: () => void;
+  liraIniciarLecturaSecuencial: (
+    contenedorPrincipal: HTMLElement | null,
+    bloqueInicialEl?: HTMLElement | null,
+    btnId?: string | null,
+    soloTextoSeleccion?: string | null
+  ) => void;
+  liraToggleLectura: (
+    textoBruto: string,
+    btnId: string,
+    esSeleccion?: boolean,
+    contenedorTarget?: HTMLElement | null
+  ) => void;
+  actualizarKaraokeIA: (
+    tiempoAudioActual: number,
+    pAudio?: Record<string, unknown> | null,
+    pIdx?: number
+  ) => void;
+  liraDetenerLectura: () => void;
+  liraToggleLecturaMensaje: (msgId: string) => void;
+  liraCopiarTextoMensaje: (msgId: string) => void;
+  copiarResultadoIA: () => void;
+  escucharResultadoIA: () => void;
+}
+
+export interface PuenteLiraAIChatCallbacks {
+  cargarHistorialChatDocumento: (docIdParam?: string | null) => Promise<void>;
+  mostrarSaludoInicialChat: (nombreDoc?: string) => void;
+  reiniciarChatIA: () => Promise<void>;
+  enviarMensajeChatIA: (preguntaDirecta?: string | null) => Promise<void>;
+  enviarSugerenciaChipIA: (clave: string) => Promise<void>;
+  agregarMensajeUsuarioChat: (texto: string) => void;
+  agregarMensajeAIChat: (textoMarkdown: string, fuentes?: FuenteCitaIA[]) => void;
+  agregarMensajeLoadingChat: (id: string) => void;
+  removerMensajeChat: (id: string) => void;
+  toggleFuentesIA: (id: string) => void;
+  autoAjustarTextarea: (textarea: HTMLTextAreaElement) => void;
+  manejarKeydownChat: (event: KeyboardEvent) => void;
+  formatearMarkdown: (texto: string, fuentes?: FuenteCitaIA[]) => string;
+  construirHtmlCargandoIA: (claveI18n: string, fallback: string) => string;
+  obtenerIdiomaUIActivoIA: () => string;
+  recibirStreamIA: (destino: string, textoParcial: string) => void;
+  cargarPromptsPersonalizados: () => Promise<void>;
+  guardarPromptPersonalizado: () => Promise<void>;
+  ejecutarPromptGuardado: (idx: number) => void;
+  editarPromptGuardado: (idx: number) => void;
+  eliminarPromptGuardado: (idx: number) => Promise<void>;
+  importarResultadoIAANotas: () => Promise<void>;
+  liraImportarMensajeANotas: (msgId: string) => Promise<void>;
+}
+
+export interface LegacyConfigProveedoresSync {
+  proveedorActivo: string;
+  keys: Record<string, string>;
+  modelos: Record<string, string>;
+}
+
+export interface LegacyEstadoIASync {
+  ollamaOnline: boolean;
+  modelosChat: string[];
+  modelosEmbed: string[];
+  modeloChatSeleccionado: string;
+  modeloEmbedSeleccionado: string;
+  documentoIndexado: boolean;
+  totalChunks: number;
+  enProceso: boolean;
 }

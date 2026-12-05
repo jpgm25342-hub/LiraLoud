@@ -5,12 +5,20 @@
  */
 
 interface LegacyEstadoIA {
+  ollamaOnline?: boolean;
+  modelosChat?: string[];
+  modelosEmbed?: string[];
   modeloChatSeleccionado?: string;
   modeloEmbedSeleccionado?: string;
+  documentoIndexado?: boolean;
+  totalChunks?: number;
+  enProceso?: boolean;
 }
 
 interface LegacyConfigProveedores {
   proveedorActivo?: string;
+  keys?: Record<string, string>;
+  modelos?: Record<string, string>;
 }
 
 export interface LegacyWindowReadView {

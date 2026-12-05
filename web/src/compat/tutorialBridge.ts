@@ -7,8 +7,13 @@
  */
 
 import type {
+  LegacyConfigProveedoresSync,
+  LegacyEstadoIASync,
   LegacyWindowExtensions,
   PuenteDiccionarioCallbacks,
+  PuenteLiraAIChatCallbacks,
+  PuenteLiraAIFuentesAudioCallbacks,
+  PuenteLiraAIProveedoresCallbacks,
   PuenteModalNotasCallbacks,
   PuenteNotaRapidaCallbacks,
   PuenteNotasDictadoIACallbacks,
@@ -18,48 +23,23 @@ import type {
 } from './bridgeTypes';
 
 export {
-  abrirCuadernoDesdeNotaRapidaLegacy,
-  abrirModalIAConPromptLegacy,
-  actualizarFiltrosSnapshotLegacy,
-  cargarPaginaSiDifiereLegacy,
-  cerrarOtrasFuncionesPrincipalesLegacy,
-  confirmarAccionLegacy,
-  detenerLecturaLegacy,
-  dibujarCanvasLegacy,
-  esTutorialActivoLegacy,
-  guardarAjustesTeatroLegacy,
-  guardarTodosAjustesLegacy,
-  hayDatosPaginaLegacy,
-  leerContextoDocumentoNotasLegacy,
-  leerContextoLecturaTeatroLegacy,
-  leerDbDiccionarioLegacy,
-  leerDbTeatroLegacy,
-  leerIdiomaDictadoLegacy,
-  leerObraActualTeatroLegacy,
-  leerPreferenciasNotasLegacy,
-  leerPrivacidadLegacyDOM,
-  leerProveedorIAActivoLegacy,
-  leerRutaNotasPersonalizadaLegacy,
-  leerSeccionActualDiccionarioLegacy,
-  mostrarAlertaLegacy,
-  mostrarToastLegacy,
-  poblarSelectIdiomasLegacy,
-  poblarSelectVocesSimplesLegacy,
-  recargarPaginaActualLegacy,
-  recolectarVocesDisponiblesLegacy,
-  refrescarUiTeatroLegacy,
-  reproducirSecuenciaLegacy,
-  solicitarTextoLegacy,
-  traducirTextoLegacy,
+  abrirCuadernoDesdeNotaRapidaLegacy, abrirModalIAConPromptLegacy, actualizarFiltrosSnapshotLegacy,
+  cargarPaginaSiDifiereLegacy, cerrarOtrasFuncionesPrincipalesLegacy, confirmarAccionLegacy,
+  detenerLecturaLegacy, dibujarCanvasLegacy, esTutorialActivoLegacy,
+  guardarAjustesTeatroLegacy, guardarTodosAjustesLegacy, hayDatosPaginaLegacy,
+  leerContextoDocumentoNotasLegacy, leerContextoLecturaTeatroLegacy, leerDbDiccionarioLegacy,
+  leerDbTeatroLegacy, leerIdiomaDictadoLegacy, leerObraActualTeatroLegacy,
+  leerPreferenciasNotasLegacy, leerPrivacidadLegacyDOM, leerProveedorIAActivoLegacy,
+  leerRutaNotasPersonalizadaLegacy, leerSeccionActualDiccionarioLegacy, mostrarAlertaLegacy,
+  mostrarToastLegacy, poblarSelectIdiomasLegacy, poblarSelectVocesSimplesLegacy,
+  recargarPaginaActualLegacy, recolectarVocesDisponiblesLegacy, refrescarUiTeatroLegacy,
+  reproducirSecuenciaLegacy, solicitarTextoLegacy, traducirTextoLegacy,
 } from './legacyWindowHelpers';
 
 export type {
-  PuenteDiccionarioCallbacks,
-  PuenteModalNotasCallbacks,
-  PuenteNotaRapidaCallbacks,
-  PuenteNotasDictadoIACallbacks,
-  PuenteTeatroMotorCallbacks,
-  PuenteTeatroUiCallbacks,
+  PuenteDiccionarioCallbacks, PuenteLiraAIChatCallbacks, PuenteLiraAIFuentesAudioCallbacks,
+  PuenteLiraAIProveedoresCallbacks, PuenteModalNotasCallbacks, PuenteNotaRapidaCallbacks,
+  PuenteNotasDictadoIACallbacks, PuenteTeatroMotorCallbacks, PuenteTeatroUiCallbacks,
   PuenteTiendaOllamaCallbacks,
 } from './bridgeTypes';
 
@@ -316,4 +296,175 @@ export function establecerLeyendoLegacy(activo: boolean): void {
   if (win) {
     win.leyendo = activo;
   }
+}
+
+export function registrarPuenteLiraAIProveedores(
+  cb: PuenteLiraAIProveedoresCallbacks
+): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  Object.assign(win, {
+    cambiarProveedorIA: cb.cambiarProveedor,
+    validarProveedorIA: cb.validarProveedor,
+    cambiarModoSalidaIA: cb.cambiarModoSalida,
+    actualizarApiKeyProveedorActual: cb.actualizarApiKey,
+    actualizarModeloCloudActual: cb.actualizarModeloCloud,
+    refrescarModelosProveedorActual: cb.refrescarModelos,
+    abrirConsolaProveedorActual: cb.abrirConsolaProveedor,
+    toggleVisibilidadApiKey: cb.toggleVisibilidadApiKey,
+    probarConexionCloudIA: cb.probarConexionCloud,
+    actualizarGaugeTokensUI: cb.actualizarGaugeTokens,
+    verificarEstadoIA: cb.verificarEstado,
+    indexarDocumentoActualIA: cb.indexarDocumento,
+    indexarDocumentoActual: cb.indexarDocumento,
+    conectarOIniciarOllama: cb.conectarOIniciarOllama,
+    iniciarOllamaDesdeUI: cb.iniciarOllamaDesdeUI,
+    abrirModalIA: cb.abrirModal,
+    cerrarModalIA: cb.cerrarModal,
+    cambiarTabIA: cb.cambiarTab,
+    actualizarBadgeEstadoIA: cb.actualizarBadgeEstado,
+  });
+}
+
+function asegurarSubObjeto(
+  padre: Record<string, unknown>,
+  campo: string,
+  valores: Record<string, string>
+): void {
+  const actual = padre[campo];
+  if (isObjectRecord(actual)) {
+    Object.assign(actual, valores);
+  } else {
+    padre[campo] = { ...valores };
+  }
+}
+
+export function sincronizarObjetosLiraAILegacy(
+  config: LegacyConfigProveedoresSync,
+  estado: LegacyEstadoIASync,
+  modoSalida: string
+): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+
+  if (!isObjectRecord(win.configProveedores)) {
+    win.configProveedores = {
+      proveedorActivo: config.proveedorActivo,
+      keys: { ...config.keys },
+      modelos: { ...config.modelos },
+    };
+  } else {
+    const cfgLegacy = win.configProveedores as Record<string, unknown>;
+    cfgLegacy.proveedorActivo = config.proveedorActivo;
+    asegurarSubObjeto(cfgLegacy, 'keys', config.keys);
+    asegurarSubObjeto(cfgLegacy, 'modelos', config.modelos);
+  }
+
+  const copiaEstado = {
+    ...estado,
+    modelosChat: [...estado.modelosChat],
+    modelosEmbed: [...estado.modelosEmbed],
+  };
+  if (isObjectRecord(win.estadoIA)) Object.assign(win.estadoIA, copiaEstado);
+  else win.estadoIA = copiaEstado;
+  win.modoSalidaIA = modoSalida;
+}
+
+export function registrarPuenteLiraAIChat(cb: PuenteLiraAIChatCallbacks): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  Object.assign(win, {
+    cargarHistorialChatDocumento: cb.cargarHistorialChatDocumento,
+    mostrarSaludoInicialChat: cb.mostrarSaludoInicialChat,
+    reiniciarChatIA: cb.reiniciarChatIA,
+    enviarMensajeChatIA: cb.enviarMensajeChatIA,
+    enviarSugerenciaChipIA: cb.enviarSugerenciaChipIA,
+    agregarMensajeUsuarioChat: cb.agregarMensajeUsuarioChat,
+    agregarMensajeAIChat: cb.agregarMensajeAIChat,
+    agregarMensajeLoadingChat: cb.agregarMensajeLoadingChat,
+    removerMensajeChat: cb.removerMensajeChat,
+    toggleFuentesIA: cb.toggleFuentesIA,
+    autoAjustarTextarea: cb.autoAjustarTextarea,
+    manejarKeydownChat: cb.manejarKeydownChat,
+    formatearMarkdown: cb.formatearMarkdown,
+    _construirHtmlCargandoIA: cb.construirHtmlCargandoIA,
+    _obtenerIdiomaUIActivoIA: cb.obtenerIdiomaUIActivoIA,
+    recibirStreamIA: cb.recibirStreamIA,
+    cargarPromptsPersonalizados: cb.cargarPromptsPersonalizados,
+    guardarPromptPersonalizado: cb.guardarPromptPersonalizado,
+    ejecutarPromptGuardado: cb.ejecutarPromptGuardado,
+    editarPromptGuardado: cb.editarPromptGuardado,
+    eliminarPromptGuardado: cb.eliminarPromptGuardado,
+    importarResultadoIAANotas: cb.importarResultadoIAANotas,
+    liraImportarMensajeANotas: cb.liraImportarMensajeANotas,
+  });
+}
+
+export function sincronizarTextoMensajeMapLegacy(
+  msgId: string,
+  texto: string
+): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  if (!isObjectRecord(win._liraTextosMap)) win._liraTextosMap = {};
+  win._liraTextosMap[msgId] = texto;
+}
+
+export function registrarPuenteLiraAIFuentesAudio(
+  cb: PuenteLiraAIFuentesAudioCallbacks
+): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  Object.assign(win, {
+    toggleOpcionesSubrayadosUI: cb.toggleOpcionesSubrayadosUI,
+    toggleOpcionesNotasUI: cb.toggleOpcionesNotasUI,
+    seleccionarTodosColoresSubrayados: cb.seleccionarTodosColoresSubrayados,
+    parsearRangoPaginas: cb.parsearRangoPaginas,
+    clasificarColorHex: cb.clasificarColorHex,
+    obtenerConfigFuentesIA: cb.obtenerConfigFuentesIA,
+    actualizarEstadoFuentesUI: cb.actualizarEstadoFuentesUI,
+    construirContextoFuentesParaIA: cb.construirContextoFuentesParaIA,
+    _registrarSnippetCitaIA: cb.registrarSnippetCitaIA,
+    liraNavegarYResaltarFuente: cb.liraNavegarYResaltarFuente,
+    mostrarToastLira: cb.mostrarToastLira,
+    ejecutarSolicitudIA: cb.ejecutarSolicitudIA,
+    ejecutarSolicitudPersonalizada: cb.ejecutarSolicitudPersonalizada,
+    liraIniciarLecturaSecuencial: cb.liraIniciarLecturaSecuencial,
+    liraToggleLectura: cb.liraToggleLectura,
+    actualizarKaraokeIA: cb.actualizarKaraokeIA,
+    liraDetenerLectura: cb.liraDetenerLectura,
+    liraToggleLecturaMensaje: cb.liraToggleLecturaMensaje,
+    liraCopiarTextoMensaje: cb.liraCopiarTextoMensaje,
+    copiarResultadoIA: cb.copiarResultadoIA,
+    escucharResultadoIA: cb.escucharResultadoIA,
+  });
+}
+
+export function sincronizarSnippetMapLegacy(texto: string): string {
+  const win = getLegacyWindow();
+  if (!win) return 'lira_snip_0';
+  if (!isObjectRecord(win._liraSnippetsMap)) win._liraSnippetsMap = {};
+  const seq = (typeof win._liraSnippetSeq === 'number' ? win._liraSnippetSeq : 0) + 1;
+  win._liraSnippetSeq = seq;
+  const key = `lira_snip_${seq}`;
+  win._liraSnippetsMap[key] = texto;
+  return key;
+}
+
+export function aplicarResaltadoBusquedaLegacy(
+  rects: unknown,
+  bbox: unknown,
+  pagObjetivoReal: number
+): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  win.resaltadoBusqueda = rects;
+  win.resaltadoBBox = bbox;
+  win.resaltadoPagina = pagObjetivoReal;
+  if (typeof win.dibujar === 'function') win.dibujar();
+}
+
+export function sincronizarEstadoAudioIALegacy(estado: unknown): void {
+  const win = getLegacyWindow();
+  if (win) win.liraAIAudioState = estado;
 }

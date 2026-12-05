@@ -1,6 +1,18 @@
 import { render } from 'preact';
 import {
+  detenerLecturaConFlagLegacy,
+  esModoSoloLecturaLegacy,
+  hablarTextoLegacy,
+  notificarBloqueoSoloLecturaLegacy,
+  obtenerPartituraActualLegacy,
+  obtenerTextoMensajeLegacy,
+  mostrarAlertaAudioIALegacy,
+} from './compat/liraAILegacyHelpers';
+import {
   registrarPuenteDiccionario,
+  registrarPuenteLiraAIChat,
+  registrarPuenteLiraAIFuentesAudio,
+  registrarPuenteLiraAIProveedores,
   registrarPuenteModalNotas,
   registrarPuenteNotaRapida,
   registrarPuenteNotasDictadoIA,
@@ -8,6 +20,7 @@ import {
   registrarPuenteTeatroUi,
   registrarPuenteTiendaOllama,
   registrarPuenteTiendaVoces,
+  sincronizarEstadoAudioIALegacy,
 } from './compat/tutorialBridge';
 import {
   abrirDiccionario,
@@ -102,6 +115,79 @@ import {
   registrarBridgeEelTiendaVoces,
   TiendaVocesModal,
 } from './components/tiendaVoces';
+import {
+  abrirConsolaProveedorActual,
+  abrirModalIA,
+  actualizarApiKeyProveedorActual,
+  actualizarBadgeEstadoIA,
+  actualizarEstadoFuentesUI,
+  actualizarGaugeTokensUI,
+  actualizarModeloCloudActual,
+  agregarMensajeAIChat,
+  agregarMensajeLoadingChat,
+  agregarMensajeUsuarioChat,
+  autoAjustarTextarea,
+  cambiarModoSalidaIA,
+  cambiarProveedorIA,
+  cambiarTabIA,
+  cargarHistorialChatDocumento,
+  cargarPromptsPersonalizados,
+  cerrarModalIA,
+  clasificarColorHex,
+  conectarOIniciarOllama,
+  construirContextoFuentesParaIA,
+  construirHtmlCargandoIA,
+  editarPromptGuardado,
+  ejecutarPromptGuardado,
+  ejecutarSolicitudIA,
+  ejecutarSolicitudPersonalizada,
+  eliminarPromptGuardado,
+  enviarMensajeChatIA,
+  enviarSugerenciaChipIA,
+  formatearMarkdown,
+  guardarPromptPersonalizado,
+  importarResultadoIAANotas,
+  indexarDocumentoActualIA,
+  iniciarOllamaDesdeUI,
+  liraImportarMensajeANotas,
+  liraNavegarYResaltarFuente,
+  manejarKeydownChat,
+  mostrarSaludoInicialChat,
+  mostrarToastLira,
+  obtenerConfigFuentesIA,
+  obtenerIdiomaUIActivoIA,
+  parsearRangoPaginas,
+  probarConexionCloudIA,
+  recibirStreamIA,
+  refrescarModelosProveedorActual,
+  registrarBridgeEelLiraAIChat,
+  registrarSnippetCitaIA,
+  reiniciarChatIA,
+  removerMensajeChat,
+  seleccionarTodosColoresSubrayados,
+  sincronizarAjustesInicialesIA,
+  sincronizarEstadoConLegacyIA,
+  toggleFuentesIA,
+  toggleOpcionesNotasUI,
+  toggleOpcionesSubrayadosUI,
+  toggleVisibilidadApiKey,
+  validarProveedorIA,
+  verificarEstadoIA,
+} from './components/liraAI';
+import {
+  actualizarKaraokeIA,
+  liraDetenerLectura,
+  liraIniciarLecturaSecuencial,
+  liraToggleLectura,
+  registrarHooksAudioIA,
+} from './engines/liraAIAudioEngine';
+import {
+  copiarResultadoIA,
+  escucharResultadoIA,
+  inicializarEventosLecturaAudioIA,
+  liraCopiarTextoMensaje,
+  liraToggleLecturaMensaje,
+} from './engines/liraAIAudioEventos';
 
 registrarBridgeEelOllama();
 registrarPuenteTiendaOllama({
@@ -218,6 +304,91 @@ registrarPuenteTeatroUi({
 });
 inicializarListenersTeatroZen();
 void hidratarTeatroDesdeBackend();
+
+registrarPuenteLiraAIProveedores({
+  cambiarProveedor: cambiarProveedorIA,
+  validarProveedor: validarProveedorIA,
+  cambiarModoSalida: cambiarModoSalidaIA,
+  actualizarApiKey: actualizarApiKeyProveedorActual,
+  actualizarModeloCloud: actualizarModeloCloudActual,
+  refrescarModelos: refrescarModelosProveedorActual,
+  abrirConsolaProveedor: abrirConsolaProveedorActual,
+  toggleVisibilidadApiKey,
+  probarConexionCloud: probarConexionCloudIA,
+  actualizarGaugeTokens: actualizarGaugeTokensUI,
+  verificarEstado: verificarEstadoIA,
+  indexarDocumento: indexarDocumentoActualIA,
+  conectarOIniciarOllama,
+  iniciarOllamaDesdeUI,
+  abrirModal: abrirModalIA,
+  cerrarModal: cerrarModalIA,
+  cambiarTab: cambiarTabIA,
+  actualizarBadgeEstado: actualizarBadgeEstadoIA,
+});
+sincronizarEstadoConLegacyIA();
+registrarHooksAudioIA({
+  mostrarToast: mostrarToastLira,
+  mostrarAlerta: mostrarAlertaAudioIALegacy,
+  hablarTexto: hablarTextoLegacy,
+  detenerLectura: detenerLecturaConFlagLegacy,
+  esSoloLectura: esModoSoloLecturaLegacy,
+  notificarSoloLectura: notificarBloqueoSoloLecturaLegacy,
+  obtenerPartituraActual: obtenerPartituraActualLegacy,
+  obtenerTextoMensaje: obtenerTextoMensajeLegacy,
+  onEstadoChange: sincronizarEstadoAudioIALegacy,
+});
+registrarPuenteLiraAIFuentesAudio({
+  toggleOpcionesSubrayadosUI,
+  toggleOpcionesNotasUI,
+  seleccionarTodosColoresSubrayados,
+  parsearRangoPaginas,
+  clasificarColorHex,
+  obtenerConfigFuentesIA,
+  actualizarEstadoFuentesUI,
+  construirContextoFuentesParaIA,
+  registrarSnippetCitaIA,
+  liraNavegarYResaltarFuente,
+  mostrarToastLira,
+  ejecutarSolicitudIA,
+  ejecutarSolicitudPersonalizada,
+  liraIniciarLecturaSecuencial,
+  liraToggleLectura,
+  actualizarKaraokeIA,
+  liraDetenerLectura,
+  liraToggleLecturaMensaje,
+  liraCopiarTextoMensaje,
+  copiarResultadoIA,
+  escucharResultadoIA,
+});
+registrarBridgeEelLiraAIChat();
+registrarPuenteLiraAIChat({
+  cargarHistorialChatDocumento,
+  mostrarSaludoInicialChat,
+  reiniciarChatIA,
+  enviarMensajeChatIA,
+  enviarSugerenciaChipIA,
+  agregarMensajeUsuarioChat,
+  agregarMensajeAIChat,
+  agregarMensajeLoadingChat,
+  removerMensajeChat,
+  toggleFuentesIA,
+  autoAjustarTextarea,
+  manejarKeydownChat,
+  formatearMarkdown,
+  construirHtmlCargandoIA,
+  obtenerIdiomaUIActivoIA,
+  recibirStreamIA,
+  cargarPromptsPersonalizados,
+  guardarPromptPersonalizado,
+  ejecutarPromptGuardado,
+  editarPromptGuardado,
+  eliminarPromptGuardado,
+  importarResultadoIAANotas,
+  liraImportarMensajeANotas,
+});
+inicializarEventosLecturaAudioIA();
+void cargarPromptsPersonalizados();
+void sincronizarAjustesInicialesIA();
 
 const mountPoint = document.getElementById('v3-spa-root');
 if (mountPoint) {
