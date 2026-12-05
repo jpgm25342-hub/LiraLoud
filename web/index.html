@@ -216,8 +216,6 @@
 
         <div data-componente="componentes/modales/tienda-voces.html"></div>
 
-        <div data-componente="componentes/modales/tienda-ollama.html"></div>
-
         <div data-componente="componentes/minimalista/panel-menu.html"></div>
 
         <!-- ===== LIRA DIALOG: Reemplaza alert() y confirm() del sistema ===== -->
@@ -335,8 +333,9 @@
         <script src="js/tutorial/tutorial_motor_inicio.js"></script>
         <script src="js/tutorial/tutorial_motor_navegacion.js"></script>
 
-
-    
+    <!-- Punto de montaje reservado para migración incremental v3 (Preact + TS) -->
+    <div id="v3-spa-root" data-testid="v3-spa-root"></div>
+    <script type="module" src="dist/assets/v3-main.js"></script>
 </body>
 
 </html>

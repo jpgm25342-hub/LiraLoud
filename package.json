@@ -1,0 +1,27 @@
+{
+  "name": "liraloud-v3-spa",
+  "version": "3.0.0-alpha.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
+    "check:rules": "node scripts/check-v3-rules.mjs",
+    "verify": "node scripts/check-v3-rules.mjs && tsc --noEmit && vite build && playwright test"
+  },
+  "dependencies": {
+    "@nanostores/preact": "^1.1.1",
+    "nanostores": "^1.5.5",
+    "preact": "^10.26.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.1",
+    "@preact/preset-vite": "^2.10.1",
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.2"
+  }
+}

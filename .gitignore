@@ -1,0 +1,105 @@
+# ===================================================
+# LiraLoud - .gitignore
+# ===================================================
+
+# --- Secretos y credenciales (NUNCA subir) ---
+.github_token
+.hf_token
+hf_token.json
+api_keys.json
+.env
+.env.*
+
+# --- Entornos virtuales y caché de Python ---
+entorno_lira/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pycache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- Node, Vite, TypeScript y Playwright (v3) ---
+node_modules/
+web/dist/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# --- Modelos de IA / Voz / OCR y binarios pesados ---
+piper_voices/
+kokoro_models/
+pocket_models/
+layout_models/
+cache_layout/
+ffmpeg/
+
+# --- Datos locales de usuario, DB y cachés ---
+lira_db/
+lira_capturas/
+lira_notas/
+temp_converted/
+ajustes_lectura.json
+traducciones_cache.json
+biblioteca.json
+favoritos.json
+atajos.json
+voz_default.json
+abreviaturas.json
+kokoro_blends.json
+libros_reglas.json
+pocket_clones.json
+prompts_personalizados.json
+teatro.json
+tutorial_estado.json
+
+# --- Artefactos de compilación e instaladores ---
+build/
+dist/
+dist_release/
+installer/
+*.spec.bak
+
+# --- Herramientas de agentes, grafo, IDE y sistema ---
+.agent/
+.agents/
+.vscode/
+graphify-out/
+.graphifyignore
+Thumbs.db
+Desktop.ini
+
+# --- Carpetas de pruebas locales, borradores y utilidades personales ---
+scratch/
+backup/
+Prueba editor de imagenes/
+prueba editor de pdf/
+prueba editor pdf 2.0/
+ejecucion de test/
+estructura del texto/
+subir github/
+tests_ocr/
+videopresentacion/
+
+# --- Scripts locales y tests sueltos en raíz ---
+download.md
+iniciarlector.bat
+subir_a_github.sh
+subir_v3_spa.bat
+ver_cc_y_pendientes.bat
+ver_cc_y_pendientes.py
+test_*.py
+
+# --- Logs, temporales y archivos sueltos ---
+app.log*
+*.log
+*.lock
+*.tmp
+*.wav
+arbol_LIRALOUD2.txt
+backend_lines.txt
+lines.txt
+pattern_search.txt
+15)
