@@ -80,12 +80,18 @@ prueba editor pdf 2.0/
 ejecucion de test/
 estructura del texto/
 subir github/
+liraloud-extension/
 tests_ocr/
 videopresentacion/
 
 # --- Scripts locales y tests sueltos en raíz ---
 download.md
 iniciarlector.bat
+preparar_dist.ps1
+publicar_release.ps1
+publicar_release_correcion.bat
+publicar_release_edicion.bat
+compilar_instalador.bat
 subir_a_github.sh
 subir_v3_spa.bat
 ver_cc_y_pendientes.bat
