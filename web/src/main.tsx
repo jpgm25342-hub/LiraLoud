@@ -192,6 +192,7 @@ import {
   liraCopiarTextoMensaje,
   liraToggleLecturaMensaje,
 } from './engines/liraAIAudioEventos';
+import { inicializarMotorPdf } from './engines/pdf';
 
 registrarBridgeEelOllama();
 registrarPuenteTiendaOllama({
@@ -394,6 +395,7 @@ inicializarEventosLecturaAudioIA();
 void cargarPromptsPersonalizados();
 void sincronizarAjustesInicialesIA();
 inicializarConfigBase();
+inicializarMotorPdf();
 
 const mountPoint = document.getElementById('v3-spa-root');
 if (mountPoint) {

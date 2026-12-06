@@ -480,8 +480,12 @@ function toggleLectura() {
 async function iniciarLectura() {
     if (window.modoSoloLecturaActivo) { notificarBloqueoSoloLectura(); return; }
     if (leyendo) return;
-    if (typeof bloqueoCambioPagina !== 'undefined' && bloqueoCambioPagina && window._promesaCargaPaginaActual) {
-        try { await window._promesaCargaPaginaActual; } catch (e) {}
+    if (typeof bloqueoCambioPagina !== 'undefined' && bloqueoCambioPagina) {
+        if (typeof window.esperarCargaPaginaActual === 'function') {
+            try { await window.esperarCargaPaginaActual(); } catch (e) {}
+        } else if (window._promesaCargaPaginaActual) {
+            try { await window._promesaCargaPaginaActual; } catch (e) {}
+        }
     }
     if (leyendo || !datosPagina?.oraciones?.length) return;
     if (typeof eel !== 'undefined' && eel.backend_trigger_duck) eel.backend_trigger_duck()();

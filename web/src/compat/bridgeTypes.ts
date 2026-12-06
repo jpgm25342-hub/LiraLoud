@@ -158,6 +158,7 @@ export interface LegacyWindowExtensions
   ultimoIdxSubtituloKaraoke?: number;
   masterGain?: AudioNode | null;
   webkitAudioContext?: typeof AudioContext;
+  _alphaLayoutIA?: number;
 }
 
 export interface PuenteTiendaOllamaCallbacks {

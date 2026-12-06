@@ -6,7 +6,7 @@
 // 1. VARIABLES GLOBALES
 // ==========================================
 var paginaActual = 0;
-let totalPaginas = 0;
+var totalPaginas = 0;
 var datosPagina = null;
 let canvas = document.getElementById('lienzo-pdf');
 window.panel = canvas;
@@ -20,8 +20,8 @@ window.resaltadoBBox = null;
 let readingSessionID = 0; 
 window.palabraKaraoke = null;
 let palabraHover = null;  
-let oracionActiva = null; 
-let indiceOracion = -1;
+var oracionActiva = null; 
+var indiceOracion = -1;
 let leyendo = false;
 let nextScheduleTime = 0;
 let synth = window.speechSynthesis;
@@ -29,7 +29,7 @@ let currentReadingSession = 0;
 window.currentReadingSession = 0
 window.contadorPalabrasOracion = 0;
 window.piperSetupTimeout = null;
-let velocidadLectura = 1.0;
+var velocidadLectura = 1.0;
 let pitchLectura = 1.0;
 let pausaPunto = 300;
 let tamanoLetraActual = 14; // Tamaño inicial en pixeles
@@ -40,18 +40,18 @@ let ajustesInicialesCargados = false;
 let vocesPython = [];
 let vocesSistema = [];
 let vocesFavoritas = []; 
-let vozPredeterminada = ""; 
+var vozPredeterminada = ""; 
 let volumenPorcentaje = 100; 
 let gainNode = null;
 // Configuración de Lectura
-let cortesV = []; 
-let limitesH = {}; 
-let zonasExcluidas = []; // Cajas negras de censura / omisión de lectura [x0, y0, x1, y1]
+var cortesV = []; 
+var limitesH = {}; 
+var zonasExcluidas = []; // Cajas negras de censura / omisión de lectura [x0, y0, x1, y1]
 let arrastre = { tipo: null, index: -1, colKey: null, cual: null }; 
 
 
 // MEMORIA DEL LIBRO
-let memoriaLayout = {}; 
+var memoriaLayout = {}; 
 var rutaPDFActual = ""; 
 
 var dbDiccionario = {}; 

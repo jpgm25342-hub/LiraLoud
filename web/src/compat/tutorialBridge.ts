@@ -8,6 +8,10 @@
 
 import type { AtajosMapa } from '../types/bridge';
 import type {
+  PdfEngineBridgeCallbacks,
+  PdfEstadoLegacyParcial,
+} from './pdfLegacyTypes';
+import type {
   LegacyConfigProveedoresSync,
   LegacyEstadoIASync,
   LegacyWindowExtensions,
@@ -414,4 +418,52 @@ export function registrarPuenteConfigTabs(cb: PuenteConfigTabsCallbacks): void {
     sincronizarConfigTabsDesdeAjustes: cb.sincronizarConfigTabsDesdeAjustes,
     actualizarVisibilidadEqPiperPersonalizado: cb.actualizarVisibilidadEqPiperPersonalizado,
   });
+}
+
+const PDF_LEGACY_SYNC_KEYS: ReadonlyArray<Exclude<keyof PdfEstadoLegacyParcial, '_alphaLayoutIA'>> = [
+  'rutaPDFActual', 'paginaActual', 'totalPaginas', 'datosPagina', 'oracionActiva',
+  'indiceOracion', 'memoriaLayout', 'cortesV', 'limitesH', 'zonasExcluidas',
+  'bloqueoCambioPagina', 'tipoDocumento', 'corteVSeleccionado', 'autoContinuarLectura',
+  '_preservarResaltadoEnSalto', 'resaltadoBusqueda', 'resaltadoBBox',
+  'imagenCacheadaCanvas', 'imagenCacheadaSrc', '_liraSnippetsMap',
+];
+
+export function registrarPuentePdfEngine(cb: PdfEngineBridgeCallbacks): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  Object.assign(win, {
+    abrirBuscador: cb.abrirBuscador,
+    abrirDocumentoDesdeRuta: cb.abrirDocumentoDesdeRuta,
+    cargarPagina: cb.cargarPagina,
+    cambiarPagina: cb.cambiarPagina,
+    irAPaginaDirecta: cb.irAPaginaDirecta,
+    guardarEstadoPaginaActual: cb.guardarEstadoPaginaActual,
+    tieneLimitesHActivos: cb.tieneLimitesHActivos,
+    bloquearControlesNavegacion: cb.bloquearControlesNavegacion,
+    recalcularLayoutPaginaActual: cb.recalcularLayoutPaginaActual,
+    agregarCorteV: cb.agregarCorteV,
+    quitarCorteV: cb.quitarCorteV,
+    limpiarCortesV: cb.limpiarCortesV,
+    eliminarCorteVPorIndice: cb.eliminarCorteVPorIndice,
+    inicializarLimitesH: cb.inicializarLimitesH,
+    restablecerLimitesHorizontales: cb.restablecerLimitesHorizontales,
+    limpiarZonasExcluidas: cb.limpiarZonasExcluidas,
+    autoDetectarLayoutActual: cb.autoDetectarLayoutActual,
+    esperarCargaPaginaActual: cb.esperarCargaPaginaActual,
+  });
+}
+
+export function sincronizarEstadoPdfLegacy(parcial: PdfEstadoLegacyParcial): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  const target = win as unknown as Record<string, unknown>;
+  for (const key of PDF_LEGACY_SYNC_KEYS) {
+    const val = parcial[key];
+    if (val !== undefined) target[key] = val;
+  }
+  if (parcial._alphaLayoutIA === null) {
+    delete win._alphaLayoutIA;
+  } else if (parcial._alphaLayoutIA !== undefined) {
+    win._alphaLayoutIA = parcial._alphaLayoutIA;
+  }
 }
