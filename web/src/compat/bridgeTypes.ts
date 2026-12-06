@@ -15,9 +15,13 @@ import type {
   MapaDiccionariosI18n,
   ParametrosI18n,
 } from '../i18n/types';
+import type {
+  DialogosBridgeCallbacks,
+  ResultadoEmojiLimpio,
+} from '../core/dialogos/types';
 import type { LegacyWindowReadView } from './legacyWindowHelpers';
 
-export type { I18nEngineBridgeCallbacks };
+export type { DialogosBridgeCallbacks, I18nEngineBridgeCallbacks };
 
 export interface LegacyWindowExtensions
   extends LegacyWindowReadView,
@@ -176,6 +180,15 @@ export interface LegacyWindowExtensions
   toggleIdiomaDrop?: (nuevoIdioma: string) => void;
   applyTranslations?: (root?: ParentNode) => void;
   getCurrentLanguage?: () => CodigoIdioma;
+  liraAlert?: (msg: string, icono?: string, iconoTercerArg?: string) => Promise<unknown> | void;
+  liraConfirm?: (msg: string, icono?: string) => Promise<boolean> | boolean;
+  liraPrompt?: (msg: string, valorPorDefecto?: string, icono?: string) => Promise<string | null> | string | null;
+  mostrarToast?: (mensaje: string, icono?: string, duracionMs?: number) => void;
+  mostrarToastLira?: (mensaje: string, icono?: string, duracionMs?: number) => void;
+  ICONOS_DIALOGO_SVG?: Record<string, string>;
+  obtenerIconoDialogoSVG?: (iconoOClave?: string, extraClass?: string) => string;
+  limpiarTextoEmoji?: (texto: string) => ResultadoEmojiLimpio;
+  escapeHtml?: (str: unknown) => string;
 }
 
 export interface PuenteTiendaOllamaCallbacks {

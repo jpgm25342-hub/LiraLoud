@@ -17,6 +17,7 @@ import type {
 } from './subrayadorLegacyTypes';
 import type { VisorEngineBridgeCallbacks, VisorEstadoLegacyParcial, VisorLegacyWindowView } from './visorLegacyTypes';
 import type {
+  DialogosBridgeCallbacks,
   LegacyConfigProveedoresSync, LegacyEstadoIASync, LegacyWindowExtensions, PuenteConfigBaseCallbacks,
   PuenteConfigEstiloDuckingTradCallbacks, PuenteConfigTabsCallbacks, PuenteConfigVoiceLabCallbacks,
   PuenteDiccionarioCallbacks, PuenteLiraAIChatCallbacks, PuenteLiraAIFuentesAudioCallbacks,
@@ -464,4 +465,20 @@ export function registrarPuenteI18n(cb: I18nEngineBridgeCallbacks): void {
 export function sincronizarIdiomaI18nLegacy(lang: CodigoIdioma): void {
   const win = getLegacyWindow();
   if (win) win.currentLanguage = lang;
+}
+
+export function registrarPuenteDialogos(cb: DialogosBridgeCallbacks): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  Object.assign(win, {
+    liraAlert: cb.liraAlert,
+    liraConfirm: cb.liraConfirm,
+    liraPrompt: cb.liraPrompt,
+    mostrarToast: cb.mostrarToast,
+    ICONOS_DIALOGO_SVG: cb.ICONOS_DIALOGO_SVG,
+    obtenerIconoDialogoSVG: cb.obtenerIconoDialogoSVG,
+    limpiarTextoEmoji: cb.limpiarTextoEmoji,
+  });
+  if (typeof win.escapeHtml !== 'function') win.escapeHtml = cb.escapeHtml;
+  if (typeof win.mostrarToastLira !== 'function') win.mostrarToastLira = cb.mostrarToast;
 }
