@@ -6,10 +6,15 @@
  * (verificado por `scripts/check-v3-rules.mjs`).
  */
 
+import type { AtajosMapa } from '../types/bridge';
 import type {
   LegacyConfigProveedoresSync,
   LegacyEstadoIASync,
   LegacyWindowExtensions,
+  PuenteConfigBaseCallbacks,
+  PuenteConfigEstiloDuckingTradCallbacks,
+  PuenteConfigTabsCallbacks,
+  PuenteConfigVoiceLabCallbacks,
   PuenteDiccionarioCallbacks,
   PuenteLiraAIChatCallbacks,
   PuenteLiraAIFuentesAudioCallbacks,
@@ -37,6 +42,10 @@ export {
 } from './legacyWindowHelpers';
 
 export type {
+  PuenteConfigBaseCallbacks,
+  PuenteConfigEstiloDuckingTradCallbacks,
+  PuenteConfigTabsCallbacks,
+  PuenteConfigVoiceLabCallbacks,
   PuenteDiccionarioCallbacks, PuenteLiraAIChatCallbacks, PuenteLiraAIFuentesAudioCallbacks,
   PuenteLiraAIProveedoresCallbacks, PuenteModalNotasCallbacks, PuenteNotaRapidaCallbacks,
   PuenteNotasDictadoIACallbacks, PuenteTeatroMotorCallbacks, PuenteTeatroUiCallbacks,
@@ -52,131 +61,108 @@ function isObjectRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-export function registrarPuenteTiendaOllama(
-  callbacks: PuenteTiendaOllamaCallbacks
-): void {
+export function registrarPuenteTiendaOllama(cb: PuenteTiendaOllamaCallbacks): void {
   const win = getLegacyWindow();
-  if (!win) return;
-  win.abrirTiendaOllama = callbacks.abrir;
-  win.cerrarTiendaOllama = callbacks.cerrar;
+  if (win) { win.abrirTiendaOllama = cb.abrir; win.cerrarTiendaOllama = cb.cerrar; }
 }
 
-export function registrarPuenteTiendaVoces(
-  callbacks: PuenteTiendaOllamaCallbacks
-): void {
+export function registrarPuenteTiendaVoces(cb: PuenteTiendaOllamaCallbacks): void {
   const win = getLegacyWindow();
-  if (!win) return;
-  win.abrirTiendaVoces = callbacks.abrir;
-  win.cerrarTiendaVoces = callbacks.cerrar;
+  if (win) { win.abrirTiendaVoces = cb.abrir; win.cerrarTiendaVoces = cb.cerrar; }
 }
 
-export function registrarPuenteNotaRapida(
-  callbacks: PuenteNotaRapidaCallbacks
-): void {
+export function registrarPuenteNotaRapida(cb: PuenteNotaRapidaCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
-  win.abrirPanelNotaRapida = callbacks.abrir;
-  win.cerrarPanelNotaRapida = callbacks.cerrar;
-  win.togglePanelNotaRapida = callbacks.toggle;
-  win.guardarNotaRapida = callbacks.guardar;
+  Object.assign(win, {
+    abrirPanelNotaRapida: cb.abrir,
+    cerrarPanelNotaRapida: cb.cerrar,
+    togglePanelNotaRapida: cb.toggle,
+    guardarNotaRapida: cb.guardar,
+  });
 }
 
-export function registrarPuenteNotasDictadoIA(
-  callbacks: PuenteNotasDictadoIACallbacks
-): void {
+export function registrarPuenteNotasDictadoIA(cb: PuenteNotasDictadoIACallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
-  win.toggleDictadoVoz = callbacks.toggleDictado;
-  win.inicializarSelectorIdiomaDictado = callbacks.inicializarIdiomaDictado;
-  win.toggleMenuIANota = callbacks.toggleMenuIA;
-  win.ejecutarAccionIANota = callbacks.ejecutarAccionIA;
-  win.enviarNotaRapidaAIA = callbacks.enviarNotaRapidaAIA;
+  Object.assign(win, {
+    toggleDictadoVoz: cb.toggleDictado,
+    inicializarSelectorIdiomaDictado: cb.inicializarIdiomaDictado,
+    toggleMenuIANota: cb.toggleMenuIA,
+    ejecutarAccionIANota: cb.ejecutarAccionIA,
+    enviarNotaRapidaAIA: cb.enviarNotaRapidaAIA,
+  });
 }
 
 export function sincronizarIdiomaDictadoLegacy(val: string): void {
   const win = getLegacyWindow();
-  if (win) {
-    win.idiomaDictadoActual = val;
-  }
+  if (win) win.idiomaDictadoActual = val;
 }
 
-export function registrarPuenteModalNotas(
-  callbacks: PuenteModalNotasCallbacks
-): void {
+export function registrarPuenteModalNotas(cb: PuenteModalNotasCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
-  win.abrirModalNotas = callbacks.abrir;
-  win.cerrarModalNotas = callbacks.cerrar;
-  win.toggleModalNotas = callbacks.toggle;
-  win.cargarNotasDesdeBackend = callbacks.cargar;
-  win.crearNuevaNota = callbacks.crearNueva;
-  win.guardarNotaActual = callbacks.guardar;
-  win.eliminarNotaActual = callbacks.eliminar;
-  win.filtrarNotasPorModo = callbacks.filtrarModo;
-  win.filtrarNotasPorClasificacion = callbacks.filtrarClasif;
-  win.onBuscarNotasInput = callbacks.buscar;
-  win.abrirCarpetaNotasExplorador = callbacks.abrirCarpeta;
-  win.cambiarCarpetaNotasDialogo = callbacks.cambiarCarpeta;
-  win.aplicarFormatoNota = callbacks.aplicarFormato;
-  win.seleccionarNota = callbacks.seleccionar;
-  win.renderizarListaNotas = () => {
-    if (Array.isArray(win.notasLista)) {
-      callbacks.sincronizarLista(win.notasLista);
-    }
-  };
+  Object.assign(win, {
+    abrirModalNotas: cb.abrir,
+    cerrarModalNotas: cb.cerrar,
+    toggleModalNotas: cb.toggle,
+    cargarNotasDesdeBackend: cb.cargar,
+    crearNuevaNota: cb.crearNueva,
+    guardarNotaActual: cb.guardar,
+    eliminarNotaActual: cb.eliminar,
+    filtrarNotasPorModo: cb.filtrarModo,
+    filtrarNotasPorClasificacion: cb.filtrarClasif,
+    onBuscarNotasInput: cb.buscar,
+    abrirCarpetaNotasExplorador: cb.abrirCarpeta,
+    cambiarCarpetaNotasDialogo: cb.cambiarCarpeta,
+    aplicarFormatoNota: cb.aplicarFormato,
+    seleccionarNota: cb.seleccionar,
+    renderizarListaNotas: () => {
+      if (Array.isArray(win.notasLista)) cb.sincronizarLista(win.notasLista);
+    },
+  });
 }
 
-export function registrarPuenteDiccionario(
-  callbacks: PuenteDiccionarioCallbacks
-): void {
+export function registrarPuenteDiccionario(cb: PuenteDiccionarioCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
-  win.abrirDiccionario = callbacks.abrir;
-  win.cerrarDiccionario = callbacks.cerrar;
-  win.obtenerDiccionarioConsolidado = callbacks.obtenerConsolidado;
-  win.abrirRenombrarSeccionActual = callbacks.abrirRenombrarActual;
-  win.eliminarSeccionDesdeMenu = callbacks.eliminarDesdeMenu;
-  win.renombrarSeccion = callbacks.renombrarSeccion;
-  win['cambiarPestañaDiccionario'] = callbacks.cambiarPestana;
-  win.toggleSeccion = callbacks.toggleSeccion;
-  win.crearSeccion = callbacks.crearSeccion;
-  win.toggleTerminoIndividual = callbacks.toggleTermino;
-  win.agregarTermino = callbacks.agregarTermino;
-  win.eliminarSeccion = callbacks.eliminarSeccion;
-  win.moverTerminoABloque = callbacks.moverTermino;
-  win.borrarTermino = callbacks.borrarTermino;
-  win.filtrarTerminosUI = callbacks.filtrarTerminos;
-  win.abrirDiccionarioConPalabra = callbacks.abrirConPalabra;
-  win.prepararEdicion = callbacks.prepararEdicion;
-  win.renderizarSidebar = callbacks.refrescarDesdeGlobal;
-  win.renderizarTerminos = callbacks.refrescarDesdeGlobal;
-  win.guardarOrdenTrasDeslizamiento = callbacks.guardarOrdenTerminos;
+  Object.assign(win, {
+    abrirDiccionario: cb.abrir,
+    cerrarDiccionario: cb.cerrar,
+    obtenerDiccionarioConsolidado: cb.obtenerConsolidado,
+    abrirRenombrarSeccionActual: cb.abrirRenombrarActual,
+    eliminarSeccionDesdeMenu: cb.eliminarDesdeMenu,
+    renombrarSeccion: cb.renombrarSeccion,
+    'cambiarPestañaDiccionario': cb.cambiarPestana,
+    toggleSeccion: cb.toggleSeccion,
+    crearSeccion: cb.crearSeccion,
+    toggleTerminoIndividual: cb.toggleTermino,
+    agregarTermino: cb.agregarTermino,
+    eliminarSeccion: cb.eliminarSeccion,
+    moverTerminoABloque: cb.moverTermino,
+    borrarTermino: cb.borrarTermino,
+    filtrarTerminosUI: cb.filtrarTerminos,
+    abrirDiccionarioConPalabra: cb.abrirConPalabra,
+    prepararEdicion: cb.prepararEdicion,
+    renderizarSidebar: cb.refrescarDesdeGlobal,
+    renderizarTerminos: cb.refrescarDesdeGlobal,
+    guardarOrdenTrasDeslizamiento: cb.guardarOrdenTerminos,
+  });
 }
 
-export function sincronizarDbDiccionarioLegacy(
-  db: unknown,
-  seccionActiva?: string | null
-): void {
+export function sincronizarDbDiccionarioLegacy(db: unknown, seccionActiva?: string | null): void {
   const win = getLegacyWindow();
   if (!win) return;
   win.dbDiccionario = db;
-  if (seccionActiva !== undefined) {
-    win.seccionActual = seccionActiva;
-  }
+  if (seccionActiva !== undefined) win.seccionActual = seccionActiva;
 }
 
 export function desactivarModoEdicionDiccionarioLegacy(): void {
   const win = getLegacyWindow();
-  if (win) {
-    win.modoEdicionDiccionario = false;
-  }
+  if (win) win.modoEdicionDiccionario = false;
 }
 
-export function sincronizarPreferenciasNotasLegacy(prefs: {
-  ruta: string;
-  modo: string;
-  clasif: string;
-}): void {
+export function sincronizarPreferenciasNotasLegacy(prefs: { ruta: string; modo: string; clasif: string }): void {
   const win = getLegacyWindow();
   if (!win) return;
   win.rutaNotasPersonalizada = prefs.ruta;
@@ -186,116 +172,83 @@ export function sincronizarPreferenciasNotasLegacy(prefs: {
 
 export function sincronizarNotaSeleccionadaLegacy(nota: unknown): void {
   const win = getLegacyWindow();
-  if (win) {
-    win.notaSeleccionadaActual = nota;
-  }
+  if (win) win.notaSeleccionadaActual = nota;
 }
 
 export async function recargarCatalogoVocesLegacy(): Promise<void> {
-  if (typeof window === 'undefined') return;
-  if (typeof window.eel?.obtener_voces_disponibles !== 'function') return;
+  if (typeof window === 'undefined' || typeof window.eel?.obtener_voces_disponibles !== 'function') return;
   try {
     const nuevasVoces = await window.eel.obtener_voces_disponibles()();
-    if (!Array.isArray(nuevasVoces)) return;
-    const win = getLegacyWindow();
-    if (win) {
-      win.vocesPython = nuevasVoces;
-      if (typeof win.llenarTodosLosSelectores === 'function') {
-        win.llenarTodosLosSelectores();
-      }
-      if (typeof win.actualizarListaVocesUI === 'function') {
-        win.actualizarListaVocesUI();
-      }
-    }
-  } catch {
-    // Ignorar error al refrescar selectores legados
+    const win = Array.isArray(nuevasVoces) ? getLegacyWindow() : null;
+    if (!win) return;
+    win.vocesPython = nuevasVoces;
+    if (typeof win.llenarTodosLosSelectores === 'function') win.llenarTodosLosSelectores();
+    if (typeof win.actualizarListaVocesUI === 'function') win.actualizarListaVocesUI();
+  } catch { /* Ignorar error al refrescar selectores legados */ }
+}
+
+function sincronizarSelectChatIA(nombre: string): void {
+  if (typeof document === 'undefined') return;
+  const selectEl = document.getElementById('ia-select-modelo-chat');
+  if (selectEl instanceof HTMLSelectElement && Array.from(selectEl.options).some((opt) => opt.value === nombre)) {
+    selectEl.value = nombre;
   }
 }
 
-export function sincronizarEstadoIALegacy(
-  nombre: string,
-  tipo: 'chat' | 'embed'
-): void {
+export function sincronizarEstadoIALegacy(nombre: string, tipo: 'chat' | 'embed'): void {
   const win = getLegacyWindow();
   if (win) {
-    if (isObjectRecord(win.estadoIA)) {
-      if (tipo === 'embed') {
-        win.estadoIA.modeloEmbedSeleccionado = nombre;
-      } else {
-        win.estadoIA.modeloChatSeleccionado = nombre;
-      }
-    }
-    if (isObjectRecord(win.configProveedores)) {
-      win.configProveedores.proveedorActivo = 'ollama';
-    }
+    if (isObjectRecord(win.estadoIA)) win.estadoIA[tipo === 'embed' ? 'modeloEmbedSeleccionado' : 'modeloChatSeleccionado'] = nombre;
+    if (isObjectRecord(win.configProveedores)) win.configProveedores.proveedorActivo = 'ollama';
   }
-
-  if (typeof document !== 'undefined' && tipo === 'chat') {
-    const selectEl = document.getElementById('ia-select-modelo-chat');
-    if (selectEl instanceof HTMLSelectElement) {
-      const hasOption = Array.from(selectEl.options).some(
-        (opt) => opt.value === nombre
-      );
-      if (hasOption) {
-        selectEl.value = nombre;
-      }
-    }
-  }
+  if (tipo === 'chat') sincronizarSelectChatIA(nombre);
 }
 
-export function registrarPuenteTeatroMotor(
-  callbacks: PuenteTeatroMotorCallbacks
-): void {
+export function registrarPuenteTeatroMotor(cb: PuenteTeatroMotorCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
-  win.reiniciarLibroTeatro = callbacks.reiniciarLibro;
-  win.sincronizarVocesLibroTeatro = callbacks.sincronizarVocesLibro;
-  win.compilarLibroTeatroPagina = callbacks.compilarLibroPagina;
-  win.obtenerIntervencionesLibroTeatro = callbacks.obtenerIntervenciones;
-  win.reproducirDesdeLibroTeatro = callbacks.reproducirDesdeLibro;
-  win.seleccionarObraTeatro = callbacks.seleccionarObra;
-  win.crearObraTeatro = callbacks.crearObra;
-  win.eliminarObraTeatro = callbacks.eliminarObra;
-  win.agregarActor = callbacks.agregarActor;
-  win.toggleActorIndividual = callbacks.toggleActor;
-  win.borrarActor = callbacks.borrarActor;
-  win.reordenarActoresTeatro = callbacks.reordenarActores;
-  win.guardarOrdenActoresTeatro = callbacks.guardarOrdenActores;
-  win.filtrarVocesTeatroClon = callbacks.filtrarVocesClon;
+  Object.assign(win, {
+    reiniciarLibroTeatro: cb.reiniciarLibro,
+    sincronizarVocesLibroTeatro: cb.sincronizarVocesLibro,
+    compilarLibroTeatroPagina: cb.compilarLibroPagina,
+    obtenerIntervencionesLibroTeatro: cb.obtenerIntervenciones,
+    reproducirDesdeLibroTeatro: cb.reproducirDesdeLibro,
+    seleccionarObraTeatro: cb.seleccionarObra,
+    crearObraTeatro: cb.crearObra,
+    eliminarObraTeatro: cb.eliminarObra,
+    agregarActor: cb.agregarActor,
+    toggleActorIndividual: cb.toggleActor,
+    borrarActor: cb.borrarActor,
+    reordenarActoresTeatro: cb.reordenarActores,
+    guardarOrdenActoresTeatro: cb.guardarOrdenActores,
+    filtrarVocesTeatroClon: cb.filtrarVocesClon,
+  });
 }
 
-export function registrarPuenteTeatroUi(
-  callbacks: PuenteTeatroUiCallbacks
-): void {
+export function registrarPuenteTeatroUi(cb: PuenteTeatroUiCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
-  win.abrirTeatro = callbacks.abrir;
-  win.cerrarTeatro = callbacks.cerrar;
-  win.prepararEdicionActor = callbacks.prepararEdicionActor;
-  win.cargarIdiomasTeatro = callbacks.cargarIdiomas;
-  win.sincronizarIndicadorTeatroZen = callbacks.sincronizarIndicadorZen;
-  win.mostrarAvisoModoTeatro = callbacks.mostrarAvisoModoTeatro;
-  win.renderizarSidebarTeatro = callbacks.renderizarSidebar;
-  win.renderizarActores = callbacks.renderizarActores;
+  Object.assign(win, {
+    abrirTeatro: cb.abrir,
+    cerrarTeatro: cb.cerrar,
+    prepararEdicionActor: cb.prepararEdicionActor,
+    cargarIdiomasTeatro: cb.cargarIdiomas,
+    sincronizarIndicadorTeatroZen: cb.sincronizarIndicadorZen,
+    mostrarAvisoModoTeatro: cb.mostrarAvisoModoTeatro,
+    renderizarSidebarTeatro: cb.renderizarSidebar,
+    renderizarActores: cb.renderizarActores,
+  });
 }
 
-export function sincronizarEstadoTeatroLegacy(
-  db: unknown,
-  obra: string | null,
-  libro: unknown
-): void {
+export function sincronizarEstadoTeatroLegacy(db: unknown, obra: string | null, libro: unknown): void {
   const win = getLegacyWindow();
   if (!win) return;
-  win.dbTeatro = db;
-  win.obraActualTeatro = obra;
-  win.libroTeatro = libro;
+  win.dbTeatro = db; win.obraActualTeatro = obra; win.libroTeatro = libro;
 }
 
 export function establecerLeyendoLegacy(activo: boolean): void {
   const win = getLegacyWindow();
-  if (win) {
-    win.leyendo = activo;
-  }
+  if (win) win.leyendo = activo;
 }
 
 export function registrarPuenteLiraAIProveedores(
@@ -326,45 +279,24 @@ export function registrarPuenteLiraAIProveedores(
   });
 }
 
-function asegurarSubObjeto(
-  padre: Record<string, unknown>,
-  campo: string,
-  valores: Record<string, string>
-): void {
+function asegurarSubObjeto(padre: Record<string, unknown>, campo: string, valores: Record<string, string>): void {
   const actual = padre[campo];
-  if (isObjectRecord(actual)) {
-    Object.assign(actual, valores);
-  } else {
-    padre[campo] = { ...valores };
-  }
+  if (isObjectRecord(actual)) Object.assign(actual, valores);
+  else padre[campo] = { ...valores };
 }
 
-export function sincronizarObjetosLiraAILegacy(
-  config: LegacyConfigProveedoresSync,
-  estado: LegacyEstadoIASync,
-  modoSalida: string
-): void {
+export function sincronizarObjetosLiraAILegacy(config: LegacyConfigProveedoresSync, estado: LegacyEstadoIASync, modoSalida: string): void {
   const win = getLegacyWindow();
   if (!win) return;
-
   if (!isObjectRecord(win.configProveedores)) {
-    win.configProveedores = {
-      proveedorActivo: config.proveedorActivo,
-      keys: { ...config.keys },
-      modelos: { ...config.modelos },
-    };
+    win.configProveedores = { proveedorActivo: config.proveedorActivo, keys: { ...config.keys }, modelos: { ...config.modelos } };
   } else {
     const cfgLegacy = win.configProveedores as Record<string, unknown>;
     cfgLegacy.proveedorActivo = config.proveedorActivo;
     asegurarSubObjeto(cfgLegacy, 'keys', config.keys);
     asegurarSubObjeto(cfgLegacy, 'modelos', config.modelos);
   }
-
-  const copiaEstado = {
-    ...estado,
-    modelosChat: [...estado.modelosChat],
-    modelosEmbed: [...estado.modelosEmbed],
-  };
+  const copiaEstado = { ...estado, modelosChat: [...estado.modelosChat], modelosEmbed: [...estado.modelosEmbed] };
   if (isObjectRecord(win.estadoIA)) Object.assign(win.estadoIA, copiaEstado);
   else win.estadoIA = copiaEstado;
   win.modoSalidaIA = modoSalida;
@@ -451,20 +383,35 @@ export function sincronizarSnippetMapLegacy(texto: string): string {
   return key;
 }
 
-export function aplicarResaltadoBusquedaLegacy(
-  rects: unknown,
-  bbox: unknown,
-  pagObjetivoReal: number
-): void {
+export function aplicarResaltadoBusquedaLegacy(rects: unknown, bbox: unknown, pagObjetivoReal: number): void {
   const win = getLegacyWindow();
   if (!win) return;
-  win.resaltadoBusqueda = rects;
-  win.resaltadoBBox = bbox;
-  win.resaltadoPagina = pagObjetivoReal;
+  win.resaltadoBusqueda = rects; win.resaltadoBBox = bbox; win.resaltadoPagina = pagObjetivoReal;
   if (typeof win.dibujar === 'function') win.dibujar();
 }
 
-export function sincronizarEstadoAudioIALegacy(estado: unknown): void {
+export function sincronizarEstadoAudioIALegacy(estado: unknown): void { const win = getLegacyWindow(); if (win) win.liraAIAudioState = estado; }
+
+export function registrarPuenteConfigBase(cb: PuenteConfigBaseCallbacks): void { const win = getLegacyWindow(); if (win) Object.assign(win, cb); }
+export function registrarPuenteConfigEstiloDuckingTrad(cb: PuenteConfigEstiloDuckingTradCallbacks): void { const win = getLegacyWindow(); if (win) Object.assign(win, cb); }
+export function registrarPuenteConfigVoiceLab(cb: PuenteConfigVoiceLabCallbacks): void { const win = getLegacyWindow(); if (win) Object.assign(win, cb); }
+export function sincronizarPrivacidadLegacy(activo: boolean): void { const win = getLegacyWindow(); if (win) win.modoPrivacidadEstricta = activo; }
+export function sincronizarMisAtajosLegacy(mapa: AtajosMapa): void { const win = getLegacyWindow(); if (win) win.misAtajos = { ...mapa }; }
+export function sincronizarPrecargaHojasLegacy(valor: number): void { const win = getLegacyWindow(); if (win) win.precargaHojas = valor; }
+export function registrarCancelarCapturaAtajoLegacy(fn: (() => void) | null): void { const win = getLegacyWindow(); if (win) win._cancelarCapturaAtajo = fn; }
+export function sincronizarVozPrivacidadLegacy(vozId: string): void { const win = getLegacyWindow(); if (win) { win.vozIntencionUsuario = vozId; win.vozPredeterminada = vozId; } }
+export function sincronizarNivelZoomPDFLegacy(zoom: number): void { const win = getLegacyWindow(); if (win) win.nivelZoomPDF = zoom; }
+export function sincronizarSubtituloPalabrasLegacy(palabras: HTMLSpanElement[], ultimoIdx: number): void { const win = getLegacyWindow(); if (win) { win.subtituloPalabrasActuales = palabras; win.ultimoIdxSubtituloKaraoke = ultimoIdx; } }
+export function sincronizarUltimoIdxSubtituloLegacy(idx: number): void { const win = getLegacyWindow(); if (win) win.ultimoIdxSubtituloKaraoke = idx; }
+export function establecerPerfilEqPiperLegacy(perfil: string): void { const win = getLegacyWindow(); if (win) win.perfilEqPiperActivo = perfil; }
+export const establecerIdiomaDictadoLegacy = sincronizarIdiomaDictadoLegacy;
+
+export function registrarPuenteConfigTabs(cb: PuenteConfigTabsCallbacks): void {
   const win = getLegacyWindow();
-  if (win) win.liraAIAudioState = estado;
+  if (!win) return;
+  Object.assign(win, {
+    restablecerAudioBase: cb.restablecerAudioBase,
+    sincronizarConfigTabsDesdeAjustes: cb.sincronizarConfigTabsDesdeAjustes,
+    actualizarVisibilidadEqPiperPersonalizado: cb.actualizarVisibilidadEqPiperPersonalizado,
+  });
 }

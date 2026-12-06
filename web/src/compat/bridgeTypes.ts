@@ -3,10 +3,18 @@
  * Sin código de ejecución ni asignaciones globales.
  */
 
+import type {
+  LimitesVisiblesRecorte,
+  SubtituloPalabraAudio,
+} from '../components/config/types';
 import type { FuenteCitaIA } from '../components/liraAI/types';
+import type { AjustesLectura, AtajosMapa } from '../types/bridge';
 import type { LegacyWindowReadView } from './legacyWindowHelpers';
 
-export interface LegacyWindowExtensions extends LegacyWindowReadView {
+export interface LegacyWindowExtensions
+  extends LegacyWindowReadView,
+    Partial<PuenteConfigEstiloDuckingTradCallbacks>,
+    Partial<PuenteConfigVoiceLabCallbacks> {
   abrirTiendaOllama?: () => void | Promise<void>;
   cerrarTiendaOllama?: () => void;
   abrirTiendaVoces?: () => void | Promise<void>;
@@ -115,6 +123,41 @@ export interface LegacyWindowExtensions extends LegacyWindowReadView {
   resaltadoPagina?: unknown;
   liraAIAudioState?: unknown;
   _liraTextosMap?: Record<string, string>;
+  misAtajos?: AtajosMapa;
+  modoPrivacidadEstricta?: boolean;
+  precargaHojas?: number;
+  vozIntencionUsuario?: string;
+  vozPredeterminada?: string;
+  _cancelarCapturaAtajo?: (() => void) | null;
+  abrirConfiguracion?: () => void;
+  cerrarConfiguracion?: () => void;
+  cambiarTabConfig?: (event: Event | null, tabId: string) => void;
+  abrirConfiguracionEnTab?: (tabId: string) => void;
+  toggleModoPrivacidad?: (activo: boolean) => boolean;
+  notificarBloqueoPrivacidad?: (accion: string) => void;
+  validarCambioMotorTraduccion?: (selectEl: HTMLSelectElement) => boolean;
+  actualizarVisibilidadPrecargaHojas?: () => void;
+  validarPretraduccionRed?: (checkboxEl: HTMLInputElement) => boolean;
+  renderizarAtajos?: () => void;
+  activarEscucha?: (boton: HTMLButtonElement, accion: string) => void;
+  formatearTecla?: (combo: string) => string;
+  restablecerAtajosBase?: () => Promise<boolean>;
+  cambiarIdiomaUI?: (codigo: string) => void;
+  establecerPrecargaHojas?: (valor: number | string) => number;
+  abrirLegalExterno?: (nombreArchivo: string, forzarExterno?: boolean) => void;
+  abrirTutorial?: (
+    pasoInicial?: number,
+    opciones?: { auto?: boolean; desdeSelectorIdioma?: boolean }
+  ) => void;
+  nivelZoomPDF?: number;
+  perfilEqPiperActivo?: string;
+  restablecerAudioBase?: () => Promise<boolean>;
+  sincronizarConfigTabsDesdeAjustes?: (ajustes: AjustesLectura) => void;
+  actualizarVisibilidadEqPiperPersonalizado?: () => void;
+  subtituloPalabrasActuales?: HTMLSpanElement[];
+  ultimoIdxSubtituloKaraoke?: number;
+  masterGain?: AudioNode | null;
+  webkitAudioContext?: typeof AudioContext;
 }
 
 export interface PuenteTiendaOllamaCallbacks {
@@ -300,6 +343,80 @@ export interface PuenteLiraAIChatCallbacks {
   eliminarPromptGuardado: (idx: number) => Promise<void>;
   importarResultadoIAANotas: () => Promise<void>;
   liraImportarMensajeANotas: (msgId: string) => Promise<void>;
+}
+
+export interface PuenteConfigBaseCallbacks {
+  abrirConfiguracion: () => void;
+  cerrarConfiguracion: () => void;
+  cambiarTabConfig: (event: Event | null, tabId: string) => void;
+  abrirConfiguracionEnTab: (tabId: string) => void;
+  toggleModoPrivacidad: (activo: boolean) => boolean;
+  notificarBloqueoPrivacidad: (accion: string) => void;
+  validarCambioMotorTraduccion: (selectEl: HTMLSelectElement) => boolean;
+  actualizarVisibilidadPrecargaHojas: () => void;
+  validarPretraduccionRed: (checkboxEl: HTMLInputElement) => boolean;
+  renderizarAtajos: () => void;
+  activarEscucha: (boton: HTMLButtonElement, accion: string) => void;
+  formatearTecla: (combo: string) => string;
+  restablecerAtajosBase: () => Promise<boolean>;
+  cambiarIdiomaUI: (codigo: string) => void;
+  establecerPrecargaHojas: (valor: number | string) => number;
+}
+
+export interface PuenteConfigEstiloDuckingTradCallbacks {
+  toggleDarkMode: (forzarActivo?: boolean | null, guardar?: boolean) => boolean;
+  toggleVisibilidadElemento: (selector: string, isHidden: boolean) => void;
+  toggleBotonKofi: (mostrar?: boolean) => boolean;
+  aplicarZoomDinamico: (valor: number | string) => number;
+  aplicarMargenDinamico: (valor: number | string) => number;
+  aplicarRecorteDinamico: (valor: number | string) => number;
+  obtenerLimitesVisiblesRecorte: () => LimitesVisiblesRecorte;
+  restablecerEstiloBase: () => Promise<boolean>;
+  sincronizarDuckingNivel: (valor: number | string) => number;
+  actualizarIconoDuckingDinamico: (val: number | string) => void;
+  aplicarVisibilidadDucking: () => boolean;
+  toggleMenuTraduccion: (activo: boolean) => boolean;
+  abrirConfiguracionTraduccion: () => void;
+  actualizarVisibilidadBtnTraduccion: () => void;
+  mostrarSubtituloTraduccion: (texto: string, origen?: string, destino?: string) => void;
+  actualizarKaraokeSubtitulos: (
+    tiempoAudioActual: number,
+    pAudio?: SubtituloPalabraAudio | null,
+    pIdx?: number
+  ) => void;
+  cerrarSubtituloTraduccion: () => void;
+  limpiarSubtitulosTraduccion: () => void;
+  aplicarSubtituloEspaciado: () => { lineHeight: string; wordGap: string };
+  dispararPretraduccionEntorno: () => boolean;
+  limpiarCacheTraduccionFrontend: () => Promise<boolean>;
+}
+
+export interface PuenteConfigTabsCallbacks {
+  restablecerAudioBase: () => Promise<boolean>;
+  sincronizarConfigTabsDesdeAjustes: (ajustes: AjustesLectura) => void;
+  actualizarVisibilidadEqPiperPersonalizado: () => void;
+}
+
+export interface PuenteConfigVoiceLabCallbacks {
+  actualizarEtiquetasBlendKokoro: () => void;
+  probarMezclaKokoroLive: () => Promise<boolean>;
+  guardarMezclaKokoroLive: () => Promise<boolean>;
+  procesarArchivoMuestraAudio: (inputElement: HTMLInputElement | null) => Promise<boolean>;
+  toggleGrabacionMuestraAudio: () => Promise<void>;
+  eliminarMezclaKokoroLive: (blendId: string) => Promise<boolean>;
+  cargarYRenderizarMezclasKokoroUI: () => Promise<unknown>;
+  reproducirMuestraRapidaBlend: (
+    keyEncoded: string,
+    acentoEncoded: string,
+    nombreEncoded: string,
+    eqEncoded?: string
+  ) => Promise<boolean>;
+  reproducirMuestraPCM: (pcmBase64: string, sampleRate?: number, perfilEq?: string) => void;
+  procesarArchivoClonPocket: (inputElement: HTMLInputElement | null) => Promise<boolean>;
+  toggleGrabacionClonPocket: () => Promise<void>;
+  cargarYRenderizarClonesPocketUI: () => Promise<unknown>;
+  probarMuestraClonPocket: (idEncoded: string, nombreEncoded: string) => Promise<boolean>;
+  eliminarClonPocketLive: (voiceId: string) => Promise<boolean>;
 }
 
 export interface LegacyConfigProveedoresSync {

@@ -2,7 +2,23 @@
 // ⚙️ ARRANQUE - RESTAURACIÓN VISUAL DE AJUSTES (SAFEUI / SAFECHECK)
 // ==========================================================================
 
+function _esNodoControladoV3(el) {
+    return Boolean(el && typeof el.closest === 'function' && el.closest('[data-v3-tab]'));
+}
+
+function _asignarTextoNoV3(id, texto) {
+    const el = document.getElementById(id);
+    if (el && !_esNodoControladoV3(el)) el.textContent = texto;
+}
+
+function _sincronizarV3Tabs(ajustes) {
+    if (typeof window.sincronizarConfigTabsDesdeAjustes === 'function') {
+        window.sincronizarConfigTabsDesdeAjustes(ajustes);
+    }
+}
+
 function _restaurarUIVozRecorteZoom(ajustes) {
+    _sincronizarV3Tabs(ajustes);
     safeUI('rng-velocidad', velocidadLectura); safeUI('num-velocidad', velocidadLectura);
     safeUI('rng-tono', pitchLectura); safeUI('num-tono', pitchLectura);
     safeUI('rng-pausa', pausaPunto); safeUI('num-pausa', pausaPunto);
@@ -43,7 +59,7 @@ function _restaurarUISubrayadorBorrador(ajustes) {
     const rngSalto = document.getElementById('rng-sensibilidad-salto');
     if (rngSalto) {
         rngSalto.value = ajustes?.sensibilidadSalto ?? 0.5;
-        document.getElementById('lbl-sensibilidad').innerText = rngSalto.value;
+        _asignarTextoNoV3('lbl-sensibilidad', rngSalto.value);
     }
 
     // Restaurar color del Subrayador primero (sin activarlo)
@@ -140,8 +156,7 @@ function _restaurarUIPrivacidadYDucking(ajustes) {
     safeCheck('chk-pausa-sistema', ajustes?.pausa_sistema ?? false);
     safeCheck('chk-ducking-volumen', ajustes?.ducking_volumen ?? false);
     safeUI('rng-ducking-nivel', ajustes?.ducking_nivel ?? 20);
-    const lblNivel = document.getElementById('lbl-ducking-nivel');
-    if (lblNivel) lblNivel.innerText = (ajustes?.ducking_nivel ?? 20) + '%';
+    _asignarTextoNoV3('lbl-ducking-nivel', (ajustes?.ducking_nivel ?? 20) + '%');
     _restaurarUIIdiomaDictado(ajustes);
 }
 
@@ -169,8 +184,7 @@ function _restaurarUIKokoroEqPiper(ajustes) {
 }
 
 function _asignarEtiquetaEqDb(id, valor) {
-    const lbl = document.getElementById(id);
-    if (lbl) lbl.textContent = (valor > 0 ? '+' : '') + valor + ' dB';
+    _asignarTextoNoV3(id, (valor > 0 ? '+' : '') + valor + ' dB');
 }
 
 function _restaurarUIEtiquetasEqYMezclas(ajustes) {
@@ -181,8 +195,7 @@ function _restaurarUIEtiquetasEqYMezclas(ajustes) {
     _asignarEtiquetaEqDb('lbl-eq-piper-graves-val', eqGraves);
     _asignarEtiquetaEqDb('lbl-eq-piper-medios-val', eqMedios);
     _asignarEtiquetaEqDb('lbl-eq-piper-agudos-val', eqAgudos);
-    const lblCorte = document.getElementById('lbl-eq-piper-corte-val');
-    if (lblCorte) lblCorte.textContent = eqCorte + ' Hz';
+    _asignarTextoNoV3('lbl-eq-piper-corte-val', eqCorte + ' Hz');
     if (typeof actualizarVisibilidadEqPiperPersonalizado === 'function') {
         actualizarVisibilidadEqPiperPersonalizado();
     }
@@ -305,10 +318,8 @@ function _restaurarUISubtitulosEspaciado(ajustes) {
     const subWordGap = ajustes?.sub_wordgap ?? 2;
     safeUI('rng-sub-lineheight', subLineHeight);
     safeUI('rng-sub-wordgap', subWordGap);
-    const lblLH = document.getElementById('val-sub-lineheight');
-    if (lblLH) lblLH.innerText = (subLineHeight / 10).toFixed(1);
-    const lblWG = document.getElementById('val-sub-wordgap');
-    if (lblWG) lblWG.innerText = subWordGap + 'px';
+    _asignarTextoNoV3('val-sub-lineheight', (subLineHeight / 10).toFixed(1));
+    _asignarTextoNoV3('val-sub-wordgap', subWordGap + 'px');
     if (typeof aplicarSubtituloEspaciado === 'function') aplicarSubtituloEspaciado();
 }
 

@@ -23,6 +23,10 @@ import {
   sincronizarEstadoAudioIALegacy,
 } from './compat/tutorialBridge';
 import {
+  ConfigModal,
+  inicializarConfigBase,
+} from './components/config';
+import {
   abrirDiccionario,
   abrirDiccionarioConPalabra,
   abrirRenombrarSeccionActual,
@@ -389,6 +393,7 @@ registrarPuenteLiraAIChat({
 inicializarEventosLecturaAudioIA();
 void cargarPromptsPersonalizados();
 void sincronizarAjustesInicialesIA();
+inicializarConfigBase();
 
 const mountPoint = document.getElementById('v3-spa-root');
 if (mountPoint) {
@@ -402,6 +407,7 @@ if (mountPoint) {
       <TeatroModal />
       <TeatroAvisoZen />
       <LiraAIModal />
+      <ConfigModal />
     </>,
     mountPoint
   );

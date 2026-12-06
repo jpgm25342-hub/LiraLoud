@@ -142,7 +142,27 @@ function sincronizarSpotlightPaso1() {
     }
 }
 
+function _activarTabLegacyTour(tabId) {
+    document.querySelectorAll('#modalConfig .tab-content').forEach(t => {
+        t.style.display = 'none';
+        t.classList.remove('active');
+    });
+    document.querySelectorAll('#modalConfig .tab-btn').forEach(b => b.classList.remove('active'));
+    const panel = document.getElementById(tabId);
+    if (panel) {
+        panel.style.display = 'block';
+        panel.classList.add('active');
+    }
+    const btn = document.querySelector(`#modalConfig button[data-tab-target="${tabId}"], #modalConfig button[onclick*="'${tabId}'"]`);
+    if (btn) btn.classList.add('active');
+}
+
 function asegurarModalConfigAbiertoEnTab(tabId) {
+    if (typeof abrirConfiguracionEnTab === 'function' && tabId) {
+        abrirConfiguracionEnTab(tabId);
+        document.body.classList.add('tour-config-abierto');
+        return;
+    }
     const modal = document.getElementById('modalConfig');
     if (modal && modal.style.display !== 'flex') {
         if (typeof abrirConfiguracion === 'function') {
@@ -152,20 +172,7 @@ function asegurarModalConfigAbiertoEnTab(tabId) {
         }
     }
     document.body.classList.add('tour-config-abierto');
-    if (tabId) {
-        document.querySelectorAll('#modalConfig .tab-content').forEach(t => {
-            t.style.display = 'none';
-            t.classList.remove('active');
-        });
-        document.querySelectorAll('#modalConfig .tab-btn').forEach(b => b.classList.remove('active'));
-        const panel = document.getElementById(tabId);
-        if (panel) {
-            panel.style.display = 'block';
-            panel.classList.add('active');
-        }
-        const btn = document.querySelector(`#modalConfig button[onclick*="'${tabId}'"]`);
-        if (btn) btn.classList.add('active');
-    }
+    if (tabId) _activarTabLegacyTour(tabId);
 }
 
 

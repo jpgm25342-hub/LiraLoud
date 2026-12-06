@@ -5,9 +5,9 @@
 // ==========================================
 // 1. VARIABLES GLOBALES
 // ==========================================
-let paginaActual = 0;
+var paginaActual = 0;
 let totalPaginas = 0;
-let datosPagina = null;
+var datosPagina = null;
 let canvas = document.getElementById('lienzo-pdf');
 window.panel = canvas;
 let ctx = canvas.getContext('2d');
@@ -33,7 +33,7 @@ let velocidadLectura = 1.0;
 let pitchLectura = 1.0;
 let pausaPunto = 300;
 let tamanoLetraActual = 14; // Tamaño inicial en pixeles
-let nivelZoomPDF = 1.0;
+var nivelZoomPDF = 1.0;
 window.activeAudioSources = [];
 // Datos del Sistema
 let ajustesInicialesCargados = false;
@@ -52,15 +52,15 @@ let arrastre = { tipo: null, index: -1, colKey: null, cual: null };
 
 // MEMORIA DEL LIBRO
 let memoriaLayout = {}; 
-let rutaPDFActual = ""; 
+var rutaPDFActual = ""; 
 
 var dbDiccionario = {}; 
 var seccionActual = null; 
-let misAtajos = {}; 
+var misAtajos = {};
 
 // --- VARIABLES DE OPTIMIZACIÓN ---
 let timeoutGuardadoOrden = null;
-let bloqueoCambioPagina = false; // "Semáforo" de seguridad
+var bloqueoCambioPagina = false; // "Semáforo" de seguridad
 
 // TEATRO
 window.obraActualTeatro = null;

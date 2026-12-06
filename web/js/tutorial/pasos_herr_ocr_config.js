@@ -2,6 +2,14 @@
 // PASOS HERRAMIENTAS: OCR, DESCARGA AUDIO Y CONFIG (10s-12)
 // ============================================================================
 
+function _obtenerBtnTabConfig(tabId) {
+    if (tabId === 'tab-idioma') {
+        const btnIdioma = document.getElementById('tab-idioma-btn');
+        if (btnIdioma) return btnIdioma;
+    }
+    return document.querySelector(`#modalConfig button[data-tab-target="${tabId}"], #modalConfig button[onclick*="${tabId}"]`);
+}
+
 const PASOS_HERR_OCR_CONFIG = [
     // ------------------------------------------------------------------------
     // FASE 5.6: RECONOCIMIENTO RAPIDOCR (AUTO-OCR) Y DESCARGA DE AUDIO MP3
@@ -352,7 +360,7 @@ const PASOS_HERR_OCR_CONFIG = [
         id: "paso_11b_tab_teclado",
         getTargets: () => {
             asegurarModalConfigAbiertoEnTab('tab-atajos');
-            const btnTab = document.querySelector("#modalConfig button[onclick*='tab-atajos']");
+            const btnTab = _obtenerBtnTabConfig('tab-atajos');
             return btnTab ? [btnTab] : [];
         },
         posicion: "right-panel",
@@ -362,7 +370,7 @@ const PASOS_HERR_OCR_CONFIG = [
         getDetalleExtra: () => getTourText("tour-paso10-2-det", "💡 Haz clic sobre cualquier tecla asignada para personalizarla o restablecer el mapeo original."),
         accionCondicional: (siguiente) => {
             asegurarModalConfigAbiertoEnTab('tab-atajos');
-            const btnAudio = document.querySelector("#modalConfig button[onclick*='tab-karaoke']");
+            const btnAudio = _obtenerBtnTabConfig('tab-karaoke');
             if (btnAudio) {
                 targetCondicionalActivo = btnAudio;
                 listenerCondicionalActivo = () => {
@@ -376,7 +384,7 @@ const PASOS_HERR_OCR_CONFIG = [
         id: "paso_11c_tab_audio",
         getTargets: () => {
             asegurarModalConfigAbiertoEnTab('tab-karaoke');
-            const btnTab = document.querySelector("#modalConfig button[onclick*='tab-karaoke']");
+            const btnTab = _obtenerBtnTabConfig('tab-karaoke');
             return btnTab ? [btnTab] : [];
         },
         posicion: "right-panel",
@@ -390,7 +398,7 @@ const PASOS_HERR_OCR_CONFIG = [
         </div>`),
         accionCondicional: (siguiente) => {
             asegurarModalConfigAbiertoEnTab('tab-karaoke');
-            const btnEstilo = document.querySelector("#modalConfig button[onclick*='tab-estilo']");
+            const btnEstilo = _obtenerBtnTabConfig('tab-estilo');
             if (btnEstilo) {
                 targetCondicionalActivo = btnEstilo;
                 listenerCondicionalActivo = () => {
@@ -404,7 +412,7 @@ const PASOS_HERR_OCR_CONFIG = [
         id: "paso_11d_tab_estilo",
         getTargets: () => {
             asegurarModalConfigAbiertoEnTab('tab-estilo');
-            const btnTab = document.querySelector("#modalConfig button[onclick*='tab-estilo']");
+            const btnTab = _obtenerBtnTabConfig('tab-estilo');
             return btnTab ? [btnTab] : [];
         },
         posicion: "right-panel",
@@ -414,7 +422,7 @@ const PASOS_HERR_OCR_CONFIG = [
         getDetalleExtra: () => getTourText("tour-paso10-4-det", "💡 Alterna entre el Modo Minimalista o Clásico y activa o desactiva el Modo Noche."),
         accionCondicional: (siguiente) => {
             asegurarModalConfigAbiertoEnTab('tab-estilo');
-            const btnRendimiento = document.querySelector("#modalConfig button[onclick*='tab-rendimiento']");
+            const btnRendimiento = _obtenerBtnTabConfig('tab-rendimiento');
             if (btnRendimiento) {
                 targetCondicionalActivo = btnRendimiento;
                 listenerCondicionalActivo = () => {
@@ -428,7 +436,7 @@ const PASOS_HERR_OCR_CONFIG = [
         id: "paso_11e_tab_rendimiento",
         getTargets: () => {
             asegurarModalConfigAbiertoEnTab('tab-rendimiento');
-            const btnTab = document.querySelector("#modalConfig button[onclick*='tab-rendimiento']");
+            const btnTab = _obtenerBtnTabConfig('tab-rendimiento');
             return btnTab ? [btnTab] : [];
         },
         posicion: "right-panel",
@@ -438,7 +446,7 @@ const PASOS_HERR_OCR_CONFIG = [
         getDetalleExtra: () => getTourText("tour-paso10-5-det", "⚠️ Aquí puedes gestionar la precarga en RAM, hilos de CPU y motores de IA u OCR."),
         accionCondicional: (siguiente) => {
             asegurarModalConfigAbiertoEnTab('tab-rendimiento');
-            const btnIdioma = document.getElementById('tab-idioma-btn') || document.querySelector("#modalConfig button[onclick*='tab-idioma']");
+            const btnIdioma = _obtenerBtnTabConfig('tab-idioma');
             if (btnIdioma) {
                 targetCondicionalActivo = btnIdioma;
                 listenerCondicionalActivo = () => {
@@ -452,7 +460,7 @@ const PASOS_HERR_OCR_CONFIG = [
         id: "paso_11f_tab_idioma",
         getTargets: () => {
             asegurarModalConfigAbiertoEnTab('tab-idioma');
-            const btnTab = document.getElementById('tab-idioma-btn') || document.querySelector("#modalConfig button[onclick*='tab-idioma']");
+            const btnTab = _obtenerBtnTabConfig('tab-idioma');
             return btnTab ? [btnTab] : [];
         },
         posicion: "right-panel",

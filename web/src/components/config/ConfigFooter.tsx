@@ -1,0 +1,46 @@
+import {
+  abrirLegalExternoLegacy,
+  abrirTutorialLegacy,
+} from '../../compat/configLegacyHelpers';
+import { cerrarConfiguracion } from './configRendimientoStore';
+
+export function ConfigFooter() {
+  return (
+    <div class="modal-footer">
+      <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            abrirLegalExternoLegacy('CREDITS.txt');
+          }}
+          class="link-footer-config"
+        >
+          <span data-i18n="lbl-credits">Credits & Legal Notice</span>
+        </a>
+        <span style={{ color: '#ccc' }}>|</span>
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            cerrarConfiguracion();
+            abrirTutorialLegacy(0);
+          }}
+          class="link-footer-config"
+          title="Volver a abrir el tutorial de bienvenida y calibración"
+          data-i18n-title="ttl-reabrir-tutorial"
+        >
+          <span data-i18n="btn-tutorial-open">Tutorial y Calibración</span>
+        </a>
+      </div>
+      <button
+        type="button"
+        onClick={() => cerrarConfiguracion()}
+        class="btn-principal btn-listo-config"
+        data-i18n="btn-listo"
+      >
+        Listo
+      </button>
+    </div>
+  );
+}
