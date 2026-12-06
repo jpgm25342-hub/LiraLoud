@@ -101,7 +101,13 @@ export function DiccionarioModal() {
         style={`display:${abierto ? 'flex' : 'none'};`}
         onClick={() => cerrarMenuContextualTab()}
       >
-        <div id="panel-diccionario" onClick={(e) => e.stopPropagation()}>
+        <div
+          id="panel-diccionario"
+          onClick={(e) => {
+            e.stopPropagation();
+            cerrarMenuContextualTab();
+          }}
+        >
           <div className="header-dicc">
             <span style="display:flex; align-items:center; gap:8px;">
               <IconoLibroDiccionario />

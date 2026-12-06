@@ -45,23 +45,14 @@ export function registrarPuenteNotaRapida(cb: PuenteNotaRapidaCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
   Object.assign(win, {
-    abrirPanelNotaRapida: cb.abrir,
-    cerrarPanelNotaRapida: cb.cerrar,
     togglePanelNotaRapida: cb.toggle,
-    guardarNotaRapida: cb.guardar,
   });
+  Object.assign(win, { abrirPanelNotaRapida: cb.abrir, cerrarPanelNotaRapida: cb.cerrar, guardarNotaRapida: cb.guardar });
 }
 
 export function registrarPuenteNotasDictadoIA(cb: PuenteNotasDictadoIACallbacks): void {
   const win = getLegacyWindow();
-  if (!win) return;
-  Object.assign(win, {
-    toggleDictadoVoz: cb.toggleDictado,
-    inicializarSelectorIdiomaDictado: cb.inicializarIdiomaDictado,
-    toggleMenuIANota: cb.toggleMenuIA,
-    ejecutarAccionIANota: cb.ejecutarAccionIA,
-    enviarNotaRapidaAIA: cb.enviarNotaRapidaAIA,
-  });
+  if (win) Object.assign(win, { toggleDictadoVoz: cb.toggleDictado, inicializarSelectorIdiomaDictado: cb.inicializarIdiomaDictado, toggleMenuIANota: cb.toggleMenuIA, ejecutarAccionIANota: cb.ejecutarAccionIA, enviarNotaRapidaAIA: cb.enviarNotaRapidaAIA });
 }
 
 export function sincronizarIdiomaDictadoLegacy(val: string): void { const win = getLegacyWindow(); if (win) win.idiomaDictadoActual = val; }
@@ -70,24 +61,9 @@ export function registrarPuenteModalNotas(cb: PuenteModalNotasCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
   Object.assign(win, {
-    abrirModalNotas: cb.abrir,
-    cerrarModalNotas: cb.cerrar,
     toggleModalNotas: cb.toggle,
-    cargarNotasDesdeBackend: cb.cargar,
-    crearNuevaNota: cb.crearNueva,
-    guardarNotaActual: cb.guardar,
-    eliminarNotaActual: cb.eliminar,
-    filtrarNotasPorModo: cb.filtrarModo,
-    filtrarNotasPorClasificacion: cb.filtrarClasif,
-    onBuscarNotasInput: cb.buscar,
-    abrirCarpetaNotasExplorador: cb.abrirCarpeta,
-    cambiarCarpetaNotasDialogo: cb.cambiarCarpeta,
-    aplicarFormatoNota: cb.aplicarFormato,
-    seleccionarNota: cb.seleccionar,
-    renderizarListaNotas: () => {
-      if (Array.isArray(win.notasLista)) cb.sincronizarLista(win.notasLista);
-    },
   });
+  Object.assign(win, { abrirModalNotas: cb.abrir, cerrarModalNotas: cb.cerrar, cargarNotasDesdeBackend: cb.cargar, crearNuevaNota: cb.crearNueva, guardarNotaActual: cb.guardar, eliminarNotaActual: cb.eliminar, filtrarNotasPorModo: cb.filtrarModo, filtrarNotasPorClasificacion: cb.filtrarClasif, onBuscarNotasInput: cb.buscar, abrirCarpetaNotasExplorador: cb.abrirCarpeta, cambiarCarpetaNotasDialogo: cb.cambiarCarpeta, aplicarFormatoNota: cb.aplicarFormato, seleccionarNota: cb.seleccionar, renderizarListaNotas: () => { if (Array.isArray(win.notasLista)) cb.sincronizarLista(win.notasLista); } });
 }
 
 export function registrarPuenteDiccionario(cb: PuenteDiccionarioCallbacks): void {
@@ -95,11 +71,8 @@ export function registrarPuenteDiccionario(cb: PuenteDiccionarioCallbacks): void
   if (!win) return;
   Object.assign(win, {
     abrirDiccionario: cb.abrir,
-    cerrarDiccionario: cb.cerrar,
-    crearSeccion: cb.crearSeccion,
-    agregarTermino: cb.agregarTermino,
   });
-  Object.assign(win, { obtenerDiccionarioConsolidado: cb.obtenerConsolidado, abrirRenombrarSeccionActual: cb.abrirRenombrarActual, eliminarSeccionDesdeMenu: cb.eliminarDesdeMenu, renombrarSeccion: cb.renombrarSeccion, 'cambiarPestañaDiccionario': cb.cambiarPestana, toggleSeccion: cb.toggleSeccion, toggleTerminoIndividual: cb.toggleTermino, eliminarSeccion: cb.eliminarSeccion, moverTerminoABloque: cb.moverTermino, borrarTermino: cb.borrarTermino, filtrarTerminosUI: cb.filtrarTerminos, abrirDiccionarioConPalabra: cb.abrirConPalabra, prepararEdicion: cb.prepararEdicion, renderizarSidebar: cb.refrescarDesdeGlobal, renderizarTerminos: cb.refrescarDesdeGlobal, guardarOrdenTrasDeslizamiento: cb.guardarOrdenTerminos });
+  Object.assign(win, { cerrarDiccionario: cb.cerrar, crearSeccion: cb.crearSeccion, agregarTermino: cb.agregarTermino, obtenerDiccionarioConsolidado: cb.obtenerConsolidado, abrirRenombrarSeccionActual: cb.abrirRenombrarActual, eliminarSeccionDesdeMenu: cb.eliminarDesdeMenu, renombrarSeccion: cb.renombrarSeccion, 'cambiarPestañaDiccionario': cb.cambiarPestana, toggleSeccion: cb.toggleSeccion, toggleTerminoIndividual: cb.toggleTermino, eliminarSeccion: cb.eliminarSeccion, moverTerminoABloque: cb.moverTermino, borrarTermino: cb.borrarTermino, filtrarTerminosUI: cb.filtrarTerminos, abrirDiccionarioConPalabra: cb.abrirConPalabra, prepararEdicion: cb.prepararEdicion, renderizarSidebar: cb.refrescarDesdeGlobal, renderizarTerminos: cb.refrescarDesdeGlobal, guardarOrdenTrasDeslizamiento: cb.guardarOrdenTerminos });
 }
 
 export function sincronizarDbDiccionarioLegacy(db: unknown, seccionActiva?: string | null): void {
@@ -149,13 +122,7 @@ export function sincronizarEstadoIALegacy(nombre: string, tipo: 'chat' | 'embed'
 
 export function registrarPuenteTeatroMotor(cb: PuenteTeatroMotorCallbacks): void {
   const win = getLegacyWindow();
-  if (!win) return;
-  Object.assign(win, {
-    crearObraTeatro: cb.crearObra,
-    agregarActor: cb.agregarActor,
-    filtrarVocesTeatroClon: cb.filtrarVocesClon,
-  });
-  Object.assign(win, { reiniciarLibroTeatro: cb.reiniciarLibro, sincronizarVocesLibroTeatro: cb.sincronizarVocesLibro, compilarLibroTeatroPagina: cb.compilarLibroPagina, obtenerIntervencionesLibroTeatro: cb.obtenerIntervenciones, reproducirDesdeLibroTeatro: cb.reproducirDesdeLibro, seleccionarObraTeatro: cb.seleccionarObra, eliminarObraTeatro: cb.eliminarObra, toggleActorIndividual: cb.toggleActor, borrarActor: cb.borrarActor, reordenarActoresTeatro: cb.reordenarActores, guardarOrdenActoresTeatro: cb.guardarOrdenActores });
+  if (win) Object.assign(win, { crearObraTeatro: cb.crearObra, agregarActor: cb.agregarActor, filtrarVocesTeatroClon: cb.filtrarVocesClon, reiniciarLibroTeatro: cb.reiniciarLibro, sincronizarVocesLibroTeatro: cb.sincronizarVocesLibro, compilarLibroTeatroPagina: cb.compilarLibroPagina, obtenerIntervencionesLibroTeatro: cb.obtenerIntervenciones, reproducirDesdeLibroTeatro: cb.reproducirDesdeLibro, seleccionarObraTeatro: cb.seleccionarObra, eliminarObraTeatro: cb.eliminarObra, toggleActorIndividual: cb.toggleActor, borrarActor: cb.borrarActor, reordenarActoresTeatro: cb.reordenarActores, guardarOrdenActoresTeatro: cb.guardarOrdenActores });
 }
 
 export function registrarPuenteTeatroUi(cb: PuenteTeatroUiCallbacks): void {
@@ -163,14 +130,9 @@ export function registrarPuenteTeatroUi(cb: PuenteTeatroUiCallbacks): void {
   if (!win) return;
   Object.assign(win, {
     abrirTeatro: cb.abrir,
-    cerrarTeatro: cb.cerrar,
-    prepararEdicionActor: cb.prepararEdicionActor,
-    cargarIdiomasTeatro: cb.cargarIdiomas,
-    sincronizarIndicadorTeatroZen: cb.sincronizarIndicadorZen,
     mostrarAvisoModoTeatro: cb.mostrarAvisoModoTeatro,
-    renderizarSidebarTeatro: cb.renderizarSidebar,
-    renderizarActores: cb.renderizarActores,
   });
+  Object.assign(win, { cerrarTeatro: cb.cerrar, prepararEdicionActor: cb.prepararEdicionActor, cargarIdiomasTeatro: cb.cargarIdiomas, sincronizarIndicadorTeatroZen: cb.sincronizarIndicadorZen, renderizarSidebarTeatro: cb.renderizarSidebar, renderizarActores: cb.renderizarActores });
 }
 
 export function sincronizarEstadoTeatroLegacy(db: unknown, obra: string | null, libro: unknown): void {
@@ -296,7 +258,15 @@ export function registrarPuenteConfigBase(cb: PuenteConfigBaseCallbacks): void {
     validarPretraduccionRed: cb.validarPretraduccionRed,
   });
 }
-export function registrarPuenteConfigEstiloDuckingTrad(cb: PuenteConfigEstiloDuckingTradCallbacks): void { const win = getLegacyWindow(); if (win) Object.assign(win, cb); }
+export function registrarPuenteConfigEstiloDuckingTrad(cb: PuenteConfigEstiloDuckingTradCallbacks): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  Object.assign(win, cb);
+  Object.assign(win, {
+    sincronizarDuckingNivel: cb.sincronizarDuckingNivel,
+    cerrarSubtituloTraduccion: cb.cerrarSubtituloTraduccion,
+  });
+}
 export function registrarPuenteConfigVoiceLab(cb: PuenteConfigVoiceLabCallbacks): void { const win = getLegacyWindow(); if (win) Object.assign(win, cb); }
 export function sincronizarPrivacidadLegacy(activo: boolean): void { const win = getLegacyWindow(); if (win) win.modoPrivacidadEstricta = activo; }
 export function sincronizarMisAtajosLegacy(mapa: AtajosMapa): void { const win = getLegacyWindow(); if (win) win.misAtajos = { ...mapa }; }

@@ -9,6 +9,7 @@ import {
   registrarPuenteConfigVoiceLab,
   sincronizarMisAtajosLegacy,
   sincronizarPrivacidadLegacy,
+  sincronizarSubtituloPalabrasLegacy,
 } from '../../compat/tutorialBridge';
 import { $ajustes, $modoPrivacidad } from '../../store';
 import type { AjustesLectura } from '../../types/bridge';
@@ -187,6 +188,9 @@ export function inicializarConfigBase(): void {
     sincronizarConfigTabsDesdeAjustes,
     actualizarVisibilidadEqPiperPersonalizado,
   });
+
+  sincronizarPrivacidadLegacy($modoPrivacidad.get());
+  sincronizarSubtituloPalabrasLegacy([], -1);
 
   void (async () => {
     await sincronizarAjustesConfigIniciales();
