@@ -8,14 +8,12 @@
 
 import type { AtajosMapa } from '../types/bridge';
 import type { CodigoIdioma, I18nEngineBridgeCallbacks } from '../i18n/types';
-import type { AudioEngineBridgeCallbacks, AudioEstadoLegacyParcial } from './audioLegacyTypes';
+import type { AudioEngineBridgeCallbacks, AudioEstadoLegacyParcial, AudioLegacyWindowView, FiltrosLecturaBridgeCallbacks, SoloLecturaEstadoLegacyParcial, SoloLecturaRapidaBridgeCallbacks } from './audioLegacyTypes';
 import type { BootstrapBridgeCallbacks, BootstrapEstadoLegacyParcial } from './bootstrapLegacyTypes';
 import type { EditorTextoEngineBridgeCallbacks, EditorTextoEstadoLegacyParcial } from './editorLegacyTypes';
+import { AUDIO_LEGACY_SYNC_KEYS, BOOTSTRAP_LEGACY_SYNC_KEYS, EDITOR_LEGACY_SYNC_KEYS, PDF_LEGACY_SYNC_KEYS, SOLO_LECTURA_LEGACY_SYNC_KEYS, SUBRAYADOR_LEGACY_SYNC_KEYS, VISOR_LEGACY_SYNC_KEYS } from './legacySyncKeys';
 import type { PdfEngineBridgeCallbacks, PdfEstadoLegacyParcial } from './pdfLegacyTypes';
-import type {
-  SubrayadorEngineBridgeCallbacks,
-  SubrayadorEstadoLegacyParcial,
-} from './subrayadorLegacyTypes';
+import type { SubrayadorEngineBridgeCallbacks, SubrayadorEstadoLegacyParcial } from './subrayadorLegacyTypes';
 import type { VisorEngineBridgeCallbacks, VisorEstadoLegacyParcial, VisorLegacyWindowView } from './visorLegacyTypes';
 import type {
   DialogosBridgeCallbacks,
@@ -35,42 +33,33 @@ function getLegacyWindow(): LegacyWindowExtensions | null {
 function isObjectRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
-export function registrarPuenteTiendaOllama(cb: PuenteTiendaOllamaCallbacks): void {
-  const win = getLegacyWindow();
-  if (win) { win.abrirTiendaOllama = cb.abrir; win.cerrarTiendaOllama = cb.cerrar; }
-}
-export function registrarPuenteTiendaVoces(cb: PuenteTiendaOllamaCallbacks): void {
-  const win = getLegacyWindow();
-  if (win) { win.abrirTiendaVoces = cb.abrir; win.cerrarTiendaVoces = cb.cerrar; }
-}
+export function registrarPuenteTiendaOllama(cb: PuenteTiendaOllamaCallbacks): void { const win = getLegacyWindow(); if (win) { win.abrirTiendaOllama = cb.abrir; win.cerrarTiendaOllama = cb.cerrar; } }
+export function registrarPuenteTiendaVoces(cb: PuenteTiendaOllamaCallbacks): void { const win = getLegacyWindow(); if (win) { win.abrirTiendaVoces = cb.abrir; win.cerrarTiendaVoces = cb.cerrar; } }
 export function registrarPuenteNotaRapida(cb: PuenteNotaRapidaCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
   Object.assign(win, {
     togglePanelNotaRapida: cb.toggle,
+    abrirPanelNotaRapida: cb.abrir, cerrarPanelNotaRapida: cb.cerrar, guardarNotaRapida: cb.guardar,
   });
-  Object.assign(win, { abrirPanelNotaRapida: cb.abrir, cerrarPanelNotaRapida: cb.cerrar, guardarNotaRapida: cb.guardar });
 }
-export function registrarPuenteNotasDictadoIA(cb: PuenteNotasDictadoIACallbacks): void {
-  const win = getLegacyWindow();
-  if (win) Object.assign(win, { toggleDictadoVoz: cb.toggleDictado, inicializarSelectorIdiomaDictado: cb.inicializarIdiomaDictado, toggleMenuIANota: cb.toggleMenuIA, ejecutarAccionIANota: cb.ejecutarAccionIA, enviarNotaRapidaAIA: cb.enviarNotaRapidaAIA });
-}
+export function registrarPuenteNotasDictadoIA(cb: PuenteNotasDictadoIACallbacks): void { const win = getLegacyWindow(); if (win) Object.assign(win, { toggleDictadoVoz: cb.toggleDictado, inicializarSelectorIdiomaDictado: cb.inicializarIdiomaDictado, toggleMenuIANota: cb.toggleMenuIA, ejecutarAccionIANota: cb.ejecutarAccionIA, enviarNotaRapidaAIA: cb.enviarNotaRapidaAIA }); }
 export function sincronizarIdiomaDictadoLegacy(val: string): void { const win = getLegacyWindow(); if (win) win.idiomaDictadoActual = val; }
 export function registrarPuenteModalNotas(cb: PuenteModalNotasCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
   Object.assign(win, {
     toggleModalNotas: cb.toggle,
+    abrirModalNotas: cb.abrir, cerrarModalNotas: cb.cerrar, cargarNotasDesdeBackend: cb.cargar, crearNuevaNota: cb.crearNueva, guardarNotaActual: cb.guardar, eliminarNotaActual: cb.eliminar, filtrarNotasPorModo: cb.filtrarModo, filtrarNotasPorClasificacion: cb.filtrarClasif, onBuscarNotasInput: cb.buscar, abrirCarpetaNotasExplorador: cb.abrirCarpeta, cambiarCarpetaNotasDialogo: cb.cambiarCarpeta, aplicarFormatoNota: cb.aplicarFormato, seleccionarNota: cb.seleccionar, renderizarListaNotas: () => { if (Array.isArray(win.notasLista)) cb.sincronizarLista(win.notasLista); },
   });
-  Object.assign(win, { abrirModalNotas: cb.abrir, cerrarModalNotas: cb.cerrar, cargarNotasDesdeBackend: cb.cargar, crearNuevaNota: cb.crearNueva, guardarNotaActual: cb.guardar, eliminarNotaActual: cb.eliminar, filtrarNotasPorModo: cb.filtrarModo, filtrarNotasPorClasificacion: cb.filtrarClasif, onBuscarNotasInput: cb.buscar, abrirCarpetaNotasExplorador: cb.abrirCarpeta, cambiarCarpetaNotasDialogo: cb.cambiarCarpeta, aplicarFormatoNota: cb.aplicarFormato, seleccionarNota: cb.seleccionar, renderizarListaNotas: () => { if (Array.isArray(win.notasLista)) cb.sincronizarLista(win.notasLista); } });
 }
 export function registrarPuenteDiccionario(cb: PuenteDiccionarioCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
   Object.assign(win, {
     abrirDiccionario: cb.abrir,
+    cerrarDiccionario: cb.cerrar, crearSeccion: cb.crearSeccion, agregarTermino: cb.agregarTermino, obtenerDiccionarioConsolidado: cb.obtenerConsolidado, abrirRenombrarSeccionActual: cb.abrirRenombrarActual, eliminarSeccionDesdeMenu: cb.eliminarDesdeMenu, renombrarSeccion: cb.renombrarSeccion, 'cambiarPestañaDiccionario': cb.cambiarPestana, toggleSeccion: cb.toggleSeccion, toggleTerminoIndividual: cb.toggleTermino, eliminarSeccion: cb.eliminarSeccion, moverTerminoABloque: cb.moverTermino, borrarTermino: cb.borrarTermino, filtrarTerminosUI: cb.filtrarTerminos, abrirDiccionarioConPalabra: cb.abrirConPalabra, prepararEdicion: cb.prepararEdicion, renderizarSidebar: cb.refrescarDesdeGlobal, renderizarTerminos: cb.refrescarDesdeGlobal, guardarOrdenTrasDeslizamiento: cb.guardarOrdenTerminos,
   });
-  Object.assign(win, { cerrarDiccionario: cb.cerrar, crearSeccion: cb.crearSeccion, agregarTermino: cb.agregarTermino, obtenerDiccionarioConsolidado: cb.obtenerConsolidado, abrirRenombrarSeccionActual: cb.abrirRenombrarActual, eliminarSeccionDesdeMenu: cb.eliminarDesdeMenu, renombrarSeccion: cb.renombrarSeccion, 'cambiarPestañaDiccionario': cb.cambiarPestana, toggleSeccion: cb.toggleSeccion, toggleTerminoIndividual: cb.toggleTermino, eliminarSeccion: cb.eliminarSeccion, moverTerminoABloque: cb.moverTermino, borrarTermino: cb.borrarTermino, filtrarTerminosUI: cb.filtrarTerminos, abrirDiccionarioConPalabra: cb.abrirConPalabra, prepararEdicion: cb.prepararEdicion, renderizarSidebar: cb.refrescarDesdeGlobal, renderizarTerminos: cb.refrescarDesdeGlobal, guardarOrdenTrasDeslizamiento: cb.guardarOrdenTerminos });
 }
 export function sincronizarDbDiccionarioLegacy(db: unknown, seccionActiva?: string | null): void {
   const win = getLegacyWindow();
@@ -111,24 +100,17 @@ export function sincronizarEstadoIALegacy(nombre: string, tipo: 'chat' | 'embed'
   }
   if (tipo === 'chat') sincronizarSelectChatIA(nombre);
 }
-export function registrarPuenteTeatroMotor(cb: PuenteTeatroMotorCallbacks): void {
-  const win = getLegacyWindow();
-  if (win) Object.assign(win, { crearObraTeatro: cb.crearObra, agregarActor: cb.agregarActor, filtrarVocesTeatroClon: cb.filtrarVocesClon, reiniciarLibroTeatro: cb.reiniciarLibro, sincronizarVocesLibroTeatro: cb.sincronizarVocesLibro, compilarLibroTeatroPagina: cb.compilarLibroPagina, obtenerIntervencionesLibroTeatro: cb.obtenerIntervenciones, reproducirDesdeLibroTeatro: cb.reproducirDesdeLibro, seleccionarObraTeatro: cb.seleccionarObra, eliminarObraTeatro: cb.eliminarObra, toggleActorIndividual: cb.toggleActor, borrarActor: cb.borrarActor, reordenarActoresTeatro: cb.reordenarActores, guardarOrdenActoresTeatro: cb.guardarOrdenActores });
-}
+export function registrarPuenteTeatroMotor(cb: PuenteTeatroMotorCallbacks): void { const win = getLegacyWindow(); if (win) Object.assign(win, { crearObraTeatro: cb.crearObra, agregarActor: cb.agregarActor, filtrarVocesTeatroClon: cb.filtrarVocesClon, reiniciarLibroTeatro: cb.reiniciarLibro, sincronizarVocesLibroTeatro: cb.sincronizarVocesLibro, compilarLibroTeatroPagina: cb.compilarLibroPagina, obtenerIntervencionesLibroTeatro: cb.obtenerIntervenciones, reproducirDesdeLibroTeatro: cb.reproducirDesdeLibro, seleccionarObraTeatro: cb.seleccionarObra, eliminarObraTeatro: cb.eliminarObra, toggleActorIndividual: cb.toggleActor, borrarActor: cb.borrarActor, reordenarActoresTeatro: cb.reordenarActores, guardarOrdenActoresTeatro: cb.guardarOrdenActores }); }
 export function registrarPuenteTeatroUi(cb: PuenteTeatroUiCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
   Object.assign(win, {
     abrirTeatro: cb.abrir,
     mostrarAvisoModoTeatro: cb.mostrarAvisoModoTeatro,
+    cerrarTeatro: cb.cerrar, prepararEdicionActor: cb.prepararEdicionActor, cargarIdiomasTeatro: cb.cargarIdiomas, sincronizarIndicadorTeatroZen: cb.sincronizarIndicadorZen, renderizarSidebarTeatro: cb.renderizarSidebar, renderizarActores: cb.renderizarActores,
   });
-  Object.assign(win, { cerrarTeatro: cb.cerrar, prepararEdicionActor: cb.prepararEdicionActor, cargarIdiomasTeatro: cb.cargarIdiomas, sincronizarIndicadorTeatroZen: cb.sincronizarIndicadorZen, renderizarSidebarTeatro: cb.renderizarSidebar, renderizarActores: cb.renderizarActores });
 }
-export function sincronizarEstadoTeatroLegacy(db: unknown, obra: string | null, libro: unknown): void {
-  const win = getLegacyWindow();
-  if (!win) return;
-  win.dbTeatro = db; win.obraActualTeatro = obra; win.libroTeatro = libro;
-}
+export function sincronizarEstadoTeatroLegacy(db: unknown, obra: string | null, libro: unknown): void { const win = getLegacyWindow(); if (win) { win.dbTeatro = db; win.obraActualTeatro = obra; win.libroTeatro = libro; } }
 export function establecerLeyendoLegacy(activo: boolean): void { const win = getLegacyWindow(); if (win) win.leyendo = activo; }
 
 export function registrarPuenteLiraAIProveedores(cb: PuenteLiraAIProveedoresCallbacks): void {
@@ -187,8 +169,8 @@ export function registrarPuenteLiraAIChat(cb: PuenteLiraAIChatCallbacks): void {
     autoAjustarTextarea: cb.autoAjustarTextarea,
     guardarPromptPersonalizado: cb.guardarPromptPersonalizado,
     importarResultadoIAANotas: cb.importarResultadoIAANotas,
+    cargarHistorialChatDocumento: cb.cargarHistorialChatDocumento, mostrarSaludoInicialChat: cb.mostrarSaludoInicialChat, agregarMensajeUsuarioChat: cb.agregarMensajeUsuarioChat, agregarMensajeAIChat: cb.agregarMensajeAIChat, agregarMensajeLoadingChat: cb.agregarMensajeLoadingChat, removerMensajeChat: cb.removerMensajeChat, toggleFuentesIA: cb.toggleFuentesIA, manejarKeydownChat: cb.manejarKeydownChat, formatearMarkdown: cb.formatearMarkdown, _construirHtmlCargandoIA: cb.construirHtmlCargandoIA, _obtenerIdiomaUIActivoIA: cb.obtenerIdiomaUIActivoIA, recibirStreamIA: cb.recibirStreamIA, cargarPromptsPersonalizados: cb.cargarPromptsPersonalizados, ejecutarPromptGuardado: cb.ejecutarPromptGuardado, editarPromptGuardado: cb.editarPromptGuardado, eliminarPromptGuardado: cb.eliminarPromptGuardado, liraImportarMensajeANotas: cb.liraImportarMensajeANotas,
   });
-  Object.assign(win, { cargarHistorialChatDocumento: cb.cargarHistorialChatDocumento, mostrarSaludoInicialChat: cb.mostrarSaludoInicialChat, agregarMensajeUsuarioChat: cb.agregarMensajeUsuarioChat, agregarMensajeAIChat: cb.agregarMensajeAIChat, agregarMensajeLoadingChat: cb.agregarMensajeLoadingChat, removerMensajeChat: cb.removerMensajeChat, toggleFuentesIA: cb.toggleFuentesIA, manejarKeydownChat: cb.manejarKeydownChat, formatearMarkdown: cb.formatearMarkdown, _construirHtmlCargandoIA: cb.construirHtmlCargandoIA, _obtenerIdiomaUIActivoIA: cb.obtenerIdiomaUIActivoIA, recibirStreamIA: cb.recibirStreamIA, cargarPromptsPersonalizados: cb.cargarPromptsPersonalizados, ejecutarPromptGuardado: cb.ejecutarPromptGuardado, editarPromptGuardado: cb.editarPromptGuardado, eliminarPromptGuardado: cb.eliminarPromptGuardado, liraImportarMensajeANotas: cb.liraImportarMensajeANotas });
 }
 export function sincronizarTextoMensajeMapLegacy(msgId: string, texto: string): void {
   const win = getLegacyWindow();
@@ -208,8 +190,8 @@ export function registrarPuenteLiraAIFuentesAudio(cb: PuenteLiraAIFuentesAudioCa
     ejecutarSolicitudPersonalizada: cb.ejecutarSolicitudPersonalizada,
     copiarResultadoIA: cb.copiarResultadoIA,
     escucharResultadoIA: cb.escucharResultadoIA,
+    parsearRangoPaginas: cb.parsearRangoPaginas, clasificarColorHex: cb.clasificarColorHex, obtenerConfigFuentesIA: cb.obtenerConfigFuentesIA, construirContextoFuentesParaIA: cb.construirContextoFuentesParaIA, _registrarSnippetCitaIA: cb.registrarSnippetCitaIA, liraNavegarYResaltarFuente: cb.liraNavegarYResaltarFuente, mostrarToastLira: cb.mostrarToastLira, liraIniciarLecturaSecuencial: cb.liraIniciarLecturaSecuencial, liraToggleLectura: cb.liraToggleLectura, actualizarKaraokeIA: cb.actualizarKaraokeIA, liraDetenerLectura: cb.liraDetenerLectura, liraToggleLecturaMensaje: cb.liraToggleLecturaMensaje, liraCopiarTextoMensaje: cb.liraCopiarTextoMensaje,
   });
-  Object.assign(win, { parsearRangoPaginas: cb.parsearRangoPaginas, clasificarColorHex: cb.clasificarColorHex, obtenerConfigFuentesIA: cb.obtenerConfigFuentesIA, construirContextoFuentesParaIA: cb.construirContextoFuentesParaIA, _registrarSnippetCitaIA: cb.registrarSnippetCitaIA, liraNavegarYResaltarFuente: cb.liraNavegarYResaltarFuente, mostrarToastLira: cb.mostrarToastLira, liraIniciarLecturaSecuencial: cb.liraIniciarLecturaSecuencial, liraToggleLectura: cb.liraToggleLectura, actualizarKaraokeIA: cb.actualizarKaraokeIA, liraDetenerLectura: cb.liraDetenerLectura, liraToggleLecturaMensaje: cb.liraToggleLecturaMensaje, liraCopiarTextoMensaje: cb.liraCopiarTextoMensaje });
 }
 export function sincronizarSnippetMapLegacy(texto: string): string {
   const win = getLegacyWindow();
@@ -266,13 +248,6 @@ export function registrarPuenteConfigTabs(cb: PuenteConfigTabsCallbacks): void {
     actualizarVisibilidadEqPiperPersonalizado: cb.actualizarVisibilidadEqPiperPersonalizado,
   });
 }
-const PDF_LEGACY_SYNC_KEYS: ReadonlyArray<Exclude<keyof PdfEstadoLegacyParcial, '_alphaLayoutIA'>> = [
-  'rutaPDFActual', 'paginaActual', 'totalPaginas', 'datosPagina', 'oracionActiva',
-  'indiceOracion', 'memoriaLayout', 'cortesV', 'limitesH', 'zonasExcluidas',
-  'bloqueoCambioPagina', 'tipoDocumento', 'corteVSeleccionado', 'autoContinuarLectura',
-  '_preservarResaltadoEnSalto', 'resaltadoBusqueda', 'resaltadoBBox',
-  'imagenCacheadaCanvas', 'imagenCacheadaSrc', '_liraSnippetsMap',
-];
 export function registrarPuentePdfEngine(cb: PdfEngineBridgeCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
@@ -303,20 +278,8 @@ export function sincronizarEstadoPdfLegacy(parcial: PdfEstadoLegacyParcial): voi
   if (parcial._alphaLayoutIA === null) delete win._alphaLayoutIA;
   else if (parcial._alphaLayoutIA !== undefined) win._alphaLayoutIA = parcial._alphaLayoutIA;
 }
-const VISOR_LEGACY_SYNC_KEYS: ReadonlyArray<keyof VisorEstadoLegacyParcial> = [
-  'palabraHover', 'leyendo', 'arrastre', 'zonasExcluidas', 'zonaExcluidaHoverIndex',
-  'hoverTacheZonaExcluida', 'arrastreZonaExcluida', 'isDraggingSubrayador', 'startIndexSubrayado',
-  'currentIndexSubrayado', 'isRightClickErasing', 'handleJustClicked', 'creandoZonaExcluida',
-  'zonaExcluidaTemp', 'puntoInicioZona', 'corteVSeleccionado', 'palabraContextual',
-  'imagenCacheadaCanvas', 'imagenCacheadaSrc', 'memoriaLayout', 'cortesV', 'limitesH',
-];
 export function registrarPuenteVisorEngine(cb: VisorEngineBridgeCallbacks): void { const win = getLegacyWindow(); if (win) Object.assign(win, cb); }
 export function sincronizarEstadoVisorLegacy(parcial: VisorEstadoLegacyParcial): void { aplicarClavesLegacy(VISOR_LEGACY_SYNC_KEYS, parcial); }
-const SUBRAYADOR_LEGACY_SYNC_KEYS: ReadonlyArray<keyof SubrayadorEstadoLegacyParcial> = [
-  'modoSubrayadorActivo', 'modoBorradorActivo', 'colorSubrayadorActual',
-  'subrayadosTemporales', 'isDraggingSubrayador', 'startIndexSubrayado',
-  'currentIndexSubrayado', 'isRightClickErasing', 'subrayadosPendientes',
-];
 export function registrarPuenteSubrayadorEngine(cb: SubrayadorEngineBridgeCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
@@ -331,12 +294,7 @@ export function registrarPuenteSubrayadorEngine(cb: SubrayadorEngineBridgeCallba
     limpiarFiltrosSubrayados: cb.limpiarFiltrosSubrayados,
   });
 }
-export function sincronizarEstadoSubrayadorLegacy(parcial: SubrayadorEstadoLegacyParcial): void {
-  aplicarClavesLegacy(SUBRAYADOR_LEGACY_SYNC_KEYS, parcial);
-}
-const EDITOR_LEGACY_SYNC_KEYS: ReadonlyArray<keyof EditorTextoEstadoLegacyParcial> = [
-  'modoEditorTextoActivo', 'catalogoFuentesEditor',
-];
+export function sincronizarEstadoSubrayadorLegacy(parcial: SubrayadorEstadoLegacyParcial): void { aplicarClavesLegacy(SUBRAYADOR_LEGACY_SYNC_KEYS, parcial); }
 export function registrarPuenteEditorTextoEngine(cb: EditorTextoEngineBridgeCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
@@ -345,9 +303,7 @@ export function registrarPuenteEditorTextoEngine(cb: EditorTextoEngineBridgeCall
     toggleModoEditorTexto: cb.toggleModoEditorTexto,
   });
 }
-export function sincronizarEstadoEditorLegacy(parcial: EditorTextoEstadoLegacyParcial): void {
-  aplicarClavesLegacy(EDITOR_LEGACY_SYNC_KEYS, parcial);
-}
+export function sincronizarEstadoEditorLegacy(parcial: EditorTextoEstadoLegacyParcial): void { aplicarClavesLegacy(EDITOR_LEGACY_SYNC_KEYS, parcial); }
 function detenerFuentesAudioActivas(win: VisorLegacyWindowView): void {
   const fuentes = win.activeAudioSources;
   if (!Array.isArray(fuentes) || fuentes.length === 0) return;
@@ -375,20 +331,6 @@ export function detenerGuillotinaAudioLegacy(): void {
   win.palabraPausada = null;
   win.leyendo = true;
 }
-const AUDIO_LEGACY_SYNC_KEYS: ReadonlyArray<keyof AudioEstadoLegacyParcial> = [
-  'audioCtx', 'gainNode', 'isPlayingPiper', 'piperQueueTimer', 'leyendo',
-  'readingSessionID', 'currentReadingSession', 'nextScheduleTime',
-  'ultimoMomentoInicioPiper', 'lastProcessedSID', 'piperSampleRate',
-  'partituraActual', 'requestID_Karaoke', 'progresoFraccional', 'ultimoIdxAudio',
-  'palabraKaraoke', 'palabraPausada', 'listaPalabrasActuales', 'activeAudioSources',
-  'duracionAudioAcumulada', 'contadorPalabrasOracion', 'colaEsperaPalabras',
-  'subtituloEsAudioDirecto', 'modoSoloLecturaActivo', '_karaokeAlignState',
-  'cacheTraduccionesJS', 'promesasTraduccionJS', 'onPiperEndCallback',
-  'piperSetupTimeout', 'timerAutoAvance', '_oracionRecortadaActivaIdx',
-  'piperJsCompensacion', 'oracionActiva', 'indiceOracion',
-  'autoContinuarLectura', 'vozActivaSnapshot', 'vozPredeterminada',
-  'vozIntencionUsuario',
-];
 export function registrarPuenteAudioEngine(cb: AudioEngineBridgeCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
@@ -400,9 +342,49 @@ export function registrarPuenteAudioEngine(cb: AudioEngineBridgeCallbacks): void
   });
   Object.assign(win, cb);
 }
-export function sincronizarEstadoAudioLegacy(parcial: AudioEstadoLegacyParcial): void {
-  aplicarClavesLegacy(AUDIO_LEGACY_SYNC_KEYS, parcial);
+export function sincronizarEstadoAudioLegacy(parcial: AudioEstadoLegacyParcial): void { aplicarClavesLegacy(AUDIO_LEGACY_SYNC_KEYS, parcial); }
+export function registrarPuenteFiltrosLectura(cb: FiltrosLecturaBridgeCallbacks): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  Object.assign(win, {
+    aplicarMascaraParentesis: cb.aplicarMascaraParentesis,
+    obtenerEstadosFiltros: cb.obtenerEstadosFiltros,
+    sincronizarVolumen: cb.sincronizarVolumen,
+    cerrarModalesAbiertos: cb.cerrarModalesAbiertos,
+    actualizarFiltrosSnapshot: cb.actualizarFiltrosSnapshot,
+  });
 }
+export function registrarPuenteSoloLecturaRapida(cb: SoloLecturaRapidaBridgeCallbacks): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  Object.assign(win, {
+    limpiarCapaTextoSoloLectura: cb.limpiarCapaTextoSoloLectura,
+    actualizarEstadoInteractivoCapaSoloLectura: cb.actualizarEstadoInteractivoCapaSoloLectura,
+    mostrarOverlayCargaAudio: cb.mostrarOverlayCargaAudio,
+    sincronizarCapaTextoSoloLectura: cb.sincronizarCapaTextoSoloLectura,
+    cargarPaginaSoloLecturaRapida: cb.cargarPaginaSoloLecturaRapida,
+  });
+}
+export function sincronizarVolumenPorcentajeLegacy(porcentaje: number): void { const win = typeof window === 'undefined' ? null : (window as unknown as AudioLegacyWindowView); if (win) win.volumenPorcentaje = porcentaje; }
+export function invocarFuncionWindowPorNombre(nombre: string): void { const fn = (getLegacyWindow() as Record<string, unknown> | null)?.[nombre]; if (typeof fn === 'function') (fn as () => void)(); }
+export function prepararGuillotinaFiltrosSnapshotLegacy(): void {
+  const win = typeof window === 'undefined' ? null : (window as unknown as AudioLegacyWindowView & VisorLegacyWindowView);
+  if (!win) return;
+  if (win.requestID_Karaoke) { cancelAnimationFrame(win.requestID_Karaoke); win.requestID_Karaoke = null; }
+  win.leyendo = false;
+  win.currentReadingSession = (typeof win.currentReadingSession === 'number' ? win.currentReadingSession : 0) + 10;
+  detenerFuentesAudioActivas(win);
+}
+export function finalizarSnapshotFiltrosLegacy(oraciones?: unknown): void {
+  const win = typeof window === 'undefined' ? null : (window as unknown as AudioLegacyWindowView);
+  if (!win) return;
+  if (oraciones !== undefined && isObjectRecord(win.datosPagina)) {
+    (win.datosPagina as Record<string, unknown>).oraciones = oraciones;
+    win.vozActivaSnapshot = win.vozPredeterminada;
+  }
+  win.palabraKaraoke = null;
+}
+export function sincronizarSoloLecturaPaginaLegacy(parcial: SoloLecturaEstadoLegacyParcial): void { aplicarClavesLegacy(SOLO_LECTURA_LEGACY_SYNC_KEYS, parcial); }
 export function registrarPuenteI18n(cb: I18nEngineBridgeCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
@@ -418,10 +400,7 @@ export function registrarPuenteI18n(cb: I18nEngineBridgeCallbacks): void {
     getCurrentLanguage: cb.getCurrentLanguage,
   });
 }
-export function sincronizarIdiomaI18nLegacy(lang: CodigoIdioma): void {
-  const win = getLegacyWindow();
-  if (win) win.currentLanguage = lang;
-}
+export function sincronizarIdiomaI18nLegacy(lang: CodigoIdioma): void { const win = getLegacyWindow(); if (win) win.currentLanguage = lang; }
 export function registrarPuenteDialogos(cb: DialogosBridgeCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
@@ -437,15 +416,6 @@ export function registrarPuenteDialogos(cb: DialogosBridgeCallbacks): void {
   if (typeof win.escapeHtml !== 'function') win.escapeHtml = cb.escapeHtml;
   if (typeof win.mostrarToastLira !== 'function') win.mostrarToastLira = cb.mostrarToast;
 }
-const BOOTSTRAP_LEGACY_SYNC_KEYS: ReadonlyArray<keyof BootstrapEstadoLegacyParcial> = [
-  'ajustesInicialesCargados', 'vocesPython', 'vocesFavoritas', 'vozPredeterminada',
-  'dbDiccionario', 'seccionActual', 'dbTeatro', 'obraActualTeatro', 'misAtajos',
-  'velocidadLectura', 'pitchLectura', 'pausaPunto', 'volumenPorcentaje', 'seguirTextoActivo',
-  'nivelZoomPDF', 'tamanoLetraActual', 'tutorialCompletado', 'idiomaDictadoActual',
-  'perfilEqPiperActivo', 'rutaNotasPersonalizada', 'filtroNotasModo', 'filtroNotasClasificacion',
-  'precargaHojas', 'ollamaAutoSolicitud', 'progresoVisualActual', 'intervaloMicroAvance',
-  'configProveedores', 'estadoIA',
-];
 export function registrarPuenteBootstrap(cb: BootstrapBridgeCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
@@ -462,17 +432,9 @@ export function registrarPuenteBootstrap(cb: BootstrapBridgeCallbacks): void {
   });
   Object.assign(win, cb);
 }
-export function sincronizarEstadoBootstrapLegacy(parcial: BootstrapEstadoLegacyParcial): void {
-  aplicarClavesLegacy(BOOTSTRAP_LEGACY_SYNC_KEYS, parcial);
-}
-export function asignarEelLegacy(eelProxy: unknown): void {
-  const win = typeof window === 'undefined' ? null : (window as unknown as { eel: unknown });
-  if (win) win.eel = eelProxy;
-}
-export function exponerFuncionEnWindowLegacy(nombre: string, fn: (...args: unknown[]) => unknown): void {
-  const win = typeof window === 'undefined' || !nombre ? null : (window as unknown as Record<string, unknown>);
-  if (win) win[nombre] = fn;
-}
+export function sincronizarEstadoBootstrapLegacy(parcial: BootstrapEstadoLegacyParcial): void { aplicarClavesLegacy(BOOTSTRAP_LEGACY_SYNC_KEYS, parcial); }
+export function asignarEelLegacy(eelProxy: unknown): void { const win = typeof window === 'undefined' ? null : (window as unknown as { eel: unknown }); if (win) win.eel = eelProxy; }
+export function exponerFuncionEnWindowLegacy(nombre: string, fn: (...args: unknown[]) => unknown): void { const win = typeof window === 'undefined' || !nombre ? null : (window as unknown as Record<string, unknown>); if (win) win[nombre] = fn; }
 export function protegerReturnValuesPywebviewLegacy(envolverFn: (actual: Record<string, Record<string, unknown>>) => unknown): void {
   if (typeof window === 'undefined' || !isObjectRecord(window.pywebview)) return;
   const pv = window.pywebview as unknown as Record<string, unknown>;

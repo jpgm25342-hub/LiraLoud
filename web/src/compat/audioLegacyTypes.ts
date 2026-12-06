@@ -6,12 +6,52 @@ import type {
   PartituraPalabra,
   ResultadoTraduccion,
 } from '../engines/audio/types';
-import type { EelBridge } from '../types/bridge';
+import type { DiccionarioData, EelBridge } from '../types/bridge';
 
 export type AudioEngineBridgeCallbacks = AudioKaraokeCallbacks;
 
+export interface FiltrosLecturaBridgeCallbacks {
+  aplicarMascaraParentesis: (palabras: PalabraKaraokeVisual[] | null | undefined) => ResultadoMascaraParentesis;
+  obtenerEstadosFiltros: () => Record<string, boolean>;
+  sincronizarVolumen: (val: number | string) => void;
+  cerrarModalesAbiertos: () => boolean;
+  actualizarFiltrosSnapshot: (resegmentar?: boolean) => Promise<void>;
+}
+
+export interface SoloLecturaRapidaBridgeCallbacks {
+  limpiarCapaTextoSoloLectura: () => void;
+  actualizarEstadoInteractivoCapaSoloLectura: () => void;
+  mostrarOverlayCargaAudio: (mostrar: boolean) => void;
+  sincronizarCapaTextoSoloLectura: () => void;
+  cargarPaginaSoloLecturaRapida: (num: number) => Promise<boolean>;
+}
+
+export interface SoloLecturaEstadoLegacyParcial {
+  modoSoloLecturaActivo?: boolean;
+  _preservarResaltadoEnSalto?: boolean;
+  paginaActual?: number;
+  indiceOracion?: number;
+  palabraHover?: PalabraKaraokeVisual | null;
+  tokenCargaActual?: number;
+  cortesV?: unknown[];
+  limitesH?: Record<string, unknown>;
+  zonasExcluidas?: unknown[];
+  imagenCacheadaCanvas?: HTMLImageElement | null;
+  imagenCacheadaSrc?: string | null;
+  datosPagina?: DatosPaginaAudioLegacy | null;
+  totalPaginas?: number;
+}
+
 export interface DatosPaginaAudioLegacy {
   factor_zoom?: number;
+  ancho_img?: number;
+  alto_img?: number;
+  ancho_pagina_pdf?: number;
+  alto_pagina_pdf?: number;
+  total_paginas?: number;
+  imagen?: string;
+  _esSoloLectura?: boolean;
+  palabras?: PalabraKaraokeVisual[];
   oraciones?: OracionKaraoke[];
 }
 
@@ -155,4 +195,25 @@ export interface AudioLegacyWindowView {
   actualizarEstado?: (msg: string) => void;
   esVozOnlineRestringida?: (vozId: string) => boolean;
   t?: (key: string, fallback?: string) => string;
+  totalPaginas?: number;
+  nivelZoomPDF?: number;
+  tokenCargaActual?: number;
+  resaltadoPagina?: number;
+  _preservarResaltadoEnSalto?: boolean;
+  modoSubrayadorActivo?: boolean;
+  modoBorradorActivo?: boolean;
+  modoEditorTextoActivo?: boolean;
+  modoCuadroTextoActivo?: boolean;
+  modoMoverElementosActivo?: boolean;
+  modoFigurasActivo?: boolean;
+  memoriaLayout?: Record<string, Record<string, unknown>>;
+  LiraEditorCursores?: { sincronizarCursorVisor?: () => void };
+  obtenerDiccionarioConsolidado?: () => DiccionarioData | Record<string, string> | null;
+  actualizarCursorSubrayador?: () => void;
+  limpiarResaltadoBusqueda?: (redibujar?: boolean) => void;
+  cerrarEditorTexto?: () => void;
+  limpiarCapaMoverElementos?: () => void;
+  guardarEstadoPaginaActual?: () => void;
+  renderizarBloquesEditor?: () => void;
+  cargarYRenderizarElementosMover?: () => void;
 }

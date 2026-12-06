@@ -8,7 +8,8 @@ import type {
   ResultadoTraduccion,
 } from '../engines/audio/types';
 import { $modoPrivacidad } from '../store';
-import type { AudioLegacyWindowView, ResultadoMascaraParentesis } from './audioLegacyTypes';
+import type { DiccionarioData } from '../types/bridge';
+import type { AudioLegacyWindowView, DatosPaginaAudioLegacy, ResultadoMascaraParentesis } from './audioLegacyTypes';
 
 function getWin(): AudioLegacyWindowView | null {
   return typeof window === 'undefined' ? null : (window as unknown as AudioLegacyWindowView);
@@ -102,7 +103,7 @@ export function leerVelocidadLecturaAudioLegacy(): number {
   return Number.isFinite(parsed) ? parsed : 1.0;
 }
 
-export function leerDatosPaginaAudioLegacy(): { factor_zoom?: number; oraciones?: OracionKaraoke[] } | null {
+export function leerDatosPaginaAudioLegacy(): DatosPaginaAudioLegacy | null {
   const d = getWin()?.datosPagina;
   return d && typeof d === 'object' ? d : null;
 }
@@ -433,4 +434,57 @@ export function notificarToastOEstadoAudioLegacy(msg: string): void {
 export function traducirI18nAudioLegacy(key: string, fallback: string): string {
   const fn = getWin()?.t;
   return typeof fn === 'function' ? (fn(key, fallback) || fallback) : fallback;
+}
+
+export function existeFuncionWindowAudioLegacy(nombre: string): boolean {
+  const w = getWin() as Record<string, unknown> | null;
+  return Boolean(w && typeof w[nombre] === 'function');
+}
+export function obtenerDiccionarioConsolidadoAudioLegacy(): DiccionarioData | Record<string, string> | null {
+  const fn = getWin()?.obtenerDiccionarioConsolidado;
+  return typeof fn === 'function' ? fn() : null;
+}
+export async function eelLimpiarPasteleriaLegacy(): Promise<void> {
+  const fn = getWin()?.eel?.limpiar_pasteleria;
+  if (typeof fn === 'function') await fn()();
+}
+export async function eelReaplicarFiltrosSnapshotLegacy(
+  dictActual: DiccionarioData | Record<string, string> | null,
+  resegmentar: boolean
+): Promise<unknown> {
+  const fn = getWin()?.eel?.reaplicar_filtros_desde_snapshot;
+  return typeof fn === 'function' ? fn(dictActual as DiccionarioData | null, null, resegmentar)() : null;
+}
+export function leerContextoSoloLecturaLegacy() {
+  const w = getWin();
+  return {
+    nivelZoomPDF: typeof w?.nivelZoomPDF === 'number' && w.nivelZoomPDF > 0 ? w.nivelZoomPDF : 1.0,
+    tokenCargaActual: leerNum(w?.tokenCargaActual, 0),
+    resaltadoPagina: typeof w?.resaltadoPagina === 'number' ? w.resaltadoPagina : null,
+    preservarResaltado: Boolean(w?._preservarResaltadoEnSalto),
+    totalPaginas: leerNum(w?.totalPaginas, 0),
+    memoriaLayout: w?.memoriaLayout ?? null,
+    flagsEdicion: {
+      modoSubrayadorActivo: Boolean(w?.modoSubrayadorActivo),
+      modoBorradorActivo: Boolean(w?.modoBorradorActivo),
+      modoEditorTextoActivo: Boolean(w?.modoEditorTextoActivo),
+      modoCuadroTextoActivo: Boolean(w?.modoCuadroTextoActivo),
+      modoMoverElementosActivo: Boolean(w?.modoMoverElementosActivo),
+      modoFigurasActivo: Boolean(w?.modoFigurasActivo),
+    },
+  };
+}
+export function sincronizarCursorVisorSoloLecturaLegacy(): void { getWin()?.LiraEditorCursores?.sincronizarCursorVisor?.(); }
+export function limpiarResaltadoBusquedaSoloLecturaLegacy(): void { getWin()?.limpiarResaltadoBusqueda?.(false); }
+export async function eelObtenerVistaRapidaSoloLecturaLegacy(num: number): Promise<Record<string, unknown> | null> {
+  const fn = getWin()?.eel?.obtener_vista_rapida_pagina;
+  if (typeof fn !== 'function') return null;
+  try { return (await fn(num, true)()) as Record<string, unknown> | null; }
+  catch { return (await fn(num)()) as Record<string, unknown> | null; }
+}
+export async function eelObtenerPaginaDataSoloLecturaLegacy(num: number): Promise<Record<string, unknown> | null> {
+  const fn = getWin()?.eel?.obtener_pagina_data;
+  return typeof fn === 'function'
+    ? ((await fn(num, null, null, null, false, false, null, 0, false)()) as Record<string, unknown> | null)
+    : null;
 }

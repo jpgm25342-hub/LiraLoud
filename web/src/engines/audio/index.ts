@@ -3,6 +3,7 @@ import {
   registrarPuenteAudioEngine,
   sincronizarEstadoAudioLegacy,
 } from '../../compat/tutorialBridge';
+import { destruirFiltrosLectura, inicializarFiltrosLectura } from './filtrosLecturaEngine';
 import {
   initAudioContext,
   loopKaraokeAltaPrecision,
@@ -28,6 +29,7 @@ import {
   togglePlayPause,
 } from './karaokeEngine';
 import { obtenerTraduccionOptimizada } from './karaokeTraduccion';
+import { inicializarSoloLecturaRapida } from './soloLecturaEngine';
 import type {
   AudioEngineMountRefs,
   AudioKaraokeCallbacks,
@@ -121,6 +123,23 @@ export {
   togglePlayPause,
 } from './karaokeEngine';
 
+export type { FlagsMascaraParentesis, PalabraMascaraInput, ReglaModalEsc, ResultadoMascaraParentesis } from './filtrosLecturaPure';
+export { aplicarMascaraParentesisPure, MODALES_CIERRE_ESC, normalizarVolumenPorcentaje } from './filtrosLecturaPure';
+export {
+  actualizarFiltrosSnapshot, aplicarMascaraParentesis, cerrarModalesAbiertos, destruirFiltrosLectura,
+  inicializarFiltrosLectura, obtenerEstadosFiltros, sincronizarIconosYTextosModales, sincronizarVolumen,
+} from './filtrosLecturaEngine';
+export type {
+  DimensionesImagenSoloLectura, FlagsHerramientaSoloLectura, GeometriaPalabraSoloLectura, VistaRapidaSoloLecturaInput,
+} from './soloLecturaPure';
+export {
+  calcularGeometriaPalabraSoloLectura, construirDatosPaginaSoloLectura, hayHerramientaEdicionActiva, normalizarPalabrasRapidas,
+} from './soloLecturaPure';
+export {
+  actualizarEstadoInteractivoCapaSoloLectura, cargarPaginaSoloLecturaRapida, inicializarSoloLecturaRapida,
+  limpiarCapaTextoSoloLectura, mostrarOverlayCargaAudio, sincronizarCapaTextoSoloLectura,
+} from './soloLecturaEngine';
+
 let instanciaMotorAudioKaraoke: AudioKaraokeEngineAPI | null = null;
 
 function leerRefsAudioDOM(): Partial<AudioEngineMountRefs> {
@@ -182,6 +201,7 @@ export function crearMotorAudioKaraoke(): AudioKaraokeEngineAPI {
 
   function destroy(): void {
     destruirMotorKaraoke();
+    destruirFiltrosLectura();
     refs = { btnPlay: null, btnStop: null, btnSoloLectura: null, visorContainer: null };
   }
 
@@ -210,6 +230,8 @@ export function inicializarMotorAudioKaraoke(): AudioKaraokeEngineAPI {
   const motor = crearMotorAudioKaraoke();
   motor.mount(leerRefsAudioDOM());
   registrarPuenteAudioEngine(motor.callbacks);
+  inicializarFiltrosLectura();
+  inicializarSoloLecturaRapida();
   instanciaMotorAudioKaraoke = motor;
   return motor;
 }
