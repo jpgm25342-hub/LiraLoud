@@ -42,11 +42,19 @@ function cerrarBuscadorPDF() {
     limpiarResaltadoBusqueda(true);
 }
 
-const _inpBusqPdf = document.getElementById('input-busqueda-pdf');
-if (_inpBusqPdf) {
-    _inpBusqPdf.addEventListener('keypress', function (e) {
+let _inputBuscadorPDFVinculado = false;
+function _vincularInputBuscadorPDF() {
+    if (_inputBuscadorPDFVinculado) return;
+    const inp = document.getElementById('input-busqueda-pdf');
+    if (!inp) return;
+    _inputBuscadorPDFVinculado = true;
+    inp.addEventListener('keypress', function (e) {
         if (e.key === 'Enter') ejecutarBusquedaPDF();
     });
+}
+_vincularInputBuscadorPDF();
+if (!_inputBuscadorPDFVinculado && typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('lira:componentes-cargados', _vincularInputBuscadorPDF, { once: true });
 }
 
 function _escHtmlBusqueda(s) {

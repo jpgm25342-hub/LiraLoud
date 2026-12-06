@@ -465,3 +465,26 @@ export function registrarPuenteBootstrap(cb: BootstrapBridgeCallbacks): void {
 export function sincronizarEstadoBootstrapLegacy(parcial: BootstrapEstadoLegacyParcial): void {
   aplicarClavesLegacy(BOOTSTRAP_LEGACY_SYNC_KEYS, parcial);
 }
+export function asignarEelLegacy(eelProxy: unknown): void {
+  const win = typeof window === 'undefined' ? null : (window as unknown as { eel: unknown });
+  if (win) win.eel = eelProxy;
+}
+export function exponerFuncionEnWindowLegacy(nombre: string, fn: (...args: unknown[]) => unknown): void {
+  const win = typeof window === 'undefined' || !nombre ? null : (window as unknown as Record<string, unknown>);
+  if (win) win[nombre] = fn;
+}
+export function protegerReturnValuesPywebviewLegacy(envolverFn: (actual: Record<string, Record<string, unknown>>) => unknown): void {
+  if (typeof window === 'undefined' || !isObjectRecord(window.pywebview)) return;
+  const pv = window.pywebview as unknown as Record<string, unknown>;
+  if (!isObjectRecord(pv._returnValuesCallbacks)) return;
+  const envuelto = envolverFn(pv._returnValuesCallbacks as Record<string, Record<string, unknown>>);
+  if (envuelto !== pv._returnValuesCallbacks) pv._returnValuesCallbacks = envuelto;
+}
+export function registrarEstadoCoreLegacy(inicial: Record<string, unknown>, forzar: ReadonlyArray<string> = []): void {
+  if (typeof window === 'undefined') return;
+  const win = window as unknown as Record<string, unknown>;
+  const forzarSet = new Set(forzar);
+  for (const [k, v] of Object.entries(inicial)) {
+    if (win[k] === undefined || forzarSet.has(k)) win[k] = v;
+  }
+}

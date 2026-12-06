@@ -447,79 +447,88 @@ function cerrarModalOCRProgreso() {
 }
 
 // Callbacks expuestos a Python Eel para notificaciones precisas de escaneo y progreso de OCR
-if (typeof eel !== 'undefined') {
+function notificar_inicio_ocr_pagina(num) {
+    mostrarHUDScannerOCR(null, num);
+}
+window.notificar_inicio_ocr_pagina = notificar_inicio_ocr_pagina;
+
+function notificar_fin_ocr_pagina(num) {
+    ocultarHUDScannerOCR();
+}
+window.notificar_fin_ocr_pagina = notificar_fin_ocr_pagina;
+
+function actualizar_progreso_ocr_batch(actual, total, porcentaje, tiempoEstimado = "") {
+    const fill = document.getElementById('barra-ocr-progreso-fill');
+    const cont = document.getElementById('ocr-progreso-contador');
+    const pct = document.getElementById('ocr-progreso-porcentaje');
+    const estado = document.getElementById('ocr-progreso-texto-estado');
+    const tiempoEl = document.getElementById('ocr-progreso-tiempo-estimado');
+    if (fill) fill.style.width = `${porcentaje}%`;
+    if (cont) cont.innerText = `Página ${actual} de ${total}`;
+    if (pct) pct.innerText = `${porcentaje}%`;
+    if (estado) estado.innerText = `Reconociendo página ${actual} de ${total}...`;
+    if (tiempoEl && tiempoEstimado) {
+        const iconoReloj = (typeof obtenerIconoDialogoSVG === 'function')
+            ? obtenerIconoDialogoSVG('reloj', 'ocr-eta-svg')
+            : '';
+        const esc = (typeof window.escapeHtml === 'function')
+            ? window.escapeHtml
+            : (s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
+        tiempoEl.innerHTML = `${iconoReloj}<span id="ocr-progreso-tiempo-texto">Tiempo estimado: ${esc(tiempoEstimado)}</span>`;
+    }
+}
+
+function finalizar_batch_ocr(completado) {
+    cerrarModalOCRProgreso();
+    if (typeof mostrarToastLira === 'function') {
+        if (completado) {
+            mostrarToastLira("Reconocimiento OCR de todo el documento completado", 'exito');
+        } else {
+            mostrarToastLira("Procesamiento OCR pausado.", 'detener');
+        }
+    }
+    cargarPagina(paginaActual);
+}
+
+function abrir_desde_extension(ruta, tipo = 'pdf') {
+    if (!ruta) return false;
+    console.log("[EXTENSIÓN] Solicitud recibida para cargar:", ruta, "tipo:", tipo);
+    setTimeout(async () => {
+        try {
+            if (typeof detenerLectura === 'function') detenerLectura();
+            if (typeof rutaPDFActual !== 'undefined' && rutaPDFActual && typeof guardarEstadoPaginaActual === 'function') {
+                guardarEstadoPaginaActual();
+            }
+            if (typeof _destruirBienvenida === 'function') _destruirBienvenida();
+            if (typeof cerrarLanzador === 'function') cerrarLanzador();
+            const esTemporal = (tipo === 'web' || tipo === 'texto_escrito');
+            const tipoDoc = (tipo === 'web') ? 'web' : ((tipo === 'texto_escrito') ? 'texto_escrito' : 'pdf');
+            await abrirDocumentoDesdeRuta(ruta, esTemporal, false, { tipoDocumento: tipoDoc });
+            if (typeof mostrarToastLira === 'function') {
+                mostrarToastLira("Documento cargado desde el navegador", 'archivo');
+            }
+        } catch (e) {
+            console.error("Error al abrir documento desde extensión:", e);
+        }
+    }, 20);
+    return true;
+}
+window.abrir_desde_extension = abrir_desde_extension;
+
+let _callbacksOcrRegistradosEnEel = false;
+function _registrarCallbacksOcrEnEel() {
+    if (_callbacksOcrRegistradosEnEel || typeof eel === 'undefined') return;
+    _callbacksOcrRegistradosEnEel = true;
     eel.expose(notificar_inicio_ocr_pagina);
-    function notificar_inicio_ocr_pagina(num) {
-        mostrarHUDScannerOCR(null, num);
-    }
-    window.notificar_inicio_ocr_pagina = notificar_inicio_ocr_pagina;
-
     eel.expose(notificar_fin_ocr_pagina);
-    function notificar_fin_ocr_pagina(num) {
-        ocultarHUDScannerOCR();
-    }
-    window.notificar_fin_ocr_pagina = notificar_fin_ocr_pagina;
-
     eel.expose(actualizar_progreso_ocr_batch);
-    function actualizar_progreso_ocr_batch(actual, total, porcentaje, tiempoEstimado = "") {
-        const fill = document.getElementById('barra-ocr-progreso-fill');
-        const cont = document.getElementById('ocr-progreso-contador');
-        const pct = document.getElementById('ocr-progreso-porcentaje');
-        const estado = document.getElementById('ocr-progreso-texto-estado');
-        const tiempoEl = document.getElementById('ocr-progreso-tiempo-estimado');
-        if (fill) fill.style.width = `${porcentaje}%`;
-        if (cont) cont.innerText = `Página ${actual} de ${total}`;
-        if (pct) pct.innerText = `${porcentaje}%`;
-        if (estado) estado.innerText = `Reconociendo página ${actual} de ${total}...`;
-        if (tiempoEl && tiempoEstimado) {
-            const iconoReloj = (typeof obtenerIconoDialogoSVG === 'function')
-                ? obtenerIconoDialogoSVG('reloj', 'ocr-eta-svg')
-                : '';
-            const esc = (typeof window.escapeHtml === 'function')
-                ? window.escapeHtml
-                : (s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
-            tiempoEl.innerHTML = `${iconoReloj}<span id="ocr-progreso-tiempo-texto">Tiempo estimado: ${esc(tiempoEstimado)}</span>`;
-        }
-    }
-
     eel.expose(finalizar_batch_ocr);
-    function finalizar_batch_ocr(completado) {
-        cerrarModalOCRProgreso();
-        if (typeof mostrarToastLira === 'function') {
-            if (completado) {
-                mostrarToastLira("Reconocimiento OCR de todo el documento completado", 'exito');
-            } else {
-                mostrarToastLira("Procesamiento OCR pausado.", 'detener');
-            }
-        }
-        cargarPagina(paginaActual);
-    }
-
     eel.expose(abrir_desde_extension, 'abrir_desde_extension');
-    function abrir_desde_extension(ruta, tipo = 'pdf') {
-        if (!ruta) return false;
-        console.log("[EXTENSIÓN] Solicitud recibida para cargar:", ruta, "tipo:", tipo);
-        setTimeout(async () => {
-            try {
-                if (typeof detenerLectura === 'function') detenerLectura();
-                if (typeof rutaPDFActual !== 'undefined' && rutaPDFActual && typeof guardarEstadoPaginaActual === 'function') {
-                    guardarEstadoPaginaActual();
-                }
-                if (typeof _destruirBienvenida === 'function') _destruirBienvenida();
-                if (typeof cerrarLanzador === 'function') cerrarLanzador();
-                const esTemporal = (tipo === 'web' || tipo === 'texto_escrito');
-                const tipoDoc = (tipo === 'web') ? 'web' : ((tipo === 'texto_escrito') ? 'texto_escrito' : 'pdf');
-                await abrirDocumentoDesdeRuta(ruta, esTemporal, false, { tipoDocumento: tipoDoc });
-                if (typeof mostrarToastLira === 'function') {
-                    mostrarToastLira("Documento cargado desde el navegador", 'archivo');
-                }
-            } catch (e) {
-                console.error("Error al abrir documento desde extensión:", e);
-            }
-        }, 20);
-        return true;
-    }
-    window.abrir_desde_extension = abrir_desde_extension;
+}
+if (typeof eel !== 'undefined') {
+    _registrarCallbacksOcrEnEel();
+} else if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('lira:bridge-listo', _registrarCallbacksOcrEnEel, { once: true });
 }
 
 // ==========================================

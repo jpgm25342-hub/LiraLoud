@@ -271,7 +271,18 @@ function actualizarBotonEstrella() {
 }
 
 // Al cambiar el selector, ejecutamos toda la lógica de cambio de voz
-document.getElementById('selector-voz-live')?.addEventListener('change', cambiarVozLive);
+let _selectorVozLiveVinculado = false;
+function _vincularSelectorVozLive() {
+    if (_selectorVozLiveVinculado) return;
+    const sel = document.getElementById('selector-voz-live');
+    if (!sel) return;
+    _selectorVozLiveVinculado = true;
+    sel.addEventListener('change', cambiarVozLive);
+}
+_vincularSelectorVozLive();
+if (!_selectorVozLiveVinculado && typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('lira:componentes-cargados', _vincularSelectorVozLive, { once: true });
+}
 
 function _vozCoincideConIdioma(vozId, langIso) {
     if (!vozId || !langIso) return false;
