@@ -7,6 +7,7 @@ import type { BootstrapEstadoLegacyParcial } from './bootstrapLegacyTypes';
 import type { EditorTextoEstadoLegacyParcial } from './editorLegacyTypes';
 import type { PdfEstadoLegacyParcial } from './pdfLegacyTypes';
 import type { SubrayadorEstadoLegacyParcial } from './subrayadorLegacyTypes';
+import type { UiControlesEstadoLegacyParcial } from './uiControlesLegacyTypes';
 import type { VisorEstadoLegacyParcial } from './visorLegacyTypes';
 
 export const PDF_LEGACY_SYNC_KEYS: ReadonlyArray<Exclude<keyof PdfEstadoLegacyParcial, '_alphaLayoutIA'>> = [
@@ -69,4 +70,13 @@ export const SOLO_LECTURA_LEGACY_SYNC_KEYS: ReadonlyArray<keyof SoloLecturaEstad
 
 export const VOCES_LEGACY_SYNC_KEYS: ReadonlyArray<keyof VocesEstadoLegacyParcial> = [
   'vocesSistema', 'vocesFavoritas', 'vozPredeterminada', 'vozIntencionUsuario',
+];
+
+export const CONTROLES_LECTURA_SYNC_KEYS: ReadonlyArray<keyof UiControlesEstadoLegacyParcial> = [
+  'velocidadLectura', 'pitchLectura', 'pausaPunto', 'volumenPorcentaje',
+  'vozPredeterminada', 'vozActivaSnapshot', 'currentReadingSession',
+  'seguirTextoActivo', 'isPlayingPiper', 'palabraKaraoke', 'palabraPausada',
+  'leyendo', 'indiceOracion', 'oracionActiva', 'ultimoMomentoInicioPiper',
+  'progresoFraccional', 'listaPalabrasActuales', 'lastProcessedSID',
+  'duracionAudioAcumulada', 'nextScheduleTime', '_oracionRecortadaActivaIdx',
 ];

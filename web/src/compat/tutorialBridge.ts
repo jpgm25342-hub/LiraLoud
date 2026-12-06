@@ -12,9 +12,10 @@ import type { AudioEngineBridgeCallbacks, AudioEstadoLegacyParcial, AudioLegacyW
 import type { BootstrapBridgeCallbacks, BootstrapEstadoLegacyParcial } from './bootstrapLegacyTypes';
 import type { EditorTextoEngineBridgeCallbacks, EditorTextoEstadoLegacyParcial } from './editorLegacyTypes';
 import type { PuenteExportadorMP3Callbacks } from './exportadorLegacyTypes';
-import { AUDIO_LEGACY_SYNC_KEYS, BOOTSTRAP_LEGACY_SYNC_KEYS, EDITOR_LEGACY_SYNC_KEYS, PDF_LEGACY_SYNC_KEYS, SOLO_LECTURA_LEGACY_SYNC_KEYS, SUBRAYADOR_LEGACY_SYNC_KEYS, VISOR_LEGACY_SYNC_KEYS, VOCES_LEGACY_SYNC_KEYS } from './legacySyncKeys';
 import type { PdfEngineBridgeCallbacks, PdfEstadoLegacyParcial } from './pdfLegacyTypes';
+import { CONTROLES_LECTURA_SYNC_KEYS, AUDIO_LEGACY_SYNC_KEYS, BOOTSTRAP_LEGACY_SYNC_KEYS, EDITOR_LEGACY_SYNC_KEYS, PDF_LEGACY_SYNC_KEYS, SOLO_LECTURA_LEGACY_SYNC_KEYS, SUBRAYADOR_LEGACY_SYNC_KEYS, VISOR_LEGACY_SYNC_KEYS, VOCES_LEGACY_SYNC_KEYS } from './legacySyncKeys';
 import type { SubrayadorEngineBridgeCallbacks, SubrayadorEstadoLegacyParcial } from './subrayadorLegacyTypes';
+import type { ControlesLecturaUiBridgeCallbacks, UiControlesEstadoLegacyParcial } from './uiControlesLegacyTypes';
 import type { VisorEngineBridgeCallbacks, VisorEstadoLegacyParcial, VisorLegacyWindowView } from './visorLegacyTypes';
 import type {
   DialogosBridgeCallbacks,
@@ -62,20 +63,9 @@ export function registrarPuenteDiccionario(cb: PuenteDiccionarioCallbacks): void
     cerrarDiccionario: cb.cerrar, crearSeccion: cb.crearSeccion, agregarTermino: cb.agregarTermino, obtenerDiccionarioConsolidado: cb.obtenerConsolidado, abrirRenombrarSeccionActual: cb.abrirRenombrarActual, eliminarSeccionDesdeMenu: cb.eliminarDesdeMenu, renombrarSeccion: cb.renombrarSeccion, 'cambiarPestañaDiccionario': cb.cambiarPestana, toggleSeccion: cb.toggleSeccion, toggleTerminoIndividual: cb.toggleTermino, eliminarSeccion: cb.eliminarSeccion, moverTerminoABloque: cb.moverTermino, borrarTermino: cb.borrarTermino, filtrarTerminosUI: cb.filtrarTerminos, abrirDiccionarioConPalabra: cb.abrirConPalabra, prepararEdicion: cb.prepararEdicion, renderizarSidebar: cb.refrescarDesdeGlobal, renderizarTerminos: cb.refrescarDesdeGlobal, guardarOrdenTrasDeslizamiento: cb.guardarOrdenTerminos,
   });
 }
-export function sincronizarDbDiccionarioLegacy(db: unknown, seccionActiva?: string | null): void {
-  const win = getLegacyWindow();
-  if (!win) return;
-  win.dbDiccionario = db;
-  if (seccionActiva !== undefined) win.seccionActual = seccionActiva;
-}
+export function sincronizarDbDiccionarioLegacy(db: unknown, seccionActiva?: string | null): void { const win = getLegacyWindow(); if (!win) return; win.dbDiccionario = db; if (seccionActiva !== undefined) win.seccionActual = seccionActiva; }
 export function desactivarModoEdicionDiccionarioLegacy(): void { const win = getLegacyWindow(); if (win) win.modoEdicionDiccionario = false; }
-export function sincronizarPreferenciasNotasLegacy(prefs: { ruta: string; modo: string; clasif: string }): void {
-  const win = getLegacyWindow();
-  if (!win) return;
-  win.rutaNotasPersonalizada = prefs.ruta;
-  win.filtroNotasModo = prefs.modo;
-  win.filtroNotasClasificacion = prefs.clasif;
-}
+export function sincronizarPreferenciasNotasLegacy(prefs: { ruta: string; modo: string; clasif: string }): void { const win = getLegacyWindow(); if (!win) return; win.rutaNotasPersonalizada = prefs.ruta; win.filtroNotasModo = prefs.modo; win.filtroNotasClasificacion = prefs.clasif; }
 export function sincronizarNotaSeleccionadaLegacy(nota: unknown): void { const win = getLegacyWindow(); if (win) win.notaSeleccionadaActual = nota; }
 export async function recargarCatalogoVocesLegacy(): Promise<void> {
   if (typeof window === 'undefined' || typeof window.eel?.obtener_voces_disponibles !== 'function') return;
@@ -88,11 +78,7 @@ export async function recargarCatalogoVocesLegacy(): Promise<void> {
     if (typeof win.actualizarListaVocesUI === 'function') win.actualizarListaVocesUI();
   } catch { /* Ignorar error al refrescar selectores legados */ }
 }
-function sincronizarSelectChatIA(nombre: string): void {
-  if (typeof document === 'undefined') return;
-  const selectEl = document.getElementById('ia-select-modelo-chat');
-  if (selectEl instanceof HTMLSelectElement && Array.from(selectEl.options).some((opt) => opt.value === nombre)) selectEl.value = nombre;
-}
+function sincronizarSelectChatIA(nombre: string): void { const el = typeof document === 'undefined' ? null : document.getElementById('ia-select-modelo-chat'); if (el instanceof HTMLSelectElement && Array.from(el.options).some((opt) => opt.value === nombre)) el.value = nombre; }
 export function sincronizarEstadoIALegacy(nombre: string, tipo: 'chat' | 'embed'): void {
   const win = getLegacyWindow();
   if (win) {
@@ -173,12 +159,7 @@ export function registrarPuenteLiraAIChat(cb: PuenteLiraAIChatCallbacks): void {
     cargarHistorialChatDocumento: cb.cargarHistorialChatDocumento, mostrarSaludoInicialChat: cb.mostrarSaludoInicialChat, agregarMensajeUsuarioChat: cb.agregarMensajeUsuarioChat, agregarMensajeAIChat: cb.agregarMensajeAIChat, agregarMensajeLoadingChat: cb.agregarMensajeLoadingChat, removerMensajeChat: cb.removerMensajeChat, toggleFuentesIA: cb.toggleFuentesIA, manejarKeydownChat: cb.manejarKeydownChat, formatearMarkdown: cb.formatearMarkdown, _construirHtmlCargandoIA: cb.construirHtmlCargandoIA, _obtenerIdiomaUIActivoIA: cb.obtenerIdiomaUIActivoIA, recibirStreamIA: cb.recibirStreamIA, cargarPromptsPersonalizados: cb.cargarPromptsPersonalizados, ejecutarPromptGuardado: cb.ejecutarPromptGuardado, editarPromptGuardado: cb.editarPromptGuardado, eliminarPromptGuardado: cb.eliminarPromptGuardado, liraImportarMensajeANotas: cb.liraImportarMensajeANotas,
   });
 }
-export function sincronizarTextoMensajeMapLegacy(msgId: string, texto: string): void {
-  const win = getLegacyWindow();
-  if (!win) return;
-  if (!isObjectRecord(win._liraTextosMap)) win._liraTextosMap = {};
-  win._liraTextosMap[msgId] = texto;
-}
+export function sincronizarTextoMensajeMapLegacy(msgId: string, texto: string): void { const win = getLegacyWindow(); if (!win) return; if (!isObjectRecord(win._liraTextosMap)) win._liraTextosMap = {}; win._liraTextosMap[msgId] = texto; }
 export function registrarPuenteLiraAIFuentesAudio(cb: PuenteLiraAIFuentesAudioCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
@@ -200,16 +181,9 @@ export function sincronizarSnippetMapLegacy(texto: string): string {
   if (!isObjectRecord(win._liraSnippetsMap)) win._liraSnippetsMap = {};
   const seq = (typeof win._liraSnippetSeq === 'number' ? win._liraSnippetSeq : 0) + 1;
   win._liraSnippetSeq = seq;
-  const key = `lira_snip_${seq}`;
-  win._liraSnippetsMap[key] = texto;
-  return key;
+  const key = `lira_snip_${seq}`; win._liraSnippetsMap[key] = texto; return key;
 }
-export function aplicarResaltadoBusquedaLegacy(rects: unknown, bbox: unknown, pagObjetivoReal: number): void {
-  const win = getLegacyWindow();
-  if (!win) return;
-  win.resaltadoBusqueda = rects; win.resaltadoBBox = bbox; win.resaltadoPagina = pagObjetivoReal;
-  if (typeof win.dibujar === 'function') win.dibujar();
-}
+export function aplicarResaltadoBusquedaLegacy(rects: unknown, bbox: unknown, pagObjetivoReal: number): void { const win = getLegacyWindow(); if (!win) return; win.resaltadoBusqueda = rects; win.resaltadoBBox = bbox; win.resaltadoPagina = pagObjetivoReal; if (typeof win.dibujar === 'function') win.dibujar(); }
 export function sincronizarEstadoAudioIALegacy(estado: unknown): void { const win = getLegacyWindow(); if (win) win.liraAIAudioState = estado; }
 export function registrarPuenteConfigBase(cb: PuenteConfigBaseCallbacks): void {
   const win = getLegacyWindow();
@@ -225,6 +199,7 @@ export function registrarPuenteConfigEstiloDuckingTrad(cb: PuenteConfigEstiloDuc
   if (!win) return;
   Object.assign(win, cb);
   Object.assign(win, {
+    aplicarZoomDinamico: cb.aplicarZoomDinamico,
     sincronizarDuckingNivel: cb.sincronizarDuckingNivel,
     cerrarSubtituloTraduccion: cb.cerrarSubtituloTraduccion,
   });
@@ -468,19 +443,35 @@ export function registrarPuenteExportadorMP3(cb: PuenteExportadorMP3Callbacks): 
   if (!win) return;
   Object.assign(win, {
     abrirModalDescarga: cb.abrirModalDescarga,
-    cerrarModalDescarga: cb.cerrarModalDescarga,
-    cambiarTabModalDescarga: cb.cambiarTabModalDescarga,
-    filtrarComboMp3: cb.filtrarComboMp3,
-    abrirComboMp3: cb.abrirComboMp3,
-    seleccionarComboMp3: cb.seleccionarComboMp3,
-    previsualizarPagina: cb.previsualizarPagina,
-    actualizarUIControlesTraduccionMp3: cb.actualizarUIControlesTraduccionMp3,
-    actualizarUIControlesCorteMp3: cb.actualizarUIControlesCorteMp3,
-    iniciarDescargaFinal: cb.iniciarDescargaFinal,
-    aplicarTodoRangoPdfExport: cb.aplicarTodoRangoPdfExport,
-    previsualizarPaginaPdfExport: cb.previsualizarPaginaPdfExport,
-    actualizarUIControlesCortePdfExport: cb.actualizarUIControlesCortePdfExport,
-    iniciarExportacionPdfConfigurado: cb.iniciarExportacionPdfConfigurado,
-    cargarVocesSistemaMp3: cb.cargarVocesSistemaMp3, filtrarVocesPorIdiomaMp3: cb.filtrarVocesPorIdiomaMp3, inicializarOpcionesTraduccionMp3: cb.inicializarOpcionesTraduccionMp3, actModalVel: cb.actModalVel,
+    cerrarModalDescarga: cb.cerrarModalDescarga, cambiarTabModalDescarga: cb.cambiarTabModalDescarga, filtrarComboMp3: cb.filtrarComboMp3, abrirComboMp3: cb.abrirComboMp3, seleccionarComboMp3: cb.seleccionarComboMp3, previsualizarPagina: cb.previsualizarPagina, actualizarUIControlesTraduccionMp3: cb.actualizarUIControlesTraduccionMp3, actualizarUIControlesCorteMp3: cb.actualizarUIControlesCorteMp3, iniciarDescargaFinal: cb.iniciarDescargaFinal, aplicarTodoRangoPdfExport: cb.aplicarTodoRangoPdfExport, previsualizarPaginaPdfExport: cb.previsualizarPaginaPdfExport, actualizarUIControlesCortePdfExport: cb.actualizarUIControlesCortePdfExport, iniciarExportacionPdfConfigurado: cb.iniciarExportacionPdfConfigurado, cargarVocesSistemaMp3: cb.cargarVocesSistemaMp3, filtrarVocesPorIdiomaMp3: cb.filtrarVocesPorIdiomaMp3, inicializarOpcionesTraduccionMp3: cb.inicializarOpcionesTraduccionMp3, actModalVel: cb.actModalVel,
   });
+}
+export function registrarPuenteUiControles(cb: ControlesLecturaUiBridgeCallbacks): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  Object.assign(win, {
+    toggleMediaFondoPlayPause: cb.toggleMediaFondoPlayPause,
+    buscarEnPDF: cb.buscarEnPDF,
+    sincronizarSlider: cb.sincronizarSlider,
+    sincronizarInput: cb.sincronizarInput,
+    toggleSidebarIzquierda: cb.toggleSidebarIzquierda,
+    abrirLegalExterno: cb.abrirLegalExterno,
+    llenarTodosLosSelectores: cb.llenarTodosLosSelectores, cambiarVozLive: cb.cambiarVozLive, cambiarValorInput: cb.cambiarValorInput, aplicarCambiosLectura: cb.aplicarCambiosLectura, actConfig: cb.actConfig, buscarOracionPorGeometria: cb.buscarOracionPorGeometria, obtenerPalabrasDeOracion: cb.obtenerPalabrasDeOracion, restaurarOracionesRecortadas: cb.restaurarOracionesRecortadas, empezarDesdePalabra: cb.empezarDesdePalabra, actualizarIconoMediaFondo: cb.actualizarIconoMediaFondo, toggleOpcionesSegmentacion: cb.toggleOpcionesSegmentacion,
+  });
+}
+export function sincronizarUiControlesLegacy(parcial: UiControlesEstadoLegacyParcial): void { aplicarClavesLegacy(CONTROLES_LECTURA_SYNC_KEYS, parcial); }
+export function detenerFuentesAudioActivasUiLegacy(limpiarColaPiper = false): void {
+  const win = typeof window === 'undefined' ? null : (window as unknown as VisorLegacyWindowView & AudioLegacyWindowView);
+  if (!win) return;
+  if (limpiarColaPiper && win.piperQueueTimer) { clearInterval(win.piperQueueTimer); win.piperQueueTimer = null; }
+  if (limpiarColaPiper) win.isPlayingPiper = false;
+  detenerFuentesAudioActivas(win);
+}
+export function prepararLecturaDesdePalabraUiLegacy(idx: number, oracion: unknown): void {
+  const win = typeof window === 'undefined' ? null : (window as unknown as AudioLegacyWindowView);
+  if (!win) return;
+  if (win.requestID_Karaoke) { cancelAnimationFrame(win.requestID_Karaoke); win.requestID_Karaoke = null; }
+  win.palabraPausada = null; win.leyendo = true; win.indiceOracion = idx; win.oracionActiva = oracion as AudioLegacyWindowView['oracionActiva'];
+  win.currentReadingSession = (typeof win.currentReadingSession === 'number' ? win.currentReadingSession : 0) + 1;
+  win.ultimoMomentoInicioPiper = 0; win.progresoFraccional = 0;
 }

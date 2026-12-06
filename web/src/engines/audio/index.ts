@@ -2,8 +2,19 @@ import { leerModoSoloLecturaAudioLegacy } from '../../compat/audioLegacyHelpers'
 import {
   registrarPuenteAudioEngine,
   registrarPuenteGestorVocesCombos,
+  registrarPuenteUiControles,
   sincronizarEstadoAudioLegacy,
 } from '../../compat/tutorialBridge';
+import {
+  actConfig, aplicarCambiosLectura, buscarOracionPorGeometria, cambiarValorInput, cambiarVozLive,
+  destruirControlesLectura, empezarDesdePalabra, llenarTodosLosSelectores, obtenerPalabrasDeOracion,
+  restaurarOracionesRecortadas, sincronizarInput, sincronizarSlider,
+} from './controlesLecturaEngine';
+import {
+  abrirLegalExterno, actualizarIconoMediaFondo, buscarEnPDF, destruirUiControles,
+  inicializarUiControles, toggleMediaFondoPlayPause, toggleOpcionesSegmentacion,
+  toggleSidebarIzquierda,
+} from './uiControlesEngine';
 import {
   abrirComboLive, abrirComboSelect, destruirCombosLive, filtrarComboLive,
   filtrarComboSelect, filtrarVocesPorIdiomaLive, guardarPreferenciaIdioma,
@@ -171,6 +182,22 @@ export {
   filtrarVocesPorIdiomaLive, guardarPreferenciaIdioma, inicializarCombosLive,
   seleccionarComboLive, seleccionarComboSelect,
 } from './combosLiveEngine';
+export type { BBoxRect } from './lecturaManualPure';
+export {
+  acotarValorInput, buscarIndicePalabraEnOracionPure, buscarOracionPorGeometriaPure,
+  calcularDeltaValorInput, centroBBox, obtenerPalabrasDeOracionPure,
+  oracionContienePalabraCercana, puntoDentroDeRectsOracion,
+} from './lecturaManualPure';
+export {
+  actConfig, aplicarCambiosLectura, buscarOracionPorGeometria, cambiarValorInput, cambiarVozLive,
+  destruirControlesLectura, empezarDesdePalabra, llenarTodosLosSelectores, obtenerPalabrasDeOracion,
+  restaurarOracionesRecortadas, sincronizarInput, sincronizarSlider,
+} from './controlesLecturaEngine';
+export {
+  abrirLegalExterno, actualizarIconoMediaFondo, buscarEnPDF, destruirUiControles,
+  inicializarUiControles, toggleMediaFondoPlayPause, toggleOpcionesSegmentacion,
+  toggleSidebarIzquierda,
+} from './uiControlesEngine';
 
 let instanciaMotorAudioKaraoke: AudioKaraokeEngineAPI | null = null;
 
@@ -236,6 +263,8 @@ export function crearMotorAudioKaraoke(): AudioKaraokeEngineAPI {
     destruirFiltrosLectura();
     destruirGestorVoces();
     destruirCombosLive();
+    destruirControlesLectura();
+    destruirUiControles();
     refs = { btnPlay: null, btnStop: null, btnSoloLectura: null, visorContainer: null };
   }
 
@@ -272,10 +301,18 @@ export function inicializarMotorAudioKaraoke(): AudioKaraokeEngineAPI {
     sincronizarVozConIdiomaUI, guardarPreferenciaIdioma, filtrarVocesPorIdiomaLive,
     abrirComboSelect, filtrarComboSelect, seleccionarComboSelect,
   });
+  registrarPuenteUiControles({
+    toggleMediaFondoPlayPause, buscarEnPDF, sincronizarSlider, sincronizarInput,
+    toggleSidebarIzquierda, abrirLegalExterno, llenarTodosLosSelectores, cambiarVozLive,
+    cambiarValorInput, aplicarCambiosLectura, actConfig, buscarOracionPorGeometria,
+    obtenerPalabrasDeOracion, restaurarOracionesRecortadas, empezarDesdePalabra,
+    actualizarIconoMediaFondo, toggleOpcionesSegmentacion,
+  });
   inicializarFiltrosLectura();
   inicializarSoloLecturaRapida();
   inicializarGestorVoces();
   inicializarCombosLive();
+  inicializarUiControles();
   instanciaMotorAudioKaraoke = motor;
   return motor;
 }
