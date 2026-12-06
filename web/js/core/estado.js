@@ -32,14 +32,14 @@ window.piperSetupTimeout = null;
 var velocidadLectura = 1.0;
 var pitchLectura = 1.0;
 var pausaPunto = 300;
-let tamanoLetraActual = 14; // Tamaño inicial en pixeles
+var tamanoLetraActual = 14; // Tamaño inicial en pixeles
 var nivelZoomPDF = 1.0;
 window.activeAudioSources = [];
 // Datos del Sistema
-let ajustesInicialesCargados = false;
-let vocesPython = [];
-let vocesSistema = [];
-let vocesFavoritas = []; 
+var ajustesInicialesCargados = false;
+var vocesPython = [];
+var vocesSistema = [];
+var vocesFavoritas = []; 
 var vozPredeterminada = ""; 
 var volumenPorcentaje = 100; 
 var gainNode = null;
@@ -59,7 +59,7 @@ var seccionActual = null;
 var misAtajos = {};
 
 // --- VARIABLES DE OPTIMIZACIÓN ---
-let timeoutGuardadoOrden = null;
+var timeoutGuardadoOrden = null;
 var bloqueoCambioPagina = false; // "Semáforo" de seguridad
 
 // TEATRO
@@ -73,8 +73,8 @@ window.libroTeatro = {
 };
 
 // --- VARIABLES PARA BARRA DE PROGRESO FLUIDA ---
-let progresoVisualActual = 0;
-let intervaloMicroAvance = null;
+var progresoVisualActual = 0;
+var intervaloMicroAvance = null;
 
 // KARAOKE
 window.duracionAudioAcumulada = 0;

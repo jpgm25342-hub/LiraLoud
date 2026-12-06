@@ -197,6 +197,7 @@ import { inicializarMotorEditorTexto } from './engines/editor';
 import { inicializarMotorPdf } from './engines/pdf';
 import { inicializarMotorSubrayador } from './engines/subrayador';
 import { inicializarMotorVisor } from './engines/visor';
+import { inicializarBootstrap } from './core/bootstrap';
 import { inicializarDialogos } from './core/dialogos';
 import { applyTranslations, inicializarI18n } from './i18n';
 
@@ -428,3 +429,4 @@ if (mountPoint) {
   );
 }
 applyTranslations();
+inicializarBootstrap();
