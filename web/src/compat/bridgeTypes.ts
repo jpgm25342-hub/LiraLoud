@@ -9,7 +9,15 @@ import type {
 } from '../components/config/types';
 import type { FuenteCitaIA } from '../components/liraAI/types';
 import type { AjustesLectura, AtajosMapa } from '../types/bridge';
+import type {
+  CodigoIdioma,
+  I18nEngineBridgeCallbacks,
+  MapaDiccionariosI18n,
+  ParametrosI18n,
+} from '../i18n/types';
 import type { LegacyWindowReadView } from './legacyWindowHelpers';
+
+export type { I18nEngineBridgeCallbacks };
 
 export interface LegacyWindowExtensions
   extends LegacyWindowReadView,
@@ -159,6 +167,15 @@ export interface LegacyWindowExtensions
   masterGain?: AudioNode | null;
   webkitAudioContext?: typeof AudioContext;
   _alphaLayoutIA?: number;
+  LIRA_I18N?: MapaDiccionariosI18n;
+  currentLanguage?: CodigoIdioma;
+  t?: (key: string, fallbackOrParams?: string | ParametrosI18n, params?: ParametrosI18n) => string;
+  liraI18n?: (key: string, fallbackOrParams?: string | ParametrosI18n, params?: ParametrosI18n) => string;
+  translateDynamicText?: (key: string, fallbackOrParams?: string | ParametrosI18n, params?: ParametrosI18n) => string;
+  toggleIdioma?: () => void;
+  toggleIdiomaDrop?: (nuevoIdioma: string) => void;
+  applyTranslations?: (root?: ParentNode) => void;
+  getCurrentLanguage?: () => CodigoIdioma;
 }
 
 export interface PuenteTiendaOllamaCallbacks {

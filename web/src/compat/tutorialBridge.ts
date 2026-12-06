@@ -7,6 +7,7 @@
  */
 
 import type { AtajosMapa } from '../types/bridge';
+import type { CodigoIdioma, I18nEngineBridgeCallbacks } from '../i18n/types';
 import type { AudioEngineBridgeCallbacks, AudioEstadoLegacyParcial } from './audioLegacyTypes';
 import type { EditorTextoEngineBridgeCallbacks, EditorTextoEstadoLegacyParcial } from './editorLegacyTypes';
 import type { PdfEngineBridgeCallbacks, PdfEstadoLegacyParcial } from './pdfLegacyTypes';
@@ -442,4 +443,25 @@ export function registrarPuenteAudioEngine(cb: AudioEngineBridgeCallbacks): void
 
 export function sincronizarEstadoAudioLegacy(parcial: AudioEstadoLegacyParcial): void {
   aplicarClavesLegacy(AUDIO_LEGACY_SYNC_KEYS, parcial);
+}
+
+export function registrarPuenteI18n(cb: I18nEngineBridgeCallbacks): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  win.LIRA_I18N = cb.LIRA_I18N;
+  win.currentLanguage = cb.currentLanguage;
+  Object.assign(win, {
+    t: cb.t,
+    liraI18n: cb.t,
+    translateDynamicText: cb.translateDynamicText,
+    toggleIdioma: cb.toggleIdioma,
+    toggleIdiomaDrop: cb.toggleIdiomaDrop,
+    applyTranslations: cb.applyTranslations,
+    getCurrentLanguage: cb.getCurrentLanguage,
+  });
+}
+
+export function sincronizarIdiomaI18nLegacy(lang: CodigoIdioma): void {
+  const win = getLegacyWindow();
+  if (win) win.currentLanguage = lang;
 }

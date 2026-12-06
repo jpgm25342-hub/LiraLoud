@@ -197,6 +197,9 @@ import { inicializarMotorEditorTexto } from './engines/editor';
 import { inicializarMotorPdf } from './engines/pdf';
 import { inicializarMotorSubrayador } from './engines/subrayador';
 import { inicializarMotorVisor } from './engines/visor';
+import { applyTranslations, inicializarI18n } from './i18n';
+
+inicializarI18n();
 
 registrarBridgeEelOllama();
 registrarPuenteTiendaOllama({
@@ -422,3 +425,4 @@ if (mountPoint) {
     mountPoint
   );
 }
+applyTranslations();
