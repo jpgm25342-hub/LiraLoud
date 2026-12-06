@@ -9,6 +9,7 @@ import {
   mostrarAlertaAudioIALegacy,
 } from './compat/liraAILegacyHelpers';
 import {
+  registrarPuenteCreditos,
   registrarPuenteDiccionario,
   registrarPuenteExportadorMP3,
   registrarPuenteLiraAIChat,
@@ -27,6 +28,7 @@ import {
   ConfigModal,
   inicializarConfigBase,
 } from './components/config';
+import { abrirModalCreditos, cerrarModalCreditos, CreditosModal } from './components/creditos';
 import {
   abrirComboMp3, abrirModalDescarga, actModalVel, actualizarUIControlesCorteMp3,
   actualizarUIControlesCortePdfExport, actualizarUIControlesTraduccionMp3, aplicarTodoRangoPdfExport,
@@ -202,6 +204,7 @@ import {
 } from './engines/liraAIAudioEventos';
 import { inicializarMotorAudioKaraoke } from './engines/audio';
 import { inicializarMotorEditorTexto } from './engines/editor';
+import { inicializarHerramientasBase } from './engines/herramientas';
 import { inicializarMotorPdf } from './engines/pdf';
 import { inicializarMotorSubrayador } from './engines/subrayador';
 import { inicializarMotorVisor } from './engines/visor';
@@ -433,6 +436,8 @@ inicializarMotorPdf();
 inicializarMotorVisor();
 inicializarMotorSubrayador();
 inicializarMotorEditorTexto();
+inicializarHerramientasBase();
+registrarPuenteCreditos({ abrirModalCreditos, cerrarModalCreditos });
 
 const mountPoint = document.getElementById('v3-spa-root');
 if (mountPoint) {
@@ -448,6 +453,7 @@ if (mountPoint) {
       <LiraAIModal />
       <ConfigModal />
       <ExportadorMP3Modal />
+      <CreditosModal />
     </>,
     mountPoint
   );

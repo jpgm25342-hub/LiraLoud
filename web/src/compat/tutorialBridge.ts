@@ -17,13 +17,14 @@ import { CONTROLES_LECTURA_SYNC_KEYS, AUDIO_LEGACY_SYNC_KEYS, BOOTSTRAP_LEGACY_S
 import type { SubrayadorEngineBridgeCallbacks, SubrayadorEstadoLegacyParcial } from './subrayadorLegacyTypes';
 import type { ControlesLecturaUiBridgeCallbacks, UiControlesEstadoLegacyParcial } from './uiControlesLegacyTypes';
 import type { VisorEngineBridgeCallbacks, VisorEstadoLegacyParcial, VisorLegacyWindowView } from './visorLegacyTypes';
+import type { AtajosWebReaderBridgeCallbacks, HerramientasLegacyWindowView, PuenteCreditosCallbacks } from './herramientasLegacyTypes';
 import type {
-  DialogosBridgeCallbacks,
-  LegacyConfigProveedoresSync, LegacyEstadoIASync, LegacyWindowExtensions, PuenteConfigBaseCallbacks,
-  PuenteConfigEstiloDuckingTradCallbacks, PuenteConfigTabsCallbacks, PuenteConfigVoiceLabCallbacks,
-  PuenteDiccionarioCallbacks, PuenteLiraAIChatCallbacks, PuenteLiraAIFuentesAudioCallbacks,
-  PuenteLiraAIProveedoresCallbacks, PuenteModalNotasCallbacks, PuenteNotaRapidaCallbacks,
-  PuenteNotasDictadoIACallbacks, PuenteTeatroMotorCallbacks, PuenteTeatroUiCallbacks, PuenteTiendaOllamaCallbacks,
+  DialogosBridgeCallbacks, LegacyConfigProveedoresSync, LegacyEstadoIASync, LegacyWindowExtensions,
+  PuenteConfigBaseCallbacks, PuenteConfigEstiloDuckingTradCallbacks, PuenteConfigTabsCallbacks,
+  PuenteConfigVoiceLabCallbacks, PuenteDiccionarioCallbacks, PuenteLiraAIChatCallbacks,
+  PuenteLiraAIFuentesAudioCallbacks, PuenteLiraAIProveedoresCallbacks, PuenteModalNotasCallbacks,
+  PuenteNotaRapidaCallbacks, PuenteNotasDictadoIACallbacks, PuenteTeatroMotorCallbacks,
+  PuenteTeatroUiCallbacks, PuenteTiendaOllamaCallbacks,
 } from './bridgeTypes';
 
 export * from './legacyWindowHelpers';
@@ -104,7 +105,6 @@ export function registrarPuenteLiraAIProveedores(cb: PuenteLiraAIProveedoresCall
   const win = getLegacyWindow();
   if (!win) return;
   Object.assign(win, {
-    cambiarProveedorIA: cb.cambiarProveedor,
     validarProveedorIA: cb.validarProveedor,
     cambiarModoSalidaIA: cb.cambiarModoSalida,
     actualizarApiKeyProveedorActual: cb.actualizarApiKey,
@@ -114,36 +114,24 @@ export function registrarPuenteLiraAIProveedores(cb: PuenteLiraAIProveedoresCall
     toggleVisibilidadApiKey: cb.toggleVisibilidadApiKey,
     probarConexionCloudIA: cb.probarConexionCloud,
     actualizarGaugeTokensUI: cb.actualizarGaugeTokens,
-    verificarEstadoIA: cb.verificarEstado,
     indexarDocumentoActualIA: cb.indexarDocumento,
-    indexarDocumentoActual: cb.indexarDocumento,
     conectarOIniciarOllama: cb.conectarOIniciarOllama,
-    iniciarOllamaDesdeUI: cb.iniciarOllamaDesdeUI,
     abrirModalIA: cb.abrirModal,
     cerrarModalIA: cb.cerrarModal,
     cambiarTabIA: cb.cambiarTab,
-    actualizarBadgeEstadoIA: cb.actualizarBadgeEstado,
+    cambiarProveedorIA: cb.cambiarProveedor, verificarEstadoIA: cb.verificarEstado, indexarDocumentoActual: cb.indexarDocumento, iniciarOllamaDesdeUI: cb.iniciarOllamaDesdeUI, actualizarBadgeEstadoIA: cb.actualizarBadgeEstado,
   });
 }
 function asegurarSubObjeto(padre: Record<string, unknown>, campo: string, valores: Record<string, string>): void {
   const actual = padre[campo];
-  if (isObjectRecord(actual)) Object.assign(actual, valores);
-  else padre[campo] = { ...valores };
+  if (isObjectRecord(actual)) Object.assign(actual, valores); else padre[campo] = { ...valores };
 }
 export function sincronizarObjetosLiraAILegacy(config: LegacyConfigProveedoresSync, estado: LegacyEstadoIASync, modoSalida: string): void {
-  const win = getLegacyWindow();
-  if (!win) return;
-  if (!isObjectRecord(win.configProveedores)) {
-    win.configProveedores = { proveedorActivo: config.proveedorActivo, keys: { ...config.keys }, modelos: { ...config.modelos } };
-  } else {
-    const cfgLegacy = win.configProveedores as Record<string, unknown>;
-    cfgLegacy.proveedorActivo = config.proveedorActivo;
-    asegurarSubObjeto(cfgLegacy, 'keys', config.keys);
-    asegurarSubObjeto(cfgLegacy, 'modelos', config.modelos);
-  }
+  const win = getLegacyWindow(); if (!win) return;
+  if (!isObjectRecord(win.configProveedores)) win.configProveedores = { proveedorActivo: config.proveedorActivo, keys: { ...config.keys }, modelos: { ...config.modelos } };
+  else { const c = win.configProveedores as Record<string, unknown>; c.proveedorActivo = config.proveedorActivo; asegurarSubObjeto(c, 'keys', config.keys); asegurarSubObjeto(c, 'modelos', config.modelos); }
   const copiaEstado = { ...estado, modelosChat: [...estado.modelosChat], modelosEmbed: [...estado.modelosEmbed] };
-  if (isObjectRecord(win.estadoIA)) Object.assign(win.estadoIA, copiaEstado);
-  else win.estadoIA = copiaEstado;
+  if (isObjectRecord(win.estadoIA)) Object.assign(win.estadoIA, copiaEstado); else win.estadoIA = copiaEstado;
   win.modoSalidaIA = modoSalida;
 }
 export function registrarPuenteLiraAIChat(cb: PuenteLiraAIChatCallbacks): void {
@@ -190,6 +178,7 @@ export function registrarPuenteConfigBase(cb: PuenteConfigBaseCallbacks): void {
   if (!win) return;
   Object.assign(win, cb);
   Object.assign(win, {
+    abrirConfiguracion: cb.abrirConfiguracion,
     validarCambioMotorTraduccion: cb.validarCambioMotorTraduccion,
     validarPretraduccionRed: cb.validarPretraduccionRed,
   });
@@ -239,18 +228,13 @@ export function registrarPuentePdfEngine(cb: PdfEngineBridgeCallbacks): void {
   });
 }
 function aplicarClavesLegacy<T extends object>(keys: ReadonlyArray<keyof T>, parcial: Partial<T>): void {
-  const win = getLegacyWindow();
-  if (!win) return;
+  const win = getLegacyWindow(); if (!win) return;
   const target = win as unknown as Record<string, unknown>;
-  for (const key of keys) {
-    const val = parcial[key];
-    if (val !== undefined) target[String(key)] = val;
-  }
+  for (const key of keys) { const val = parcial[key]; if (val !== undefined) target[String(key)] = val; }
 }
 export function sincronizarEstadoPdfLegacy(parcial: PdfEstadoLegacyParcial): void {
   aplicarClavesLegacy(PDF_LEGACY_SYNC_KEYS, parcial);
-  const win = getLegacyWindow();
-  if (!win) return;
+  const win = getLegacyWindow(); if (!win) return;
   if (parcial._alphaLayoutIA === null) delete win._alphaLayoutIA;
   else if (parcial._alphaLayoutIA !== undefined) win._alphaLayoutIA = parcial._alphaLayoutIA;
 }
@@ -283,29 +267,20 @@ export function sincronizarEstadoEditorLegacy(parcial: EditorTextoEstadoLegacyPa
 function detenerFuentesAudioActivas(win: VisorLegacyWindowView): void {
   const fuentes = win.activeAudioSources;
   if (!Array.isArray(fuentes) || fuentes.length === 0) return;
-  for (const src of fuentes) {
-    try { src.stop(); } catch { /* ignorar fuente ya detenida */ }
-  }
+  for (const src of fuentes) { try { src.stop(); } catch { /* ignorar */ } }
   win.activeAudioSources = [];
 }
 function detenerBackendYSintesis(win: VisorLegacyWindowView): void {
-  try {
-    const fn = win.eel?.detener_streaming_backend;
-    if (typeof fn === 'function') void fn()();
-  } catch { /* ignorar error del puente */ }
-  try { win.synth?.cancel(); } catch { /* ignorar error de sintesis */ }
+  try { const fn = win.eel?.detener_streaming_backend; if (typeof fn === 'function') void fn()(); } catch { /* ignorar */ }
+  try { win.synth?.cancel(); } catch { /* ignorar */ }
 }
 export function detenerGuillotinaAudioLegacy(): void {
-  const win = typeof window !== 'undefined' ? (window as unknown as VisorLegacyWindowView) : null;
+  const win = typeof window === 'undefined' ? null : (window as unknown as VisorLegacyWindowView);
   if (!win) return;
   if (win.piperQueueTimer) { clearInterval(win.piperQueueTimer); win.piperQueueTimer = null; }
-  detenerBackendYSintesis(win);
-  detenerFuentesAudioActivas(win);
-  const sesion = typeof win.currentReadingSession === 'number' ? win.currentReadingSession : 0;
-  win.currentReadingSession = sesion + 1;
-  win._oracionRecortadaActivaIdx = -1;
-  win.palabraPausada = null;
-  win.leyendo = true;
+  detenerBackendYSintesis(win); detenerFuentesAudioActivas(win);
+  win.currentReadingSession = (typeof win.currentReadingSession === 'number' ? win.currentReadingSession : 0) + 1;
+  win._oracionRecortadaActivaIdx = -1; win.palabraPausada = null; win.leyendo = true;
 }
 export function registrarPuenteAudioEngine(cb: AudioEngineBridgeCallbacks): void {
   const win = getLegacyWindow();
@@ -347,17 +322,13 @@ export function prepararGuillotinaFiltrosSnapshotLegacy(): void {
   const win = typeof window === 'undefined' ? null : (window as unknown as AudioLegacyWindowView & VisorLegacyWindowView);
   if (!win) return;
   if (win.requestID_Karaoke) { cancelAnimationFrame(win.requestID_Karaoke); win.requestID_Karaoke = null; }
-  win.leyendo = false;
-  win.currentReadingSession = (typeof win.currentReadingSession === 'number' ? win.currentReadingSession : 0) + 10;
+  win.leyendo = false; win.currentReadingSession = (typeof win.currentReadingSession === 'number' ? win.currentReadingSession : 0) + 10;
   detenerFuentesAudioActivas(win);
 }
 export function finalizarSnapshotFiltrosLegacy(oraciones?: unknown): void {
   const win = typeof window === 'undefined' ? null : (window as unknown as AudioLegacyWindowView);
   if (!win) return;
-  if (oraciones !== undefined && isObjectRecord(win.datosPagina)) {
-    (win.datosPagina as Record<string, unknown>).oraciones = oraciones;
-    win.vozActivaSnapshot = win.vozPredeterminada;
-  }
+  if (oraciones !== undefined && isObjectRecord(win.datosPagina)) { (win.datosPagina as Record<string, unknown>).oraciones = oraciones; win.vozActivaSnapshot = win.vozPredeterminada; }
   win.palabraKaraoke = null;
 }
 export function sincronizarSoloLecturaPaginaLegacy(parcial: SoloLecturaEstadoLegacyParcial): void { aplicarClavesLegacy(SOLO_LECTURA_LEGACY_SYNC_KEYS, parcial); }
@@ -397,14 +368,9 @@ export function registrarPuenteBootstrap(cb: BootstrapBridgeCallbacks): void {
   if (!win) return;
   Object.assign(win, {
     guardarTodosAjustes: cb.guardarTodosAjustes,
-    forzarCargaPiper: cb.forzarCargaPiper,
-    retirarPantallaCarga: cb.retirarPantallaCarga,
-    invocarPantallaCarga: cb.invocarPantallaCarga,
-    logCarga: cb.logCarga,
-    actualizar_log_carga: cb.actualizar_log_carga,
-    actualizar_progreso_modal: cb.actualizar_progreso_modal,
     safeUI: cb.safeUI,
     safeCheck: cb.safeCheck,
+    forzarCargaPiper: cb.forzarCargaPiper, retirarPantallaCarga: cb.retirarPantallaCarga, invocarPantallaCarga: cb.invocarPantallaCarga, logCarga: cb.logCarga, actualizar_log_carga: cb.actualizar_log_carga, actualizar_progreso_modal: cb.actualizar_progreso_modal,
   });
   Object.assign(win, cb);
 }
@@ -420,11 +386,8 @@ export function protegerReturnValuesPywebviewLegacy(envolverFn: (actual: Record<
 }
 export function registrarEstadoCoreLegacy(inicial: Record<string, unknown>, forzar: ReadonlyArray<string> = []): void {
   if (typeof window === 'undefined') return;
-  const win = window as unknown as Record<string, unknown>;
-  const forzarSet = new Set(forzar);
-  for (const [k, v] of Object.entries(inicial)) {
-    if (win[k] === undefined || forzarSet.has(k)) win[k] = v;
-  }
+  const win = window as unknown as Record<string, unknown>; const forzarSet = new Set(forzar);
+  for (const [k, v] of Object.entries(inicial)) { if (win[k] === undefined || forzarSet.has(k)) win[k] = v; }
 }
 export function sincronizarEstadoVocesLegacy(parcial: VocesEstadoLegacyParcial): void { aplicarClavesLegacy(VOCES_LEGACY_SYNC_KEYS, parcial); }
 export function registrarPuenteGestorVocesCombos(cb: GestorVocesCombosBridgeCallbacks): void {
@@ -474,4 +437,34 @@ export function prepararLecturaDesdePalabraUiLegacy(idx: number, oracion: unknow
   win.palabraPausada = null; win.leyendo = true; win.indiceOracion = idx; win.oracionActiva = oracion as AudioLegacyWindowView['oracionActiva'];
   win.currentReadingSession = (typeof win.currentReadingSession === 'number' ? win.currentReadingSession : 0) + 1;
   win.ultimoMomentoInicioPiper = 0; win.progresoFraccional = 0;
+}
+function getHerramientasWin(): HerramientasLegacyWindowView | null {
+  return typeof window === 'undefined' ? null : (window as unknown as HerramientasLegacyWindowView);
+}
+export function resetearCorteVSeleccionadoLegacy(): void { const win = getHerramientasWin(); if (win) win.corteVSeleccionado = -1; }
+export function resetearArrastreCorteLegacy(): void { const win = getHerramientasWin(); if (win) win.arrastre = { tipo: null, index: -1 }; }
+export function registrarPuenteAtajosWebReader(cb: AtajosWebReaderBridgeCallbacks): void {
+  const win = getHerramientasWin();
+  if (!win) return;
+  if (win.textoEditandoActivo === undefined) win.textoEditandoActivo = false;
+  Object.assign(win, {
+    abrirLanzador: cb.abrirLanzador,
+    cerrarLanzador: cb.cerrarLanzador,
+    mostrarVistaGrid: cb.mostrarVistaGrid,
+    lanzarAbrirPDF: cb.lanzarAbrirPDF,
+    lanzarAbrirURL: cb.lanzarAbrirURL,
+    ejecutarImportarURL: cb.ejecutarImportarURL,
+    lanzarAbrirTexto: cb.lanzarAbrirTexto,
+    ejecutarImportarTexto: cb.ejecutarImportarTexto,
+    lanzarCaptura: cb.lanzarCaptura,
+    aplicarAtajosAlNavegador: cb.aplicarAtajosAlNavegador, navegarOracion: cb.navegarOracion, ciclarVoz: cb.ciclarVoz, toggleDiccionarioModal: cb.toggleDiccionarioModal, agregarTerminoRapido: cb.agregarTerminoRapido, _destruirBienvenida: cb._destruirBienvenida, _mostrarBienvenida: cb._mostrarBienvenida,
+  });
+}
+export function registrarPuenteCreditos(cb: PuenteCreditosCallbacks): void {
+  const win = getHerramientasWin();
+  if (!win) return;
+  Object.assign(win, {
+    abrirModalCreditos: cb.abrirModalCreditos,
+    cerrarModalCreditos: cb.cerrarModalCreditos,
+  });
 }
