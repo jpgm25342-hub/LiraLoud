@@ -193,6 +193,7 @@ import {
   liraToggleLecturaMensaje,
 } from './engines/liraAIAudioEventos';
 import { inicializarMotorPdf } from './engines/pdf';
+import { inicializarMotorVisor } from './engines/visor';
 
 registrarBridgeEelOllama();
 registrarPuenteTiendaOllama({
@@ -396,6 +397,7 @@ void cargarPromptsPersonalizados();
 void sincronizarAjustesInicialesIA();
 inicializarConfigBase();
 inicializarMotorPdf();
+inicializarMotorVisor();
 
 const mountPoint = document.getElementById('v3-spa-root');
 if (mountPoint) {

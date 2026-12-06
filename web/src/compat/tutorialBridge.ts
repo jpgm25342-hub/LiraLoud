@@ -7,69 +7,44 @@
  */
 
 import type { AtajosMapa } from '../types/bridge';
+import type { PdfEngineBridgeCallbacks, PdfEstadoLegacyParcial } from './pdfLegacyTypes';
+import type { VisorEngineBridgeCallbacks, VisorEstadoLegacyParcial, VisorLegacyWindowView } from './visorLegacyTypes';
 import type {
-  PdfEngineBridgeCallbacks,
-  PdfEstadoLegacyParcial,
-} from './pdfLegacyTypes';
-import type {
-  LegacyConfigProveedoresSync,
-  LegacyEstadoIASync,
-  LegacyWindowExtensions,
-  PuenteConfigBaseCallbacks,
-  PuenteConfigEstiloDuckingTradCallbacks,
-  PuenteConfigTabsCallbacks,
-  PuenteConfigVoiceLabCallbacks,
-  PuenteDiccionarioCallbacks,
-  PuenteLiraAIChatCallbacks,
-  PuenteLiraAIFuentesAudioCallbacks,
-  PuenteLiraAIProveedoresCallbacks,
-  PuenteModalNotasCallbacks,
-  PuenteNotaRapidaCallbacks,
-  PuenteNotasDictadoIACallbacks,
-  PuenteTeatroMotorCallbacks,
-  PuenteTeatroUiCallbacks,
-  PuenteTiendaOllamaCallbacks,
+  LegacyConfigProveedoresSync, LegacyEstadoIASync, LegacyWindowExtensions, PuenteConfigBaseCallbacks,
+  PuenteConfigEstiloDuckingTradCallbacks, PuenteConfigTabsCallbacks, PuenteConfigVoiceLabCallbacks,
+  PuenteDiccionarioCallbacks, PuenteLiraAIChatCallbacks, PuenteLiraAIFuentesAudioCallbacks,
+  PuenteLiraAIProveedoresCallbacks, PuenteModalNotasCallbacks, PuenteNotaRapidaCallbacks,
+  PuenteNotasDictadoIACallbacks, PuenteTeatroMotorCallbacks, PuenteTeatroUiCallbacks, PuenteTiendaOllamaCallbacks,
 } from './bridgeTypes';
 
 export {
-  abrirCuadernoDesdeNotaRapidaLegacy, abrirModalIAConPromptLegacy, actualizarFiltrosSnapshotLegacy,
-  cargarPaginaSiDifiereLegacy, cerrarOtrasFuncionesPrincipalesLegacy, confirmarAccionLegacy,
-  detenerLecturaLegacy, dibujarCanvasLegacy, esTutorialActivoLegacy,
-  guardarAjustesTeatroLegacy, guardarTodosAjustesLegacy, hayDatosPaginaLegacy,
-  leerContextoDocumentoNotasLegacy, leerContextoLecturaTeatroLegacy, leerDbDiccionarioLegacy,
-  leerDbTeatroLegacy, leerIdiomaDictadoLegacy, leerObraActualTeatroLegacy,
-  leerPreferenciasNotasLegacy, leerPrivacidadLegacyDOM, leerProveedorIAActivoLegacy,
-  leerRutaNotasPersonalizadaLegacy, leerSeccionActualDiccionarioLegacy, mostrarAlertaLegacy,
-  mostrarToastLegacy, poblarSelectIdiomasLegacy, poblarSelectVocesSimplesLegacy,
-  recargarPaginaActualLegacy, recolectarVocesDisponiblesLegacy, refrescarUiTeatroLegacy,
-  reproducirSecuenciaLegacy, solicitarTextoLegacy, traducirTextoLegacy,
+  abrirCuadernoDesdeNotaRapidaLegacy, abrirModalIAConPromptLegacy, actualizarFiltrosSnapshotLegacy, cargarPaginaSiDifiereLegacy,
+  cerrarOtrasFuncionesPrincipalesLegacy, confirmarAccionLegacy, detenerLecturaLegacy, dibujarCanvasLegacy, esTutorialActivoLegacy,
+  guardarAjustesTeatroLegacy, guardarTodosAjustesLegacy, hayDatosPaginaLegacy, leerContextoDocumentoNotasLegacy,
+  leerContextoLecturaTeatroLegacy, leerDbDiccionarioLegacy, leerDbTeatroLegacy, leerIdiomaDictadoLegacy,
+  leerObraActualTeatroLegacy, leerPreferenciasNotasLegacy, leerPrivacidadLegacyDOM, leerProveedorIAActivoLegacy,
+  leerRutaNotasPersonalizadaLegacy, leerSeccionActualDiccionarioLegacy, mostrarAlertaLegacy, mostrarToastLegacy,
+  poblarSelectIdiomasLegacy, poblarSelectVocesSimplesLegacy, recargarPaginaActualLegacy, recolectarVocesDisponiblesLegacy,
+  refrescarUiTeatroLegacy, reproducirSecuenciaLegacy, solicitarTextoLegacy, traducirTextoLegacy,
 } from './legacyWindowHelpers';
 
 export type {
-  PuenteConfigBaseCallbacks,
-  PuenteConfigEstiloDuckingTradCallbacks,
-  PuenteConfigTabsCallbacks,
-  PuenteConfigVoiceLabCallbacks,
-  PuenteDiccionarioCallbacks, PuenteLiraAIChatCallbacks, PuenteLiraAIFuentesAudioCallbacks,
-  PuenteLiraAIProveedoresCallbacks, PuenteModalNotasCallbacks, PuenteNotaRapidaCallbacks,
-  PuenteNotasDictadoIACallbacks, PuenteTeatroMotorCallbacks, PuenteTeatroUiCallbacks,
-  PuenteTiendaOllamaCallbacks,
+  PuenteConfigBaseCallbacks, PuenteConfigEstiloDuckingTradCallbacks, PuenteConfigTabsCallbacks, PuenteConfigVoiceLabCallbacks,
+  PuenteDiccionarioCallbacks, PuenteLiraAIChatCallbacks, PuenteLiraAIFuentesAudioCallbacks, PuenteLiraAIProveedoresCallbacks,
+  PuenteModalNotasCallbacks, PuenteNotaRapidaCallbacks, PuenteNotasDictadoIACallbacks, PuenteTeatroMotorCallbacks,
+  PuenteTeatroUiCallbacks, PuenteTiendaOllamaCallbacks,
 } from './bridgeTypes';
 
 function getLegacyWindow(): LegacyWindowExtensions | null {
-  if (typeof window === 'undefined') return null;
-  return window as unknown as LegacyWindowExtensions;
+  return typeof window === 'undefined' ? null : (window as unknown as LegacyWindowExtensions);
 }
-
 function isObjectRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
-
 export function registrarPuenteTiendaOllama(cb: PuenteTiendaOllamaCallbacks): void {
   const win = getLegacyWindow();
   if (win) { win.abrirTiendaOllama = cb.abrir; win.cerrarTiendaOllama = cb.cerrar; }
 }
-
 export function registrarPuenteTiendaVoces(cb: PuenteTiendaOllamaCallbacks): void {
   const win = getLegacyWindow();
   if (win) { win.abrirTiendaVoces = cb.abrir; win.cerrarTiendaVoces = cb.cerrar; }
@@ -98,10 +73,7 @@ export function registrarPuenteNotasDictadoIA(cb: PuenteNotasDictadoIACallbacks)
   });
 }
 
-export function sincronizarIdiomaDictadoLegacy(val: string): void {
-  const win = getLegacyWindow();
-  if (win) win.idiomaDictadoActual = val;
-}
+export function sincronizarIdiomaDictadoLegacy(val: string): void { const win = getLegacyWindow(); if (win) win.idiomaDictadoActual = val; }
 
 export function registrarPuenteModalNotas(cb: PuenteModalNotasCallbacks): void {
   const win = getLegacyWindow();
@@ -161,10 +133,7 @@ export function sincronizarDbDiccionarioLegacy(db: unknown, seccionActiva?: stri
   if (seccionActiva !== undefined) win.seccionActual = seccionActiva;
 }
 
-export function desactivarModoEdicionDiccionarioLegacy(): void {
-  const win = getLegacyWindow();
-  if (win) win.modoEdicionDiccionario = false;
-}
+export function desactivarModoEdicionDiccionarioLegacy(): void { const win = getLegacyWindow(); if (win) win.modoEdicionDiccionario = false; }
 
 export function sincronizarPreferenciasNotasLegacy(prefs: { ruta: string; modo: string; clasif: string }): void {
   const win = getLegacyWindow();
@@ -174,10 +143,7 @@ export function sincronizarPreferenciasNotasLegacy(prefs: { ruta: string; modo: 
   win.filtroNotasClasificacion = prefs.clasif;
 }
 
-export function sincronizarNotaSeleccionadaLegacy(nota: unknown): void {
-  const win = getLegacyWindow();
-  if (win) win.notaSeleccionadaActual = nota;
-}
+export function sincronizarNotaSeleccionadaLegacy(nota: unknown): void { const win = getLegacyWindow(); if (win) win.notaSeleccionadaActual = nota; }
 
 export async function recargarCatalogoVocesLegacy(): Promise<void> {
   if (typeof window === 'undefined' || typeof window.eel?.obtener_voces_disponibles !== 'function') return;
@@ -250,14 +216,9 @@ export function sincronizarEstadoTeatroLegacy(db: unknown, obra: string | null, 
   win.dbTeatro = db; win.obraActualTeatro = obra; win.libroTeatro = libro;
 }
 
-export function establecerLeyendoLegacy(activo: boolean): void {
-  const win = getLegacyWindow();
-  if (win) win.leyendo = activo;
-}
+export function establecerLeyendoLegacy(activo: boolean): void { const win = getLegacyWindow(); if (win) win.leyendo = activo; }
 
-export function registrarPuenteLiraAIProveedores(
-  cb: PuenteLiraAIProveedoresCallbacks
-): void {
+export function registrarPuenteLiraAIProveedores(cb: PuenteLiraAIProveedoresCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
   Object.assign(win, {
@@ -336,19 +297,14 @@ export function registrarPuenteLiraAIChat(cb: PuenteLiraAIChatCallbacks): void {
   });
 }
 
-export function sincronizarTextoMensajeMapLegacy(
-  msgId: string,
-  texto: string
-): void {
+export function sincronizarTextoMensajeMapLegacy(msgId: string, texto: string): void {
   const win = getLegacyWindow();
   if (!win) return;
   if (!isObjectRecord(win._liraTextosMap)) win._liraTextosMap = {};
   win._liraTextosMap[msgId] = texto;
 }
 
-export function registrarPuenteLiraAIFuentesAudio(
-  cb: PuenteLiraAIFuentesAudioCallbacks
-): void {
+export function registrarPuenteLiraAIFuentesAudio(cb: PuenteLiraAIFuentesAudioCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
   Object.assign(win, {
@@ -466,4 +422,64 @@ export function sincronizarEstadoPdfLegacy(parcial: PdfEstadoLegacyParcial): voi
   } else if (parcial._alphaLayoutIA !== undefined) {
     win._alphaLayoutIA = parcial._alphaLayoutIA;
   }
+}
+
+const VISOR_LEGACY_SYNC_KEYS: ReadonlyArray<keyof VisorEstadoLegacyParcial> = [
+  'palabraHover', 'leyendo', 'arrastre', 'zonasExcluidas', 'zonaExcluidaHoverIndex',
+  'hoverTacheZonaExcluida', 'arrastreZonaExcluida', 'isDraggingSubrayador', 'startIndexSubrayado',
+  'currentIndexSubrayado', 'isRightClickErasing', 'handleJustClicked', 'creandoZonaExcluida',
+  'zonaExcluidaTemp', 'puntoInicioZona', 'corteVSeleccionado', 'palabraContextual',
+  'imagenCacheadaCanvas', 'imagenCacheadaSrc', 'memoriaLayout', 'cortesV', 'limitesH',
+];
+
+export function registrarPuenteVisorEngine(cb: VisorEngineBridgeCallbacks): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  Object.assign(win, {
+    dibujar: cb.dibujar,
+    hexToRGBA: cb.hexToRGBA,
+    dibujarRecuadroExclusion: cb.dibujarRecuadroExclusion,
+    obtenerInteraccionZonaExcluida: cb.obtenerInteraccionZonaExcluida,
+    dibujarLinea: cb.dibujarLinea,
+  });
+}
+
+export function sincronizarEstadoVisorLegacy(parcial: VisorEstadoLegacyParcial): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  const target = win as unknown as Record<string, unknown>;
+  for (const key of VISOR_LEGACY_SYNC_KEYS) {
+    const val = parcial[key];
+    if (val !== undefined) target[key] = val;
+  }
+}
+
+function detenerFuentesAudioActivas(win: VisorLegacyWindowView): void {
+  const fuentes = win.activeAudioSources;
+  if (!Array.isArray(fuentes) || fuentes.length === 0) return;
+  for (const src of fuentes) {
+    try { src.stop(); } catch { /* ignorar fuente ya detenida */ }
+  }
+  win.activeAudioSources = [];
+}
+
+function detenerBackendYSintesis(win: VisorLegacyWindowView): void {
+  try {
+    const fn = win.eel?.detener_streaming_backend;
+    if (typeof fn === 'function') void fn()();
+  } catch { /* ignorar error del puente */ }
+  try { win.synth?.cancel(); } catch { /* ignorar error de sintesis */ }
+}
+
+export function detenerGuillotinaAudioLegacy(): void {
+  const win = typeof window !== 'undefined' ? (window as unknown as VisorLegacyWindowView) : null;
+  if (!win) return;
+  if (win.piperQueueTimer) { clearInterval(win.piperQueueTimer); win.piperQueueTimer = null; }
+  detenerBackendYSintesis(win);
+  detenerFuentesAudioActivas(win);
+  const sesion = typeof win.currentReadingSession === 'number' ? win.currentReadingSession : 0;
+  win.currentReadingSession = sesion + 1;
+  win._oracionRecortadaActivaIdx = -1;
+  win.palabraPausada = null;
+  win.leyendo = true;
 }

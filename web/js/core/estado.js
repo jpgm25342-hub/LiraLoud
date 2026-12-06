@@ -11,7 +11,7 @@ var datosPagina = null;
 let canvas = document.getElementById('lienzo-pdf');
 window.panel = canvas;
 let ctx = canvas.getContext('2d');
-let piperQueueTimer = null;
+var piperQueueTimer = null;
 let isPlayingPiper = false;
 let audioCtx = null;
 let resaltadoBusqueda = null;
@@ -19,10 +19,10 @@ window.resaltadoBusqueda = null;
 window.resaltadoBBox = null;
 let readingSessionID = 0; 
 window.palabraKaraoke = null;
-let palabraHover = null;  
+var palabraHover = null;  
 var oracionActiva = null; 
 var indiceOracion = -1;
-let leyendo = false;
+var leyendo = false;
 let nextScheduleTime = 0;
 let synth = window.speechSynthesis;
 let currentReadingSession = 0;
@@ -47,7 +47,7 @@ let gainNode = null;
 var cortesV = []; 
 var limitesH = {}; 
 var zonasExcluidas = []; // Cajas negras de censura / omisión de lectura [x0, y0, x1, y1]
-let arrastre = { tipo: null, index: -1, colKey: null, cual: null }; 
+var arrastre = { tipo: null, index: -1, colKey: null, cual: null }; 
 
 
 // MEMORIA DEL LIBRO
