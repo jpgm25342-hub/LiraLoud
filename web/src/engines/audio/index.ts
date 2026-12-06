@@ -1,0 +1,215 @@
+import { leerModoSoloLecturaAudioLegacy } from '../../compat/audioLegacyHelpers';
+import {
+  registrarPuenteAudioEngine,
+  sincronizarEstadoAudioLegacy,
+} from '../../compat/tutorialBridge';
+import {
+  initAudioContext,
+  loopKaraokeAltaPrecision,
+  procesarAudioRaw,
+} from './dspAudioEngine';
+import { cicloConsumoPiper } from './dspAudioPiper';
+import {
+  actualizarBotonPlayPause,
+  copiarTexto,
+  limpiarTexto,
+  notificarBloqueoSoloLectura,
+  toggleModoSoloLectura,
+} from './karaokeControles';
+import {
+  destruirMotorKaraoke,
+  detenerLectura,
+  hablarTexto,
+  iniciarLectura,
+  pausarLectura,
+  reproducirSecuencia,
+  resolverPalabraKaraoke,
+  toggleLectura,
+  togglePlayPause,
+} from './karaokeEngine';
+import { obtenerTraduccionOptimizada } from './karaokeTraduccion';
+import type {
+  AudioEngineMountRefs,
+  AudioKaraokeCallbacks,
+  AudioKaraokeEngineAPI,
+} from './types';
+
+export type {
+  AudioEngineMountRefs,
+  AudioKaraokeCallbacks,
+  AudioKaraokeEngineAPI,
+  BandaFiltroDsp,
+  ConfigCompresorDsp,
+  ConfigTraduccionSecuencia,
+  EstadoAlineacionKaraoke,
+  LimitesHornoProactivo,
+  OracionKaraoke,
+  PalabraKaraokeVisual,
+  PaqueteAudioObjeto,
+  PaqueteAudioPiper,
+  ParametrosEqPersonalizado,
+  PartituraPalabra,
+  PcmBufferDecodificado,
+  PerfilDspConfig,
+  ResultadoTraduccion,
+} from './types';
+
+export {
+  calcularDelayFinFrasePiper,
+  construirPerfilPiperPersonalizado,
+  decodificarBase64APcmFloat32,
+  PERFILES_DSP_KOKORO,
+  PERFILES_DSP_PIPER,
+  resolverPerfilDspActivo,
+} from './dspAudioPure';
+
+export {
+  buscarPalabraKaraokeCJK,
+  buscarPalabraKaraokeLatina,
+  calcularLimitesHorno,
+  calcularProgresoPalabraKaraoke,
+  crearEstadoAlineacionKaraoke,
+  esVozLocalSegura,
+  normUnicodeKaraoke,
+  resolverPalabraKaraokePure,
+  sanitizarMotorTraduccionPrivacidad,
+} from './karaokePure';
+
+export {
+  conectarCadenaDSP,
+  conectarFuenteAudioConDSP,
+  detenerAudioDsp,
+  initAudioContext,
+  loopKaraokeAltaPrecision,
+  procesarAudioRaw,
+} from './dspAudioEngine';
+
+export {
+  cicloConsumoPiper,
+  enrutarPaquetePiper,
+  manejarFinFrasePiper,
+} from './dspAudioPiper';
+
+export {
+  alimentarHornoOracionFutura,
+  cancelarTimersTraduccion,
+  mostrarSubtituloSiCorresponde,
+  obtenerTraduccionOptimizada,
+  programarHornoProactivo,
+  reproducirModoAprendizajeDual,
+  reproducirModoSoloTraduccion,
+} from './karaokeTraduccion';
+
+export {
+  actualizarBotonPlayPause,
+  copiarTexto,
+  limpiarTexto,
+  notificarBloqueoSoloLectura,
+  resolverVozSeguraParaLectura,
+  toggleModoSoloLectura,
+} from './karaokeControles';
+
+export {
+  detenerLectura,
+  hablarTexto,
+  iniciarLectura,
+  manejarFinDePaginaLectura,
+  pausarLectura,
+  reproducirSecuencia,
+  resolverPalabraKaraoke,
+  toggleLectura,
+  togglePlayPause,
+} from './karaokeEngine';
+
+let instanciaMotorAudioKaraoke: AudioKaraokeEngineAPI | null = null;
+
+function leerRefsAudioDOM(): Partial<AudioEngineMountRefs> {
+  if (typeof document === 'undefined') return {};
+  return {
+    btnPlay: document.getElementById('btn-play'),
+    btnStop: document.getElementById('btn-stop'),
+    btnSoloLectura: document.getElementById('btn-solo-lectura'),
+    visorContainer: document.getElementById('visor-container'),
+  };
+}
+
+function crearCallbacksAudioKaraoke(): AudioKaraokeCallbacks {
+  return {
+    initAudioContext,
+    procesarAudioRaw,
+    cicloConsumoPiper,
+    loopKaraokeAltaPrecision,
+    notificarBloqueoSoloLectura,
+    toggleModoSoloLectura: (activo, silencioso = false) =>
+      toggleModoSoloLectura(activo, silencioso, detenerLectura),
+    hablarTexto,
+    obtenerTraduccionOptimizada,
+    reproducirSecuencia,
+    togglePlayPause,
+    actualizarBotonPlayPause,
+    toggleLectura,
+    iniciarLectura,
+    pausarLectura,
+    limpiarTexto,
+    detenerLectura,
+    resolverPalabraKaraoke,
+    copiarTexto,
+  };
+}
+
+export function crearMotorAudioKaraoke(): AudioKaraokeEngineAPI {
+  let refs: AudioEngineMountRefs = {
+    btnPlay: null,
+    btnStop: null,
+    btnSoloLectura: null,
+    visorContainer: null,
+  };
+
+  function mount(nuevasRefs: Partial<AudioEngineMountRefs> = {}): void {
+    refs = {
+      btnPlay: nuevasRefs.btnPlay !== undefined ? nuevasRefs.btnPlay : refs.btnPlay,
+      btnStop: nuevasRefs.btnStop !== undefined ? nuevasRefs.btnStop : refs.btnStop,
+      btnSoloLectura:
+        nuevasRefs.btnSoloLectura !== undefined ? nuevasRefs.btnSoloLectura : refs.btnSoloLectura,
+      visorContainer:
+        nuevasRefs.visorContainer !== undefined ? nuevasRefs.visorContainer : refs.visorContainer,
+    };
+  }
+
+  function update(nuevasRefs: Partial<AudioEngineMountRefs> = {}): void {
+    mount(nuevasRefs);
+  }
+
+  function destroy(): void {
+    destruirMotorKaraoke();
+    refs = { btnPlay: null, btnStop: null, btnSoloLectura: null, visorContainer: null };
+  }
+
+  return {
+    mount,
+    update,
+    destroy,
+    dispose: destroy,
+    callbacks: crearCallbacksAudioKaraoke(),
+  };
+}
+
+export function inicializarMotorAudioKaraoke(): AudioKaraokeEngineAPI {
+  if (instanciaMotorAudioKaraoke) {
+    instanciaMotorAudioKaraoke.update(leerRefsAudioDOM());
+    return instanciaMotorAudioKaraoke;
+  }
+
+  sincronizarEstadoAudioLegacy({
+    lastProcessedSID: -1,
+    modoSoloLecturaActivo: leerModoSoloLecturaAudioLegacy(),
+    cacheTraduccionesJS: new Map(),
+    promesasTraduccionJS: new Map(),
+  });
+
+  const motor = crearMotorAudioKaraoke();
+  motor.mount(leerRefsAudioDOM());
+  registrarPuenteAudioEngine(motor.callbacks);
+  instanciaMotorAudioKaraoke = motor;
+  return motor;
+}

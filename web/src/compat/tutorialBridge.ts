@@ -7,6 +7,7 @@
  */
 
 import type { AtajosMapa } from '../types/bridge';
+import type { AudioEngineBridgeCallbacks, AudioEstadoLegacyParcial } from './audioLegacyTypes';
 import type { EditorTextoEngineBridgeCallbacks, EditorTextoEstadoLegacyParcial } from './editorLegacyTypes';
 import type { PdfEngineBridgeCallbacks, PdfEstadoLegacyParcial } from './pdfLegacyTypes';
 import type {
@@ -286,7 +287,15 @@ export function aplicarResaltadoBusquedaLegacy(rects: unknown, bbox: unknown, pa
 
 export function sincronizarEstadoAudioIALegacy(estado: unknown): void { const win = getLegacyWindow(); if (win) win.liraAIAudioState = estado; }
 
-export function registrarPuenteConfigBase(cb: PuenteConfigBaseCallbacks): void { const win = getLegacyWindow(); if (win) Object.assign(win, cb); }
+export function registrarPuenteConfigBase(cb: PuenteConfigBaseCallbacks): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  Object.assign(win, cb);
+  Object.assign(win, {
+    validarCambioMotorTraduccion: cb.validarCambioMotorTraduccion,
+    validarPretraduccionRed: cb.validarPretraduccionRed,
+  });
+}
 export function registrarPuenteConfigEstiloDuckingTrad(cb: PuenteConfigEstiloDuckingTradCallbacks): void { const win = getLegacyWindow(); if (win) Object.assign(win, cb); }
 export function registrarPuenteConfigVoiceLab(cb: PuenteConfigVoiceLabCallbacks): void { const win = getLegacyWindow(); if (win) Object.assign(win, cb); }
 export function sincronizarPrivacidadLegacy(activo: boolean): void { const win = getLegacyWindow(); if (win) win.modoPrivacidadEstricta = activo; }
@@ -394,21 +403,9 @@ const EDITOR_LEGACY_SYNC_KEYS: ReadonlyArray<keyof EditorTextoEstadoLegacyParcia
 export function registrarPuenteEditorTextoEngine(cb: EditorTextoEngineBridgeCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
+  Object.assign(win, cb);
   Object.assign(win, {
     toggleModoEditorTexto: cb.toggleModoEditorTexto,
-    renderizarBloquesEditor: cb.renderizarBloquesEditor,
-    calcRectCanvas: cb.calcRectCanvas,
-    pdfRectFromCanvas: cb.pdfRectFromCanvas,
-    toggleModoCuadroTexto: cb.toggleModoCuadroTexto,
-    crearCuadroTextoEnClick: cb.crearCuadroTextoEnClick,
-    abrirEditorTexto: cb.abrirEditorTexto,
-    cerrarEditorTexto: cb.cerrarEditorTexto,
-    cargarCatalogoFuentesEditor: cb.cargarCatalogoFuentesEditor,
-    rgbPdfToHex: cb.rgbPdfToHex,
-    hexToRgbPdf: cb.hexToRgbPdf,
-    getFontFamilyName: cb.getFontFamilyName,
-    normalizarClaveFamiliaJS: cb.normalizarClaveFamiliaJS,
-    limpiarNombreFuenteJS: cb.limpiarNombreFuenteJS,
   });
 }
 
@@ -444,4 +441,35 @@ export function detenerGuillotinaAudioLegacy(): void {
   win._oracionRecortadaActivaIdx = -1;
   win.palabraPausada = null;
   win.leyendo = true;
+}
+
+const AUDIO_LEGACY_SYNC_KEYS: ReadonlyArray<keyof AudioEstadoLegacyParcial> = [
+  'audioCtx', 'gainNode', 'isPlayingPiper', 'piperQueueTimer', 'leyendo',
+  'readingSessionID', 'currentReadingSession', 'nextScheduleTime',
+  'ultimoMomentoInicioPiper', 'lastProcessedSID', 'piperSampleRate',
+  'partituraActual', 'requestID_Karaoke', 'progresoFraccional', 'ultimoIdxAudio',
+  'palabraKaraoke', 'palabraPausada', 'listaPalabrasActuales', 'activeAudioSources',
+  'duracionAudioAcumulada', 'contadorPalabrasOracion', 'colaEsperaPalabras',
+  'subtituloEsAudioDirecto', 'modoSoloLecturaActivo', '_karaokeAlignState',
+  'cacheTraduccionesJS', 'promesasTraduccionJS', 'onPiperEndCallback',
+  'piperSetupTimeout', 'timerAutoAvance', '_oracionRecortadaActivaIdx',
+  'piperJsCompensacion', 'oracionActiva', 'indiceOracion',
+  'autoContinuarLectura', 'vozActivaSnapshot', 'vozPredeterminada',
+  'vozIntencionUsuario',
+];
+
+export function registrarPuenteAudioEngine(cb: AudioEngineBridgeCallbacks): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  Object.assign(win, {
+    toggleModoSoloLectura: cb.toggleModoSoloLectura,
+    togglePlayPause: cb.togglePlayPause,
+    detenerLectura: cb.detenerLectura,
+    copiarTexto: cb.copiarTexto,
+  });
+  Object.assign(win, cb);
+}
+
+export function sincronizarEstadoAudioLegacy(parcial: AudioEstadoLegacyParcial): void {
+  aplicarClavesLegacy(AUDIO_LEGACY_SYNC_KEYS, parcial);
 }

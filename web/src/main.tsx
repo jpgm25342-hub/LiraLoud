@@ -192,6 +192,7 @@ import {
   liraCopiarTextoMensaje,
   liraToggleLecturaMensaje,
 } from './engines/liraAIAudioEventos';
+import { inicializarMotorAudioKaraoke } from './engines/audio';
 import { inicializarMotorEditorTexto } from './engines/editor';
 import { inicializarMotorPdf } from './engines/pdf';
 import { inicializarMotorSubrayador } from './engines/subrayador';
@@ -334,6 +335,7 @@ registrarPuenteLiraAIProveedores({
   actualizarBadgeEstado: actualizarBadgeEstadoIA,
 });
 sincronizarEstadoConLegacyIA();
+inicializarMotorAudioKaraoke();
 registrarHooksAudioIA({
   mostrarToast: mostrarToastLira,
   mostrarAlerta: mostrarAlertaAudioIALegacy,
