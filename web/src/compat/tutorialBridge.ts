@@ -7,7 +7,12 @@
  */
 
 import type { AtajosMapa } from '../types/bridge';
+import type { EditorTextoEngineBridgeCallbacks, EditorTextoEstadoLegacyParcial } from './editorLegacyTypes';
 import type { PdfEngineBridgeCallbacks, PdfEstadoLegacyParcial } from './pdfLegacyTypes';
+import type {
+  SubrayadorEngineBridgeCallbacks,
+  SubrayadorEstadoLegacyParcial,
+} from './subrayadorLegacyTypes';
 import type { VisorEngineBridgeCallbacks, VisorEstadoLegacyParcial, VisorLegacyWindowView } from './visorLegacyTypes';
 import type {
   LegacyConfigProveedoresSync, LegacyEstadoIASync, LegacyWindowExtensions, PuenteConfigBaseCallbacks,
@@ -17,23 +22,8 @@ import type {
   PuenteNotasDictadoIACallbacks, PuenteTeatroMotorCallbacks, PuenteTeatroUiCallbacks, PuenteTiendaOllamaCallbacks,
 } from './bridgeTypes';
 
-export {
-  abrirCuadernoDesdeNotaRapidaLegacy, abrirModalIAConPromptLegacy, actualizarFiltrosSnapshotLegacy, cargarPaginaSiDifiereLegacy,
-  cerrarOtrasFuncionesPrincipalesLegacy, confirmarAccionLegacy, detenerLecturaLegacy, dibujarCanvasLegacy, esTutorialActivoLegacy,
-  guardarAjustesTeatroLegacy, guardarTodosAjustesLegacy, hayDatosPaginaLegacy, leerContextoDocumentoNotasLegacy,
-  leerContextoLecturaTeatroLegacy, leerDbDiccionarioLegacy, leerDbTeatroLegacy, leerIdiomaDictadoLegacy,
-  leerObraActualTeatroLegacy, leerPreferenciasNotasLegacy, leerPrivacidadLegacyDOM, leerProveedorIAActivoLegacy,
-  leerRutaNotasPersonalizadaLegacy, leerSeccionActualDiccionarioLegacy, mostrarAlertaLegacy, mostrarToastLegacy,
-  poblarSelectIdiomasLegacy, poblarSelectVocesSimplesLegacy, recargarPaginaActualLegacy, recolectarVocesDisponiblesLegacy,
-  refrescarUiTeatroLegacy, reproducirSecuenciaLegacy, solicitarTextoLegacy, traducirTextoLegacy,
-} from './legacyWindowHelpers';
-
-export type {
-  PuenteConfigBaseCallbacks, PuenteConfigEstiloDuckingTradCallbacks, PuenteConfigTabsCallbacks, PuenteConfigVoiceLabCallbacks,
-  PuenteDiccionarioCallbacks, PuenteLiraAIChatCallbacks, PuenteLiraAIFuentesAudioCallbacks, PuenteLiraAIProveedoresCallbacks,
-  PuenteModalNotasCallbacks, PuenteNotaRapidaCallbacks, PuenteNotasDictadoIACallbacks, PuenteTeatroMotorCallbacks,
-  PuenteTeatroUiCallbacks, PuenteTiendaOllamaCallbacks,
-} from './bridgeTypes';
+export * from './legacyWindowHelpers';
+export type * from './bridgeTypes';
 
 function getLegacyWindow(): LegacyWindowExtensions | null {
   return typeof window === 'undefined' ? null : (window as unknown as LegacyWindowExtensions);
@@ -105,25 +95,10 @@ export function registrarPuenteDiccionario(cb: PuenteDiccionarioCallbacks): void
   Object.assign(win, {
     abrirDiccionario: cb.abrir,
     cerrarDiccionario: cb.cerrar,
-    obtenerDiccionarioConsolidado: cb.obtenerConsolidado,
-    abrirRenombrarSeccionActual: cb.abrirRenombrarActual,
-    eliminarSeccionDesdeMenu: cb.eliminarDesdeMenu,
-    renombrarSeccion: cb.renombrarSeccion,
-    'cambiarPestañaDiccionario': cb.cambiarPestana,
-    toggleSeccion: cb.toggleSeccion,
     crearSeccion: cb.crearSeccion,
-    toggleTerminoIndividual: cb.toggleTermino,
     agregarTermino: cb.agregarTermino,
-    eliminarSeccion: cb.eliminarSeccion,
-    moverTerminoABloque: cb.moverTermino,
-    borrarTermino: cb.borrarTermino,
-    filtrarTerminosUI: cb.filtrarTerminos,
-    abrirDiccionarioConPalabra: cb.abrirConPalabra,
-    prepararEdicion: cb.prepararEdicion,
-    renderizarSidebar: cb.refrescarDesdeGlobal,
-    renderizarTerminos: cb.refrescarDesdeGlobal,
-    guardarOrdenTrasDeslizamiento: cb.guardarOrdenTerminos,
   });
+  Object.assign(win, { obtenerDiccionarioConsolidado: cb.obtenerConsolidado, abrirRenombrarSeccionActual: cb.abrirRenombrarActual, eliminarSeccionDesdeMenu: cb.eliminarDesdeMenu, renombrarSeccion: cb.renombrarSeccion, 'cambiarPestañaDiccionario': cb.cambiarPestana, toggleSeccion: cb.toggleSeccion, toggleTerminoIndividual: cb.toggleTermino, eliminarSeccion: cb.eliminarSeccion, moverTerminoABloque: cb.moverTermino, borrarTermino: cb.borrarTermino, filtrarTerminosUI: cb.filtrarTerminos, abrirDiccionarioConPalabra: cb.abrirConPalabra, prepararEdicion: cb.prepararEdicion, renderizarSidebar: cb.refrescarDesdeGlobal, renderizarTerminos: cb.refrescarDesdeGlobal, guardarOrdenTrasDeslizamiento: cb.guardarOrdenTerminos });
 }
 
 export function sincronizarDbDiccionarioLegacy(db: unknown, seccionActiva?: string | null): void {
@@ -160,11 +135,8 @@ export async function recargarCatalogoVocesLegacy(): Promise<void> {
 function sincronizarSelectChatIA(nombre: string): void {
   if (typeof document === 'undefined') return;
   const selectEl = document.getElementById('ia-select-modelo-chat');
-  if (selectEl instanceof HTMLSelectElement && Array.from(selectEl.options).some((opt) => opt.value === nombre)) {
-    selectEl.value = nombre;
-  }
+  if (selectEl instanceof HTMLSelectElement && Array.from(selectEl.options).some((opt) => opt.value === nombre)) selectEl.value = nombre;
 }
-
 export function sincronizarEstadoIALegacy(nombre: string, tipo: 'chat' | 'embed'): void {
   const win = getLegacyWindow();
   if (win) {
@@ -178,21 +150,11 @@ export function registrarPuenteTeatroMotor(cb: PuenteTeatroMotorCallbacks): void
   const win = getLegacyWindow();
   if (!win) return;
   Object.assign(win, {
-    reiniciarLibroTeatro: cb.reiniciarLibro,
-    sincronizarVocesLibroTeatro: cb.sincronizarVocesLibro,
-    compilarLibroTeatroPagina: cb.compilarLibroPagina,
-    obtenerIntervencionesLibroTeatro: cb.obtenerIntervenciones,
-    reproducirDesdeLibroTeatro: cb.reproducirDesdeLibro,
-    seleccionarObraTeatro: cb.seleccionarObra,
     crearObraTeatro: cb.crearObra,
-    eliminarObraTeatro: cb.eliminarObra,
     agregarActor: cb.agregarActor,
-    toggleActorIndividual: cb.toggleActor,
-    borrarActor: cb.borrarActor,
-    reordenarActoresTeatro: cb.reordenarActores,
-    guardarOrdenActoresTeatro: cb.guardarOrdenActores,
     filtrarVocesTeatroClon: cb.filtrarVocesClon,
   });
+  Object.assign(win, { reiniciarLibroTeatro: cb.reiniciarLibro, sincronizarVocesLibroTeatro: cb.sincronizarVocesLibro, compilarLibroTeatroPagina: cb.compilarLibroPagina, obtenerIntervencionesLibroTeatro: cb.obtenerIntervenciones, reproducirDesdeLibroTeatro: cb.reproducirDesdeLibro, seleccionarObraTeatro: cb.seleccionarObra, eliminarObraTeatro: cb.eliminarObra, toggleActorIndividual: cb.toggleActor, borrarActor: cb.borrarActor, reordenarActoresTeatro: cb.reordenarActores, guardarOrdenActoresTeatro: cb.guardarOrdenActores });
 }
 
 export function registrarPuenteTeatroUi(cb: PuenteTeatroUiCallbacks): void {
@@ -271,30 +233,14 @@ export function registrarPuenteLiraAIChat(cb: PuenteLiraAIChatCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
   Object.assign(win, {
-    cargarHistorialChatDocumento: cb.cargarHistorialChatDocumento,
-    mostrarSaludoInicialChat: cb.mostrarSaludoInicialChat,
     reiniciarChatIA: cb.reiniciarChatIA,
     enviarMensajeChatIA: cb.enviarMensajeChatIA,
     enviarSugerenciaChipIA: cb.enviarSugerenciaChipIA,
-    agregarMensajeUsuarioChat: cb.agregarMensajeUsuarioChat,
-    agregarMensajeAIChat: cb.agregarMensajeAIChat,
-    agregarMensajeLoadingChat: cb.agregarMensajeLoadingChat,
-    removerMensajeChat: cb.removerMensajeChat,
-    toggleFuentesIA: cb.toggleFuentesIA,
     autoAjustarTextarea: cb.autoAjustarTextarea,
-    manejarKeydownChat: cb.manejarKeydownChat,
-    formatearMarkdown: cb.formatearMarkdown,
-    _construirHtmlCargandoIA: cb.construirHtmlCargandoIA,
-    _obtenerIdiomaUIActivoIA: cb.obtenerIdiomaUIActivoIA,
-    recibirStreamIA: cb.recibirStreamIA,
-    cargarPromptsPersonalizados: cb.cargarPromptsPersonalizados,
     guardarPromptPersonalizado: cb.guardarPromptPersonalizado,
-    ejecutarPromptGuardado: cb.ejecutarPromptGuardado,
-    editarPromptGuardado: cb.editarPromptGuardado,
-    eliminarPromptGuardado: cb.eliminarPromptGuardado,
     importarResultadoIAANotas: cb.importarResultadoIAANotas,
-    liraImportarMensajeANotas: cb.liraImportarMensajeANotas,
   });
+  Object.assign(win, { cargarHistorialChatDocumento: cb.cargarHistorialChatDocumento, mostrarSaludoInicialChat: cb.mostrarSaludoInicialChat, agregarMensajeUsuarioChat: cb.agregarMensajeUsuarioChat, agregarMensajeAIChat: cb.agregarMensajeAIChat, agregarMensajeLoadingChat: cb.agregarMensajeLoadingChat, removerMensajeChat: cb.removerMensajeChat, toggleFuentesIA: cb.toggleFuentesIA, manejarKeydownChat: cb.manejarKeydownChat, formatearMarkdown: cb.formatearMarkdown, _construirHtmlCargandoIA: cb.construirHtmlCargandoIA, _obtenerIdiomaUIActivoIA: cb.obtenerIdiomaUIActivoIA, recibirStreamIA: cb.recibirStreamIA, cargarPromptsPersonalizados: cb.cargarPromptsPersonalizados, ejecutarPromptGuardado: cb.ejecutarPromptGuardado, editarPromptGuardado: cb.editarPromptGuardado, eliminarPromptGuardado: cb.eliminarPromptGuardado, liraImportarMensajeANotas: cb.liraImportarMensajeANotas });
 }
 
 export function sincronizarTextoMensajeMapLegacy(msgId: string, texto: string): void {
@@ -311,25 +257,13 @@ export function registrarPuenteLiraAIFuentesAudio(cb: PuenteLiraAIFuentesAudioCa
     toggleOpcionesSubrayadosUI: cb.toggleOpcionesSubrayadosUI,
     toggleOpcionesNotasUI: cb.toggleOpcionesNotasUI,
     seleccionarTodosColoresSubrayados: cb.seleccionarTodosColoresSubrayados,
-    parsearRangoPaginas: cb.parsearRangoPaginas,
-    clasificarColorHex: cb.clasificarColorHex,
-    obtenerConfigFuentesIA: cb.obtenerConfigFuentesIA,
     actualizarEstadoFuentesUI: cb.actualizarEstadoFuentesUI,
-    construirContextoFuentesParaIA: cb.construirContextoFuentesParaIA,
-    _registrarSnippetCitaIA: cb.registrarSnippetCitaIA,
-    liraNavegarYResaltarFuente: cb.liraNavegarYResaltarFuente,
-    mostrarToastLira: cb.mostrarToastLira,
     ejecutarSolicitudIA: cb.ejecutarSolicitudIA,
     ejecutarSolicitudPersonalizada: cb.ejecutarSolicitudPersonalizada,
-    liraIniciarLecturaSecuencial: cb.liraIniciarLecturaSecuencial,
-    liraToggleLectura: cb.liraToggleLectura,
-    actualizarKaraokeIA: cb.actualizarKaraokeIA,
-    liraDetenerLectura: cb.liraDetenerLectura,
-    liraToggleLecturaMensaje: cb.liraToggleLecturaMensaje,
-    liraCopiarTextoMensaje: cb.liraCopiarTextoMensaje,
     copiarResultadoIA: cb.copiarResultadoIA,
     escucharResultadoIA: cb.escucharResultadoIA,
   });
+  Object.assign(win, { parsearRangoPaginas: cb.parsearRangoPaginas, clasificarColorHex: cb.clasificarColorHex, obtenerConfigFuentesIA: cb.obtenerConfigFuentesIA, construirContextoFuentesParaIA: cb.construirContextoFuentesParaIA, _registrarSnippetCitaIA: cb.registrarSnippetCitaIA, liraNavegarYResaltarFuente: cb.liraNavegarYResaltarFuente, mostrarToastLira: cb.mostrarToastLira, liraIniciarLecturaSecuencial: cb.liraIniciarLecturaSecuencial, liraToggleLectura: cb.liraToggleLectura, actualizarKaraokeIA: cb.actualizarKaraokeIA, liraDetenerLectura: cb.liraDetenerLectura, liraToggleLecturaMensaje: cb.liraToggleLecturaMensaje, liraCopiarTextoMensaje: cb.liraCopiarTextoMensaje });
 }
 
 export function sincronizarSnippetMapLegacy(texto: string): string {
@@ -387,41 +321,34 @@ const PDF_LEGACY_SYNC_KEYS: ReadonlyArray<Exclude<keyof PdfEstadoLegacyParcial, 
 export function registrarPuentePdfEngine(cb: PdfEngineBridgeCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
+  Object.assign(win, cb);
   Object.assign(win, {
-    abrirBuscador: cb.abrirBuscador,
-    abrirDocumentoDesdeRuta: cb.abrirDocumentoDesdeRuta,
     cargarPagina: cb.cargarPagina,
     cambiarPagina: cb.cambiarPagina,
     irAPaginaDirecta: cb.irAPaginaDirecta,
-    guardarEstadoPaginaActual: cb.guardarEstadoPaginaActual,
-    tieneLimitesHActivos: cb.tieneLimitesHActivos,
-    bloquearControlesNavegacion: cb.bloquearControlesNavegacion,
-    recalcularLayoutPaginaActual: cb.recalcularLayoutPaginaActual,
     agregarCorteV: cb.agregarCorteV,
     quitarCorteV: cb.quitarCorteV,
-    limpiarCortesV: cb.limpiarCortesV,
-    eliminarCorteVPorIndice: cb.eliminarCorteVPorIndice,
-    inicializarLimitesH: cb.inicializarLimitesH,
     restablecerLimitesHorizontales: cb.restablecerLimitesHorizontales,
-    limpiarZonasExcluidas: cb.limpiarZonasExcluidas,
     autoDetectarLayoutActual: cb.autoDetectarLayoutActual,
-    esperarCargaPaginaActual: cb.esperarCargaPaginaActual,
   });
 }
 
-export function sincronizarEstadoPdfLegacy(parcial: PdfEstadoLegacyParcial): void {
+function aplicarClavesLegacy<T extends object>(keys: ReadonlyArray<keyof T>, parcial: Partial<T>): void {
   const win = getLegacyWindow();
   if (!win) return;
   const target = win as unknown as Record<string, unknown>;
-  for (const key of PDF_LEGACY_SYNC_KEYS) {
+  for (const key of keys) {
     const val = parcial[key];
-    if (val !== undefined) target[key] = val;
+    if (val !== undefined) target[String(key)] = val;
   }
-  if (parcial._alphaLayoutIA === null) {
-    delete win._alphaLayoutIA;
-  } else if (parcial._alphaLayoutIA !== undefined) {
-    win._alphaLayoutIA = parcial._alphaLayoutIA;
-  }
+}
+
+export function sincronizarEstadoPdfLegacy(parcial: PdfEstadoLegacyParcial): void {
+  aplicarClavesLegacy(PDF_LEGACY_SYNC_KEYS, parcial);
+  const win = getLegacyWindow();
+  if (!win) return;
+  if (parcial._alphaLayoutIA === null) delete win._alphaLayoutIA;
+  else if (parcial._alphaLayoutIA !== undefined) win._alphaLayoutIA = parcial._alphaLayoutIA;
 }
 
 const VISOR_LEGACY_SYNC_KEYS: ReadonlyArray<keyof VisorEstadoLegacyParcial> = [
@@ -432,26 +359,61 @@ const VISOR_LEGACY_SYNC_KEYS: ReadonlyArray<keyof VisorEstadoLegacyParcial> = [
   'imagenCacheadaCanvas', 'imagenCacheadaSrc', 'memoriaLayout', 'cortesV', 'limitesH',
 ];
 
-export function registrarPuenteVisorEngine(cb: VisorEngineBridgeCallbacks): void {
+export function registrarPuenteVisorEngine(cb: VisorEngineBridgeCallbacks): void { const win = getLegacyWindow(); if (win) Object.assign(win, cb); }
+export function sincronizarEstadoVisorLegacy(parcial: VisorEstadoLegacyParcial): void { aplicarClavesLegacy(VISOR_LEGACY_SYNC_KEYS, parcial); }
+
+const SUBRAYADOR_LEGACY_SYNC_KEYS: ReadonlyArray<keyof SubrayadorEstadoLegacyParcial> = [
+  'modoSubrayadorActivo', 'modoBorradorActivo', 'colorSubrayadorActual',
+  'subrayadosTemporales', 'isDraggingSubrayador', 'startIndexSubrayado',
+  'currentIndexSubrayado', 'isRightClickErasing', 'subrayadosPendientes',
+];
+
+export function registrarPuenteSubrayadorEngine(cb: SubrayadorEngineBridgeCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
+  Object.assign(win, cb);
   Object.assign(win, {
-    dibujar: cb.dibujar,
-    hexToRGBA: cb.hexToRGBA,
-    dibujarRecuadroExclusion: cb.dibujarRecuadroExclusion,
-    obtenerInteraccionZonaExcluida: cb.obtenerInteraccionZonaExcluida,
-    dibujarLinea: cb.dibujarLinea,
+    toggleModoSubrayador: cb.toggleModoSubrayador,
+    toggleModoBorrador: cb.toggleModoBorrador,
+    setSubrayadoColor: cb.setSubrayadoColor,
+    mostrarPanelSubrayados: cb.mostrarPanelSubrayados,
+    cerrarPanelSubrayados: cb.cerrarPanelSubrayados,
+    aplicarFiltrosSubrayados: cb.aplicarFiltrosSubrayados,
+    limpiarFiltrosSubrayados: cb.limpiarFiltrosSubrayados,
   });
 }
 
-export function sincronizarEstadoVisorLegacy(parcial: VisorEstadoLegacyParcial): void {
+export function sincronizarEstadoSubrayadorLegacy(parcial: SubrayadorEstadoLegacyParcial): void {
+  aplicarClavesLegacy(SUBRAYADOR_LEGACY_SYNC_KEYS, parcial);
+}
+
+const EDITOR_LEGACY_SYNC_KEYS: ReadonlyArray<keyof EditorTextoEstadoLegacyParcial> = [
+  'modoEditorTextoActivo', 'catalogoFuentesEditor',
+];
+
+export function registrarPuenteEditorTextoEngine(cb: EditorTextoEngineBridgeCallbacks): void {
   const win = getLegacyWindow();
   if (!win) return;
-  const target = win as unknown as Record<string, unknown>;
-  for (const key of VISOR_LEGACY_SYNC_KEYS) {
-    const val = parcial[key];
-    if (val !== undefined) target[key] = val;
-  }
+  Object.assign(win, {
+    toggleModoEditorTexto: cb.toggleModoEditorTexto,
+    renderizarBloquesEditor: cb.renderizarBloquesEditor,
+    calcRectCanvas: cb.calcRectCanvas,
+    pdfRectFromCanvas: cb.pdfRectFromCanvas,
+    toggleModoCuadroTexto: cb.toggleModoCuadroTexto,
+    crearCuadroTextoEnClick: cb.crearCuadroTextoEnClick,
+    abrirEditorTexto: cb.abrirEditorTexto,
+    cerrarEditorTexto: cb.cerrarEditorTexto,
+    cargarCatalogoFuentesEditor: cb.cargarCatalogoFuentesEditor,
+    rgbPdfToHex: cb.rgbPdfToHex,
+    hexToRgbPdf: cb.hexToRgbPdf,
+    getFontFamilyName: cb.getFontFamilyName,
+    normalizarClaveFamiliaJS: cb.normalizarClaveFamiliaJS,
+    limpiarNombreFuenteJS: cb.limpiarNombreFuenteJS,
+  });
+}
+
+export function sincronizarEstadoEditorLegacy(parcial: EditorTextoEstadoLegacyParcial): void {
+  aplicarClavesLegacy(EDITOR_LEGACY_SYNC_KEYS, parcial);
 }
 
 function detenerFuentesAudioActivas(win: VisorLegacyWindowView): void {

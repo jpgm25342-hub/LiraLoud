@@ -192,7 +192,9 @@ import {
   liraCopiarTextoMensaje,
   liraToggleLecturaMensaje,
 } from './engines/liraAIAudioEventos';
+import { inicializarMotorEditorTexto } from './engines/editor';
 import { inicializarMotorPdf } from './engines/pdf';
+import { inicializarMotorSubrayador } from './engines/subrayador';
 import { inicializarMotorVisor } from './engines/visor';
 
 registrarBridgeEelOllama();
@@ -398,6 +400,8 @@ void sincronizarAjustesInicialesIA();
 inicializarConfigBase();
 inicializarMotorPdf();
 inicializarMotorVisor();
+inicializarMotorSubrayador();
+inicializarMotorEditorTexto();
 
 const mountPoint = document.getElementById('v3-spa-root');
 if (mountPoint) {
