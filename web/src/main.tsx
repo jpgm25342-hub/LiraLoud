@@ -10,6 +10,7 @@ import {
 } from './compat/liraAILegacyHelpers';
 import {
   registrarPuenteDiccionario,
+  registrarPuenteExportadorMP3,
   registrarPuenteLiraAIChat,
   registrarPuenteLiraAIFuentesAudio,
   registrarPuenteLiraAIProveedores,
@@ -26,6 +27,13 @@ import {
   ConfigModal,
   inicializarConfigBase,
 } from './components/config';
+import {
+  abrirComboMp3, abrirModalDescarga, actModalVel, actualizarUIControlesCorteMp3,
+  actualizarUIControlesCortePdfExport, actualizarUIControlesTraduccionMp3, aplicarTodoRangoPdfExport,
+  cambiarTabModalDescarga, cargarVocesSistemaMp3, cerrarModalDescarga, ExportadorMP3Modal,
+  filtrarComboMp3, filtrarVocesPorIdiomaMp3, inicializarOpcionesTraduccionMp3, iniciarDescargaFinal,
+  iniciarExportacionPdfConfigurado, previsualizarPagina, previsualizarPaginaPdfExport, seleccionarComboMp3,
+} from './components/exportadorMP3';
 import {
   abrirDiccionario,
   abrirDiccionarioConPalabra,
@@ -414,6 +422,13 @@ inicializarEventosLecturaAudioIA();
 void cargarPromptsPersonalizados();
 void sincronizarAjustesInicialesIA();
 inicializarConfigBase();
+registrarPuenteExportadorMP3({
+  abrirModalDescarga, cerrarModalDescarga, cambiarTabModalDescarga, cargarVocesSistemaMp3,
+  filtrarVocesPorIdiomaMp3, abrirComboMp3, filtrarComboMp3, seleccionarComboMp3,
+  actualizarUIControlesCorteMp3, actualizarUIControlesTraduccionMp3, inicializarOpcionesTraduccionMp3,
+  actualizarUIControlesCortePdfExport, aplicarTodoRangoPdfExport, previsualizarPagina,
+  previsualizarPaginaPdfExport, iniciarExportacionPdfConfigurado, iniciarDescargaFinal, actModalVel,
+});
 inicializarMotorPdf();
 inicializarMotorVisor();
 inicializarMotorSubrayador();
@@ -432,6 +447,7 @@ if (mountPoint) {
       <TeatroAvisoZen />
       <LiraAIModal />
       <ConfigModal />
+      <ExportadorMP3Modal />
     </>,
     mountPoint
   );

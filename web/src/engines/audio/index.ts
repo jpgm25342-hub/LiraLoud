@@ -1,8 +1,21 @@
 import { leerModoSoloLecturaAudioLegacy } from '../../compat/audioLegacyHelpers';
 import {
   registrarPuenteAudioEngine,
+  registrarPuenteGestorVocesCombos,
   sincronizarEstadoAudioLegacy,
 } from '../../compat/tutorialBridge';
+import {
+  abrirComboLive, abrirComboSelect, destruirCombosLive, filtrarComboLive,
+  filtrarComboSelect, filtrarVocesPorIdiomaLive, guardarPreferenciaIdioma,
+  inicializarCombosLive, seleccionarComboLive, seleccionarComboSelect,
+} from './combosLiveEngine';
+import {
+  actualizarBotonEstrella, actualizarListaVocesUI, cargarVocesSistema,
+  destruirGestorVoces, esModoPrivacidadEstrictaActivo, fijarVozPredeterminada,
+  filtrarVocesPorIdioma, inicializarGestorVoces, poblarSelectVocesSimples,
+  recolectarVocesDisponibles, sincronizarVozConIdiomaUI, togglePinVoz,
+} from './gestorVocesEngine';
+import { esVozOnlineRestringida } from './vocesPure';
 import { destruirFiltrosLectura, inicializarFiltrosLectura } from './filtrosLecturaEngine';
 import {
   initAudioContext,
@@ -139,6 +152,25 @@ export {
   actualizarEstadoInteractivoCapaSoloLectura, cargarPaginaSoloLecturaRapida, inicializarSoloLecturaRapida,
   limpiarCapaTextoSoloLectura, mostrarOverlayCargaAudio, sincronizarCapaTextoSoloLectura,
 } from './soloLecturaEngine';
+export type {
+  OpcionesFiltrarCombo, OpcionesPoblarVocesSimples, SeleccionComboDetalle,
+  VozDisponible, VozPythonItem, VozSistemaItem,
+} from './vocesPure';
+export {
+  clasificarVozPython, clasificarVozSistema, coincideOpcionCombo, esVozOnlineRestringida,
+  MAPA_IDIOMAS_LIVE_ALIAS, recolectarVocesDisponiblesPure, resolverCodigoIdiomaLive, vozCoincideConIdioma,
+} from './vocesPure';
+export {
+  actualizarBotonEstrella, actualizarListaVocesUI, cargarVocesSistema, clonarOpcionesSelect,
+  destruirGestorVoces, esModoPrivacidadEstrictaActivo, fijarVozPredeterminada, filtrarVocesPorIdioma,
+  inicializarGestorVoces, poblarSelectVocesSimples, recolectarVocesDisponibles,
+  sincronizarVozConIdiomaUI, togglePinVoz,
+} from './gestorVocesEngine';
+export {
+  abrirComboLive, abrirComboSelect, destruirCombosLive, filtrarComboLive, filtrarComboSelect,
+  filtrarVocesPorIdiomaLive, guardarPreferenciaIdioma, inicializarCombosLive,
+  seleccionarComboLive, seleccionarComboSelect,
+} from './combosLiveEngine';
 
 let instanciaMotorAudioKaraoke: AudioKaraokeEngineAPI | null = null;
 
@@ -202,6 +234,8 @@ export function crearMotorAudioKaraoke(): AudioKaraokeEngineAPI {
   function destroy(): void {
     destruirMotorKaraoke();
     destruirFiltrosLectura();
+    destruirGestorVoces();
+    destruirCombosLive();
     refs = { btnPlay: null, btnStop: null, btnSoloLectura: null, visorContainer: null };
   }
 
@@ -230,8 +264,18 @@ export function inicializarMotorAudioKaraoke(): AudioKaraokeEngineAPI {
   const motor = crearMotorAudioKaraoke();
   motor.mount(leerRefsAudioDOM());
   registrarPuenteAudioEngine(motor.callbacks);
+  registrarPuenteGestorVocesCombos({
+    togglePinVoz, abrirComboLive, filtrarComboLive, seleccionarComboLive,
+    cargarVocesSistema, filtrarVocesPorIdioma, fijarVozPredeterminada,
+    esModoPrivacidadEstrictaActivo, esVozOnlineRestringida, recolectarVocesDisponibles,
+    poblarSelectVocesSimples, actualizarListaVocesUI, actualizarBotonEstrella,
+    sincronizarVozConIdiomaUI, guardarPreferenciaIdioma, filtrarVocesPorIdiomaLive,
+    abrirComboSelect, filtrarComboSelect, seleccionarComboSelect,
+  });
   inicializarFiltrosLectura();
   inicializarSoloLecturaRapida();
+  inicializarGestorVoces();
+  inicializarCombosLive();
   instanciaMotorAudioKaraoke = motor;
   return motor;
 }

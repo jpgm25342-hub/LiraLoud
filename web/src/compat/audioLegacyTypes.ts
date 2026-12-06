@@ -7,6 +7,13 @@ import type {
   ResultadoTraduccion,
 } from '../engines/audio/types';
 import type { DiccionarioData, EelBridge } from '../types/bridge';
+import type {
+  OpcionesFiltrarCombo,
+  OpcionesPoblarVocesSimples,
+  SeleccionComboDetalle,
+  VozDisponible,
+  VozSistemaItem,
+} from '../engines/audio/vocesPure';
 
 export type AudioEngineBridgeCallbacks = AudioKaraokeCallbacks;
 
@@ -216,4 +223,41 @@ export interface AudioLegacyWindowView {
   guardarEstadoPaginaActual?: () => void;
   renderizarBloquesEditor?: () => void;
   cargarYRenderizarElementosMover?: () => void;
+}
+
+export interface VocesEstadoLegacyParcial {
+  vocesSistema?: VozSistemaItem[];
+  vocesFavoritas?: string[];
+  vozPredeterminada?: string;
+  vozIntencionUsuario?: string;
+}
+
+export interface GestorVocesCombosBridgeCallbacks {
+  togglePinVoz: () => Promise<void>;
+  abrirComboLive: (tipo: string) => void;
+  filtrarComboLive: (tipo: string) => void;
+  seleccionarComboLive: (tipo: string) => void;
+  cargarVocesSistema: () => void;
+  filtrarVocesPorIdioma: () => void;
+  fijarVozPredeterminada: () => Promise<void>;
+  esModoPrivacidadEstrictaActivo: () => boolean;
+  esVozOnlineRestringida: (vozId: string) => boolean;
+  recolectarVocesDisponibles: (langFilter?: string) => VozDisponible[];
+  poblarSelectVocesSimples: (
+    selVoz: HTMLSelectElement | null,
+    todasLasVoces: readonly VozDisponible[],
+    opts?: OpcionesPoblarVocesSimples
+  ) => void;
+  actualizarListaVocesUI: () => void;
+  actualizarBotonEstrella: () => void;
+  sincronizarVozConIdiomaUI: (langOverride?: string | null) => boolean;
+  guardarPreferenciaIdioma: (nombre: string) => void;
+  filtrarVocesPorIdiomaLive: () => Promise<void>;
+  abrirComboSelect: (selectId: string) => void;
+  filtrarComboSelect: (selectId: string, inputId: string, opts?: OpcionesFiltrarCombo) => HTMLOptionElement[];
+  seleccionarComboSelect: (
+    selectId: string,
+    inputId: string,
+    onSeleccion?: (detalle: SeleccionComboDetalle) => void
+  ) => HTMLOptionElement | null;
 }

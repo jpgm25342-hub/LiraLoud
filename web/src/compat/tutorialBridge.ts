@@ -8,10 +8,11 @@
 
 import type { AtajosMapa } from '../types/bridge';
 import type { CodigoIdioma, I18nEngineBridgeCallbacks } from '../i18n/types';
-import type { AudioEngineBridgeCallbacks, AudioEstadoLegacyParcial, AudioLegacyWindowView, FiltrosLecturaBridgeCallbacks, SoloLecturaEstadoLegacyParcial, SoloLecturaRapidaBridgeCallbacks } from './audioLegacyTypes';
+import type { AudioEngineBridgeCallbacks, AudioEstadoLegacyParcial, AudioLegacyWindowView, FiltrosLecturaBridgeCallbacks, GestorVocesCombosBridgeCallbacks, SoloLecturaEstadoLegacyParcial, SoloLecturaRapidaBridgeCallbacks, VocesEstadoLegacyParcial } from './audioLegacyTypes';
 import type { BootstrapBridgeCallbacks, BootstrapEstadoLegacyParcial } from './bootstrapLegacyTypes';
 import type { EditorTextoEngineBridgeCallbacks, EditorTextoEstadoLegacyParcial } from './editorLegacyTypes';
-import { AUDIO_LEGACY_SYNC_KEYS, BOOTSTRAP_LEGACY_SYNC_KEYS, EDITOR_LEGACY_SYNC_KEYS, PDF_LEGACY_SYNC_KEYS, SOLO_LECTURA_LEGACY_SYNC_KEYS, SUBRAYADOR_LEGACY_SYNC_KEYS, VISOR_LEGACY_SYNC_KEYS } from './legacySyncKeys';
+import type { PuenteExportadorMP3Callbacks } from './exportadorLegacyTypes';
+import { AUDIO_LEGACY_SYNC_KEYS, BOOTSTRAP_LEGACY_SYNC_KEYS, EDITOR_LEGACY_SYNC_KEYS, PDF_LEGACY_SYNC_KEYS, SOLO_LECTURA_LEGACY_SYNC_KEYS, SUBRAYADOR_LEGACY_SYNC_KEYS, VISOR_LEGACY_SYNC_KEYS, VOCES_LEGACY_SYNC_KEYS } from './legacySyncKeys';
 import type { PdfEngineBridgeCallbacks, PdfEstadoLegacyParcial } from './pdfLegacyTypes';
 import type { SubrayadorEngineBridgeCallbacks, SubrayadorEstadoLegacyParcial } from './subrayadorLegacyTypes';
 import type { VisorEngineBridgeCallbacks, VisorEstadoLegacyParcial, VisorLegacyWindowView } from './visorLegacyTypes';
@@ -449,4 +450,37 @@ export function registrarEstadoCoreLegacy(inicial: Record<string, unknown>, forz
   for (const [k, v] of Object.entries(inicial)) {
     if (win[k] === undefined || forzarSet.has(k)) win[k] = v;
   }
+}
+export function sincronizarEstadoVocesLegacy(parcial: VocesEstadoLegacyParcial): void { aplicarClavesLegacy(VOCES_LEGACY_SYNC_KEYS, parcial); }
+export function registrarPuenteGestorVocesCombos(cb: GestorVocesCombosBridgeCallbacks): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  Object.assign(win, {
+    togglePinVoz: cb.togglePinVoz,
+    abrirComboLive: cb.abrirComboLive,
+    filtrarComboLive: cb.filtrarComboLive,
+    seleccionarComboLive: cb.seleccionarComboLive,
+    cargarVocesSistema: cb.cargarVocesSistema, filtrarVocesPorIdioma: cb.filtrarVocesPorIdioma, fijarVozPredeterminada: cb.fijarVozPredeterminada, esModoPrivacidadEstrictaActivo: cb.esModoPrivacidadEstrictaActivo, esVozOnlineRestringida: cb.esVozOnlineRestringida, recolectarVocesDisponibles: cb.recolectarVocesDisponibles, poblarSelectVocesSimples: cb.poblarSelectVocesSimples, actualizarListaVocesUI: cb.actualizarListaVocesUI, actualizarBotonEstrella: cb.actualizarBotonEstrella, sincronizarVozConIdiomaUI: cb.sincronizarVozConIdiomaUI, guardarPreferenciaIdioma: cb.guardarPreferenciaIdioma, filtrarVocesPorIdiomaLive: cb.filtrarVocesPorIdiomaLive, abrirComboSelect: cb.abrirComboSelect, filtrarComboSelect: cb.filtrarComboSelect, seleccionarComboSelect: cb.seleccionarComboSelect,
+  });
+}
+export function registrarPuenteExportadorMP3(cb: PuenteExportadorMP3Callbacks): void {
+  const win = getLegacyWindow();
+  if (!win) return;
+  Object.assign(win, {
+    abrirModalDescarga: cb.abrirModalDescarga,
+    cerrarModalDescarga: cb.cerrarModalDescarga,
+    cambiarTabModalDescarga: cb.cambiarTabModalDescarga,
+    filtrarComboMp3: cb.filtrarComboMp3,
+    abrirComboMp3: cb.abrirComboMp3,
+    seleccionarComboMp3: cb.seleccionarComboMp3,
+    previsualizarPagina: cb.previsualizarPagina,
+    actualizarUIControlesTraduccionMp3: cb.actualizarUIControlesTraduccionMp3,
+    actualizarUIControlesCorteMp3: cb.actualizarUIControlesCorteMp3,
+    iniciarDescargaFinal: cb.iniciarDescargaFinal,
+    aplicarTodoRangoPdfExport: cb.aplicarTodoRangoPdfExport,
+    previsualizarPaginaPdfExport: cb.previsualizarPaginaPdfExport,
+    actualizarUIControlesCortePdfExport: cb.actualizarUIControlesCortePdfExport,
+    iniciarExportacionPdfConfigurado: cb.iniciarExportacionPdfConfigurado,
+    cargarVocesSistemaMp3: cb.cargarVocesSistemaMp3, filtrarVocesPorIdiomaMp3: cb.filtrarVocesPorIdiomaMp3, inicializarOpcionesTraduccionMp3: cb.inicializarOpcionesTraduccionMp3, actModalVel: cb.actModalVel,
+  });
 }

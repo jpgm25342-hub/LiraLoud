@@ -1,6 +1,7 @@
 import type {
   AudioEstadoLegacyParcial,
   SoloLecturaEstadoLegacyParcial,
+  VocesEstadoLegacyParcial,
 } from './audioLegacyTypes';
 import type { BootstrapEstadoLegacyParcial } from './bootstrapLegacyTypes';
 import type { EditorTextoEstadoLegacyParcial } from './editorLegacyTypes';
@@ -64,4 +65,8 @@ export const SOLO_LECTURA_LEGACY_SYNC_KEYS: ReadonlyArray<keyof SoloLecturaEstad
   'indiceOracion', 'palabraHover', 'tokenCargaActual', 'cortesV',
   'limitesH', 'zonasExcluidas', 'imagenCacheadaCanvas', 'imagenCacheadaSrc',
   'datosPagina', 'totalPaginas',
+];
+
+export const VOCES_LEGACY_SYNC_KEYS: ReadonlyArray<keyof VocesEstadoLegacyParcial> = [
+  'vocesSistema', 'vocesFavoritas', 'vozPredeterminada', 'vozIntencionUsuario',
 ];
