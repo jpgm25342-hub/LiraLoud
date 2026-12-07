@@ -18,6 +18,7 @@ import type { SubrayadorEngineBridgeCallbacks, SubrayadorEstadoLegacyParcial } f
 import type { ControlesLecturaUiBridgeCallbacks, UiControlesEstadoLegacyParcial } from './uiControlesLegacyTypes';
 import type { VisorEngineBridgeCallbacks, VisorEstadoLegacyParcial, VisorLegacyWindowView } from './visorLegacyTypes';
 import type { AtajosWebReaderBridgeCallbacks, HerramientasLegacyWindowView, PuenteCreditosCallbacks } from './herramientasLegacyTypes';
+import type { BuscadorEstadoLegacyParcial, BuscadorOcrLegacyWindowView, BuscadorPdfBridgeCallbacks, OcrBridgeCallbacks, OcrEstadoLegacyParcial } from './buscadorOcrLegacyTypes';
 import type {
   DialogosBridgeCallbacks, LegacyConfigProveedoresSync, LegacyEstadoIASync, LegacyWindowExtensions,
   PuenteConfigBaseCallbacks, PuenteConfigEstiloDuckingTradCallbacks, PuenteConfigTabsCallbacks,
@@ -135,8 +136,7 @@ export function sincronizarObjetosLiraAILegacy(config: LegacyConfigProveedoresSy
   win.modoSalidaIA = modoSalida;
 }
 export function registrarPuenteLiraAIChat(cb: PuenteLiraAIChatCallbacks): void {
-  const win = getLegacyWindow();
-  if (!win) return;
+  const win = getLegacyWindow(); if (!win) return;
   Object.assign(win, {
     reiniciarChatIA: cb.reiniciarChatIA,
     enviarMensajeChatIA: cb.enviarMensajeChatIA,
@@ -144,13 +144,11 @@ export function registrarPuenteLiraAIChat(cb: PuenteLiraAIChatCallbacks): void {
     autoAjustarTextarea: cb.autoAjustarTextarea,
     guardarPromptPersonalizado: cb.guardarPromptPersonalizado,
     importarResultadoIAANotas: cb.importarResultadoIAANotas,
-    cargarHistorialChatDocumento: cb.cargarHistorialChatDocumento, mostrarSaludoInicialChat: cb.mostrarSaludoInicialChat, agregarMensajeUsuarioChat: cb.agregarMensajeUsuarioChat, agregarMensajeAIChat: cb.agregarMensajeAIChat, agregarMensajeLoadingChat: cb.agregarMensajeLoadingChat, removerMensajeChat: cb.removerMensajeChat, toggleFuentesIA: cb.toggleFuentesIA, manejarKeydownChat: cb.manejarKeydownChat, formatearMarkdown: cb.formatearMarkdown, _construirHtmlCargandoIA: cb.construirHtmlCargandoIA, _obtenerIdiomaUIActivoIA: cb.obtenerIdiomaUIActivoIA, recibirStreamIA: cb.recibirStreamIA, cargarPromptsPersonalizados: cb.cargarPromptsPersonalizados, ejecutarPromptGuardado: cb.ejecutarPromptGuardado, editarPromptGuardado: cb.editarPromptGuardado, eliminarPromptGuardado: cb.eliminarPromptGuardado, liraImportarMensajeANotas: cb.liraImportarMensajeANotas,
-  });
+    cargarHistorialChatDocumento: cb.cargarHistorialChatDocumento, mostrarSaludoInicialChat: cb.mostrarSaludoInicialChat, agregarMensajeUsuarioChat: cb.agregarMensajeUsuarioChat, agregarMensajeAIChat: cb.agregarMensajeAIChat, agregarMensajeLoadingChat: cb.agregarMensajeLoadingChat, removerMensajeChat: cb.removerMensajeChat, toggleFuentesIA: cb.toggleFuentesIA, manejarKeydownChat: cb.manejarKeydownChat, formatearMarkdown: cb.formatearMarkdown, _construirHtmlCargandoIA: cb.construirHtmlCargandoIA, _obtenerIdiomaUIActivoIA: cb.obtenerIdiomaUIActivoIA, recibirStreamIA: cb.recibirStreamIA, cargarPromptsPersonalizados: cb.cargarPromptsPersonalizados, ejecutarPromptGuardado: cb.ejecutarPromptGuardado, editarPromptGuardado: cb.editarPromptGuardado, eliminarPromptGuardado: cb.eliminarPromptGuardado, liraImportarMensajeANotas: cb.liraImportarMensajeANotas });
 }
 export function sincronizarTextoMensajeMapLegacy(msgId: string, texto: string): void { const win = getLegacyWindow(); if (!win) return; if (!isObjectRecord(win._liraTextosMap)) win._liraTextosMap = {}; win._liraTextosMap[msgId] = texto; }
 export function registrarPuenteLiraAIFuentesAudio(cb: PuenteLiraAIFuentesAudioCallbacks): void {
-  const win = getLegacyWindow();
-  if (!win) return;
+  const win = getLegacyWindow(); if (!win) return;
   Object.assign(win, {
     toggleOpcionesSubrayadosUI: cb.toggleOpcionesSubrayadosUI,
     toggleOpcionesNotasUI: cb.toggleOpcionesNotasUI,
@@ -160,8 +158,7 @@ export function registrarPuenteLiraAIFuentesAudio(cb: PuenteLiraAIFuentesAudioCa
     ejecutarSolicitudPersonalizada: cb.ejecutarSolicitudPersonalizada,
     copiarResultadoIA: cb.copiarResultadoIA,
     escucharResultadoIA: cb.escucharResultadoIA,
-    parsearRangoPaginas: cb.parsearRangoPaginas, clasificarColorHex: cb.clasificarColorHex, obtenerConfigFuentesIA: cb.obtenerConfigFuentesIA, construirContextoFuentesParaIA: cb.construirContextoFuentesParaIA, _registrarSnippetCitaIA: cb.registrarSnippetCitaIA, liraNavegarYResaltarFuente: cb.liraNavegarYResaltarFuente, mostrarToastLira: cb.mostrarToastLira, liraIniciarLecturaSecuencial: cb.liraIniciarLecturaSecuencial, liraToggleLectura: cb.liraToggleLectura, actualizarKaraokeIA: cb.actualizarKaraokeIA, liraDetenerLectura: cb.liraDetenerLectura, liraToggleLecturaMensaje: cb.liraToggleLecturaMensaje, liraCopiarTextoMensaje: cb.liraCopiarTextoMensaje,
-  });
+    parsearRangoPaginas: cb.parsearRangoPaginas, clasificarColorHex: cb.clasificarColorHex, obtenerConfigFuentesIA: cb.obtenerConfigFuentesIA, construirContextoFuentesParaIA: cb.construirContextoFuentesParaIA, _registrarSnippetCitaIA: cb.registrarSnippetCitaIA, liraNavegarYResaltarFuente: cb.liraNavegarYResaltarFuente, mostrarToastLira: cb.mostrarToastLira, liraIniciarLecturaSecuencial: cb.liraIniciarLecturaSecuencial, liraToggleLectura: cb.liraToggleLectura, actualizarKaraokeIA: cb.actualizarKaraokeIA, liraDetenerLectura: cb.liraDetenerLectura, liraToggleLecturaMensaje: cb.liraToggleLecturaMensaje, liraCopiarTextoMensaje: cb.liraCopiarTextoMensaje });
 }
 export function sincronizarSnippetMapLegacy(texto: string): string {
   const win = getLegacyWindow();
@@ -349,17 +346,8 @@ export function registrarPuenteI18n(cb: I18nEngineBridgeCallbacks): void {
 }
 export function sincronizarIdiomaI18nLegacy(lang: CodigoIdioma): void { const win = getLegacyWindow(); if (win) win.currentLanguage = lang; }
 export function registrarPuenteDialogos(cb: DialogosBridgeCallbacks): void {
-  const win = getLegacyWindow();
-  if (!win) return;
-  Object.assign(win, {
-    liraAlert: cb.liraAlert,
-    liraConfirm: cb.liraConfirm,
-    liraPrompt: cb.liraPrompt,
-    mostrarToast: cb.mostrarToast,
-    ICONOS_DIALOGO_SVG: cb.ICONOS_DIALOGO_SVG,
-    obtenerIconoDialogoSVG: cb.obtenerIconoDialogoSVG,
-    limpiarTextoEmoji: cb.limpiarTextoEmoji,
-  });
+  const win = getLegacyWindow(); if (!win) return;
+  Object.assign(win, { liraAlert: cb.liraAlert, liraConfirm: cb.liraConfirm, liraPrompt: cb.liraPrompt, mostrarToast: cb.mostrarToast, ICONOS_DIALOGO_SVG: cb.ICONOS_DIALOGO_SVG, obtenerIconoDialogoSVG: cb.obtenerIconoDialogoSVG, limpiarTextoEmoji: cb.limpiarTextoEmoji });
   if (typeof win.escapeHtml !== 'function') win.escapeHtml = cb.escapeHtml;
   if (typeof win.mostrarToastLira !== 'function') win.mostrarToastLira = cb.mostrarToast;
 }
@@ -460,11 +448,29 @@ export function registrarPuenteAtajosWebReader(cb: AtajosWebReaderBridgeCallback
     aplicarAtajosAlNavegador: cb.aplicarAtajosAlNavegador, navegarOracion: cb.navegarOracion, ciclarVoz: cb.ciclarVoz, toggleDiccionarioModal: cb.toggleDiccionarioModal, agregarTerminoRapido: cb.agregarTerminoRapido, _destruirBienvenida: cb._destruirBienvenida, _mostrarBienvenida: cb._mostrarBienvenida,
   });
 }
-export function registrarPuenteCreditos(cb: PuenteCreditosCallbacks): void {
-  const win = getHerramientasWin();
+export function registrarPuenteCreditos(cb: PuenteCreditosCallbacks): void { const win = getHerramientasWin(); if (win) Object.assign(win, { abrirModalCreditos: cb.abrirModalCreditos, cerrarModalCreditos: cb.cerrarModalCreditos }); }
+const BUSCADOR_LEGACY_SYNC_KEYS: ReadonlyArray<keyof BuscadorEstadoLegacyParcial> = ['busquedaResultadosPorPagina', 'resaltadoBusqueda', 'resaltadoBBox', 'resaltadoPagina', '_preservarResaltadoEnSalto'];
+export function sincronizarEstadoBuscadorLegacy(parcial: BuscadorEstadoLegacyParcial): void { aplicarClavesLegacy(BUSCADOR_LEGACY_SYNC_KEYS, parcial); }
+export function registrarPuenteBuscadorPdf(cb: BuscadorPdfBridgeCallbacks): void { const win = typeof window === 'undefined' ? null : (window as unknown as BuscadorOcrLegacyWindowView); if (win) Object.assign(win, cb); }
+const OCR_LEGACY_SYNC_KEYS: ReadonlyArray<keyof OcrEstadoLegacyParcial> = ['autoOCRActivo', 'autoLayoutActivo', 'ocrAltaPrecisionActivo', 'ocrIdiomaActual', 'datosPagina', 'totalPaginas', 'indiceOracion'];
+export function sincronizarEstadoOcrLegacy(parcial: OcrEstadoLegacyParcial): void { aplicarClavesLegacy(OCR_LEGACY_SYNC_KEYS, parcial); }
+export function registrarPuenteOcr(cb: OcrBridgeCallbacks): void {
+  const win = typeof window === 'undefined' ? null : (window as unknown as BuscadorOcrLegacyWindowView);
   if (!win) return;
+  if (win.autoOCRActivo === undefined) win.autoOCRActivo = true;
+  if (win.autoLayoutActivo === undefined) win.autoLayoutActivo = true;
+  if (win.ocrAltaPrecisionActivo === undefined) win.ocrAltaPrecisionActivo = false;
+  if (win.ocrIdiomaActual === undefined) win.ocrIdiomaActual = 'latin';
+  Object.assign(win, cb);
   Object.assign(win, {
-    abrirModalCreditos: cb.abrirModalCreditos,
-    cerrarModalCreditos: cb.cerrarModalCreditos,
+    toggleAutoLayout: cb.toggleAutoLayout,
+    toggleAutoLayoutClic: cb.toggleAutoLayoutClic,
+    cambiarIdiomaOCR: cb.cambiarIdiomaOCR,
+    toggleOcrAltaPrecision: cb.toggleOcrAltaPrecision,
+    toggleOcrAltaPrecisionClic: cb.toggleOcrAltaPrecisionClic,
+    toggleAutoOCR: cb.toggleAutoOCR,
+    toggleAutoOCRClic: cb.toggleAutoOCRClic,
+    toggleMenuOCR: cb.toggleMenuOCR,
+    ejecutarOpcionOCRMenu: cb.ejecutarOpcionOCRMenu,
   });
 }

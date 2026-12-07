@@ -1,0 +1,31 @@
+import { BuscadorPdfPanel } from './components/buscadorPdf';
+import { ConfigModal } from './components/config';
+import { CreditosModal } from './components/creditos';
+import { DiccionarioModal } from './components/diccionario';
+import { ExportadorMP3Modal } from './components/exportadorMP3';
+import { LiraAIModal } from './components/liraAI';
+import { NotaRapidaPanel, NotasModal } from './components/notas';
+import { OcrModales } from './components/ocr';
+import { TeatroAvisoZen, TeatroModal } from './components/teatro';
+import { TiendaOllamaModal } from './components/tiendaOllama';
+import { TiendaVocesModal } from './components/tiendaVoces';
+
+export function AppModals() {
+  return (
+    <>
+      <TiendaOllamaModal />
+      <TiendaVocesModal />
+      <NotaRapidaPanel />
+      <NotasModal />
+      <DiccionarioModal />
+      <TeatroModal />
+      <TeatroAvisoZen />
+      <LiraAIModal />
+      <ConfigModal />
+      <ExportadorMP3Modal />
+      <CreditosModal />
+      <BuscadorPdfPanel />
+      <OcrModales />
+    </>
+  );
+}

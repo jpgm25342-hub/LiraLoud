@@ -1,0 +1,53 @@
+export { OcrDecisionModal } from './OcrDecisionModal';
+export { OcrModales } from './OcrModales';
+export { OcrProgresoModal } from './OcrProgresoModal';
+export { OcrRangoModal } from './OcrRangoModal';
+export { destruirHudOcr, mostrarHUDScannerOCR, ocultarHUDScannerOCR } from './ocrHudEngine';
+export {
+  IDIOMAS_OCR_CATALOGO,
+  MENSAJES_ROTATIVOS_OCR,
+  calcularPasoRangoOcr,
+  formatearResumenRangoOcr,
+  normalizarIdiomaOcr,
+  normalizarRangoOcr,
+  resolverTipoDocExtension,
+  type IdiomaOcrCatalogoItem,
+} from './ocrPure';
+export {
+  $ocrState,
+  abrirModalOCRDecision,
+  abrirModalRangoOCR,
+  abrir_desde_extension,
+  actualizarPreviewRangoOCR,
+  actualizarResumenRangoOCR,
+  actualizar_progreso_ocr_batch,
+  cambiarIdiomaOCR,
+  cambiarPasoRangoOCR,
+  cancelarBatchOCRYLeer,
+  cerrarMenuOCR,
+  cerrarModalOCRDecision,
+  cerrarModalOCRProgreso,
+  cerrarModalRangoOCR,
+  destruirOcrListeners,
+  ejecutarOpcionOCRMenu,
+  finalizar_batch_ocr,
+  forzarOCRPaginaActual,
+  ignorarYEntrarAlPDF,
+  inicializarOcrListeners,
+  iniciarBatchOCR,
+  iniciarRangoOCRConfirmado,
+  notificar_fin_ocr_pagina,
+  notificar_inicio_ocr_pagina,
+  poblarSelectoresIdiomaOCR,
+  registrarBridgeEelOcr,
+  seleccionarOpcionOCR,
+  toggleAutoLayout,
+  toggleAutoLayoutClic,
+  toggleAutoOCR,
+  toggleAutoOCRClic,
+  toggleMenuOCR,
+  toggleOcrAltaPrecision,
+  toggleOcrAltaPrecisionClic,
+  volverADecisionOCR,
+  type EstadoOcrStore,
+} from './ocrStore';

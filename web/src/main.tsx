@@ -8,7 +8,10 @@ import {
   obtenerTextoMensajeLegacy,
   mostrarAlertaAudioIALegacy,
 } from './compat/liraAILegacyHelpers';
+import { AppModals } from './AppModals';
+import { aplicarResaltadoBuscador, buscarMasResultadosPDF, cerrarBuscadorPDF, ejecutarBusquedaPDF, limpiarResaltadoBusqueda, navegarBusquedaPDF } from './components/buscadorPdf';
 import {
+  registrarPuenteBuscadorPdf,
   registrarPuenteCreditos,
   registrarPuenteDiccionario,
   registrarPuenteExportadorMP3,
@@ -18,6 +21,7 @@ import {
   registrarPuenteModalNotas,
   registrarPuenteNotaRapida,
   registrarPuenteNotasDictadoIA,
+  registrarPuenteOcr,
   registrarPuenteTeatroMotor,
   registrarPuenteTeatroUi,
   registrarPuenteTiendaOllama,
@@ -25,14 +29,21 @@ import {
   sincronizarEstadoAudioIALegacy,
 } from './compat/tutorialBridge';
 import {
-  ConfigModal,
-  inicializarConfigBase,
-} from './components/config';
-import { abrirModalCreditos, cerrarModalCreditos, CreditosModal } from './components/creditos';
+  abrirModalOCRDecision, abrirModalRangoOCR, abrir_desde_extension, actualizarPreviewRangoOCR,
+  actualizarResumenRangoOCR, actualizar_progreso_ocr_batch, cambiarIdiomaOCR, cambiarPasoRangoOCR,
+  cancelarBatchOCRYLeer, cerrarMenuOCR, cerrarModalOCRDecision, cerrarModalOCRProgreso, cerrarModalRangoOCR,
+  ejecutarOpcionOCRMenu, finalizar_batch_ocr, forzarOCRPaginaActual, ignorarYEntrarAlPDF,
+  inicializarOcrListeners, iniciarBatchOCR, iniciarRangoOCRConfirmado, mostrarHUDScannerOCR,
+  notificar_fin_ocr_pagina, notificar_inicio_ocr_pagina, ocultarHUDScannerOCR, poblarSelectoresIdiomaOCR,
+  registrarBridgeEelOcr, seleccionarOpcionOCR, toggleAutoLayout, toggleAutoLayoutClic, toggleAutoOCR,
+  toggleAutoOCRClic, toggleMenuOCR, toggleOcrAltaPrecision, toggleOcrAltaPrecisionClic, volverADecisionOCR,
+} from './components/ocr';
+import { inicializarConfigBase } from './components/config';
+import { abrirModalCreditos, cerrarModalCreditos } from './components/creditos';
 import {
   abrirComboMp3, abrirModalDescarga, actModalVel, actualizarUIControlesCorteMp3,
   actualizarUIControlesCortePdfExport, actualizarUIControlesTraduccionMp3, aplicarTodoRangoPdfExport,
-  cambiarTabModalDescarga, cargarVocesSistemaMp3, cerrarModalDescarga, ExportadorMP3Modal,
+  cambiarTabModalDescarga, cargarVocesSistemaMp3, cerrarModalDescarga,
   filtrarComboMp3, filtrarVocesPorIdiomaMp3, inicializarOpcionesTraduccionMp3, iniciarDescargaFinal,
   iniciarExportacionPdfConfigurado, previsualizarPagina, previsualizarPaginaPdfExport, seleccionarComboMp3,
 } from './components/exportadorMP3';
@@ -45,7 +56,6 @@ import {
   cambiarPestanaDiccionario,
   cerrarDiccionario,
   crearSeccionDiccionario,
-  DiccionarioModal,
   eliminarSeccionDesdeMenu,
   eliminarSeccionDiccionario,
   filtrarTerminosDesdeDOM,
@@ -78,8 +88,6 @@ import {
   guardarNotaActual,
   guardarNotaRapida,
   inicializarSelectorIdiomaDictado,
-  NotaRapidaPanel,
-  NotasModal,
   seleccionarNota,
   sincronizarListaDesdeTutorial,
   toggleDictadoVoz,
@@ -92,7 +100,6 @@ import {
   abrirTiendaOllama,
   cerrarTiendaOllama,
   registrarBridgeEelOllama,
-  TiendaOllamaModal,
 } from './components/tiendaOllama';
 import {
   abrirTeatro,
@@ -117,8 +124,6 @@ import {
   seleccionarObraTeatro,
   sincronizarIndicadorTeatroZen,
   sincronizarVocesLibroTeatro,
-  TeatroAvisoZen,
-  TeatroModal,
   toggleActorIndividualTeatro,
   type OracionTeatroInput,
 } from './components/teatro';
@@ -126,7 +131,6 @@ import {
   abrirTiendaVoces,
   cerrarTiendaVoces,
   registrarBridgeEelTiendaVoces,
-  TiendaVocesModal,
 } from './components/tiendaVoces';
 import {
   abrirConsolaProveedorActual,
@@ -162,7 +166,6 @@ import {
   importarResultadoIAANotas,
   indexarDocumentoActualIA,
   iniciarOllamaDesdeUI,
-  LiraAIModal,
   liraImportarMensajeANotas,
   liraNavegarYResaltarFuente,
   manejarKeydownChat,
@@ -438,25 +441,23 @@ inicializarMotorSubrayador();
 inicializarMotorEditorTexto();
 inicializarHerramientasBase();
 registrarPuenteCreditos({ abrirModalCreditos, cerrarModalCreditos });
+registrarPuenteBuscadorPdf({ cerrarBuscadorPDF, ejecutarBusquedaPDF, buscarMasResultadosPDF, navegarBusquedaPDF, limpiarResaltadoBusqueda, aplicarResaltadoBuscador });
+registrarBridgeEelOcr();
+registrarPuenteOcr({
+  mostrarHUDScannerOCR, ocultarHUDScannerOCR, abrirModalOCRDecision, cerrarModalOCRDecision,
+  poblarSelectoresIdiomaOCR, cambiarIdiomaOCR, toggleOcrAltaPrecision, toggleOcrAltaPrecisionClic,
+  toggleAutoLayout, toggleAutoLayoutClic, toggleAutoOCR, toggleAutoOCRClic, ignorarYEntrarAlPDF,
+  abrirModalRangoOCR, volverADecisionOCR, cerrarModalRangoOCR, cambiarPasoRangoOCR,
+  actualizarPreviewRangoOCR, actualizarResumenRangoOCR, iniciarRangoOCRConfirmado, seleccionarOpcionOCR,
+  iniciarBatchOCR, cancelarBatchOCRYLeer, cerrarModalOCRProgreso, notificar_inicio_ocr_pagina,
+  notificar_fin_ocr_pagina, actualizar_progreso_ocr_batch, finalizar_batch_ocr, abrir_desde_extension,
+  toggleMenuOCR, cerrarMenuOCR, ejecutarOpcionOCRMenu, forzarOCRPaginaActual,
+});
+inicializarOcrListeners();
 
 const mountPoint = document.getElementById('v3-spa-root');
 if (mountPoint) {
-  render(
-    <>
-      <TiendaOllamaModal />
-      <TiendaVocesModal />
-      <NotaRapidaPanel />
-      <NotasModal />
-      <DiccionarioModal />
-      <TeatroModal />
-      <TeatroAvisoZen />
-      <LiraAIModal />
-      <ConfigModal />
-      <ExportadorMP3Modal />
-      <CreditosModal />
-    </>,
-    mountPoint
-  );
+  render(<AppModals />, mountPoint);
 }
 applyTranslations();
 inicializarBootstrap();
