@@ -9,6 +9,7 @@ import { FigurasPdfUI } from './components/figurasPdf';
 import { LiraAIModal } from './components/liraAI';
 import { NotaRapidaPanel, NotasModal } from './components/notas';
 import { OcrModales } from './components/ocr';
+import { LanzadorModal } from './components/shell';
 import { TeatroAvisoZen, TeatroModal } from './components/teatro';
 import { TiendaOllamaModal } from './components/tiendaOllama';
 import { TiendaVocesModal } from './components/tiendaVoces';
@@ -34,6 +35,7 @@ export function AppModals() {
       <EditorHerramientasUI />
       <FigurasPdfUI />
       <ZenYHerramientasPaneles />
+      <LanzadorModal />
     </>
   );
 }

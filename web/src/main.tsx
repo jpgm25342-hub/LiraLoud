@@ -2,6 +2,7 @@ import { render } from 'preact';
 import { AppModals } from './AppModals';
 import { registrarPuentesUiMigrados } from './bootstrapPuentes';
 import { poblarSelectoresIdiomaOCR } from './components/ocr';
+import { CuerpoPrincipal, PantallaBienvenida } from './components/shell';
 import { SegmentacionManualBar } from './components/zenPaneles';
 import {
   cargarComponentesHTML,
@@ -23,6 +24,14 @@ import { applyTranslations, inicializarI18n } from './i18n';
 
 inicializarWebviewBridge();
 cargarComponentesHTML();
+const slotBienvenida = document.getElementById('v3-slot-bienvenida');
+if (slotBienvenida) {
+  render(<PantallaBienvenida />, slotBienvenida);
+}
+const slotCuerpoPrincipal = document.getElementById('v3-slot-cuerpo-principal');
+if (slotCuerpoPrincipal) {
+  render(<CuerpoPrincipal />, slotCuerpoPrincipal);
+}
 inicializarEstadoCore();
 inicializarI18n();
 inicializarDialogos();

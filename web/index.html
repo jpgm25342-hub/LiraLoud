@@ -66,7 +66,7 @@
     <!-- ========================================== -->
     <!-- PANTALLA DE BIENVENIDA (LIRA LANZADOR INICIAL) -->
     <!-- ========================================== -->
-    <div data-componente="componentes/layout/pantalla-bienvenida.html"></div>
+    <div id="v3-slot-bienvenida" style="display: contents;"></div>
 
     <!-- ========================================== -->
     <!-- BARRA SUPERIOR (CONTROLES GLOBALES) -->
@@ -76,7 +76,7 @@
     <!-- ========================================== -->
     <!-- CONTENEDOR CUERPO PRINCIPAL (SIDEBAR + VISOR) -->
     <!-- ========================================== -->
-    <div data-componente="componentes/layout/cuerpo-principal.html"></div>
+    <div id="v3-slot-cuerpo-principal" style="display: contents;"></div>
 
 
 
@@ -142,10 +142,6 @@
         <!-- ========================================== -->
         <!-- ===== LIRA DIALOG: Reemplaza alert() y confirm() del sistema ===== -->
         <div id="lira-dialog-overlay" role="dialog" aria-modal="true" aria-labelledby="lira-dialog-msg"></div>
-
-        <!-- ===== LIRA LANZADOR: Modal Estado Activo ===== -->
-        <div data-componente="componentes/modales/lanzador.html"></div>
-        <!-- ===== FIN LIRA LANZADOR ===== -->
 
         <script src="js/tutorial/tutorial_datos_lectura.js"></script>
         <script src="js/tutorial/tutorial_datos_ia_trad.js"></script>
