@@ -19,6 +19,7 @@ import type { ControlesLecturaUiBridgeCallbacks, UiControlesEstadoLegacyParcial 
 import type { VisorEngineBridgeCallbacks, VisorEstadoLegacyParcial, VisorLegacyWindowView } from './visorLegacyTypes';
 import type { AtajosWebReaderBridgeCallbacks, HerramientasLegacyWindowView, PuenteCreditosCallbacks } from './herramientasLegacyTypes';
 import type { BuscadorEstadoLegacyParcial, BuscadorOcrLegacyWindowView, BuscadorPdfBridgeCallbacks, OcrBridgeCallbacks, OcrEstadoLegacyParcial } from './buscadorOcrLegacyTypes';
+import type { CapturaEstadoLegacyParcial, CapturaExtraccionBridgeCallbacks, CapturaLegacyWindowView } from './capturaLegacyTypes';
 import type {
   DialogosBridgeCallbacks, LegacyConfigProveedoresSync, LegacyEstadoIASync, LegacyWindowExtensions,
   PuenteConfigBaseCallbacks, PuenteConfigEstiloDuckingTradCallbacks, PuenteConfigTabsCallbacks,
@@ -295,24 +296,12 @@ export function registrarPuenteFiltrosLectura(cb: FiltrosLecturaBridgeCallbacks)
   const win = getLegacyWindow();
   if (!win) return;
   Object.assign(win, {
-    aplicarMascaraParentesis: cb.aplicarMascaraParentesis,
-    obtenerEstadosFiltros: cb.obtenerEstadosFiltros,
     sincronizarVolumen: cb.sincronizarVolumen,
-    cerrarModalesAbiertos: cb.cerrarModalesAbiertos,
     actualizarFiltrosSnapshot: cb.actualizarFiltrosSnapshot,
+    aplicarMascaraParentesis: cb.aplicarMascaraParentesis, obtenerEstadosFiltros: cb.obtenerEstadosFiltros, cerrarModalesAbiertos: cb.cerrarModalesAbiertos,
   });
 }
-export function registrarPuenteSoloLecturaRapida(cb: SoloLecturaRapidaBridgeCallbacks): void {
-  const win = getLegacyWindow();
-  if (!win) return;
-  Object.assign(win, {
-    limpiarCapaTextoSoloLectura: cb.limpiarCapaTextoSoloLectura,
-    actualizarEstadoInteractivoCapaSoloLectura: cb.actualizarEstadoInteractivoCapaSoloLectura,
-    mostrarOverlayCargaAudio: cb.mostrarOverlayCargaAudio,
-    sincronizarCapaTextoSoloLectura: cb.sincronizarCapaTextoSoloLectura,
-    cargarPaginaSoloLecturaRapida: cb.cargarPaginaSoloLecturaRapida,
-  });
-}
+export function registrarPuenteSoloLecturaRapida(cb: SoloLecturaRapidaBridgeCallbacks): void { const win = getLegacyWindow(); if (win) Object.assign(win, cb); }
 export function sincronizarVolumenPorcentajeLegacy(porcentaje: number): void { const win = typeof window === 'undefined' ? null : (window as unknown as AudioLegacyWindowView); if (win) win.volumenPorcentaje = porcentaje; }
 export function invocarFuncionWindowPorNombre(nombre: string): void { const fn = (getLegacyWindow() as Record<string, unknown> | null)?.[nombre]; if (typeof fn === 'function') (fn as () => void)(); }
 export function prepararGuillotinaFiltrosSnapshotLegacy(): void {
@@ -335,13 +324,9 @@ export function registrarPuenteI18n(cb: I18nEngineBridgeCallbacks): void {
   win.LIRA_I18N = cb.LIRA_I18N;
   win.currentLanguage = cb.currentLanguage;
   Object.assign(win, {
-    t: cb.t,
-    liraI18n: cb.t,
-    translateDynamicText: cb.translateDynamicText,
     toggleIdioma: cb.toggleIdioma,
     toggleIdiomaDrop: cb.toggleIdiomaDrop,
-    applyTranslations: cb.applyTranslations,
-    getCurrentLanguage: cb.getCurrentLanguage,
+    t: cb.t, liraI18n: cb.t, translateDynamicText: cb.translateDynamicText, applyTranslations: cb.applyTranslations, getCurrentLanguage: cb.getCurrentLanguage,
   });
 }
 export function sincronizarIdiomaI18nLegacy(lang: CodigoIdioma): void { const win = getLegacyWindow(); if (win) win.currentLanguage = lang; }
@@ -472,5 +457,19 @@ export function registrarPuenteOcr(cb: OcrBridgeCallbacks): void {
     toggleAutoOCRClic: cb.toggleAutoOCRClic,
     toggleMenuOCR: cb.toggleMenuOCR,
     ejecutarOpcionOCRMenu: cb.ejecutarOpcionOCRMenu,
+  });
+}
+export const CAPTURA_LEGACY_SYNC_KEYS: ReadonlyArray<keyof CapturaEstadoLegacyParcial> = ['modoRecorteActivo', 'recorteDataTemp', 'tabExtraccionActual'];
+export function sincronizarEstadoCapturaLegacy(parcial: CapturaEstadoLegacyParcial): void { aplicarClavesLegacy(CAPTURA_LEGACY_SYNC_KEYS, parcial); }
+export function registrarPuenteCapturaExtraccion(cb: CapturaExtraccionBridgeCallbacks): void {
+  const win = typeof window === 'undefined' ? null : (window as unknown as CapturaLegacyWindowView);
+  if (!win) return;
+  if (win.modoRecorteActivo === undefined) win.modoRecorteActivo = false;
+  if (win.recorteDataTemp === undefined) win.recorteDataTemp = null;
+  if (win.tabExtraccionActual === undefined) win.tabExtraccionActual = 'todas';
+  Object.assign(win, cb);
+  Object.assign(win, {
+    toggleModoRecorteExtraccion: cb.toggleModoRecorteExtraccion,
+    cambiarTabExtraccion: cb.cambiarTabExtraccion,
   });
 }

@@ -1,4 +1,5 @@
 import { BuscadorPdfPanel } from './components/buscadorPdf';
+import { CapturaModales } from './components/capturaExtraccion';
 import { ConfigModal } from './components/config';
 import { CreditosModal } from './components/creditos';
 import { DiccionarioModal } from './components/diccionario';
@@ -26,6 +27,7 @@ export function AppModals() {
       <CreditosModal />
       <BuscadorPdfPanel />
       <OcrModales />
+      <CapturaModales />
     </>
   );
 }
