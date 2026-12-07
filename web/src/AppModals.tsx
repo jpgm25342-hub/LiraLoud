@@ -12,6 +12,7 @@ import { OcrModales } from './components/ocr';
 import { TeatroAvisoZen, TeatroModal } from './components/teatro';
 import { TiendaOllamaModal } from './components/tiendaOllama';
 import { TiendaVocesModal } from './components/tiendaVoces';
+import { ZenYHerramientasPaneles } from './components/zenPaneles';
 
 export function AppModals() {
   return (
@@ -32,6 +33,7 @@ export function AppModals() {
       <CapturaModales />
       <EditorHerramientasUI />
       <FigurasPdfUI />
+      <ZenYHerramientasPaneles />
     </>
   );
 }

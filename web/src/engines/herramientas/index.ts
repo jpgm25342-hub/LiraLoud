@@ -93,6 +93,15 @@ export {
   inicializarFigurasPdfListeners, insertarImagenDesdeToolbarFiguras, posicionarToolbarFiguras,
   registrarListenersDibujoFiguras, resetDibujoFiguras, seleccionarTipoFiguraPdf, toggleModoFiguras,
 } from './figurasPdfEngine';
+export {
+  REGLAS_CIERRE_ZEN, calcularNuevoZoomZen, obtenerReglasCierreParaExcepto,
+  resolverIdSelectTraduccionZen, type ReglaCierreZen,
+} from './zenModePure';
+export {
+  cerrarOtrasFuncionesPrincipales, destruirZenModeListeners, inicializarZenModeListeners,
+  sincronizarSelectTraduccion, sincronizarTraduccionDesdeZen, toggleEtiquetasZen,
+  toggleModoZen, toggleUnirSoloLecturaZen, toggleZenMenu, toggleZenVoz,
+} from './zenModeEngine';
 
 export function inicializarHerramientasBase(): void {
   registrarPuenteAtajosWebReader({

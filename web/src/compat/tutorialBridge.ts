@@ -22,6 +22,7 @@ import type { BuscadorEstadoLegacyParcial, BuscadorOcrLegacyWindowView, Buscador
 import type { CapturaEstadoLegacyParcial, CapturaExtraccionBridgeCallbacks, CapturaLegacyWindowView } from './capturaLegacyTypes';
 import type { CuadroTextoEstadoLegacyParcial, EditorHerramientasBridgeCallbacks, EditorHerramientasLegacyWindowView } from './editorHerramientasLegacyTypes';
 import type { MoverFigurasBridgeCallbacks, MoverFigurasEstadoLegacyParcial, MoverFigurasLegacyWindowView } from './moverFigurasLegacyTypes';
+import type { ZenLegacyWindowView, ZenModeBridgeCallbacks } from './zenLegacyTypes';
 import type {
   DialogosBridgeCallbacks, LegacyConfigProveedoresSync, LegacyEstadoIASync, LegacyWindowExtensions,
   PuenteConfigBaseCallbacks, PuenteConfigEstiloDuckingTradCallbacks, PuenteConfigTabsCallbacks,
@@ -468,4 +469,13 @@ export function registrarPuenteMoverFiguras(cb: MoverFigurasBridgeCallbacks): vo
     toggleModoMoverElementos: cb.toggleModoMoverElementos,
     toggleModoFiguras: cb.toggleModoFiguras,
   });
+}
+export function registrarPuenteZenMode(cb: ZenModeBridgeCallbacks): void {
+  const win = typeof window === 'undefined' ? null : (window as unknown as ZenLegacyWindowView);
+  if (!win) return;
+  Object.assign(win, {
+    toggleZenVoz: cb.toggleZenVoz,
+    toggleZenMenu: cb.toggleZenMenu,
+  });
+  Object.assign(win, cb);
 }

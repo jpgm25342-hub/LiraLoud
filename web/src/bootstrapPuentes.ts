@@ -10,7 +10,7 @@ import {
   registrarPuenteModalNotas, registrarPuenteMoverFiguras, registrarPuenteNotaRapida,
   registrarPuenteNotasDictadoIA, registrarPuenteOcr, registrarPuenteTeatroMotor,
   registrarPuenteTeatroUi, registrarPuenteTiendaOllama, registrarPuenteTiendaVoces,
-  sincronizarEstadoAudioIALegacy, sincronizarEstadoMoverFigurasLegacy,
+  registrarPuenteZenMode, sincronizarEstadoAudioIALegacy, sincronizarEstadoMoverFigurasLegacy,
 } from './compat/tutorialBridge';
 import { aplicarResaltadoBuscador, buscarMasResultadosPDF, cerrarBuscadorPDF, ejecutarBusquedaPDF, limpiarResaltadoBusqueda, navegarBusquedaPDF } from './components/buscadorPdf';
 import {
@@ -76,15 +76,17 @@ import {
 import {
   activarModoCuadroTexto, actualizarAjustesCuadroTexto, cambiarCapaElementoMover,
   cargarYRenderizarElementosMover, construirApiEditorCursores, construirApiPdfEditorUtils,
-  crearCajaTextoFlotante, ejecutarDeshacerMoverElementos, eliminarCuadroTextoActual,
+  cerrarOtrasFuncionesPrincipales, crearCajaTextoFlotante, ejecutarDeshacerMoverElementos, eliminarCuadroTextoActual,
   eliminarElementoMover, guardarCuadroTextoActual, inicializarCuadroTextoListeners,
   inicializarFigurasPdfListeners, iniciarCreacionCuadroTexto, iniciarRotacionLibreElemento,
   limpiarCapaMoverElementos, limpiarEstadoMoverElementos, limpiarSeleccionFiguraRecienCreada,
   posicionarToolbar, posicionarToolbarFiguras, reemplazarImagenElementoMover,
   registrarSyncMoverLegacy, registrarUiCallbacksFiguras, reposicionarMarcoFiguraRecienCreada,
   reproyectarElementosMover, restablecerRotacionImagenMover, rotarImagenElementoMover,
-  seleccionarCuadroTexto, seleccionarElementoPendienteMover, toggleFmtBold,
-  toggleFmtItalic, toggleFmtUnderline, toggleModoFiguras, toggleModoMoverElementos,
+  seleccionarCuadroTexto, seleccionarElementoPendienteMover, sincronizarSelectTraduccion,
+  sincronizarTraduccionDesdeZen, toggleEtiquetasZen, toggleFmtBold, toggleFmtItalic,
+  toggleFmtUnderline, toggleModoFiguras, toggleModoMoverElementos, toggleModoZen,
+  toggleUnirSoloLecturaZen, toggleZenMenu, toggleZenVoz,
 } from './engines/herramientas';
 import {
   actualizarKaraokeIA, liraDetenerLectura, liraIniciarLecturaSecuencial,
@@ -293,4 +295,14 @@ export function registrarPuentesUiMigrados(): void {
   registrarLiraAI();
   registrarExportadorBuscadorOcrCaptura();
   registrarMoverYFiguras();
+  registrarPuenteZenMode({
+    toggleModoZen,
+    toggleZenVoz,
+    toggleZenMenu,
+    sincronizarTraduccionDesdeZen,
+    sincronizarSelectTraduccion,
+    cerrarOtrasFuncionesPrincipales,
+    toggleEtiquetasZen,
+    toggleUnirSoloLecturaZen,
+  });
 }
