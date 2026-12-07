@@ -217,19 +217,22 @@ export function crearVisorCanvasRenderer(): VisorCanvasRenderer {
     aplicarResaltadoBuscadorVisorLegacy(ctx, z);
     if (!flags.modoSoloLecturaActivo) dibujarControlesLayoutCanvas(ctx, z, datos, flags.corteVSeleccionado);
   }
+  function notificarCanvasDibujado(): void {
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('lira:canvas-dibujado'));
+  }
   function dibujar(): void {
     const datos = leerDatosPaginaVisor();
     if (!datos?.imagen || destruido) return;
     const leg = leerImagenCacheadaVisor();
     const enCache = imagenCacheada && imagenSrc === datos.imagen ? imagenCacheada : (leg.canvas && leg.src === datos.imagen ? leg.canvas : null);
-    if (enCache) { imagenCacheada = enCache; imagenSrc = datos.imagen; renderizarEscenaCanvas(enCache, datos); return; }
+    if (enCache) { imagenCacheada = enCache; imagenSrc = datos.imagen; renderizarEscenaCanvas(enCache, datos); notificarCanvasDibujado(); return; }
     const srcCarga = datos.imagen, img = new Image();
     img.onload = () => {
       if (destruido) return;
       imagenCacheada = img; imagenSrc = srcCarga;
       sincronizarEstadoVisorLegacy({ imagenCacheadaCanvas: img, imagenCacheadaSrc: srcCarga });
       const actuales = leerDatosPaginaVisor();
-      if (actuales?.imagen === srcCarga) renderizarEscenaCanvas(img, actuales);
+      if (actuales?.imagen === srcCarga) { renderizarEscenaCanvas(img, actuales); notificarCanvasDibujado(); }
     };
     img.src = srcCarga;
   }

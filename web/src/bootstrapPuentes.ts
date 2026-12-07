@@ -7,9 +7,10 @@ import {
   registrarPuenteBuscadorPdf, registrarPuenteCapturaExtraccion, registrarPuenteCreditos,
   registrarPuenteDiccionario, registrarPuenteEditorHerramientas, registrarPuenteExportadorMP3,
   registrarPuenteLiraAIChat, registrarPuenteLiraAIFuentesAudio, registrarPuenteLiraAIProveedores,
-  registrarPuenteModalNotas, registrarPuenteNotaRapida, registrarPuenteNotasDictadoIA,
-  registrarPuenteOcr, registrarPuenteTeatroMotor, registrarPuenteTeatroUi,
-  registrarPuenteTiendaOllama, registrarPuenteTiendaVoces, sincronizarEstadoAudioIALegacy,
+  registrarPuenteModalNotas, registrarPuenteMoverFiguras, registrarPuenteNotaRapida,
+  registrarPuenteNotasDictadoIA, registrarPuenteOcr, registrarPuenteTeatroMotor,
+  registrarPuenteTeatroUi, registrarPuenteTiendaOllama, registrarPuenteTiendaVoces,
+  sincronizarEstadoAudioIALegacy, sincronizarEstadoMoverFigurasLegacy,
 } from './compat/tutorialBridge';
 import { aplicarResaltadoBuscador, buscarMasResultadosPDF, cerrarBuscadorPDF, ejecutarBusquedaPDF, limpiarResaltadoBusqueda, navegarBusquedaPDF } from './components/buscadorPdf';
 import {
@@ -39,6 +40,10 @@ import {
   inicializarOpcionesTraduccionMp3, iniciarDescargaFinal, iniciarExportacionPdfConfigurado,
   previsualizarPagina, previsualizarPaginaPdfExport, seleccionarComboMp3,
 } from './components/exportadorMP3';
+import {
+  abrirPopoverEstiloFigura, actualizarTopToolbarFigurasUi, cerrarPopoverEstiloFigura,
+  mostrarToolbarFigurasUi, setManipulandoPopoverFiguraUi, sincronizarToolbarFigurasDesdeEngineUi,
+} from './components/figurasPdf';
 import * as liraAI from './components/liraAI';
 import {
   abrirCarpetaNotasExplorador, abrirModalNotas, abrirPanelNotaRapida,
@@ -69,10 +74,17 @@ import {
   obtenerElementoContextualActual,
 } from './components/editorHerramientas';
 import {
-  activarModoCuadroTexto, actualizarAjustesCuadroTexto, construirApiEditorCursores,
-  crearCajaTextoFlotante, eliminarCuadroTextoActual, guardarCuadroTextoActual,
-  inicializarCuadroTextoListeners, iniciarCreacionCuadroTexto, posicionarToolbar,
-  seleccionarCuadroTexto, toggleFmtBold, toggleFmtItalic, toggleFmtUnderline,
+  activarModoCuadroTexto, actualizarAjustesCuadroTexto, cambiarCapaElementoMover,
+  cargarYRenderizarElementosMover, construirApiEditorCursores, construirApiPdfEditorUtils,
+  crearCajaTextoFlotante, ejecutarDeshacerMoverElementos, eliminarCuadroTextoActual,
+  eliminarElementoMover, guardarCuadroTextoActual, inicializarCuadroTextoListeners,
+  inicializarFigurasPdfListeners, iniciarCreacionCuadroTexto, iniciarRotacionLibreElemento,
+  limpiarCapaMoverElementos, limpiarEstadoMoverElementos, limpiarSeleccionFiguraRecienCreada,
+  posicionarToolbar, posicionarToolbarFiguras, reemplazarImagenElementoMover,
+  registrarSyncMoverLegacy, registrarUiCallbacksFiguras, reposicionarMarcoFiguraRecienCreada,
+  reproyectarElementosMover, restablecerRotacionImagenMover, rotarImagenElementoMover,
+  seleccionarCuadroTexto, seleccionarElementoPendienteMover, toggleFmtBold,
+  toggleFmtItalic, toggleFmtUnderline, toggleModoFiguras, toggleModoMoverElementos,
 } from './engines/herramientas';
 import {
   actualizarKaraokeIA, liraDetenerLectura, liraIniciarLecturaSecuencial,
@@ -251,9 +263,34 @@ function registrarExportadorBuscadorOcrCaptura(): void {
   inicializarCuadroTextoListeners();
 }
 
+function registrarMoverYFiguras(): void {
+  registrarSyncMoverLegacy(sincronizarEstadoMoverFigurasLegacy);
+  registrarUiCallbacksFiguras({
+    mostrarToolbar: mostrarToolbarFigurasUi,
+    posicionarToolbar: actualizarTopToolbarFigurasUi,
+    sincronizarEstiloToolbar: sincronizarToolbarFigurasDesdeEngineUi,
+    abrirPopoverEstilo: abrirPopoverEstiloFigura,
+    cerrarPopoverEstilo: cerrarPopoverEstiloFigura,
+    setManipulandoPopover: setManipulandoPopoverFiguraUi,
+    toggleModoFiguras,
+  });
+  registrarPuenteMoverFiguras({
+    LiraPdfEditorUtils: construirApiPdfEditorUtils(),
+    toggleModoMoverElementos, cargarYRenderizarElementosMover, reproyectarElementosMover,
+    limpiarCapaMoverElementos, limpiarEstadoMoverElementos, seleccionarElementoPendienteMover,
+    reemplazarImagenElementoMover, rotarImagenElementoMover, restablecerRotacionImagenMover,
+    eliminarElementoMover, cambiarCapaElementoMover, iniciarRotacionLibreElemento,
+    ejecutarDeshacerMoverElementos, toggleModoFiguras, limpiarSeleccionFiguraRecienCreada,
+    reposicionarMarcoFiguraRecienCreada, posicionarToolbarFiguras,
+    abrirPopoverEstiloFigura, cerrarPopoverEstiloFigura,
+  });
+  inicializarFigurasPdfListeners();
+}
+
 export function registrarPuentesUiMigrados(): void {
   registrarTiendasYNotas();
   registrarDiccionarioYTeatro();
   registrarLiraAI();
   registrarExportadorBuscadorOcrCaptura();
+  registrarMoverYFiguras();
 }

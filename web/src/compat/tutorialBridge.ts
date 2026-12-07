@@ -21,6 +21,7 @@ import type { AtajosWebReaderBridgeCallbacks, HerramientasLegacyWindowView, Puen
 import type { BuscadorEstadoLegacyParcial, BuscadorOcrLegacyWindowView, BuscadorPdfBridgeCallbacks, OcrBridgeCallbacks, OcrEstadoLegacyParcial } from './buscadorOcrLegacyTypes';
 import type { CapturaEstadoLegacyParcial, CapturaExtraccionBridgeCallbacks, CapturaLegacyWindowView } from './capturaLegacyTypes';
 import type { CuadroTextoEstadoLegacyParcial, EditorHerramientasBridgeCallbacks, EditorHerramientasLegacyWindowView } from './editorHerramientasLegacyTypes';
+import type { MoverFigurasBridgeCallbacks, MoverFigurasEstadoLegacyParcial, MoverFigurasLegacyWindowView } from './moverFigurasLegacyTypes';
 import type {
   DialogosBridgeCallbacks, LegacyConfigProveedoresSync, LegacyEstadoIASync, LegacyWindowExtensions,
   PuenteConfigBaseCallbacks, PuenteConfigEstiloDuckingTradCallbacks, PuenteConfigTabsCallbacks,
@@ -37,30 +38,16 @@ function getLegacyWindow(): LegacyWindowExtensions | null { return typeof window
 function isObjectRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null; }
 export function registrarPuenteTiendaOllama(cb: PuenteTiendaOllamaCallbacks): void { const win = getLegacyWindow(); if (win) { win.abrirTiendaOllama = cb.abrir; win.cerrarTiendaOllama = cb.cerrar; } }
 export function registrarPuenteTiendaVoces(cb: PuenteTiendaOllamaCallbacks): void { const win = getLegacyWindow(); if (win) { win.abrirTiendaVoces = cb.abrir; win.cerrarTiendaVoces = cb.cerrar; } }
-export function registrarPuenteNotaRapida(cb: PuenteNotaRapidaCallbacks): void {
-  const win = getLegacyWindow();
-  if (win) Object.assign(win, {
-    togglePanelNotaRapida: cb.toggle,
-    abrirPanelNotaRapida: cb.abrir, cerrarPanelNotaRapida: cb.cerrar, guardarNotaRapida: cb.guardar,
-  });
-}
+export function registrarPuenteNotaRapida(cb: PuenteNotaRapidaCallbacks): void { const win = getLegacyWindow(); if (win) Object.assign(win, { togglePanelNotaRapida: cb.toggle }, { abrirPanelNotaRapida: cb.abrir, cerrarPanelNotaRapida: cb.cerrar, guardarNotaRapida: cb.guardar }); }
 export function registrarPuenteNotasDictadoIA(cb: PuenteNotasDictadoIACallbacks): void { const win = getLegacyWindow(); if (win) Object.assign(win, { toggleDictadoVoz: cb.toggleDictado, inicializarSelectorIdiomaDictado: cb.inicializarIdiomaDictado, toggleMenuIANota: cb.toggleMenuIA, ejecutarAccionIANota: cb.ejecutarAccionIA, enviarNotaRapidaAIA: cb.enviarNotaRapidaAIA }); }
 export function sincronizarIdiomaDictadoLegacy(val: string): void { const win = getLegacyWindow(); if (win) win.idiomaDictadoActual = val; }
 export function registrarPuenteModalNotas(cb: PuenteModalNotasCallbacks): void {
-  const win = getLegacyWindow();
-  if (!win) return;
-  Object.assign(win, {
-    toggleModalNotas: cb.toggle,
-    abrirModalNotas: cb.abrir, cerrarModalNotas: cb.cerrar, cargarNotasDesdeBackend: cb.cargar, crearNuevaNota: cb.crearNueva, guardarNotaActual: cb.guardar, eliminarNotaActual: cb.eliminar, filtrarNotasPorModo: cb.filtrarModo, filtrarNotasPorClasificacion: cb.filtrarClasif, onBuscarNotasInput: cb.buscar, abrirCarpetaNotasExplorador: cb.abrirCarpeta, cambiarCarpetaNotasDialogo: cb.cambiarCarpeta, aplicarFormatoNota: cb.aplicarFormato, seleccionarNota: cb.seleccionar, renderizarListaNotas: () => { if (Array.isArray(win.notasLista)) cb.sincronizarLista(win.notasLista); },
-  });
+  const win = getLegacyWindow(); if (!win) return;
+  Object.assign(win, { toggleModalNotas: cb.toggle }, { abrirModalNotas: cb.abrir, cerrarModalNotas: cb.cerrar, cargarNotasDesdeBackend: cb.cargar, crearNuevaNota: cb.crearNueva, guardarNotaActual: cb.guardar, eliminarNotaActual: cb.eliminar, filtrarNotasPorModo: cb.filtrarModo, filtrarNotasPorClasificacion: cb.filtrarClasif, onBuscarNotasInput: cb.buscar, abrirCarpetaNotasExplorador: cb.abrirCarpeta, cambiarCarpetaNotasDialogo: cb.cambiarCarpeta, aplicarFormatoNota: cb.aplicarFormato, seleccionarNota: cb.seleccionar, renderizarListaNotas: () => { if (Array.isArray(win.notasLista)) cb.sincronizarLista(win.notasLista); } });
 }
 export function registrarPuenteDiccionario(cb: PuenteDiccionarioCallbacks): void {
-  const win = getLegacyWindow();
-  if (!win) return;
-  Object.assign(win, {
-    abrirDiccionario: cb.abrir,
-    cerrarDiccionario: cb.cerrar, crearSeccion: cb.crearSeccion, agregarTermino: cb.agregarTermino, obtenerDiccionarioConsolidado: cb.obtenerConsolidado, abrirRenombrarSeccionActual: cb.abrirRenombrarActual, eliminarSeccionDesdeMenu: cb.eliminarDesdeMenu, renombrarSeccion: cb.renombrarSeccion, 'cambiarPestañaDiccionario': cb.cambiarPestana, toggleSeccion: cb.toggleSeccion, toggleTerminoIndividual: cb.toggleTermino, eliminarSeccion: cb.eliminarSeccion, moverTerminoABloque: cb.moverTermino, borrarTermino: cb.borrarTermino, filtrarTerminosUI: cb.filtrarTerminos, abrirDiccionarioConPalabra: cb.abrirConPalabra, prepararEdicion: cb.prepararEdicion, renderizarSidebar: cb.refrescarDesdeGlobal, renderizarTerminos: cb.refrescarDesdeGlobal, guardarOrdenTrasDeslizamiento: cb.guardarOrdenTerminos,
-  });
+  const win = getLegacyWindow(); if (!win) return;
+  Object.assign(win, { abrirDiccionario: cb.abrir }, { cerrarDiccionario: cb.cerrar, crearSeccion: cb.crearSeccion, agregarTermino: cb.agregarTermino, obtenerDiccionarioConsolidado: cb.obtenerConsolidado, abrirRenombrarSeccionActual: cb.abrirRenombrarActual, eliminarSeccionDesdeMenu: cb.eliminarDesdeMenu, renombrarSeccion: cb.renombrarSeccion, 'cambiarPestañaDiccionario': cb.cambiarPestana, toggleSeccion: cb.toggleSeccion, toggleTerminoIndividual: cb.toggleTermino, eliminarSeccion: cb.eliminarSeccion, moverTerminoABloque: cb.moverTermino, borrarTermino: cb.borrarTermino, filtrarTerminosUI: cb.filtrarTerminos, abrirDiccionarioConPalabra: cb.abrirConPalabra, prepararEdicion: cb.prepararEdicion, renderizarSidebar: cb.refrescarDesdeGlobal, renderizarTerminos: cb.refrescarDesdeGlobal, guardarOrdenTrasDeslizamiento: cb.guardarOrdenTerminos });
 }
 export function sincronizarDbDiccionarioLegacy(db: unknown, seccionActiva?: string | null): void { const win = getLegacyWindow(); if (!win) return; win.dbDiccionario = db; if (seccionActiva !== undefined) win.seccionActual = seccionActiva; }
 export function desactivarModoEdicionDiccionarioLegacy(): void { const win = getLegacyWindow(); if (win) win.modoEdicionDiccionario = false; }
@@ -70,11 +57,8 @@ export async function recargarCatalogoVocesLegacy(): Promise<void> {
   if (typeof window === 'undefined' || typeof window.eel?.obtener_voces_disponibles !== 'function') return;
   try {
     const nuevasVoces = await window.eel.obtener_voces_disponibles()();
-    const win = Array.isArray(nuevasVoces) ? getLegacyWindow() : null;
-    if (!win) return;
-    win.vocesPython = nuevasVoces;
-    if (typeof win.llenarTodosLosSelectores === 'function') win.llenarTodosLosSelectores();
-    if (typeof win.actualizarListaVocesUI === 'function') win.actualizarListaVocesUI();
+    const win = Array.isArray(nuevasVoces) ? getLegacyWindow() : null; if (!win) return;
+    win.vocesPython = nuevasVoces; win.llenarTodosLosSelectores?.(); win.actualizarListaVocesUI?.();
   } catch { /* Ignorar error al refrescar selectores legados */ }
 }
 function sincronizarSelectChatIA(nombre: string): void { const el = typeof document === 'undefined' ? null : document.getElementById('ia-select-modelo-chat'); if (el instanceof HTMLSelectElement && Array.from(el.options).some((opt) => opt.value === nombre)) el.value = nombre; }
@@ -88,13 +72,8 @@ export function sincronizarEstadoIALegacy(nombre: string, tipo: 'chat' | 'embed'
 }
 export function registrarPuenteTeatroMotor(cb: PuenteTeatroMotorCallbacks): void { const win = getLegacyWindow(); if (win) Object.assign(win, { crearObraTeatro: cb.crearObra, agregarActor: cb.agregarActor, filtrarVocesTeatroClon: cb.filtrarVocesClon, reiniciarLibroTeatro: cb.reiniciarLibro, sincronizarVocesLibroTeatro: cb.sincronizarVocesLibro, compilarLibroTeatroPagina: cb.compilarLibroPagina, obtenerIntervencionesLibroTeatro: cb.obtenerIntervenciones, reproducirDesdeLibroTeatro: cb.reproducirDesdeLibro, seleccionarObraTeatro: cb.seleccionarObra, eliminarObraTeatro: cb.eliminarObra, toggleActorIndividual: cb.toggleActor, borrarActor: cb.borrarActor, reordenarActoresTeatro: cb.reordenarActores, guardarOrdenActoresTeatro: cb.guardarOrdenActores }); }
 export function registrarPuenteTeatroUi(cb: PuenteTeatroUiCallbacks): void {
-  const win = getLegacyWindow();
-  if (!win) return;
-  Object.assign(win, {
-    abrirTeatro: cb.abrir,
-    mostrarAvisoModoTeatro: cb.mostrarAvisoModoTeatro,
-    cerrarTeatro: cb.cerrar, prepararEdicionActor: cb.prepararEdicionActor, cargarIdiomasTeatro: cb.cargarIdiomas, sincronizarIndicadorTeatroZen: cb.sincronizarIndicadorZen, renderizarSidebarTeatro: cb.renderizarSidebar, renderizarActores: cb.renderizarActores,
-  });
+  const win = getLegacyWindow(); if (!win) return;
+  Object.assign(win, { abrirTeatro: cb.abrir }, { mostrarAvisoModoTeatro: cb.mostrarAvisoModoTeatro }, { cerrarTeatro: cb.cerrar, prepararEdicionActor: cb.prepararEdicionActor, cargarIdiomasTeatro: cb.cargarIdiomas, sincronizarIndicadorTeatroZen: cb.sincronizarIndicadorZen, renderizarSidebarTeatro: cb.renderizarSidebar, renderizarActores: cb.renderizarActores });
 }
 export function sincronizarEstadoTeatroLegacy(db: unknown, obra: string | null, libro: unknown): void { const win = getLegacyWindow(); if (win) { win.dbTeatro = db; win.obraActualTeatro = obra; win.libroTeatro = libro; } }
 export function establecerLeyendoLegacy(activo: boolean): void { const win = getLegacyWindow(); if (win) win.leyendo = activo; }
@@ -371,12 +350,11 @@ export function registrarPuenteGestorVocesCombos(cb: GestorVocesCombosBridgeCall
   });
 }
 export function registrarPuenteExportadorMP3(cb: PuenteExportadorMP3Callbacks): void {
-  const win = getLegacyWindow();
-  if (!win) return;
+  const win = getLegacyWindow(); if (!win) return;
   Object.assign(win, {
     abrirModalDescarga: cb.abrirModalDescarga,
-    cerrarModalDescarga: cb.cerrarModalDescarga, cambiarTabModalDescarga: cb.cambiarTabModalDescarga, filtrarComboMp3: cb.filtrarComboMp3, abrirComboMp3: cb.abrirComboMp3, seleccionarComboMp3: cb.seleccionarComboMp3, previsualizarPagina: cb.previsualizarPagina, actualizarUIControlesTraduccionMp3: cb.actualizarUIControlesTraduccionMp3, actualizarUIControlesCorteMp3: cb.actualizarUIControlesCorteMp3, iniciarDescargaFinal: cb.iniciarDescargaFinal, aplicarTodoRangoPdfExport: cb.aplicarTodoRangoPdfExport, previsualizarPaginaPdfExport: cb.previsualizarPaginaPdfExport, actualizarUIControlesCortePdfExport: cb.actualizarUIControlesCortePdfExport, iniciarExportacionPdfConfigurado: cb.iniciarExportacionPdfConfigurado, cargarVocesSistemaMp3: cb.cargarVocesSistemaMp3, filtrarVocesPorIdiomaMp3: cb.filtrarVocesPorIdiomaMp3, inicializarOpcionesTraduccionMp3: cb.inicializarOpcionesTraduccionMp3, actModalVel: cb.actModalVel,
   });
+  Object.assign(win, cb);
 }
 export function registrarPuenteUiControles(cb: ControlesLecturaUiBridgeCallbacks): void {
   const win = getLegacyWindow();
@@ -442,18 +420,8 @@ export function registrarPuenteOcr(cb: OcrBridgeCallbacks): void {
   if (win.autoLayoutActivo === undefined) win.autoLayoutActivo = true;
   if (win.ocrAltaPrecisionActivo === undefined) win.ocrAltaPrecisionActivo = false;
   if (win.ocrIdiomaActual === undefined) win.ocrIdiomaActual = 'latin';
+  win.toggleAutoLayout = cb.toggleAutoLayout; win.toggleAutoLayoutClic = cb.toggleAutoLayoutClic; win.cambiarIdiomaOCR = cb.cambiarIdiomaOCR; win.toggleOcrAltaPrecision = cb.toggleOcrAltaPrecision; win.toggleOcrAltaPrecisionClic = cb.toggleOcrAltaPrecisionClic; win.toggleAutoOCR = cb.toggleAutoOCR; win.toggleAutoOCRClic = cb.toggleAutoOCRClic; win.toggleMenuOCR = cb.toggleMenuOCR; win.ejecutarOpcionOCRMenu = cb.ejecutarOpcionOCRMenu;
   Object.assign(win, cb);
-  Object.assign(win, {
-    toggleAutoLayout: cb.toggleAutoLayout,
-    toggleAutoLayoutClic: cb.toggleAutoLayoutClic,
-    cambiarIdiomaOCR: cb.cambiarIdiomaOCR,
-    toggleOcrAltaPrecision: cb.toggleOcrAltaPrecision,
-    toggleOcrAltaPrecisionClic: cb.toggleOcrAltaPrecisionClic,
-    toggleAutoOCR: cb.toggleAutoOCR,
-    toggleAutoOCRClic: cb.toggleAutoOCRClic,
-    toggleMenuOCR: cb.toggleMenuOCR,
-    ejecutarOpcionOCRMenu: cb.ejecutarOpcionOCRMenu,
-  });
 }
 export const CAPTURA_LEGACY_SYNC_KEYS: ReadonlyArray<keyof CapturaEstadoLegacyParcial> = ['modoRecorteActivo', 'recorteDataTemp', 'tabExtraccionActual'];
 export function sincronizarEstadoCapturaLegacy(parcial: CapturaEstadoLegacyParcial): void { aplicarClavesLegacy(CAPTURA_LEGACY_SYNC_KEYS, parcial); }
@@ -463,11 +431,8 @@ export function registrarPuenteCapturaExtraccion(cb: CapturaExtraccionBridgeCall
   if (win.modoRecorteActivo === undefined) win.modoRecorteActivo = false;
   if (win.recorteDataTemp === undefined) win.recorteDataTemp = null;
   if (win.tabExtraccionActual === undefined) win.tabExtraccionActual = 'todas';
+  win.toggleModoRecorteExtraccion = cb.toggleModoRecorteExtraccion; win.cambiarTabExtraccion = cb.cambiarTabExtraccion;
   Object.assign(win, cb);
-  Object.assign(win, {
-    toggleModoRecorteExtraccion: cb.toggleModoRecorteExtraccion,
-    cambiarTabExtraccion: cb.cambiarTabExtraccion,
-  });
 }
 export const CUADRO_TEXTO_LEGACY_SYNC_KEYS: ReadonlyArray<keyof CuadroTextoEstadoLegacyParcial> = ['modoCuadroTextoActivo', 'cuadroTextoActivoUI', 'textoEditandoActivo'];
 export function sincronizarEstadoCuadroTextoLegacy(parcial: CuadroTextoEstadoLegacyParcial): void { aplicarClavesLegacy(CUADRO_TEXTO_LEGACY_SYNC_KEYS, parcial); }
@@ -476,9 +441,31 @@ export function registrarPuenteEditorHerramientas(cb: EditorHerramientasBridgeCa
   if (!win) return;
   if (win.modoCuadroTextoActivo === undefined) win.modoCuadroTextoActivo = false;
   if (win.cuadroTextoActivoUI === undefined) win.cuadroTextoActivoUI = null;
-  win.LiraEditorCursores = cb.LiraEditorCursores;
+  win.LiraEditorCursores = cb.LiraEditorCursores; win.activarModoCuadroTexto = cb.activarModoCuadroTexto;
+  Object.assign(win, cb);
+}
+export const MOVER_FIGURAS_LEGACY_SYNC_KEYS: ReadonlyArray<keyof MoverFigurasEstadoLegacyParcial> = [
+  'modoMoverElementosActivo', 'rotacionLibreActiva', 'modoFigurasActivo', 'tipoFiguraSeleccionada',
+  'colorBordeFigura', 'colorRellenoFigura', 'grosorBordeFigura', 'creandoZonaExcluida', 'arrastreZonaExcluida',
+];
+export function sincronizarEstadoMoverFigurasLegacy(parcial: MoverFigurasEstadoLegacyParcial): void { aplicarClavesLegacy(MOVER_FIGURAS_LEGACY_SYNC_KEYS, parcial); }
+function inicializarDefaultsMoverFiguras(win: MoverFigurasLegacyWindowView): void {
+  if (win.modoMoverElementosActivo === undefined) win.modoMoverElementosActivo = false;
+  if (win.rotacionLibreActiva === undefined) win.rotacionLibreActiva = false;
+  if (win.modoFigurasActivo === undefined) win.modoFigurasActivo = false;
+  if (win.tipoFiguraSeleccionada === undefined) win.tipoFiguraSeleccionada = 'rect';
+  if (win.colorBordeFigura === undefined) win.colorBordeFigura = '#e74c3c';
+  if (win.colorRellenoFigura === undefined) win.colorRellenoFigura = 'none';
+  if (win.grosorBordeFigura === undefined) win.grosorBordeFigura = 2;
+}
+export function registrarPuenteMoverFiguras(cb: MoverFigurasBridgeCallbacks): void {
+  const win = typeof window === 'undefined' ? null : (window as unknown as MoverFigurasLegacyWindowView);
+  if (!win) return;
+  inicializarDefaultsMoverFiguras(win);
+  win.LiraPdfEditorUtils = cb.LiraPdfEditorUtils;
   Object.assign(win, cb);
   Object.assign(win, {
-    activarModoCuadroTexto: cb.activarModoCuadroTexto,
+    toggleModoMoverElementos: cb.toggleModoMoverElementos,
+    toggleModoFiguras: cb.toggleModoFiguras,
   });
 }

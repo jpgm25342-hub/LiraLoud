@@ -43,6 +43,56 @@ export {
   inicializarCuadroTextoListeners, iniciarCreacionCuadroTexto, posicionarToolbar,
   seleccionarCuadroTexto, toggleFmtBold, toggleFmtItalic, toggleFmtUnderline,
 } from './cuadroTextoEngine';
+export {
+  aplicarImanRotacion, calcularRectRedimensionado, clampEditor, normalizarDeltaAngulo,
+} from './pdfEditorUtilsPure';
+export {
+  construirApiPdfEditorUtils, obtenerLimitesPaginaCanvasEditor, obtenerPaginaIdxEditor,
+  obtenerRutaPdfEditor, proyectarCanvasAPdfEditor, proyectarPdfACanvasEditor,
+  proyectarPuntoCanvasAPdfEditor,
+} from './pdfEditorUtilsEngine';
+export {
+  calcularDeltaMaximoRect, calcularPosicionBadgeAngulo, esAtajoDeshacerMover,
+  esTipoElementoMoverValido, resolverMejorCandidatoSeleccion,
+} from './moverElementosPure';
+export {
+  emitirSyncMoverFigurasLegacy, getElementoSeleccionadoId, getElementosPaginaActual,
+  getModoMoverElementosActivo, getMutacionEnCursoMover, getPendienteSeleccionMover,
+  getRotacionLibreActiva, registrarSyncMoverLegacy,
+} from './moverElementosState';
+export {
+  cambiarCapaElementoMover, ejecutarDeshacerMoverElementos, ejecutarMoverElemento,
+  ejecutarRedimensionarElemento, eliminarElementoMover, finalizarRotacionLibre,
+  iniciarRotacionLibreElemento, reemplazarImagenElementoMover, restablecerRotacionImagenMover,
+  rotarImagenElementoMover,
+} from './moverElementosAcciones';
+export {
+  cargarYRenderizarElementosMover, destruirMoverElementosListeners, limpiarCapaMoverElementos,
+  limpiarEstadoMoverElementos, renderizarElementosDesdeCache, reproyectarElementosMover,
+  seleccionarElementoMover, seleccionarElementoPendienteMover, toggleModoMoverElementos,
+} from './moverElementosEngine';
+export {
+  calcularPosicionPopoverEstilo, calcularPuntoSnapFlecha, calcularRectPreviewForma,
+  obtenerNombreTipoFigura, resolverEstiloFiguraCambios,
+  type CambiosEstiloFigura, type ContextoEstiloFiguraActual, type EstiloFiguraResuelto,
+  type PosicionPopoverEstilo, type Punto2DFigura, type RectAnclaPopover, type RectFiguraPreview,
+} from './figurasPdfPure';
+export {
+  actualizarPreviewFigura, asegurarPreviewFigura, removerPreviewFigura,
+  type EstiloPreviewFigura, type ResultadoPreviewFigura,
+} from './figurasPdfPreviewDom';
+export {
+  destruirMarcoFiguraListeners, getFiguraRecienCreada, inicializarMarcoFiguraListeners,
+  limpiarSeleccionFiguraRecienCreada, mostrarMarcoFiguraRecienCreada, notificarImagenCreadaParaMover,
+  registrarUiCallbacksFiguras, reposicionarMarcoFiguraRecienCreada, setFiguraRecienCreada,
+  type UiCallbacksFiguras,
+} from './figurasPdfMarco';
+export {
+  actualizarEstiloToolbarFiguras, aplicarCambioEstiloFiguraPdf, destruirFigurasPdfListeners,
+  eliminarFiguraActivaPdf, getEstadoEstiloFiguras, getModoFigurasActivo,
+  inicializarFigurasPdfListeners, insertarImagenDesdeToolbarFiguras, posicionarToolbarFiguras,
+  registrarListenersDibujoFiguras, resetDibujoFiguras, seleccionarTipoFiguraPdf, toggleModoFiguras,
+} from './figurasPdfEngine';
 
 export function inicializarHerramientasBase(): void {
   registrarPuenteAtajosWebReader({

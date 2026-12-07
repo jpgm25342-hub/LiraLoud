@@ -5,6 +5,7 @@ import { CreditosModal } from './components/creditos';
 import { DiccionarioModal } from './components/diccionario';
 import { EditorHerramientasUI } from './components/editorHerramientas';
 import { ExportadorMP3Modal } from './components/exportadorMP3';
+import { FigurasPdfUI } from './components/figurasPdf';
 import { LiraAIModal } from './components/liraAI';
 import { NotaRapidaPanel, NotasModal } from './components/notas';
 import { OcrModales } from './components/ocr';
@@ -30,6 +31,7 @@ export function AppModals() {
       <OcrModales />
       <CapturaModales />
       <EditorHerramientasUI />
+      <FigurasPdfUI />
     </>
   );
 }
