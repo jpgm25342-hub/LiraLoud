@@ -5,11 +5,11 @@ import {
 } from './compat/liraAILegacyHelpers';
 import {
   registrarPuenteBuscadorPdf, registrarPuenteCapturaExtraccion, registrarPuenteCreditos,
-  registrarPuenteDiccionario, registrarPuenteExportadorMP3, registrarPuenteLiraAIChat,
-  registrarPuenteLiraAIFuentesAudio, registrarPuenteLiraAIProveedores, registrarPuenteModalNotas,
-  registrarPuenteNotaRapida, registrarPuenteNotasDictadoIA, registrarPuenteOcr,
-  registrarPuenteTeatroMotor, registrarPuenteTeatroUi, registrarPuenteTiendaOllama,
-  registrarPuenteTiendaVoces, sincronizarEstadoAudioIALegacy,
+  registrarPuenteDiccionario, registrarPuenteEditorHerramientas, registrarPuenteExportadorMP3,
+  registrarPuenteLiraAIChat, registrarPuenteLiraAIFuentesAudio, registrarPuenteLiraAIProveedores,
+  registrarPuenteModalNotas, registrarPuenteNotaRapida, registrarPuenteNotasDictadoIA,
+  registrarPuenteOcr, registrarPuenteTeatroMotor, registrarPuenteTeatroUi,
+  registrarPuenteTiendaOllama, registrarPuenteTiendaVoces, sincronizarEstadoAudioIALegacy,
 } from './compat/tutorialBridge';
 import { aplicarResaltadoBuscador, buscarMasResultadosPDF, cerrarBuscadorPDF, ejecutarBusquedaPDF, limpiarResaltadoBusqueda, navegarBusquedaPDF } from './components/buscadorPdf';
 import {
@@ -63,6 +63,17 @@ import {
 } from './components/teatro';
 import { abrirTiendaOllama, cerrarTiendaOllama, registrarBridgeEelOllama } from './components/tiendaOllama';
 import { abrirTiendaVoces, cerrarTiendaVoces, registrarBridgeEelTiendaVoces } from './components/tiendaVoces';
+import {
+  abrirMenuContextualElemento,
+  cerrarMenuContextualElementos,
+  obtenerElementoContextualActual,
+} from './components/editorHerramientas';
+import {
+  activarModoCuadroTexto, actualizarAjustesCuadroTexto, construirApiEditorCursores,
+  crearCajaTextoFlotante, eliminarCuadroTextoActual, guardarCuadroTextoActual,
+  inicializarCuadroTextoListeners, iniciarCreacionCuadroTexto, posicionarToolbar,
+  seleccionarCuadroTexto, toggleFmtBold, toggleFmtItalic, toggleFmtUnderline,
+} from './engines/herramientas';
 import {
   actualizarKaraokeIA, liraDetenerLectura, liraIniciarLecturaSecuencial,
   liraToggleLectura, registrarHooksAudioIA,
@@ -229,6 +240,15 @@ function registrarExportadorBuscadorOcrCaptura(): void {
     copiarImagenPortapapeles, cambiarTabExtraccion, filtrarPorPestanaExtraccion,
     actualizarContadoresExtraccion,
   });
+  registrarPuenteEditorHerramientas({
+    LiraEditorCursores: construirApiEditorCursores(),
+    activarModoCuadroTexto, iniciarCreacionCuadroTexto, crearCajaTextoFlotante,
+    seleccionarCuadroTexto, posicionarToolbar, toggleFmtBold, toggleFmtItalic,
+    toggleFmtUnderline, actualizarAjustesCuadroTexto, eliminarCuadroTextoActual,
+    guardarCuadroTextoActual, abrirMenuContextualElemento, cerrarMenuContextualElementos,
+    obtenerElementoContextualActual,
+  });
+  inicializarCuadroTextoListeners();
 }
 
 export function registrarPuentesUiMigrados(): void {

@@ -166,7 +166,7 @@ test.describe('LiraLoud v3 — Motor Editor de Texto PDF en TypeScript puro', ()
     expect(info.tieneLegacyEditor).toBe(false);
     expect(info.tieneLegacyFuentes).toBe(false);
     expect(info.tieneLegacyPopup).toBe(false);
-    expect(info.tieneCuadroTexto).toBe(true);
+    expect(info.tieneCuadroTexto).toBe(false);
     expect(info.puenteCompleto).toBe(true);
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);

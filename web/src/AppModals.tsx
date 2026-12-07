@@ -3,6 +3,7 @@ import { CapturaModales } from './components/capturaExtraccion';
 import { ConfigModal } from './components/config';
 import { CreditosModal } from './components/creditos';
 import { DiccionarioModal } from './components/diccionario';
+import { EditorHerramientasUI } from './components/editorHerramientas';
 import { ExportadorMP3Modal } from './components/exportadorMP3';
 import { LiraAIModal } from './components/liraAI';
 import { NotaRapidaPanel, NotasModal } from './components/notas';
@@ -28,6 +29,7 @@ export function AppModals() {
       <BuscadorPdfPanel />
       <OcrModales />
       <CapturaModales />
+      <EditorHerramientasUI />
     </>
   );
 }

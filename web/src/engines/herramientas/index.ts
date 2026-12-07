@@ -22,6 +22,27 @@ export {
   ejecutarImportarTexto, ejecutarImportarURL, inicializarWebReader, lanzarAbrirPDF,
   lanzarAbrirTexto, lanzarAbrirURL, lanzarCaptura, mostrarVistaGrid,
 } from './webReaderEngine';
+export {
+  CLASES_RESIZE, MAPA_CLASES_MODO_EDITOR, MAPA_CURSORES_EDITOR, MAPA_CURSORES_HANDLE,
+  estaEnBordeElemento, resolverCursorEditor, resolverCursorElementoEditable, resolverCursorHandle,
+  type RectBordeSimple,
+} from './editorCursoresPure';
+export {
+  aplicarCursorHoverBorde, aplicarModoCursorEditor, construirApiEditorCursores,
+  resolverModoCursorActivo, setEstadoArrastreCursorEditor, sincronizarCursorVisor,
+} from './editorCursoresEngine';
+export {
+  calcularPosicionToolbarFormato, construirConfigFuenteFreeText,
+  esFuenteNegrita, extraerNombreFuentePrimaria, rgbToHexCuadroTexto,
+  type ConfigFuenteFreeText, type EstiloInlineCuadroTexto,
+} from './cuadroTextoPure';
+export {
+  activarModoCuadroTexto, actualizarAjustesCuadroTexto, aplicarColorCuadroTextoActivo,
+  aplicarFuenteCuadroTextoActivo, aplicarTamanoCuadroTextoActivo, crearCajaTextoFlotante,
+  destruirCuadroTextoListeners, eliminarCuadroTextoActual, guardarCuadroTextoActual,
+  inicializarCuadroTextoListeners, iniciarCreacionCuadroTexto, posicionarToolbar,
+  seleccionarCuadroTexto, toggleFmtBold, toggleFmtItalic, toggleFmtUnderline,
+} from './cuadroTextoEngine';
 
 export function inicializarHerramientasBase(): void {
   registrarPuenteAtajosWebReader({

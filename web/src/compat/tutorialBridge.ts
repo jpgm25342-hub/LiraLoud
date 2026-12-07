@@ -20,6 +20,7 @@ import type { VisorEngineBridgeCallbacks, VisorEstadoLegacyParcial, VisorLegacyW
 import type { AtajosWebReaderBridgeCallbacks, HerramientasLegacyWindowView, PuenteCreditosCallbacks } from './herramientasLegacyTypes';
 import type { BuscadorEstadoLegacyParcial, BuscadorOcrLegacyWindowView, BuscadorPdfBridgeCallbacks, OcrBridgeCallbacks, OcrEstadoLegacyParcial } from './buscadorOcrLegacyTypes';
 import type { CapturaEstadoLegacyParcial, CapturaExtraccionBridgeCallbacks, CapturaLegacyWindowView } from './capturaLegacyTypes';
+import type { CuadroTextoEstadoLegacyParcial, EditorHerramientasBridgeCallbacks, EditorHerramientasLegacyWindowView } from './editorHerramientasLegacyTypes';
 import type {
   DialogosBridgeCallbacks, LegacyConfigProveedoresSync, LegacyEstadoIASync, LegacyWindowExtensions,
   PuenteConfigBaseCallbacks, PuenteConfigEstiloDuckingTradCallbacks, PuenteConfigTabsCallbacks,
@@ -32,18 +33,13 @@ import type {
 export * from './legacyWindowHelpers';
 export type * from './bridgeTypes';
 
-function getLegacyWindow(): LegacyWindowExtensions | null {
-  return typeof window === 'undefined' ? null : (window as unknown as LegacyWindowExtensions);
-}
-function isObjectRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
+function getLegacyWindow(): LegacyWindowExtensions | null { return typeof window === 'undefined' ? null : (window as unknown as LegacyWindowExtensions); }
+function isObjectRecord(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null; }
 export function registrarPuenteTiendaOllama(cb: PuenteTiendaOllamaCallbacks): void { const win = getLegacyWindow(); if (win) { win.abrirTiendaOllama = cb.abrir; win.cerrarTiendaOllama = cb.cerrar; } }
 export function registrarPuenteTiendaVoces(cb: PuenteTiendaOllamaCallbacks): void { const win = getLegacyWindow(); if (win) { win.abrirTiendaVoces = cb.abrir; win.cerrarTiendaVoces = cb.cerrar; } }
 export function registrarPuenteNotaRapida(cb: PuenteNotaRapidaCallbacks): void {
   const win = getLegacyWindow();
-  if (!win) return;
-  Object.assign(win, {
+  if (win) Object.assign(win, {
     togglePanelNotaRapida: cb.toggle,
     abrirPanelNotaRapida: cb.abrir, cerrarPanelNotaRapida: cb.cerrar, guardarNotaRapida: cb.guardar,
   });
@@ -137,8 +133,8 @@ export function sincronizarObjetosLiraAILegacy(config: LegacyConfigProveedoresSy
   win.modoSalidaIA = modoSalida;
 }
 export function registrarPuenteLiraAIChat(cb: PuenteLiraAIChatCallbacks): void {
-  const win = getLegacyWindow(); if (!win) return;
-  Object.assign(win, {
+  const win = getLegacyWindow();
+  if (win) Object.assign(win, {
     reiniciarChatIA: cb.reiniciarChatIA,
     enviarMensajeChatIA: cb.enviarMensajeChatIA,
     enviarSugerenciaChipIA: cb.enviarSugerenciaChipIA,
@@ -149,8 +145,8 @@ export function registrarPuenteLiraAIChat(cb: PuenteLiraAIChatCallbacks): void {
 }
 export function sincronizarTextoMensajeMapLegacy(msgId: string, texto: string): void { const win = getLegacyWindow(); if (!win) return; if (!isObjectRecord(win._liraTextosMap)) win._liraTextosMap = {}; win._liraTextosMap[msgId] = texto; }
 export function registrarPuenteLiraAIFuentesAudio(cb: PuenteLiraAIFuentesAudioCallbacks): void {
-  const win = getLegacyWindow(); if (!win) return;
-  Object.assign(win, {
+  const win = getLegacyWindow();
+  if (win) Object.assign(win, {
     toggleOpcionesSubrayadosUI: cb.toggleOpcionesSubrayadosUI,
     toggleOpcionesNotasUI: cb.toggleOpcionesNotasUI,
     seleccionarTodosColoresSubrayados: cb.seleccionarTodosColoresSubrayados,
@@ -471,5 +467,18 @@ export function registrarPuenteCapturaExtraccion(cb: CapturaExtraccionBridgeCall
   Object.assign(win, {
     toggleModoRecorteExtraccion: cb.toggleModoRecorteExtraccion,
     cambiarTabExtraccion: cb.cambiarTabExtraccion,
+  });
+}
+export const CUADRO_TEXTO_LEGACY_SYNC_KEYS: ReadonlyArray<keyof CuadroTextoEstadoLegacyParcial> = ['modoCuadroTextoActivo', 'cuadroTextoActivoUI', 'textoEditandoActivo'];
+export function sincronizarEstadoCuadroTextoLegacy(parcial: CuadroTextoEstadoLegacyParcial): void { aplicarClavesLegacy(CUADRO_TEXTO_LEGACY_SYNC_KEYS, parcial); }
+export function registrarPuenteEditorHerramientas(cb: EditorHerramientasBridgeCallbacks): void {
+  const win = typeof window === 'undefined' ? null : (window as unknown as EditorHerramientasLegacyWindowView);
+  if (!win) return;
+  if (win.modoCuadroTextoActivo === undefined) win.modoCuadroTextoActivo = false;
+  if (win.cuadroTextoActivoUI === undefined) win.cuadroTextoActivoUI = null;
+  win.LiraEditorCursores = cb.LiraEditorCursores;
+  Object.assign(win, cb);
+  Object.assign(win, {
+    activarModoCuadroTexto: cb.activarModoCuadroTexto,
   });
 }
