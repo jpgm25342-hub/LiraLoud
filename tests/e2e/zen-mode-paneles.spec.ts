@@ -29,7 +29,7 @@ test.describe('LiraLoud v3 — Zen Mode y Paneles Satélites (3.4F)', () => {
     await page.goto('/', { waitUntil: 'load' });
     await expect(page.locator('#pantalla-carga')).toHaveCount(0, { timeout: 15_000 });
 
-    // 1. Retiro de script legado y data-componentes en index.html y barra-superior.html
+    // 1. Retiro de script legado y data-componentes en index.html
     const retiroCheck = await page.evaluate(() => {
       const srcs = Array.from(document.querySelectorAll('script[src]')).map((s) => s.getAttribute('src') ?? '');
       const compAttr = Array.from(document.querySelectorAll('[data-componente]')).map((el) => el.getAttribute('data-componente') ?? '');
@@ -44,12 +44,12 @@ test.describe('LiraLoud v3 — Zen Mode y Paneles Satélites (3.4F)', () => {
     expect(retiroCheck.zenScriptPresente).toBe(false);
     expect(retiroCheck.componentesLegadosPresentes).toEqual([]);
 
-    // 2. Montaje único en #v3-spa-root y #v3-slot-segmentacion-manual
+    // 2. Montaje único en #v3-spa-root y dentro de .fila-filtros (BarraSuperior; en Zen se reparenta a #zen-filtros-container)
     await expect(page.locator('#v3-spa-root #modal-subrayados')).toHaveCount(1);
     await expect(page.locator('#v3-spa-root #panel-ducking-flotante')).toHaveCount(1);
     await expect(page.locator('#v3-spa-root #zen-panel-voz')).toHaveCount(1);
     await expect(page.locator('#v3-spa-root #zen-panel-menu')).toHaveCount(1);
-    await expect(page.locator('#v3-slot-segmentacion-manual #barra-segmentacion-manual-main')).toHaveCount(1);
+    await expect(page.locator('.fila-filtros #barra-segmentacion-manual-main')).toHaveCount(1);
 
     await page.evaluate(() => {
       (window as unknown as ZenTestWindow)._destruirBienvenida?.();

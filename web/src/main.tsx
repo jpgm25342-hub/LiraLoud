@@ -1,9 +1,14 @@
-import { render } from 'preact';
+import { render, type ComponentChild } from 'preact';
 import { AppModals } from './AppModals';
 import { registrarPuentesUiMigrados } from './bootstrapPuentes';
 import { poblarSelectoresIdiomaOCR } from './components/ocr';
-import { CuerpoPrincipal, PantallaBienvenida } from './components/shell';
-import { SegmentacionManualBar } from './components/zenPaneles';
+import {
+  BarraSuperior,
+  CuerpoPrincipal,
+  DialogoOverlay,
+  PantallaBienvenida,
+  PantallaCarga,
+} from './components/shell';
 import {
   cargarComponentesHTML,
   inicializarEstadoCore,
@@ -22,16 +27,19 @@ import { inicializarMotorSubrayador } from './engines/subrayador';
 import { inicializarMotorVisor } from './engines/visor';
 import { applyTranslations, inicializarI18n } from './i18n';
 
+function montarEnSlot(idSlot: string, vista: ComponentChild): void {
+  const slot = document.getElementById(idSlot);
+  if (slot) render(vista, slot);
+}
+
+// Orden crítico: la pantalla de carga se monta primero; el bootstrap la retira al terminar.
+montarEnSlot('v3-slot-pantalla-carga', <PantallaCarga />);
+montarEnSlot('v3-slot-dialogo', <DialogoOverlay />);
+montarEnSlot('v3-slot-barra-superior', <BarraSuperior />);
+montarEnSlot('v3-slot-bienvenida', <PantallaBienvenida />);
+montarEnSlot('v3-slot-cuerpo-principal', <CuerpoPrincipal />);
 inicializarWebviewBridge();
 cargarComponentesHTML();
-const slotBienvenida = document.getElementById('v3-slot-bienvenida');
-if (slotBienvenida) {
-  render(<PantallaBienvenida />, slotBienvenida);
-}
-const slotCuerpoPrincipal = document.getElementById('v3-slot-cuerpo-principal');
-if (slotCuerpoPrincipal) {
-  render(<CuerpoPrincipal />, slotCuerpoPrincipal);
-}
 inicializarEstadoCore();
 inicializarI18n();
 inicializarDialogos();
@@ -46,10 +54,6 @@ inicializarHerramientasBase();
 const mountPoint = document.getElementById('v3-spa-root');
 if (mountPoint) {
   render(<AppModals />, mountPoint);
-}
-const slotSegmentacion = document.getElementById('v3-slot-segmentacion-manual');
-if (slotSegmentacion) {
-  render(<SegmentacionManualBar />, slotSegmentacion);
 }
 inicializarMotorSubrayador();
 poblarSelectoresIdiomaOCR();

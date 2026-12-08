@@ -49,19 +49,7 @@
     <!-- ========================================== -->
     <!-- PANTALLA DE CARGA Y ESTADO INICIAL -->
     <!-- ========================================== -->
-    <div id="pantalla-carga" class="overlay-bloqueante"
-        style="display: flex; flex-direction: column; background-color: #2c3e50; z-index: 2147483647 !important; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;">
-        <div class="spinner-carga"></div>
-        <h2 data-i18n="carga-titulo" style="color: white; font-weight: bold; margin-top: 25px; letter-spacing: 1px;">Sincronizando LiraLoud...
-        </h2>
-
-
-        <div
-            style="margin-top: 20px; background: rgba(0,0,0,0.4); padding: 10px 15px; border-radius: 4px; border-left: 3px solid #f39c12; width: 320px;">
-            <p id="txt-paso-carga" data-i18n="carga-init-dom" style="color: #f1c40f; font-size: 12px; margin: 0; font-family: monospace;">
-                Inicializando DOM...</p>
-        </div>
-    </div>
+    <div id="v3-slot-pantalla-carga" style="display: contents;"></div>
 
     <!-- ========================================== -->
     <!-- PANTALLA DE BIENVENIDA (LIRA LANZADOR INICIAL) -->
@@ -71,7 +59,7 @@
     <!-- ========================================== -->
     <!-- BARRA SUPERIOR (CONTROLES GLOBALES) -->
     <!-- ========================================== -->
-    <div data-componente="componentes/layout/barra-superior.html"></div>
+    <div id="v3-slot-barra-superior" style="display: contents;"></div>
 
     <!-- ========================================== -->
     <!-- CONTENEDOR CUERPO PRINCIPAL (SIDEBAR + VISOR) -->
@@ -141,7 +129,7 @@
         <!-- SCRIPTS JS ENLAZADOS -->
         <!-- ========================================== -->
         <!-- ===== LIRA DIALOG: Reemplaza alert() y confirm() del sistema ===== -->
-        <div id="lira-dialog-overlay" role="dialog" aria-modal="true" aria-labelledby="lira-dialog-msg"></div>
+        <div id="v3-slot-dialogo" style="display: contents;"></div>
 
         <script src="js/tutorial/tutorial_datos_lectura.js"></script>
         <script src="js/tutorial/tutorial_datos_ia_trad.js"></script>
