@@ -6,7 +6,7 @@ import type {
   RectVisualPdf,
   RotacionLibreTarget,
   SeleccionPendienteMover,
-} from '../../compat/moverFigurasLegacyTypes';
+} from '../../core/runtime/moverFigurasTypes';
 
 export interface OperacionMoverActiva {
   modo: 'move' | 'resize';

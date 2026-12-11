@@ -10,8 +10,8 @@ import {
   toggleEtiquetasZenLegacy,
   toggleModoZenLegacy,
   toggleUnirSoloLecturaZenLegacy,
-} from '../../compat/configLegacyHelpers';
-import { sincronizarNivelZoomPDFLegacy } from '../../compat/tutorialBridge';
+} from '../../core/runtime/configRuntime';
+import { sincronizarNivelZoomPDFLegacy } from '../../core/runtime/uiRuntimeOps';
 import { guardarAjustesParciales } from '../../store';
 import type { AjustesLectura } from '../../types/bridge';
 import { $estadoEstilo, asegurarAjustesHidratadosConfig } from './configState';

@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import {
   guardarTodosAjustesLegacy,
   traducirTextoLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import { cambiarTabIA, cerrarModalIA } from './liraAIOllamaTokensStore';
 import {
   COLORES_BADGE_PROVEEDOR,

@@ -1,12 +1,21 @@
 import {
-  dibujarAudioLegacy, eelLimpiarPasteleriaLegacy, eelReaplicarFiltrosSnapshotLegacy,
-  existeFuncionWindowAudioLegacy, leerAudioCtxLegacy, leerDatosPaginaAudioLegacy,
-  leerEstadoPausaYContextoLegacy, leerGainNodeLegacy, obtenerDiccionarioConsolidadoAudioLegacy,
-} from '../../compat/audioLegacyHelpers';
+  dibujarAudioLegacy,
+  eelLimpiarPasteleriaLegacy,
+  eelReaplicarFiltrosSnapshotLegacy,
+  existeFuncionWindowAudioLegacy,
+  leerAudioCtxLegacy,
+  leerDatosPaginaAudioLegacy,
+  leerEstadoPausaYContextoLegacy,
+  leerGainNodeLegacy,
+  obtenerDiccionarioConsolidadoAudioLegacy,
+} from '../../core/runtime/audioRuntime';
 import {
-  finalizarSnapshotFiltrosLegacy, invocarFuncionWindowPorNombre, prepararGuillotinaFiltrosSnapshotLegacy,
-  registrarPuenteFiltrosLectura, sincronizarVolumenPorcentajeLegacy,
-} from '../../compat/tutorialBridge';
+  finalizarSnapshotFiltrosRuntime,
+  invocarServicioPorNombre,
+  prepararGuillotinaFiltrosSnapshotRuntime,
+  registrarServiciosEngine,
+  sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import { limpiarTextoEmoji, obtenerIconoDialogoSVG } from '../../core/dialogos';
 import { $leyendo } from '../../store';
 import {
@@ -65,7 +74,7 @@ export function obtenerEstadosFiltros(): Record<string, boolean> {
 
 export function sincronizarVolumen(val: number | string): void {
   const { porcentaje, ganancia } = normalizarVolumenPorcentaje(val);
-  sincronizarVolumenPorcentajeLegacy(porcentaje);
+  sincronizarEstadoEngine({ volumenPorcentaje: porcentaje });
   const rng = document.getElementById('rng-volumen-master') as HTMLInputElement | null;
   const num = document.getElementById('num-volumen-master') as HTMLInputElement | null;
   if (rng) rng.value = String(porcentaje);
@@ -82,7 +91,7 @@ function esModalAbiertoParaEsc(el: HTMLElement | null, modo: 'visible' | 'flex')
 }
 
 function cerrarModalSegunRegla(el: HTMLElement, regla: ReglaModalEsc): void {
-  if (existeFuncionWindowAudioLegacy(regla.fn)) invocarFuncionWindowPorNombre(regla.fn);
+  if (existeFuncionWindowAudioLegacy(regla.fn)) invocarServicioPorNombre(regla.fn);
   else if (regla.fallbackOcultar) el.style.display = 'none';
   if (regla.log) console.log(regla.log);
 }
@@ -105,14 +114,14 @@ async function reaplicarSnapshotSiAplica(resegmentar: boolean): Promise<void> {
   const dictActual = obtenerDiccionarioConsolidadoAudioLegacy();
   const nuevasOraciones = await eelReaplicarFiltrosSnapshotLegacy(dictActual, resegmentar);
   if (nuevasOraciones) {
-    finalizarSnapshotFiltrosLegacy(nuevasOraciones);
+    finalizarSnapshotFiltrosRuntime(nuevasOraciones);
     console.log('[Filtros] Snapshot actualizado. Lectura detenida para aplicar nuevos filtros.');
   }
 }
 
 export async function actualizarFiltrosSnapshot(resegmentar = false): Promise<void> {
   try {
-    prepararGuillotinaFiltrosSnapshotLegacy();
+    prepararGuillotinaFiltrosSnapshotRuntime();
     $leyendo.set(false);
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       window.speechSynthesis.pause();
@@ -121,7 +130,7 @@ export async function actualizarFiltrosSnapshot(resegmentar = false): Promise<vo
     detenerLectura(false);
     await eelLimpiarPasteleriaLegacy();
     await reaplicarSnapshotSiAplica(resegmentar);
-    finalizarSnapshotFiltrosLegacy();
+    finalizarSnapshotFiltrosRuntime();
     dibujarAudioLegacy();
   } catch (e) {
     console.error('[Filtros] Error en el Hot Swap del Snapshot:', e);
@@ -169,7 +178,7 @@ function programarSyncInicial(): void {
 }
 
 export function inicializarFiltrosLectura(): void {
-  registrarPuenteFiltrosLectura({
+  registrarServiciosEngine({
     aplicarMascaraParentesis, obtenerEstadosFiltros, sincronizarVolumen,
     cerrarModalesAbiertos, actualizarFiltrosSnapshot,
   });

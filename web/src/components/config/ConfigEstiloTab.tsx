@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { aplicarTraduccionesLegacy } from '../../compat/configLegacyHelpers';
+import { aplicarTraduccionesLegacy } from '../../core/runtime/configRuntime';
 import { ConfigEstiloKaraokeSubCard } from './ConfigEstiloKaraokeSubCard';
 import { ConfigEstiloPdfCard } from './ConfigEstiloPdfCard';
 import { ConfigEstiloTemaZenCard } from './ConfigEstiloTemaZenCard';

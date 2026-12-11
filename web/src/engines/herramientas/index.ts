@@ -1,4 +1,6 @@
-import { registrarPuenteAtajosWebReader } from '../../compat/tutorialBridge';
+import {
+  registrarServiciosEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import {
   agregarTerminoRapido, aplicarAtajosAlNavegador, ciclarVoz,
   destruirAtajos, navegarOracion, toggleDiccionarioModal,
@@ -104,7 +106,7 @@ export {
 } from './zenModeEngine';
 
 export function inicializarHerramientasBase(): void {
-  registrarPuenteAtajosWebReader({
+  registrarServiciosEngine({
     abrirLanzador, cerrarLanzador, mostrarVistaGrid, lanzarAbrirPDF,
     lanzarAbrirURL, ejecutarImportarURL, lanzarAbrirTexto, ejecutarImportarTexto,
     lanzarCaptura, aplicarAtajosAlNavegador, navegarOracion, ciclarVoz,

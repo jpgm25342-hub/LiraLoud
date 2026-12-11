@@ -1,8 +1,8 @@
 import {
-  asignarTextoNoV3, esNodoControladoV3, iniciarOllamaLocalEel, invocarLegacyBootstrap,
-  leerEstadoBootstrapLegacy, safeCheckNoV3, safeUINoV3,
-} from '../../compat/bootstrapLegacyHelpers';
-import { sincronizarEstadoBootstrapLegacy } from '../../compat/tutorialBridge';
+  asignarTextoNoV3, esNodoControladoV3, iniciarOllamaLocalEel, invocarServicioBootstrap,
+  leerEstadoBootstrapRuntime, safeCheckNoV3, safeUINoV3,
+} from '../runtime/bootstrapRuntime';
+import { sincronizarEstadoBootstrapRuntime } from '../runtime/bootstrapRuntime';
 import {
   $ajustes, $ajustesHidratados, $modoPrivacidad, DEFAULT_AJUSTES_LECTURA,
 } from '../../store';
@@ -14,13 +14,13 @@ function strO(val: unknown, def: string): string { return typeof val === 'string
 function asignarEtiquetaEqDb(id: string, valor: number): void { asignarTextoNoV3(id, `${valor > 0 ? '+' : ''}${valor} dB`); }
 
 function aplicarAjustesAlStoreYLegacy(ajustes: AjustesLectura): void {
-  const legacy = leerEstadoBootstrapLegacy();
+  const legacy = leerEstadoBootstrapRuntime();
   const obra = ajustes.obra_actual;
   const obraValida =
     obra && legacy.dbTeatro && Object.prototype.hasOwnProperty.call(legacy.dbTeatro, obra)
       ? obra
       : legacy.obraActualTeatro;
-  sincronizarEstadoBootstrapLegacy({
+  sincronizarEstadoBootstrapRuntime({
     velocidadLectura: numO(ajustes.velocidad, 1.0),
     pitchLectura: numO(ajustes.tono, 1.0),
     pausaPunto: numO(ajustes.pausa, 300),
@@ -35,8 +35,8 @@ function aplicarAjustesAlStoreYLegacy(ajustes: AjustesLectura): void {
 }
 
 function restaurarUIVozRecorteZoom(ajustes: AjustesLectura): void {
-  invocarLegacyBootstrap('sincronizarConfigTabsDesdeAjustes', ajustes);
-  const leg = leerEstadoBootstrapLegacy();
+  invocarServicioBootstrap('sincronizarConfigTabsDesdeAjustes', ajustes);
+  const leg = leerEstadoBootstrapRuntime();
   const vel = numO(leg.velocidadLectura, 1.0);
   const tono = numO(leg.pitchLectura, 1.0);
   const pausa = numO(leg.pausaPunto, 300);
@@ -49,18 +49,18 @@ function restaurarUIVozRecorteZoom(ajustes: AjustesLectura): void {
   safeUINoV3('rng-pad-guia', numO(ajustes.padGuia, 2));
   const recorte = numO(ajustes.recortePDF, 0);
   safeUINoV3('rng-recorte-pdf', recorte);
-  invocarLegacyBootstrap('aplicarRecorteDinamico', recorte);
+  invocarServicioBootstrap('aplicarRecorteDinamico', recorte);
 }
 
 function restaurarUIMargenYFiltrosTexto(ajustes: AjustesLectura): void {
   const zoom = numO(ajustes.zoomPDF, 100);
   safeUINoV3('rng-zoom-pdf', zoom);
-  invocarLegacyBootstrap('aplicarZoomDinamico', zoom);
+  invocarServicioBootstrap('aplicarZoomDinamico', zoom);
   const margen = numO(ajustes.margenPDF, 20);
   safeUINoV3('rng-margen-pdf', margen);
-  invocarLegacyBootstrap('aplicarMargenDinamico', margen);
+  invocarServicioBootstrap('aplicarMargenDinamico', margen);
   safeCheckNoV3('chk-llenado-fluido', boolO(ajustes.llenado, false));
-  safeCheckNoV3('chk-seguir-texto', boolO(leerEstadoBootstrapLegacy().seguirTextoActivo, true));
+  safeCheckNoV3('chk-seguir-texto', boolO(leerEstadoBootstrapRuntime().seguirTextoActivo, true));
   safeCheckNoV3('chk-paren', boolO(ajustes.omitirParen, true));
   safeCheckNoV3('chk-corch', boolO(ajustes.omitirCorch, true));
   safeCheckNoV3('chk-llaves', boolO(ajustes.omitirLlaves, true));
@@ -75,19 +75,19 @@ function restaurarUISubrayadorBorrador(ajustes: AjustesLectura): void {
   safeUINoV3('rng-sensibilidad-salto', sens);
   asignarTextoNoV3('lbl-sensibilidad', String(sens));
   if (ajustes.color_subrayador) {
-    invocarLegacyBootstrap('setSubrayadoColor', ajustes.color_subrayador, false);
+    invocarServicioBootstrap('setSubrayadoColor', ajustes.color_subrayador, false);
   }
   const opcSub = boolO(ajustes.modo_subrayador, false);
   safeCheckNoV3('chk-modo-subrayar', opcSub);
-  invocarLegacyBootstrap('toggleModoSubrayador', opcSub);
+  invocarServicioBootstrap('toggleModoSubrayador', opcSub);
   const opcBorr = boolO(ajustes.modo_borrador, false);
   safeCheckNoV3('chk-modo-borrador', opcBorr);
-  invocarLegacyBootstrap('toggleModoBorrador', opcBorr);
+  invocarServicioBootstrap('toggleModoBorrador', opcBorr);
 }
 
 function restaurarUIEditorMoverZen(ajustes: AjustesLectura): void {
-  invocarLegacyBootstrap('toggleModoEditorTexto', boolO(ajustes.modo_editor_texto, false));
-  invocarLegacyBootstrap('toggleModoMoverElementos', boolO(ajustes.modo_mover_elementos, false));
+  invocarServicioBootstrap('toggleModoEditorTexto', boolO(ajustes.modo_editor_texto, false));
+  invocarServicioBootstrap('toggleModoMoverElementos', boolO(ajustes.modo_mover_elementos, false));
   const sangria = boolO(ajustes.detectarSangria, true);
   safeCheckNoV3('chk-detectar-sangria', sangria);
   safeCheckNoV3('chk-detectar-sangria-main', sangria);
@@ -96,30 +96,30 @@ function restaurarUIEditorMoverZen(ajustes: AjustesLectura): void {
   asignarTextoNoV3('lbl-sensibilidad-main', String(sens));
   const zenHabilitado = boolO(ajustes.modo_zen, true);
   safeCheckNoV3('chk-modo-zen', zenHabilitado);
-  invocarLegacyBootstrap('toggleModoZen', zenHabilitado);
+  invocarServicioBootstrap('toggleModoZen', zenHabilitado);
   const etiquetasZen = boolO(ajustes.etiquetas_zen, true);
   safeCheckNoV3('chk-etiquetas-zen', etiquetasZen);
-  invocarLegacyBootstrap('toggleEtiquetasZen', etiquetasZen);
+  invocarServicioBootstrap('toggleEtiquetasZen', etiquetasZen);
   const unirZen = boolO(ajustes.unir_solo_lectura_zen, false);
   safeCheckNoV3('chk-unir-solo-lectura-zen', unirZen);
-  invocarLegacyBootstrap('toggleUnirSoloLecturaZen', unirZen);
+  invocarServicioBootstrap('toggleUnirSoloLecturaZen', unirZen);
 }
 
 function restaurarUIOcrYSidebar(ajustes: AjustesLectura): void {
-  invocarLegacyBootstrap('toggleOcrAltaPrecision', boolO(ajustes.ocr_alta_precision, false), false);
-  invocarLegacyBootstrap('cambiarIdiomaOCR', strO(ajustes.ocr_idioma, 'latin'), false);
-  invocarLegacyBootstrap('toggleSidebarIzquierda', boolO(ajustes.sidebar_colapsado, false));
-  try { invocarLegacyBootstrap('toggleOpcionesSegmentacion'); } catch { /* silencioso */ }
+  invocarServicioBootstrap('toggleOcrAltaPrecision', boolO(ajustes.ocr_alta_precision, false), false);
+  invocarServicioBootstrap('cambiarIdiomaOCR', strO(ajustes.ocr_idioma, 'latin'), false);
+  invocarServicioBootstrap('toggleSidebarIzquierda', boolO(ajustes.sidebar_colapsado, false));
+  try { invocarServicioBootstrap('toggleOpcionesSegmentacion'); } catch { /* silencioso */ }
 }
 
 function restaurarUIPrivacidadYDucking(ajustes: AjustesLectura): void {
   safeCheckNoV3('chk-alto-rendimiento', boolO(ajustes.alto_rendimiento, false));
   const modoPriv = boolO(ajustes.modo_privacidad, false);
   safeCheckNoV3('chk-modo-privacidad', modoPriv);
-  invocarLegacyBootstrap('toggleModoPrivacidad', modoPriv);
+  invocarServicioBootstrap('toggleModoPrivacidad', modoPriv);
   safeCheckNoV3('chk-buffer-extendido', boolO(ajustes.buffer_extendido, false));
   safeCheckNoV3('chk-teatro-global', boolO(ajustes.teatro_activo, false));
-  invocarLegacyBootstrap('sincronizarIndicadorTeatroZen');
+  invocarServicioBootstrap('sincronizarIndicadorTeatroZen');
   safeCheckNoV3('chk-auto-avance', boolO(ajustes.auto_avance, true));
   safeCheckNoV3('chk-pausa-sistema', boolO(ajustes.pausa_sistema, false));
   safeCheckNoV3('chk-ducking-volumen', boolO(ajustes.ducking_volumen, false));
@@ -127,8 +127,8 @@ function restaurarUIPrivacidadYDucking(ajustes: AjustesLectura): void {
   safeUINoV3('rng-ducking-nivel', duckNivel);
   asignarTextoNoV3('lbl-ducking-nivel', `${duckNivel}%`);
   const idiomaDictado = strO(ajustes.idioma_dictado, 'auto');
-  sincronizarEstadoBootstrapLegacy({ idiomaDictadoActual: idiomaDictado });
-  invocarLegacyBootstrap('inicializarSelectorIdiomaDictado', idiomaDictado);
+  sincronizarEstadoBootstrapRuntime({ idiomaDictadoActual: idiomaDictado });
+  invocarServicioBootstrap('inicializarSelectorIdiomaDictado', idiomaDictado);
   safeUINoV3('sel-idioma-dictado', idiomaDictado);
 }
 
@@ -142,7 +142,7 @@ function restaurarUIKokoroEqPiper(ajustes: AjustesLectura): void {
   safeUINoV3('sel-kokoro-blend-eq', strO(ajustes.kokoro_blend_eq, 'estudio'));
   const eqPerfil = strO(ajustes.perfil_eq_piper, 'estudio');
   safeUINoV3('sel-eq-piper-perfil', eqPerfil);
-  sincronizarEstadoBootstrapLegacy({ perfilEqPiperActivo: eqPerfil });
+  sincronizarEstadoBootstrapRuntime({ perfilEqPiperActivo: eqPerfil });
   const g = numO(ajustes.eq_piper_graves, 0);
   const m = numO(ajustes.eq_piper_medios, 0);
   const a = numO(ajustes.eq_piper_agudos, 0);
@@ -153,24 +153,24 @@ function restaurarUIKokoroEqPiper(ajustes: AjustesLectura): void {
   asignarEtiquetaEqDb('lbl-eq-piper-medios-val', m);
   asignarEtiquetaEqDb('lbl-eq-piper-agudos-val', a);
   asignarTextoNoV3('lbl-eq-piper-corte-val', `${c} Hz`);
-  invocarLegacyBootstrap('actualizarVisibilidadEqPiperPersonalizado');
+  invocarServicioBootstrap('actualizarVisibilidadEqPiperPersonalizado');
 }
 
 function restaurarUIEtiquetasMezclasYAuto(ajustes: AjustesLectura): void {
   safeUINoV3('sel-kokoro-blend-expresividad', numO(ajustes.kokoro_blend_expresividad, 1.0));
   safeUINoV3('sel-kokoro-blend-cadencia', numO(ajustes.kokoro_blend_cadencia, 1.0));
-  invocarLegacyBootstrap('actualizarEtiquetasBlendKokoro');
-  invocarLegacyBootstrap('cargarYRenderizarMezclasKokoroUI');
-  invocarLegacyBootstrap('cargarYRenderizarClonesPocketUI');
+  invocarServicioBootstrap('actualizarEtiquetasBlendKokoro');
+  invocarServicioBootstrap('cargarYRenderizarMezclasKokoroUI');
+  invocarServicioBootstrap('cargarYRenderizarClonesPocketUI');
   const autoOcr = boolO(ajustes.auto_ocr, true);
   safeCheckNoV3('chk-auto-ocr', autoOcr);
-  invocarLegacyBootstrap('toggleAutoOCR', autoOcr);
+  invocarServicioBootstrap('toggleAutoOCR', autoOcr);
   const autoLayout = boolO(ajustes.auto_layout, true);
   safeCheckNoV3('chk-auto-layout', autoLayout);
-  invocarLegacyBootstrap('toggleAutoLayout', autoLayout);
+  invocarServicioBootstrap('toggleAutoLayout', autoLayout);
   const temaOscuro = boolO(ajustes.tema_oscuro, false);
   safeCheckNoV3('btn-tema-config', temaOscuro);
-  if (temaOscuro) invocarLegacyBootstrap('toggleDarkMode', true, false);
+  if (temaOscuro) invocarServicioBootstrap('toggleDarkMode', true, false);
 }
 
 function restaurarUIIdiomaVisibilidadYDuckingFlotante(ajustes: AjustesLectura): void {
@@ -179,27 +179,27 @@ function restaurarUIIdiomaVisibilidadYDuckingFlotante(ajustes: AjustesLectura): 
     const radio = document.querySelector(`input[name="radio-idioma"][value="${idiomaUi}"]`);
     if (radio instanceof HTMLInputElement && !esNodoControladoV3(radio)) radio.checked = true;
   }
-  invocarLegacyBootstrap('toggleIdiomaDrop', idiomaUi);
+  invocarServicioBootstrap('toggleIdiomaDrop', idiomaUi);
   const kofi = boolO(ajustes.mostrarKofi, true);
   safeCheckNoV3('chk-kofi', kofi);
-  invocarLegacyBootstrap('toggleBotonKofi', kofi);
-  invocarLegacyBootstrap('toggleModoSoloLectura', boolO(ajustes.solo_lectura, false), true);
+  invocarServicioBootstrap('toggleBotonKofi', kofi);
+  invocarServicioBootstrap('toggleModoSoloLectura', boolO(ajustes.solo_lectura, false), true);
   const hideFiltros = boolO(ajustes.hide_filtros, false);
   safeCheckNoV3('chk-hide-filtros', hideFiltros);
-  invocarLegacyBootstrap('toggleVisibilidadElemento', '.fila-filtros', hideFiltros);
+  invocarServicioBootstrap('toggleVisibilidadElemento', '.fila-filtros', hideFiltros);
   const hideDicc = boolO(ajustes.hide_dicc, false);
   safeCheckNoV3('chk-hide-dicc', hideDicc);
-  invocarLegacyBootstrap('toggleVisibilidadElemento', '#btn-dicc', hideDicc);
+  invocarServicioBootstrap('toggleVisibilidadElemento', '#btn-dicc', hideDicc);
   const hideTeatro = boolO(ajustes.hide_teatro, false);
   safeCheckNoV3('chk-hide-teatro', hideTeatro);
-  invocarLegacyBootstrap('toggleVisibilidadElemento', '#btn-teatro', hideTeatro);
+  invocarServicioBootstrap('toggleVisibilidadElemento', '#btn-teatro', hideTeatro);
   const hideMp3 = boolO(ajustes.hide_mp3, false);
   safeCheckNoV3('chk-hide-mp3', hideMp3);
-  invocarLegacyBootstrap('toggleVisibilidadElemento', '#btn-abrir-descarga', hideMp3);
+  invocarServicioBootstrap('toggleVisibilidadElemento', '#btn-abrir-descarga', hideMp3);
   const duckNivel = numO(ajustes.ducking_nivel, 20);
   safeUINoV3('rng-ducking-flotante', duckNivel);
   asignarTextoNoV3('lbl-ducking-flotante-nivel', `${duckNivel}%`);
-  invocarLegacyBootstrap('aplicarVisibilidadDucking');
+  invocarServicioBootstrap('aplicarVisibilidadDucking');
 }
 
 function restaurarUITraduccionYSubtitulos(ajustes: AjustesLectura): void {
@@ -214,19 +214,19 @@ function restaurarUITraduccionYSubtitulos(ajustes: AjustesLectura): void {
   safeUINoV3('sel-traduccion-motor', strO(ajustes.traduccion_motor, 'online'));
   safeUINoV3('sel-traduccion-modo', modo); safeUINoV3('zen-sel-traduccion-modo', modo);
   safeCheckNoV3('chk-pretraducir-paginas', boolO(ajustes.pretraducir_paginas, true));
-  invocarLegacyBootstrap('actualizarVisibilidadPrecargaHojas');
-  invocarLegacyBootstrap('toggleMenuTraduccion', tradActiva);
-  invocarLegacyBootstrap('actualizarVisibilidadBtnTraduccion');
+  invocarServicioBootstrap('actualizarVisibilidadPrecargaHojas');
+  invocarServicioBootstrap('toggleMenuTraduccion', tradActiva);
+  invocarServicioBootstrap('actualizarVisibilidadBtnTraduccion');
   const subLh = numO(ajustes.sub_lineheight, 12);
   const subWg = numO(ajustes.sub_wordgap, 2);
   safeUINoV3('rng-sub-lineheight', subLh); safeUINoV3('rng-sub-wordgap', subWg);
   asignarTextoNoV3('val-sub-lineheight', (subLh / 10).toFixed(1));
   asignarTextoNoV3('val-sub-wordgap', `${subWg}px`);
-  invocarLegacyBootstrap('aplicarSubtituloEspaciado');
+  invocarServicioBootstrap('aplicarSubtituloEspaciado');
 }
 
 export function restaurarNotasYRendimientoOllama(ajustes: AjustesLectura): void {
-  sincronizarEstadoBootstrapLegacy({
+  sincronizarEstadoBootstrapRuntime({
     rutaNotasPersonalizada: strO(ajustes.ruta_carpeta_notas, ''),
     filtroNotasModo: strO(ajustes.notas_filtro_modo, 'pagina_actual'),
     filtroNotasClasificacion: strO(ajustes.notas_filtro_clasif, 'TODAS'),
@@ -238,7 +238,7 @@ export function restaurarNotasYRendimientoOllama(ajustes: AjustesLectura): void 
   const ollamaAutoSolicitud = boolO(ajustes.ollama_auto_solicitud, false);
   safeCheckNoV3('chk-ollama-auto-inicio', ollamaAutoInicio);
   safeCheckNoV3('chk-ollama-auto-solicitud', ollamaAutoSolicitud);
-  sincronizarEstadoBootstrapLegacy({ precargaHojas, ollamaAutoSolicitud });
+  sincronizarEstadoBootstrapRuntime({ precargaHojas, ollamaAutoSolicitud });
   if (ollamaAutoInicio) iniciarOllamaLocalEel();
 }
 

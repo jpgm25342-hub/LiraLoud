@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { aplicarTraduccionesLegacy } from '../../compat/configLegacyHelpers';
+import { aplicarTraduccionesLegacy } from '../../core/runtime/configRuntime';
 import { restablecerAudioBase } from './configAudioTabStore';
 import { ConfigAudioDuckingCard } from './ConfigAudioDuckingCard';
 import { ConfigAudioEqCard } from './ConfigAudioEqCard';

@@ -8,9 +8,9 @@ const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 const WEB_SRC_DIR = path.join(REPO_ROOT, 'web', 'src');
 const ENGINES_DIR = path.join(WEB_SRC_DIR, 'engines');
-const ALLOWED_WINDOW_BRIDGE = path
-  .join(WEB_SRC_DIR, 'compat', 'tutorialBridge.ts')
-  .toLowerCase();
+const ALLOWED_WINDOW_BRIDGES = new Set([
+  path.join(WEB_SRC_DIR, 'core', 'webviewBridge.ts').toLowerCase(),
+]);
 
 /** @type {Array<{ file: string; line: number; rule: string; message: string }>} */
 const violations = [];
@@ -174,7 +174,7 @@ function checkWebSrcRules() {
     const isInEngines = absPath
       .toLowerCase()
       .startsWith((ENGINES_DIR + path.sep).toLowerCase());
-    const isAllowedWindowBridge = absPath.toLowerCase() === ALLOWED_WINDOW_BRIDGE;
+    const isAllowedWindowBridge = ALLOWED_WINDOW_BRIDGES.has(absPath.toLowerCase());
     const isDeclarationFile = absPath.endsWith('.d.ts');
 
     for (let idx = 0; idx < lines.length; idx++) {
@@ -205,14 +205,27 @@ function checkWebSrcRules() {
           line: lineNum,
           rule: 'NO_WINDOW_ASSIGNMENT',
           message:
-            'Asignación a `window.<prop> =` prohibida en web/src/ fuera de web/src/compat/tutorialBridge.ts',
+            'Asignación a `window.<prop> =` prohibida en web/src/ fuera de web/src/core/webviewBridge.ts',
         });
       }
     }
   }
 }
 
+function checkNoLegacyCompatDir() {
+  const compatDir = path.join(WEB_SRC_DIR, 'compat');
+  if (fs.existsSync(compatDir)) {
+    violations.push({
+      file: 'web/src/compat',
+      line: 1,
+      rule: 'NO_LEGACY_COMPAT_DIR',
+      message: 'El directorio legado web/src/compat/ debe permanecer eliminado tras Fase 3.7',
+    });
+  }
+}
+
 checkFrozenBackend();
+checkNoLegacyCompatDir();
 checkWebSrcRules();
 
 if (violations.length > 0) {

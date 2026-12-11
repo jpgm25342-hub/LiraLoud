@@ -1,5 +1,5 @@
 import { atom } from 'nanostores';
-import type { ElementoContextualPdf } from '../../compat/editorHerramientasLegacyTypes';
+import type { ElementoContextualPdf } from '../../core/runtime/editorHerramTypes';
 import { esTipoElementoContextualValido } from './menuContextualElementosPure';
 
 export type SubmenuContextualId = 'rotar' | 'capas' | null;

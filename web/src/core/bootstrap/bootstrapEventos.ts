@@ -1,7 +1,7 @@
 import {
-  invocarLegacyBootstrap,
-  leerEstadoBootstrapLegacy,
-} from '../../compat/bootstrapLegacyHelpers';
+  invocarServicioBootstrap,
+  leerEstadoBootstrapRuntime,
+} from '../runtime/bootstrapRuntime';
 
 const CONTROLES_AJUSTE_RAPIDO: ReadonlyArray<string> = [
   'color-resaltado',
@@ -28,11 +28,11 @@ const CONTROLES_AJUSTE_RAPIDO: ReadonlyArray<string> = [
 ];
 
 function sincronizarControlAudio(id: string, el: HTMLElement): void {
-  if (id.includes('velocidad')) invocarLegacyBootstrap('sincronizarInput', 'velocidad');
-  else if (id.includes('tono')) invocarLegacyBootstrap('sincronizarInput', 'tono');
-  else if (id.includes('pausa')) invocarLegacyBootstrap('sincronizarInput', 'pausa');
+  if (id.includes('velocidad')) invocarServicioBootstrap('sincronizarInput', 'velocidad');
+  else if (id.includes('tono')) invocarServicioBootstrap('sincronizarInput', 'tono');
+  else if (id.includes('pausa')) invocarServicioBootstrap('sincronizarInput', 'pausa');
   else if (id.includes('volumen') && el instanceof HTMLInputElement) {
-    invocarLegacyBootstrap('sincronizarVolumen', el.value);
+    invocarServicioBootstrap('sincronizarVolumen', el.value);
   }
 }
 
@@ -66,7 +66,7 @@ export function vincularEventosBootstrap(
         () => {
           sincronizarControlAudio(id, el);
           void guardarTodosAjustes();
-          invocarLegacyBootstrap('dibujar');
+          invocarServicioBootstrap('dibujar');
         },
         { signal }
       );
@@ -79,8 +79,8 @@ export function vincularEventosBootstrap(
     window.addEventListener(
       'beforeunload',
       () => {
-        if (leerEstadoBootstrapLegacy().rutaPDFActual) {
-          invocarLegacyBootstrap('guardarEstadoPaginaActual');
+        if (leerEstadoBootstrapRuntime().rutaPDFActual) {
+          invocarServicioBootstrap('guardarEstadoPaginaActual');
         }
       },
       { signal }

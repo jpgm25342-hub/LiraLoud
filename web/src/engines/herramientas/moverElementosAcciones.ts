@@ -1,8 +1,8 @@
 import {
   cerrarMenuCtxMoverLegacy, leerMoverFigurasWin,
   mostrarAvisoToastEditorLegacy, recargarPaginaEditorLegacy,
-} from '../../compat/moverFigurasLegacyHelpers';
-import type { ElementoPdfMover, RotacionLibreTarget, SeleccionPendienteMover } from '../../compat/moverFigurasLegacyTypes';
+} from '../../core/runtime/moverFigurasRuntime';
+import type { ElementoPdfMover, RotacionLibreTarget, SeleccionPendienteMover } from '../../core/runtime/moverFigurasTypes';
 import type { EelBridge, PdfBBox, RpcStatusResponse } from '../../types/bridge';
 import { calcularPosicionBadgeAngulo } from './moverElementosPure';
 import {

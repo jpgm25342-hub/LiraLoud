@@ -75,7 +75,7 @@ async function prepararAppYAbrirModalNotas(
   });
 
   await page.evaluate(() => {
-    const win = window as unknown as TestNotasWindowBridge;
+    const win = (window as unknown as { __liraApp: TestNotasWindowBridge }).__liraApp;
     win.paginaActual = 2;
     win.rutaPDFActual = 'C:/docs/EnsayoDemo.pdf';
     win.toggleModalNotas?.();
@@ -208,7 +208,7 @@ test.describe('LiraLoud v3 — Notas · Subcomponente 3 (Dictado + Acciones IA)'
 
     // Probar enviarNotaRapidaAIA desde Nota Rápida hacia #modal-ia / #ia-chat-input
     await page.evaluate(() => {
-      const win = window as unknown as TestNotasWindowBridge;
+      const win = (window as unknown as { __liraApp: TestNotasWindowBridge }).__liraApp;
       win.cerrarModalNotas?.();
       win.abrirPanelNotaRapida?.();
     });
@@ -219,7 +219,7 @@ test.describe('LiraLoud v3 — Notas · Subcomponente 3 (Dictado + Acciones IA)'
     });
 
     await page.evaluate(() => {
-      const win = window as unknown as TestNotasWindowBridge;
+      const win = (window as unknown as { __liraApp: TestNotasWindowBridge }).__liraApp;
       void win.enviarNotaRapidaAIA?.();
     });
 

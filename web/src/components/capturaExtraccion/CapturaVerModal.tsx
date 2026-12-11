@@ -1,6 +1,6 @@
 import { useStore } from '@nanostores/preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { aplicarTraduccionesLegacy } from '../../compat/configLegacyHelpers';
+import { aplicarTraduccionesLegacy } from '../../core/runtime/configRuntime';
 import { t } from '../../i18n';
 import {
   formatearEtiquetaPaginaCaptura,

@@ -1,4 +1,4 @@
-import { registrarEstadoCoreLegacy } from '../compat/tutorialBridge';
+import { initRuntimeDefaults } from '../store/runtimeState';
 import {
   ALIASES_IDIOMAS,
   IDIOMAS_VOCES,
@@ -102,6 +102,6 @@ export function inicializarEstadoCore(): EstadoCoreInicial {
     ctx,
     panel: canvas,
   };
-  registrarEstadoCoreLegacy(estado, ['canvas', 'ctx', 'panel']);
+  initRuntimeDefaults(estado, ['canvas', 'ctx', 'panel']);
   return estado;
 }

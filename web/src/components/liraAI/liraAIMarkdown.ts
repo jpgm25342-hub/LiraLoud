@@ -1,5 +1,5 @@
-import { leerIdiomaUIGlobalLegacy } from '../../compat/liraAILegacyHelpers';
-import { traducirTextoLegacy } from '../../compat/tutorialBridge';
+import { leerIdiomaUIGlobalLegacy } from '../../core/runtime/liraAIRuntime';
+import { traducirTextoLegacy } from '../../core/runtime/uiRuntimeOps';
 import { registrarSnippetCitaIA } from './liraAICitasNav';
 import type { FuenteCitaIA } from './types';
 
@@ -141,11 +141,11 @@ function renderizarCitaPagina(
   const p1 = mRango[1];
   const p2 = mRango[2];
   const pag = Number.parseInt(p1, 10);
-  const pagFinArg = p2 ? String(Number.parseInt(p2, 10)) : 'null';
+  const pagFinAttr = p2 ? ` data-ia-pag-fin="${Number.parseInt(p2, 10)}"` : '';
   const label = p2 ? `📄 Págs. ${p1}-${p2}` : `📄 Pág. ${p1}`;
   const textosPag = fuentesPorPagina[pag];
   const snipKey = textosPag?.length ? registrarSnippetCitaIA(textosPag.join('\n')) : '';
-  return `<button class="ia-cite-badge" onclick="liraNavegarYResaltarFuente(${pag}, '${snipKey}', this, ${pagFinArg})" title="Saltar a página ${p1} y resaltar fragmento en el PDF">${label}</button>`;
+  return `<button type="button" class="ia-cite-badge" data-ia-action="navegar-fuente" data-ia-pag="${pag}" data-ia-snip="${escaparAttr(snipKey)}"${pagFinAttr} title="Saltar a página ${p1} y resaltar fragmento en el PDF">${label}</button>`;
 }
 
 function agregarIndiceUnico(indices: number[], n: number): void {
@@ -187,8 +187,8 @@ function renderizarBadgeFragmento(
 ): string {
   if (fData) {
     const snipKey = registrarSnippetCitaIA(fData.texto);
-    const pagFinArg = fData.paginaFin ? String(fData.paginaFin) : 'null';
-    return `<button class="ia-cite-badge" onclick="liraNavegarYResaltarFuente(${fData.pagina}, '${snipKey}', this, ${pagFinArg})" title="${escaparAttr(title)}">${label}</button>`;
+    const pagFinAttr = fData.paginaFin ? ` data-ia-pag-fin="${fData.paginaFin}"` : '';
+    return `<button type="button" class="ia-cite-badge" data-ia-action="navegar-fuente" data-ia-pag="${fData.pagina}" data-ia-snip="${escaparAttr(snipKey)}"${pagFinAttr} title="${escaparAttr(title)}">${label}</button>`;
   }
   return `<span style="display:inline-flex; align-items:center; background:#eef2ff; color:#4338ca; border-radius:4px; padding:0 5px; font-size:11px; font-weight:600;">${fallbackTexto}</span>`;
 }

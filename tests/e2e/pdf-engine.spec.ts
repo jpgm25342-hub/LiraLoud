@@ -76,7 +76,7 @@ test.describe('LiraLoud v3 — Motor PDF en TypeScript puro', () => {
 
     const estado = await page.evaluate(() => {
       const scripts = Array.from(document.querySelectorAll('script[src]')).map((s) => s.getAttribute('src') || '');
-      const win = window as unknown as PdfBridgeWindow;
+      const win = (window as unknown as { __liraApp: PdfBridgeWindow }).__liraApp;
       return {
         tieneLegacyPdfManager: scripts.some((s) => s.includes('pdfManager.js')),
         tieneLegacyPdfCarga: scripts.some((s) => s.includes('pdfCargaPagina.js')),
@@ -116,7 +116,7 @@ test.describe('LiraLoud v3 — Motor PDF en TypeScript puro', () => {
         span.textContent = 'previo';
         capa.appendChild(span);
       }
-      const win = window as unknown as PdfBridgeWindow;
+      const win = (window as unknown as { __liraApp: PdfBridgeWindow }).__liraApp;
       const t0 = performance.now();
       await win.abrirDocumentoDesdeRuta?.('C:/libros/prueba_v3.pdf');
       return performance.now() - t0;
@@ -128,14 +128,14 @@ test.describe('LiraLoud v3 — Motor PDF en TypeScript puro', () => {
     await expect(page.locator('#total-paginas-texto')).toHaveText('/ 4');
 
     await page.evaluate(() => {
-      (window as unknown as PdfBridgeWindow).abrirConfiguracionEnTab?.('tab-karaoke');
+      ((window as unknown as { __liraApp: PdfBridgeWindow }).__liraApp).abrirConfiguracionEnTab?.('tab-karaoke');
     });
     await expect(page.locator('#lbl-sensibilidad')).toHaveText('1.3');
     await page.locator('#rng-sensibilidad-salto').fill('1.7');
     await expect(page.locator('#lbl-sensibilidad')).toHaveText('1.7');
 
     const estadoWin = await page.evaluate(() => {
-      const win = window as unknown as PdfBridgeWindow;
+      const win = (window as unknown as { __liraApp: PdfBridgeWindow }).__liraApp;
       return { ruta: win.rutaPDFActual, pag: win.paginaActual };
     });
     expect(estadoWin).toEqual({ ruta: 'C:/libros/prueba_v3.pdf', pag: 2 });
@@ -148,7 +148,7 @@ test.describe('LiraLoud v3 — Motor PDF en TypeScript puro', () => {
     await prepararVisorPdf(page);
 
     const resultado = await page.evaluate(async () => {
-      const win = window as unknown as PdfBridgeWindow;
+      const win = (window as unknown as { __liraApp: PdfBridgeWindow }).__liraApp;
       win.rutaPDFActual = 'C:/libros/concurrencia.pdf';
       win.totalPaginas = 4;
 
@@ -211,7 +211,7 @@ test.describe('LiraLoud v3 — Motor PDF en TypeScript puro', () => {
     });
 
     await page.evaluate(async () => {
-      const win = window as unknown as PdfBridgeWindow;
+      const win = (window as unknown as { __liraApp: PdfBridgeWindow }).__liraApp;
       await win.abrirDocumentoDesdeRuta?.('C:/libros/cortes.pdf');
       win.agregarCorteV?.();
       win.eliminarCorteVPorIndice?.(0);
@@ -224,7 +224,7 @@ test.describe('LiraLoud v3 — Motor PDF en TypeScript puro', () => {
     });
 
     const aislamiento = await page.evaluate(() => {
-      const win = window as unknown as PdfBridgeWindow;
+      const win = (window as unknown as { __liraApp: PdfBridgeWindow }).__liraApp;
       const mem0 = win.memoriaLayout?.['0'] as {
         limitesH?: Record<string, [number, number]>;
         zonasExcluidas?: Array<[number, number, number, number]>;
@@ -259,7 +259,7 @@ test.describe('LiraLoud v3 — Motor PDF en TypeScript puro', () => {
     });
 
     await page.evaluate(async () => {
-      const win = window as unknown as PdfBridgeWindow;
+      const win = (window as unknown as { __liraApp: PdfBridgeWindow }).__liraApp;
       await win.abrirDocumentoDesdeRuta?.('C:/libros/privacidad.pdf');
     });
 

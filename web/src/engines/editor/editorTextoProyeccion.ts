@@ -1,4 +1,4 @@
-import { aplicarCursorHoverBordeEditorLegacy } from '../../compat/editorLegacyHelpers';
+import { aplicarCursorHoverBordeEditorLegacy } from '../../core/runtime/editorRuntime';
 import type { BloqueTextoPdf, RectCanvasConClick, RectVisualEditor } from './types';
 
 function leerOffsetCanvas(val: number, styleVal: string): number {

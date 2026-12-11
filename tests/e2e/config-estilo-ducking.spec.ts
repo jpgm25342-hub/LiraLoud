@@ -70,7 +70,7 @@ test.describe('LiraLoud v3 — Config Estilo, Ducking y Traducción UI', () => {
     await prepararAppConfig(page);
 
     await page.evaluate(() => {
-      const win = window as unknown as TestConfigEstiloBridge;
+      const win = (window as unknown as { __liraApp: TestConfigEstiloBridge }).__liraApp;
       win.__noReloadSentinel = true;
       win.abrirConfiguracionEnTab?.('tab-estilo');
     });
@@ -97,7 +97,7 @@ test.describe('LiraLoud v3 — Config Estilo, Ducking y Traducción UI', () => {
     await page.locator('#rng-zoom-pdf').fill('140');
     await expect(page.locator('#val-zoom-pdf')).toHaveText('140%');
     const zoomWin = await page.evaluate(
-      () => (window as unknown as TestConfigEstiloBridge).nivelZoomPDF
+      () => ((window as unknown as { __liraApp: TestConfigEstiloBridge }).__liraApp).nivelZoomPDF
     );
     expect(zoomWin).toBe(1.4);
 
@@ -113,7 +113,7 @@ test.describe('LiraLoud v3 — Config Estilo, Ducking y Traducción UI', () => {
     await page.locator('#color-resaltado').fill('#ff0000');
 
     const resetPromise = page.evaluate(() =>
-      (window as unknown as TestConfigEstiloBridge).restablecerEstiloBase?.()
+      ((window as unknown as { __liraApp: TestConfigEstiloBridge }).__liraApp).restablecerEstiloBase?.()
     );
     await expect(page.locator('#lira-dialog-overlay.activo')).toBeVisible();
     await page.locator('#lira-dlg-ok').click();
@@ -126,7 +126,7 @@ test.describe('LiraLoud v3 — Config Estilo, Ducking y Traducción UI', () => {
     await expect(page.locator('#visor-container')).toHaveCSS('padding-left', '20px');
 
     const trasReset = await page.evaluate(() => {
-      const win = window as unknown as TestConfigEstiloBridge;
+      const win = (window as unknown as { __liraApp: TestConfigEstiloBridge }).__liraApp;
       return {
         zoom: win.nivelZoomPDF,
         sentinel: win.__noReloadSentinel,
@@ -153,7 +153,7 @@ test.describe('LiraLoud v3 — Config Estilo, Ducking y Traducción UI', () => {
     await prepararAppConfig(page);
 
     await page.evaluate(() => {
-      (window as unknown as TestConfigEstiloBridge).abrirConfiguracionEnTab?.('tab-karaoke');
+      ((window as unknown as { __liraApp: TestConfigEstiloBridge }).__liraApp).abrirConfiguracionEnTab?.('tab-karaoke');
     });
     await expect(page.locator('#tab-karaoke')).toBeVisible();
 
@@ -217,14 +217,14 @@ test.describe('LiraLoud v3 — Config Estilo, Ducking y Traducción UI', () => {
     await prepararAppConfig(page, { limpiar_cache_traducciones: true });
 
     await page.evaluate(() => {
-      (window as unknown as TestConfigEstiloBridge).abrirConfiguracionEnTab?.('tab-karaoke');
+      ((window as unknown as { __liraApp: TestConfigEstiloBridge }).__liraApp).abrirConfiguracionEnTab?.('tab-karaoke');
     });
 
     await page.locator('#chk-traduccion-activa').check();
     await expect(page.locator('#panel-ajustes-traduccion')).toBeVisible();
 
     await page.evaluate(() => {
-      const win = window as unknown as TestConfigEstiloBridge;
+      const win = (window as unknown as { __liraApp: TestConfigEstiloBridge }).__liraApp;
       win.mostrarSubtituloTraduccion?.('<img src=x onerror=alert(1)> Hola mundo', 'en', 'es');
     });
 
@@ -235,7 +235,7 @@ test.describe('LiraLoud v3 — Config Estilo, Ducking y Traducción UI', () => {
     await expect(cuerpo.locator('.sub-palabra')).toHaveCount(5);
 
     await page.evaluate(() => {
-      (window as unknown as TestConfigEstiloBridge).actualizarKaraokeSubtitulos?.(0, null, 2);
+      ((window as unknown as { __liraApp: TestConfigEstiloBridge }).__liraApp).actualizarKaraokeSubtitulos?.(0, null, 2);
     });
     await expect(cuerpo.locator('.sub-palabra.sub-leida')).toHaveCount(2);
     await expect(cuerpo.locator('.sub-palabra.sub-activa')).toHaveCount(1);
@@ -246,18 +246,18 @@ test.describe('LiraLoud v3 — Config Estilo, Ducking y Traducción UI', () => {
     await page.locator('#rng-sub-lineheight').fill('16');
     await page.locator('#rng-sub-wordgap').fill('6');
     await page.evaluate(() => {
-      (window as unknown as TestConfigEstiloBridge).aplicarSubtituloEspaciado?.();
+      ((window as unknown as { __liraApp: TestConfigEstiloBridge }).__liraApp).aplicarSubtituloEspaciado?.();
     });
     await expect(page.locator('#val-sub-lineheight')).toHaveText('1.6');
     await expect(page.locator('#val-sub-wordgap')).toHaveText('6px');
 
     await page.evaluate(() => {
-      (window as unknown as TestConfigEstiloBridge).cerrarSubtituloTraduccion?.();
+      ((window as unknown as { __liraApp: TestConfigEstiloBridge }).__liraApp).cerrarSubtituloTraduccion?.();
     });
     await expect(flotante).toBeHidden();
 
     const cleanPromise = page.evaluate(() =>
-      (window as unknown as TestConfigEstiloBridge).limpiarCacheTraduccionFrontend?.()
+      ((window as unknown as { __liraApp: TestConfigEstiloBridge }).__liraApp).limpiarCacheTraduccionFrontend?.()
     );
     await expect(page.locator('#lira-dialog-overlay.activo')).toBeVisible();
     await page.locator('#lira-dlg-ok').click();
@@ -287,7 +287,7 @@ test.describe('LiraLoud v3 — Config Estilo, Ducking y Traducción UI', () => {
     });
 
     const bloqueado = await page.evaluate(() => {
-      const win = window as unknown as TestConfigEstiloBridge;
+      const win = (window as unknown as { __liraApp: TestConfigEstiloBridge }).__liraApp;
       win.paginaActual = 2;
       return win.dispararPretraduccionEntorno?.();
     });
@@ -299,18 +299,18 @@ test.describe('LiraLoud v3 — Config Estilo, Ducking y Traducción UI', () => {
     expect(llamadasBloq).toHaveLength(0);
 
     await page.evaluate(() => {
-      const win = window as unknown as TestConfigEstiloBridge;
+      const win = (window as unknown as { __liraApp: TestConfigEstiloBridge }).__liraApp;
       win.abrirConfiguracionEnTab?.('tab-karaoke');
       win.toggleModoPrivacidad?.(false);
     });
     await page.locator('#chk-traduccion-activa').check();
     await page.evaluate(() => {
-      (window as unknown as TestConfigEstiloBridge).abrirConfiguracionEnTab?.('tab-rendimiento');
+      ((window as unknown as { __liraApp: TestConfigEstiloBridge }).__liraApp).abrirConfiguracionEnTab?.('tab-rendimiento');
     });
     await page.locator('#chk-pretraducir-paginas').check();
 
     const permitido = await page.evaluate(() => {
-      const win = window as unknown as TestConfigEstiloBridge;
+      const win = (window as unknown as { __liraApp: TestConfigEstiloBridge }).__liraApp;
       win.paginaActual = 2;
       return win.dispararPretraduccionEntorno?.();
     });

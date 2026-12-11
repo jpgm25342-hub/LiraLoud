@@ -1,9 +1,13 @@
 import {
-  desactivarOtrosModosParaCuadroTextoLegacy, leerEditorHerramientasWin,
-  leerRutaYPaginaCuadroTextoLegacy, notificarCambioCuadroTextoLegacy,
-  proyectarRectCuadroTextoLegacy, recargarPaginaTrasGuardarCuadroLegacy,
-} from '../../compat/editorHerramientasLegacyHelpers';
-import { sincronizarEstadoCuadroTextoLegacy } from '../../compat/tutorialBridge';
+  desactivarOtrosModosParaCuadroTextoLegacy,
+  leerEditorHerramientasWin,
+  leerRutaYPaginaCuadroTextoLegacy,
+  notificarCambioCuadroTextoLegacy,
+  proyectarRectCuadroTextoLegacy,
+  recargarPaginaTrasGuardarCuadroLegacy,
+  } from '../../core/runtime/editorHerramRuntime';
+import { sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import {
   calcularPosicionToolbarFormato, construirConfigFuenteFreeText, esFuenteNegrita,
 } from './cuadroTextoPure';
@@ -46,7 +50,7 @@ function aplicarInteraccionVisorCuadroTexto(activo: boolean): void {
 }
 export function activarModoCuadroTexto(activo?: boolean): void {
   modoCuadroTextoActivo = typeof activo === 'undefined' ? !modoCuadroTextoActivo : Boolean(activo);
-  sincronizarEstadoCuadroTextoLegacy({ modoCuadroTextoActivo, textoEditandoActivo: modoCuadroTextoActivo });
+  sincronizarEstadoEngine({ modoCuadroTextoActivo, textoEditandoActivo: modoCuadroTextoActivo });
   sincronizarBotonesCuadroTexto(modoCuadroTextoActivo);
   if (modoCuadroTextoActivo) desactivarOtrosModosParaCuadroTextoLegacy();
   aplicarInteraccionVisorCuadroTexto(modoCuadroTextoActivo);
@@ -115,19 +119,19 @@ export function crearCajaTextoFlotante(x: number, y: number): void {
   div.style.position = 'absolute'; div.style.left = `${x}px`; div.style.top = `${y}px`;
   Object.assign(div.style, leerEstilosInicialesCaja());
   container.appendChild(div);
-  setTimeout(() => { div.focus(); sincronizarEstadoCuadroTextoLegacy({ textoEditandoActivo: true }); }, 10);
+  setTimeout(() => { div.focus(); sincronizarEstadoEngine({ textoEditandoActivo: true }); }, 10);
   seleccionarCuadroTexto(div);
   vincularEventosArrastreCuadroTexto(div);
   const sig = boxControllers.get(div)?.signal;
-  div.addEventListener('focus', () => { sincronizarEstadoCuadroTextoLegacy({ textoEditandoActivo: true }); seleccionarCuadroTexto(div); }, { signal: sig });
-  div.addEventListener('blur', () => { sincronizarEstadoCuadroTextoLegacy({ textoEditandoActivo: false }); }, { signal: sig });
+  div.addEventListener('focus', () => { sincronizarEstadoEngine({ textoEditandoActivo: true }); seleccionarCuadroTexto(div); }, { signal: sig });
+  div.addEventListener('blur', () => { sincronizarEstadoEngine({ textoEditandoActivo: false }); }, { signal: sig });
   div.addEventListener('input', () => { posicionarToolbar(div); }, { signal: sig });
 }
 export function seleccionarCuadroTexto(div: HTMLDivElement): void {
   const prev = obtenerCuadroActivo();
   if (prev && prev !== div) prev.classList.remove('caja-texto-activa');
   cuadroTextoActivoUI = div;
-  sincronizarEstadoCuadroTextoLegacy({ cuadroTextoActivoUI: div });
+  sincronizarEstadoEngine({ cuadroTextoActivoUI: div });
   div.classList.add('caja-texto-activa');
   const toolbar = document.getElementById('toolbar-formato-texto');
   if (!toolbar) return;
@@ -177,14 +181,14 @@ export function eliminarCuadroTextoActual(): void {
   const div = obtenerCuadroActivo(); if (!div) return;
   limpiarArrastreActivo(); limpiarCajaControlador(div); div.remove();
   cuadroTextoActivoUI = null;
-  sincronizarEstadoCuadroTextoLegacy({ cuadroTextoActivoUI: null, textoEditandoActivo: false });
+  sincronizarEstadoEngine({ cuadroTextoActivoUI: null, textoEditandoActivo: false });
   document.getElementById('toolbar-formato-texto')?.classList.add('oculto');
 }
 function aplicarErrorGuardadoCuadro(div: HTMLDivElement, error: unknown): void {
   console.error('[CuadroTexto] Error al guardar:', error);
   div.style.border = '2px solid red';
   cuadroTextoActivoUI = div;
-  sincronizarEstadoCuadroTextoLegacy({ cuadroTextoActivoUI: div });
+  sincronizarEstadoEngine({ cuadroTextoActivoUI: div });
   document.getElementById('toolbar-formato-texto')?.classList.remove('oculto');
 }
 export async function guardarCuadroTextoActual(): Promise<void> {
@@ -204,7 +208,7 @@ export async function guardarCuadroTextoActual(): Promise<void> {
       recargarPaginaTrasGuardarCuadroLegacy(paginaActual);
       limpiarArrastreActivo(); limpiarCajaControlador(div);
       cuadroTextoActivoUI = null;
-      sincronizarEstadoCuadroTextoLegacy({ cuadroTextoActivoUI: null, textoEditandoActivo: false });
+      sincronizarEstadoEngine({ cuadroTextoActivoUI: null, textoEditandoActivo: false });
       div.remove();
       return;
     }
@@ -231,5 +235,5 @@ export function destruirCuadroTextoListeners(): void {
   activeBoxControllers.clear();
   aplicarInteraccionVisorCuadroTexto(false);
   modoCuadroTextoActivo = false; cuadroTextoActivoUI = null;
-  sincronizarEstadoCuadroTextoLegacy({ modoCuadroTextoActivo: false, cuadroTextoActivoUI: null, textoEditandoActivo: false });
+  sincronizarEstadoEngine({ modoCuadroTextoActivo: false, cuadroTextoActivoUI: null, textoEditandoActivo: false });
 }

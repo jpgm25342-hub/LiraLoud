@@ -58,7 +58,7 @@ async function prepararAppExportador(page: Page, overrides: EelMockResponseMap =
   await page.goto('/', { waitUntil: 'load' });
   await expect(page.locator('#pantalla-carga')).toHaveCount(0, { timeout: 15_000 });
   await page.evaluate(() => {
-    const win = window as unknown as VocesCombosExportWindowView;
+    const win = (window as unknown as { __liraApp: VocesCombosExportWindowView }).__liraApp;
     win.totalPaginas = 6;
     win.liraAlert = async () => {};
   });
@@ -122,7 +122,7 @@ test.describe('LiraLoud v3 — Voces, Combos y Exportador MP3/PDF', () => {
     await abrirDescargaDesdeUI(page);
     await expect(modal).toHaveCSS('display', 'flex');
     await page.evaluate(() => {
-      (window as unknown as VocesCombosExportWindowView).cargarVocesSistemaMp3?.();
+      ((window as unknown as { __liraApp: VocesCombosExportWindowView }).__liraApp).cargarVocesSistemaMp3?.();
     });
     await page.locator('#mp3-corte-modo').selectOption('duracion');
     await expect(page.locator('#mp3-corte-min-wrap')).toBeVisible();
@@ -176,7 +176,7 @@ test.describe('LiraLoud v3 — Voces, Combos y Exportador MP3/PDF', () => {
     });
 
     const resultado = await page.evaluate(async () => {
-      const win = window as unknown as VocesCombosExportWindowView;
+      const win = (window as unknown as { __liraApp: VocesCombosExportWindowView }).__liraApp;
       win.actualizarListaVocesUI?.();
       const vocesNormal = win.recolectarVocesDisponibles?.('es') ?? [];
 

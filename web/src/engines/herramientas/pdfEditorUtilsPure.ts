@@ -4,7 +4,7 @@ import type {
   OperacionRedimensionadoPdf,
   RectVisualPdf,
   ResultadoSnapRotacion,
-} from '../../compat/moverFigurasLegacyTypes';
+} from '../../core/runtime/moverFigurasTypes';
 
 const ANGULOS_SNAP_CARDINALES = [0, 90, 180, 270, 360];
 const TOLERANCIA_SNAP_ROTACION = 4;

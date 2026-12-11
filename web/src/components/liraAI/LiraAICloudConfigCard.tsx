@@ -2,7 +2,7 @@ import { useStore } from '@nanostores/preact';
 import {
   guardarTodosAjustesLegacy,
   traducirTextoLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import { PROVEEDORES_CLOUD, esProveedorCloud } from './liraAIProveedoresCatalogo';
 import {
   abrirConsolaProveedorActual,

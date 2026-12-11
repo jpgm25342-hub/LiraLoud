@@ -20,8 +20,9 @@ import {
   leerUltimoMomentoInicioPiperLegacy,
   leerVolumenPorcentajeAudioLegacy,
   leerVozDspYPerfilesLegacy,
-} from '../../compat/audioLegacyHelpers';
-import { sincronizarEstadoAudioLegacy } from '../../compat/tutorialBridge';
+  } from '../../core/runtime/audioRuntime';
+import { sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import { decodificarBase64APcmFloat32, resolverPerfilDspActivo } from './dspAudioPure';
 import {
   calcularProgresoPalabraKaraoke,
@@ -34,7 +35,7 @@ export function initAudioContext(): AudioContext | null {
   let ctx = leerAudioCtxLegacy();
   if (!ctx || ctx.state === 'closed') {
     ctx = crearAudioContextNavegador();
-    if (ctx) sincronizarEstadoAudioLegacy({ audioCtx: ctx });
+    if (ctx) sincronizarEstadoEngine({ audioCtx: ctx });
   }
   if (ctx && ctx.state === 'suspended') {
     void ctx.resume().catch(() => {});
@@ -47,7 +48,7 @@ function asegurarGainNode(ctx: AudioContext): GainNode {
   if (!gain) {
     gain = ctx.createGain();
     gain.connect(ctx.destination);
-    sincronizarEstadoAudioLegacy({ gainNode: gain });
+    sincronizarEstadoEngine({ gainNode: gain });
   }
   gain.gain.value = leerVolumenPorcentajeAudioLegacy() / 100;
   return gain;
@@ -106,7 +107,7 @@ function fijarAnclaInicioOracionDSP(paqueteSID: number | undefined, inicio: numb
   const { requestID_Karaoke } = leerEstadoTimersAudioLegacy();
   if (requestID_Karaoke !== null) cancelAnimationFrame(requestID_Karaoke);
 
-  sincronizarEstadoAudioLegacy({
+  sincronizarEstadoEngine({
     ultimoMomentoInicioPiper: inicio,
     lastProcessedSID: paqueteSID ?? -1,
     _karaokeAlignState: crearEstadoAlineacionKaraoke(),
@@ -118,7 +119,7 @@ function fijarAnclaInicioOracionDSP(paqueteSID: number | undefined, inicio: numb
 function registrarFuenteActiva(source: AudioBufferSourceNode): void {
   const fuentes = leerActiveAudioSourcesLegacy();
   fuentes.push(source);
-  sincronizarEstadoAudioLegacy({ activeAudioSources: fuentes });
+  sincronizarEstadoEngine({ activeAudioSources: fuentes });
   source.onended = () => {
     const actuales = leerActiveAudioSourcesLegacy();
     const idx = actuales.indexOf(source);
@@ -162,7 +163,7 @@ export function procesarAudioRaw(b64Str: string, paqueteSID?: number): void {
     if (paqueteSID !== leerLastProcessedSidAudioLegacy()) {
       fijarAnclaInicioOracionDSP(paqueteSID, inicio);
     }
-    sincronizarEstadoAudioLegacy({
+    sincronizarEstadoEngine({
       duracionAudioAcumulada: duracionAudioAcumulada + buffer.duration,
       nextScheduleTime: inicio + buffer.duration / pitch,
     });
@@ -193,7 +194,7 @@ function procesarFramePartitura(partitura: PartituraPalabra[], tiempoAudioActual
   const lista = leerListaPalabrasActualesAudioLegacy();
   const st = leerAlignStateAudioLegacy() ?? crearEstadoAlineacionKaraoke();
   const resuelta = lista ? resolverPalabraKaraokePure(pAudio, lista, pIdx, st) : null;
-  sincronizarEstadoAudioLegacy({
+  sincronizarEstadoEngine({
     ultimoIdxAudio: pIdx,
     progresoFraccional: progreso,
     _karaokeAlignState: st,
@@ -210,7 +211,7 @@ export function loopKaraokeAltaPrecision(): void {
 
   const tiempoReal = ctx.currentTime - leerUltimoMomentoInicioPiperLegacy();
   if (tiempoReal < 0) {
-    sincronizarEstadoAudioLegacy({
+    sincronizarEstadoEngine({
       progresoFraccional: 0,
       requestID_Karaoke: requestAnimationFrame(loopKaraokeAltaPrecision),
     });
@@ -218,7 +219,7 @@ export function loopKaraokeAltaPrecision(): void {
   }
 
   procesarFramePartitura(partitura, tiempoReal * leerPitchLecturaAudioLegacy());
-  sincronizarEstadoAudioLegacy({
+  sincronizarEstadoEngine({
     requestID_Karaoke: requestAnimationFrame(loopKaraokeAltaPrecision),
   });
 }
@@ -243,7 +244,7 @@ export function detenerAudioDsp(suspenderCtx = true): void {
   if (requestID_Karaoke !== null) cancelAnimationFrame(requestID_Karaoke);
   detenerFuentesAudioActivasDsp();
   const suspendido = suspenderAudioCtxSiProcede(suspenderCtx);
-  sincronizarEstadoAudioLegacy({
+  sincronizarEstadoEngine({
     piperQueueTimer: null,
     requestID_Karaoke: null,
     partituraActual: null,

@@ -3,12 +3,13 @@ import {
   leerConfigProveedoresLegacy,
   leerEstadoVisorPdfLegacy,
   notificarBloqueoPrivacidadLegacy,
-} from '../../compat/liraAILegacyHelpers';
+} from '../../core/runtime/liraAIRuntime';
 import {
   sincronizarTextoMensajeMapLegacy,
   traducirTextoLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import { actualizarGaugeTokensUI } from './liraAIGaugeTokens';
+import { asegurarDelegacionClicksChatIA } from './liraAIChatDelegacion';
 import { construirContextoFuentesParaIA } from './liraAIFuentesStore';
 import {
   construirHtmlCargandoIA,
@@ -126,7 +127,7 @@ function construirHtmlFuentesLista(
           <div style="color:#2f3542; font-size:11.5px; line-height:1.4; margin-bottom:6px;">
             ${escaparHTML(f.texto || '')}
           </div>
-          <button class="ia-btn-ir-fuente" onclick="liraNavegarYResaltarFuente(${numPag}, '${snipKey}')">
+          <button type="button" class="ia-btn-ir-fuente" data-ia-action="navegar-fuente" data-ia-pag="${numPag}" data-ia-snip="${escaparAttr(snipKey)}">
             🎯 ${saltarTxt}
           </button>
         </div>
@@ -142,7 +143,7 @@ function construirHtmlFuentesLista(
   );
   return `
     <div class="ia-fuentes-box">
-      <button class="ia-fuentes-toggle" onclick="toggleFuentesIA('${msgId}-fuentes')">
+      <button type="button" class="ia-fuentes-toggle" data-ia-action="toggle-fuentes" data-ia-target="${msgId}-fuentes">
         🔍 <span>${verFuentesTxt}</span> ▼
       </button>
       <div id="${msgId}-fuentes" class="ia-fuentes-lista" style="display:none;">
@@ -168,13 +169,13 @@ function construirHtmlAccionesMensaje(msgId: string): string {
 
   return `
     <div class="ia-msg-acciones">
-      <button class="ia-btn-accion-msg" id="btn-escuchar-${msgId}" onclick="liraToggleLecturaMensaje('${msgId}')" title="${ttlEsc}">
+      <button type="button" class="ia-btn-accion-msg" id="btn-escuchar-${msgId}" data-ia-action="escuchar-msg" data-ia-msg="${msgId}" title="${ttlEsc}">
         <span class="ia-btn-icon">🔊</span> <span class="ia-btn-texto" data-i18n="btn-ia-escuchar">${btnEsc}</span>
       </button>
-      <button class="ia-btn-accion-msg" onclick="liraCopiarTextoMensaje('${msgId}')" title="${ttlCop}">
+      <button type="button" class="ia-btn-accion-msg" data-ia-action="copiar-msg" data-ia-msg="${msgId}" title="${ttlCop}">
         <span class="ia-btn-icon">📋</span> <span data-i18n="btn-copiar">${btnCop}</span>
       </button>
-      <button class="ia-btn-accion-msg" onclick="liraImportarMensajeANotas('${msgId}')" title="${ttlNot}">
+      <button type="button" class="ia-btn-accion-msg" data-ia-action="importar-msg" data-ia-msg="${msgId}" title="${ttlNot}">
         <span class="ia-btn-icon"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg></span> <span data-i18n="btn-ia-a-notas">${btnNot}</span>
       </button>
     </div>
@@ -185,6 +186,7 @@ export function agregarMensajeAIChat(
   textoMarkdown: string,
   fuentes: FuenteCitaIA[] = []
 ): void {
+  asegurarDelegacionClicksChatIA(toggleFuentesIA);
   const msgId = `ia-msg-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
   sincronizarTextoMensajeMapLegacy(msgId, textoMarkdown);
   $mensajesChatIA.set([

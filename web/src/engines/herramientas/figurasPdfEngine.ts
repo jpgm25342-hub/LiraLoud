@@ -1,5 +1,5 @@
-import { desactivarOtrosModosFigurasLegacy, leerMoverFigurasWin, mostrarAvisoToastEditorLegacy, recargarPaginaEditorLegacy } from '../../compat/moverFigurasLegacyHelpers';
-import type { ElementoPdfMover, TipoFiguraPdf } from '../../compat/moverFigurasLegacyTypes';
+import { desactivarOtrosModosFigurasLegacy, leerMoverFigurasWin, mostrarAvisoToastEditorLegacy, recargarPaginaEditorLegacy } from '../../core/runtime/moverFigurasRuntime';
+import type { ElementoPdfMover, TipoFiguraPdf } from '../../core/runtime/moverFigurasTypes';
 import type { PdfBBox, RpcStatusResponse } from '../../types/bridge';
 import { aplicarModoCursorEditor } from './editorCursoresEngine';
 import {

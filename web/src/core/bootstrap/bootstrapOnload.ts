@@ -3,13 +3,13 @@ import {
   cargarListaFavoritosEel,
   cargarVozDefaultEel,
   gestionarRamFavoritosEel,
-  invocarLegacyBootstrap,
-  leerEstadoBootstrapLegacy,
+  invocarServicioBootstrap,
+  leerEstadoBootstrapRuntime,
   obtenerArchivoInicialEel,
-  registrarVoicesChangedLegacy,
+  registrarVoicesChangedRuntime,
   safeUI,
-} from '../../compat/bootstrapLegacyHelpers';
-import { sincronizarEstadoBootstrapLegacy } from '../../compat/tutorialBridge';
+} from '../runtime/bootstrapRuntime';
+import { sincronizarEstadoBootstrapRuntime } from '../runtime/bootstrapRuntime';
 import {
   aplicarAjustesLecturaAUI,
   restaurarNotasYRendimientoOllama,
@@ -105,8 +105,8 @@ async function cargarPreferenciasVozYSelectores(
   ocultarModalPorId('modal-diccionario');
 
   pantallaCtrl.logCarga('Cargando voces del navegador...');
-  invocarLegacyBootstrap('cargarVocesSistema');
-  registrarVoicesChangedLegacy(signal);
+  invocarServicioBootstrap('cargarVocesSistema');
+  registrarVoicesChangedRuntime(signal);
 
   await forzarCargaPiper(timers);
   if (signal.aborted || timers.estaDestruido()) return;
@@ -117,9 +117,9 @@ async function cargarPreferenciasVozYSelectores(
   pantallaCtrl.logCarga('Pidiendo lista de favoritos a Python...');
   const vocesFavoritas = await cargarListaFavoritosEel();
 
-  sincronizarEstadoBootstrapLegacy({ vozPredeterminada, vocesFavoritas });
+  sincronizarEstadoBootstrapRuntime({ vozPredeterminada, vocesFavoritas });
   safeUI('busqueda-voz-live', vozPredeterminada);
-  invocarLegacyBootstrap('actualizarListaVocesUI');
+  invocarServicioBootstrap('actualizarListaVocesUI');
   clonarOpcionesFiltroIdioma();
 }
 
@@ -130,7 +130,7 @@ async function ejecutarFase8PrecargaRam(
   signal: AbortSignal,
   seguroDeVida: ReturnType<typeof setTimeout>
 ): Promise<void> {
-  const favs = leerEstadoBootstrapLegacy().vocesFavoritas;
+  const favs = leerEstadoBootstrapRuntime().vocesFavoritas;
   if (!precargaRAM || !Array.isArray(favs) || favs.length === 0) {
     console.log(`[⏱️ ${performance.now().toFixed(0)}ms] ⏭️ Fase 8 omitida. Precarga apagada o sin favoritos.`);
     return;
@@ -157,9 +157,9 @@ async function abrirArchivoInicialSiExiste(): Promise<void> {
   try {
     const rutaInicial = await obtenerArchivoInicialEel();
     if (!rutaInicial) return;
-    invocarLegacyBootstrap('_destruirBienvenida');
-    invocarLegacyBootstrap('cerrarLanzador');
-    const win = leerEstadoBootstrapLegacy();
+    invocarServicioBootstrap('_destruirBienvenida');
+    invocarServicioBootstrap('cerrarLanzador');
+    const win = leerEstadoBootstrapRuntime();
     if (typeof win.abrirDocumentoDesdeRuta === 'function') {
       await win.abrirDocumentoDesdeRuta(rutaInicial, false);
     }
@@ -194,14 +194,14 @@ async function ejecutarFasesArranqueInterno(
   restaurarIdiomaVocesInicial(ajustes, timers);
   pantallaCtrl.logCarga('Aplicando ajustes a la interfaz visual...');
   aplicarAjustesLecturaAUI(ajustes);
-  sincronizarEstadoBootstrapLegacy({ ajustesInicialesCargados: true });
+  sincronizarEstadoBootstrapRuntime({ ajustesInicialesCargados: true });
 
   restaurarNotasYRendimientoOllama(ajustes);
   await restaurarBloqueIAInicial(ajustes);
   if (estaCancelado(signal, timers)) return;
 
-  const vol = leerEstadoBootstrapLegacy().volumenPorcentaje ?? 100;
-  invocarLegacyBootstrap('sincronizarVolumen', vol);
+  const vol = leerEstadoBootstrapRuntime().volumenPorcentaje ?? 100;
+  invocarServicioBootstrap('sincronizarVolumen', vol);
   programarTutorialInicial(timers);
   registrarZoomRuedaInicial(signal);
 

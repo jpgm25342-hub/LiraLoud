@@ -6,7 +6,7 @@ import {
   leerPreservarResaltadoLegacy, leerResaltadoPaginaLegacy, leerZoomPdfLegacy,
   limpiarCapaMoverElementosLegacy, limpiarResaltadoBusquedaLegacy, ocultarHUDScannerOCRLegacy,
   obtenerDiccionarioConsolidadoLegacy, renderizarBloquesEditorLegacy,
-} from '../../compat/pdfLegacyHelpers';
+} from '../../core/runtime/pdfRuntime';
 import type { DiccionarioData } from '../../types/bridge';
 import {
   leerValorDomPdf, programarPreRenderizadoYPreTraduccion,

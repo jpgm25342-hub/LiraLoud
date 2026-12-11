@@ -11,7 +11,7 @@ import {
   recolectarVocesDisponiblesLegacy,
   refrescarUiTeatroLegacy,
   reproducirSecuenciaLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import {
   compilarPaginaEnLibro,
   crearLibroTeatroVacio,

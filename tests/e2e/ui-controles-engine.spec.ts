@@ -72,12 +72,12 @@ async function prepararEntorno(page: Page, overrides: EelMockResponseMap = {}): 
   await page.goto('/', { waitUntil: 'load' });
   await expect(page.locator('#pantalla-carga')).toHaveCount(0, { timeout: 15_000 });
   await page.evaluate(async () => {
-    const w = window as unknown as UiControlesWindow;
+    const w = (window as unknown as { __liraApp: UiControlesWindow }).__liraApp;
     w._destruirBienvenida?.(); w.cerrarLanzador?.();
     document.getElementById('lira-bienvenida')?.remove();
     await w.abrirDocumentoDesdeRuta?.('C:/libros/ui_controles.pdf');
   });
-  await expect.poll(() => page.evaluate(() => Boolean((window as unknown as UiControlesWindow).datosPagina))).toBe(true);
+  await expect.poll(() => page.evaluate(() => Boolean(((window as unknown as { __liraApp: UiControlesWindow }).__liraApp).datosPagina))).toBe(true);
 }
 
 test.describe('LiraLoud v3 — Controles de Lectura y UI en TS puro', () => {
@@ -87,7 +87,7 @@ test.describe('LiraLoud v3 — Controles de Lectura y UI en TS puro', () => {
 
     const estadoScripts = await page.evaluate(() => {
       const srcs = Array.from(document.querySelectorAll('script[src]')).map((s) => s.getAttribute('src') || '');
-      const w = window as unknown as UiControlesWindow;
+      const w = (window as unknown as { __liraApp: UiControlesWindow }).__liraApp;
       return {
         tieneUiLegacy: srcs.some((s) => s.includes('js/modulos/ui.js')),
         puenteOk: [
@@ -101,7 +101,7 @@ test.describe('LiraLoud v3 — Controles de Lectura y UI en TS puro', () => {
     expect(estadoScripts.puenteOk).toBe(true);
 
     const sliders = await page.evaluate(() => {
-      const w = window as unknown as UiControlesWindow;
+      const w = (window as unknown as { __liraApp: UiControlesWindow }).__liraApp;
       const rng = document.getElementById('rng-velocidad') as HTMLInputElement;
       const num = document.getElementById('num-velocidad') as HTMLInputElement;
       rng.value = '1.4'; w.sincronizarSlider?.('velocidad');
@@ -116,7 +116,7 @@ test.describe('LiraLoud v3 — Controles de Lectura y UI en TS puro', () => {
     expect(sliders.trasDelta).toEqual({ numVal: '1.9', rngVal: '1.9', vel: 1.9 });
 
     const vozLive = await page.evaluate(async () => {
-      const w = window as unknown as UiControlesWindow;
+      const w = (window as unknown as { __liraApp: UiControlesWindow }).__liraApp;
       const sel = document.getElementById('selector-voz-live') as HTMLSelectElement;
       if (sel.options.length === 0) {
         const opt = document.createElement('option');
@@ -132,7 +132,7 @@ test.describe('LiraLoud v3 — Controles de Lectura y UI en TS puro', () => {
     expect(vozLive.oracion).toBe('Oración voz live v3');
 
     const uiControles = await page.evaluate(() => {
-      const w = window as unknown as UiControlesWindow;
+      const w = (window as unknown as { __liraApp: UiControlesWindow }).__liraApp;
       const sidebar = document.getElementById('sidebar-izquierda');
       w.toggleSidebarIzquierda?.(true);
       const colapsado = Boolean(sidebar?.classList.contains('colapsado'));

@@ -4,7 +4,7 @@ import {
   leerContextoDocumentoSubrayadoLegacy,
   leerEstadoSubrayadorLegacy,
   obtenerTodosSubrayadosEel,
-} from '../../compat/subrayadorLegacyHelpers';
+} from '../../core/runtime/subrayadorRuntime';
 import {
   coincideTarjetaExtraccionFiltros,
   sanitizarColorHexSubrayado,

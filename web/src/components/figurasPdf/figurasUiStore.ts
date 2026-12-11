@@ -1,6 +1,6 @@
 import { atom } from 'nanostores';
-import { leerContextoProyeccionPdfLegacy } from '../../compat/moverFigurasLegacyHelpers';
-import type { ElementoPdfMover, TipoFiguraPdf } from '../../compat/moverFigurasLegacyTypes';
+import { leerContextoProyeccionPdfLegacy } from '../../core/runtime/moverFigurasRuntime';
+import type { ElementoPdfMover, TipoFiguraPdf } from '../../core/runtime/moverFigurasTypes';
 import type { PdfBBox } from '../../types/bridge';
 import { actualizarEstiloToolbarFiguras, aplicarCambioEstiloFiguraPdf, seleccionarTipoFiguraPdf } from '../../engines/herramientas/figurasPdfEngine';
 import { calcularPosicionPopoverEstilo, type CambiosEstiloFigura, type RectAnclaPopover } from '../../engines/herramientas/figurasPdfPure';

@@ -107,7 +107,7 @@ test.describe('LiraLoud v3 — Shell completo de #modalConfig', () => {
     await page.locator('#modalConfig .tab-btn[data-tab-target="tab-karaoke"]').click();
     await expect(page.locator('#tab-karaoke')).toBeVisible();
     await page.evaluate(async () => {
-      await (window as unknown as TestConfigUiWindowBridge).cargarYRenderizarMezclasKokoroUI?.();
+      await ((window as unknown as { __liraApp: TestConfigUiWindowBridge }).__liraApp).cargarYRenderizarMezclasKokoroUI?.();
     });
     await page.locator('#sel-eq-piper-perfil').selectOption('personalizado');
     await expect(page.locator('#tab-karaoke')).toBeVisible();
@@ -122,7 +122,7 @@ test.describe('LiraLoud v3 — Shell completo de #modalConfig', () => {
     await prepararAppConfigUi(page);
 
     await page.evaluate(() => {
-      const win = window as unknown as TestConfigUiWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigUiWindowBridge }).__liraApp;
       win.__legalCalls = [];
       win.__tutorialCalls = [];
       win.abrirLegalExterno = (archivo: string) => { win.__legalCalls?.push(archivo); };
@@ -133,7 +133,7 @@ test.describe('LiraLoud v3 — Shell completo de #modalConfig', () => {
     await expect(page.locator('#modalConfig')).toBeVisible();
 
     await page.locator('#modalConfig .link-footer-config:has([data-i18n="lbl-credits"])').click();
-    await expect.poll(() => page.evaluate(() => (window as unknown as TestConfigUiWindowBridge).__legalCalls)).toEqual(['CREDITS.txt']);
+    await expect.poll(() => page.evaluate(() => ((window as unknown as { __liraApp: TestConfigUiWindowBridge }).__liraApp).__legalCalls)).toEqual(['CREDITS.txt']);
 
     await page.locator('#modalConfig .btn-listo-config').click();
     await expect(page.locator('#modalConfig')).toHaveCSS('display', 'none');
@@ -141,7 +141,7 @@ test.describe('LiraLoud v3 — Shell completo de #modalConfig', () => {
     await page.locator('#btn-config').click();
     await page.locator('#modalConfig .link-footer-config:has([data-i18n="btn-tutorial-open"])').click();
     await expect(page.locator('#modalConfig')).toHaveCSS('display', 'none');
-    await expect.poll(() => page.evaluate(() => (window as unknown as TestConfigUiWindowBridge).__tutorialCalls)).toEqual([0]);
+    await expect.poll(() => page.evaluate(() => ((window as unknown as { __liraApp: TestConfigUiWindowBridge }).__liraApp).__tutorialCalls)).toEqual([0]);
 
     await page.locator('#btn-config').click();
     await page.locator('#modalConfig .btn-cerrar-x').click();
@@ -175,7 +175,7 @@ test.describe('LiraLoud v3 — Shell completo de #modalConfig', () => {
     await expect(btnBinder).toHaveText(textoAntes ?? 'ESPACIO');
     await expect(page.locator('#modalConfig')).toBeVisible();
     const atajoTrasEscape = await page.evaluate(
-      () => (window as unknown as TestConfigUiWindowBridge).misAtajos?.play_pause
+      () => ((window as unknown as { __liraApp: TestConfigUiWindowBridge }).__liraApp).misAtajos?.play_pause
     );
     expect(atajoTrasEscape).not.toBe('escape');
 
@@ -192,7 +192,7 @@ test.describe('LiraLoud v3 — Shell completo de #modalConfig', () => {
     await prepararAppConfigUi(page);
 
     const bodyTourClass = await page.evaluate(() => {
-      (window as unknown as TestConfigUiWindowBridge).asegurarModalConfigAbiertoEnTab?.('tab-estilo');
+      ((window as unknown as { __liraApp: TestConfigUiWindowBridge }).__liraApp).asegurarModalConfigAbiertoEnTab?.('tab-estilo');
       return document.body.classList.contains('tour-config-abierto');
     });
     expect(bodyTourClass).toBe(true);
@@ -201,7 +201,7 @@ test.describe('LiraLoud v3 — Shell completo de #modalConfig', () => {
     await expect(page.locator('#tab-estilo')).toHaveClass(/\bactive\b/);
 
     const targets = await page.evaluate(() => {
-      const win = window as unknown as TestConfigUiWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigUiWindowBridge }).__liraApp;
       const modal = document.getElementById('modalConfig');
       const idsPasos = [
         'paso_11b_tab_teclado',

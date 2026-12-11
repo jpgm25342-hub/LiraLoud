@@ -2,8 +2,8 @@ import {
   leerConfigProveedoresLegacy,
   notificarBloqueoPrivacidadLegacy,
   obtenerModoSalidaLegacy,
-} from '../../compat/liraAILegacyHelpers';
-import { traducirTextoLegacy } from '../../compat/tutorialBridge';
+} from '../../core/runtime/liraAIRuntime';
+import { traducirTextoLegacy } from '../../core/runtime/uiRuntimeOps';
 import { actualizarGaugeTokensUI } from './liraAIGaugeTokens';
 import { construirContextoFuentesParaIA } from './liraAIFuentesStore';
 import {

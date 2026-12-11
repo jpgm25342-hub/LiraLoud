@@ -1,9 +1,9 @@
 import {
-  exponerFuncionEelLegacy,
+  exponerFuncionEelRuntime,
   safeCheck,
   safeUI,
-} from '../../compat/bootstrapLegacyHelpers';
-import { registrarPuenteBootstrap } from '../../compat/tutorialBridge';
+} from '../runtime/bootstrapRuntime';
+import { registrarServiciosBootstrap } from '../runtime/bootstrapRuntime';
 import { vincularEventosBootstrap } from './bootstrapEventos';
 import { forzarCargaPiper } from './bootstrapInicio';
 import { ejecutarArranqueBootstrap } from './bootstrapOnload';
@@ -89,10 +89,10 @@ export function inicializarBootstrap(): BootstrapCoreAPI {
   const api = crearMotorBootstrap();
   instanciaBootstrap = api;
 
-  exponerFuncionEelLegacy(api.actualizar_log_carga, 'actualizar_log_carga');
-  exponerFuncionEelLegacy(api.actualizar_progreso_modal, 'actualizar_progreso_modal');
+  exponerFuncionEelRuntime(api.actualizar_log_carga, 'actualizar_log_carga');
+  exponerFuncionEelRuntime(api.actualizar_progreso_modal, 'actualizar_progreso_modal');
 
-  registrarPuenteBootstrap({
+  registrarServiciosBootstrap({
     guardarTodosAjustes: api.guardarTodosAjustes,
     forzarCargaPiper: api.forzarCargaPiper,
     retirarPantallaCarga: api.retirarPantallaCarga,

@@ -94,7 +94,7 @@ async function prepararAppTeatro(
   });
 
   await page.evaluate(() => {
-    const win = window as unknown as TestTeatroWindowBridge;
+    const win = (window as unknown as { __liraApp: TestTeatroWindowBridge }).__liraApp;
     win.rutaPDFActual = 'C:/docs/DonQuijote.pdf';
     win.liraAlert = async () => {};
     win.liraConfirm = async () => true;
@@ -121,7 +121,7 @@ test.describe('LiraLoud v3 — Teatro · Subcomponente 2 (Motor + Store)', () =>
     });
 
     const resultado = await page.evaluate(() => {
-      const win = window as unknown as TestTeatroWindowBridge;
+      const win = (window as unknown as { __liraApp: TestTeatroWindowBridge }).__liraApp;
       win.seleccionarObraTeatro?.('DonQuijote');
       win.compilarLibroTeatroPagina?.(1, [
         { texto: 'MARIA: ¡Buenos días tengan ustedes!' },
@@ -180,7 +180,7 @@ test.describe('LiraLoud v3 — Teatro · Subcomponente 2 (Motor + Store)', () =>
     });
 
     await page.evaluate(async () => {
-      const win = window as unknown as TestTeatroWindowBridge;
+      const win = (window as unknown as { __liraApp: TestTeatroWindowBridge }).__liraApp;
       await win.abrirTeatro?.();
     });
     await expect(page.locator('#modal-teatro')).toBeVisible();
@@ -197,7 +197,7 @@ test.describe('LiraLoud v3 — Teatro · Subcomponente 2 (Motor + Store)', () =>
       .toBe(true);
 
     const obraActiva = await page.evaluate(() => {
-      const win = window as unknown as TestTeatroWindowBridge;
+      const win = (window as unknown as { __liraApp: TestTeatroWindowBridge }).__liraApp;
       return win.obraActualTeatro;
     });
     expect(obraActiva).toBe('Hamlet');
@@ -228,11 +228,11 @@ test.describe('LiraLoud v3 — Teatro · Subcomponente 2 (Motor + Store)', () =>
     expect(ultimoAjustes?.zoomPDF).toBe(135);
 
     await page.evaluate(async () => {
-      const win = window as unknown as TestTeatroWindowBridge;
+      const win = (window as unknown as { __liraApp: TestTeatroWindowBridge }).__liraApp;
       await win.eliminarObraTeatro?.('Hamlet');
     });
     const obraTrasEliminar = await page.evaluate(() => {
-      const win = window as unknown as TestTeatroWindowBridge;
+      const win = (window as unknown as { __liraApp: TestTeatroWindowBridge }).__liraApp;
       return win.obraActualTeatro;
     });
     expect(obraTrasEliminar).not.toBe('Hamlet');
@@ -256,7 +256,7 @@ test.describe('LiraLoud v3 — Teatro · Subcomponente 2 (Motor + Store)', () =>
     });
 
     await page.evaluate(async () => {
-      const win = window as unknown as TestTeatroWindowBridge;
+      const win = (window as unknown as { __liraApp: TestTeatroWindowBridge }).__liraApp;
       await win.abrirTeatro?.();
     });
     await expect(page.locator('#modal-teatro')).toBeVisible();
@@ -275,13 +275,13 @@ test.describe('LiraLoud v3 — Teatro · Subcomponente 2 (Motor + Store)', () =>
     await expect(page.locator('#tabla-actores .fila-actor')).toHaveCount(2);
 
     await page.evaluate(async () => {
-      const win = window as unknown as TestTeatroWindowBridge;
+      const win = (window as unknown as { __liraApp: TestTeatroWindowBridge }).__liraApp;
       await win.toggleActorIndividual?.('Sergio:', false);
       win.reordenarActoresTeatro?.('Lucia:', 'Sergio:', true);
     });
 
     const estadoElenco = await page.evaluate(() => {
-      const win = window as unknown as TestTeatroWindowBridge;
+      const win = (window as unknown as { __liraApp: TestTeatroWindowBridge }).__liraApp;
       const actors = win.dbTeatro?.ObraUno?.actors ?? {};
       return {
         orden: Object.keys(actors),
@@ -292,11 +292,11 @@ test.describe('LiraLoud v3 — Teatro · Subcomponente 2 (Motor + Store)', () =>
     expect(estadoElenco.sergioOn).toBe(false);
 
     await page.evaluate(async () => {
-      const win = window as unknown as TestTeatroWindowBridge;
+      const win = (window as unknown as { __liraApp: TestTeatroWindowBridge }).__liraApp;
       await win.borrarActor?.('Lucia:');
     });
     const keysTrasBorrar = await page.evaluate(() => {
-      const win = window as unknown as TestTeatroWindowBridge;
+      const win = (window as unknown as { __liraApp: TestTeatroWindowBridge }).__liraApp;
       return Object.keys(win.dbTeatro?.ObraUno?.actors ?? {});
     });
     expect(keysTrasBorrar).toEqual(['Sergio:']);
@@ -317,7 +317,7 @@ test.describe('LiraLoud v3 — Teatro · Subcomponente 2 (Motor + Store)', () =>
 
     const inicioMs = Date.now();
     await page.evaluate(() => {
-      const win = window as unknown as TestTeatroWindowBridge;
+      const win = (window as unknown as { __liraApp: TestTeatroWindowBridge }).__liraApp;
       void win.abrirTeatro?.();
     });
     const modal = page.getByTestId('modal-teatro');
@@ -357,7 +357,7 @@ test.describe('LiraLoud v3 — Teatro · Subcomponente 2 (Motor + Store)', () =>
     await prepararAppTeatro(page);
 
     await page.evaluate(() => {
-      const win = window as unknown as TestTeatroWindowBridge;
+      const win = (window as unknown as { __liraApp: TestTeatroWindowBridge }).__liraApp;
       void win.abrirTeatro?.();
     });
     const modal = page.getByTestId('modal-teatro');
@@ -368,7 +368,7 @@ test.describe('LiraLoud v3 — Teatro · Subcomponente 2 (Motor + Store)', () =>
     await expect(page.locator('body')).toHaveClass(/teatro-activo/);
 
     await page.evaluate(() => {
-      const win = window as unknown as TestTeatroWindowBridge;
+      const win = (window as unknown as { __liraApp: TestTeatroWindowBridge }).__liraApp;
       win.mostrarAvisoModoTeatro?.();
     });
     const popover = page.getByTestId('modal-aviso-teatro-zen');
@@ -385,7 +385,7 @@ test.describe('LiraLoud v3 — Teatro · Subcomponente 2 (Motor + Store)', () =>
     expect(calls.some((c) => c.method === 'guardar_reglas_libro')).toBe(true);
 
     await page.evaluate(() => {
-      const win = window as unknown as TestTeatroWindowBridge;
+      const win = (window as unknown as { __liraApp: TestTeatroWindowBridge }).__liraApp;
       void win.abrirTeatro?.();
       document.getElementById('lira-dialog-overlay')?.classList.add('activo');
     });

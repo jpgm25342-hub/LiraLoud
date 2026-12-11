@@ -1,4 +1,4 @@
-import { registrarPuenteDialogos } from '../../compat/tutorialBridge';
+import { registrarServiciosApp, tieneServicioApp } from '../appServices';
 import { t } from '../../i18n';
 import {
   crearBotonDialogo,
@@ -199,7 +199,7 @@ export function inicializarDialogos(): DialogosCoreAPI {
   if (instanciaDialogos) return instanciaDialogos;
   const api = crearControladorDialogos();
   instanciaDialogos = api;
-  registrarPuenteDialogos({
+  registrarServiciosApp({
     liraAlert: api.liraAlert,
     liraConfirm: api.liraConfirm,
     liraPrompt: api.liraPrompt,
@@ -207,7 +207,8 @@ export function inicializarDialogos(): DialogosCoreAPI {
     ICONOS_DIALOGO_SVG: construirMapaIconosDialogoSVG(),
     obtenerIconoDialogoSVG: api.obtenerIconoDialogoSVG,
     limpiarTextoEmoji: api.limpiarTextoEmoji,
-    escapeHtml: api.escapeHtml,
+    ...(!tieneServicioApp('escapeHtml') ? { escapeHtml: api.escapeHtml } : {}),
+    ...(!tieneServicioApp('mostrarToastLira') ? { mostrarToastLira: api.mostrarToast } : {}),
   });
   return api;
 }

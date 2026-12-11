@@ -116,14 +116,14 @@ async function prepararEntornoEditor(
   await page.goto('/', { waitUntil: 'load' });
   await expect(page.locator('#pantalla-carga')).toHaveCount(0, { timeout: 15_000 });
   await page.evaluate(async () => {
-    const w = window as unknown as EditorBridgeWindow;
+    const w = (window as unknown as { __liraApp: EditorBridgeWindow }).__liraApp;
     w._destruirBienvenida?.();
     w.cerrarLanzador?.();
     document.getElementById('lira-bienvenida')?.remove();
     await w.abrirDocumentoDesdeRuta?.('C:/libros/editor_v3.pdf');
   });
   await expect.poll(() =>
-    page.evaluate(() => Boolean((window as unknown as EditorBridgeWindow).datosPagina))
+    page.evaluate(() => Boolean(((window as unknown as { __liraApp: EditorBridgeWindow }).__liraApp).datosPagina))
   ).toBe(true);
   await page.locator('#lienzo-pdf').scrollIntoViewIfNeeded();
   await expect(page.locator('#btn-text-editor')).toBeVisible();
@@ -136,7 +136,7 @@ test.describe('LiraLoud v3 — Motor Editor de Texto PDF en TypeScript puro', ()
 
     const info = await page.evaluate(() => {
       const scripts = Array.from(document.querySelectorAll('script[src]')).map((s) => s.getAttribute('src') || '');
-      const w = window as unknown as EditorBridgeWindow;
+      const w = (window as unknown as { __liraApp: EditorBridgeWindow }).__liraApp;
       const simbolos = [
         'toggleModoEditorTexto',
         'renderizarBloquesEditor',
@@ -258,7 +258,7 @@ test.describe('LiraLoud v3 — Motor Editor de Texto PDF en TypeScript puro', ()
 
     await expect(page.locator('#lira-editor-popup')).toBeVisible();
     const activoConOverlay = await page.evaluate(
-      () => Boolean((window as unknown as EditorBridgeWindow).modoEditorTextoActivo)
+      () => Boolean(((window as unknown as { __liraApp: EditorBridgeWindow }).__liraApp).modoEditorTextoActivo)
     );
     expect(activoConOverlay).toBe(true);
 
@@ -270,7 +270,7 @@ test.describe('LiraLoud v3 — Motor Editor de Texto PDF en TypeScript puro', ()
 
     await page.keyboard.press('Escape');
     const activoSinOverlay = await page.evaluate(
-      () => Boolean((window as unknown as EditorBridgeWindow).modoEditorTextoActivo)
+      () => Boolean(((window as unknown as { __liraApp: EditorBridgeWindow }).__liraApp).modoEditorTextoActivo)
     );
     expect(activoSinOverlay).toBe(false);
     expect(consoleErrors).toEqual([]);

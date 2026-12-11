@@ -1,7 +1,7 @@
 import {
-  registrarPuenteEditorTextoEngine,
-  sincronizarEstadoEditorLegacy,
-} from '../../compat/tutorialBridge';
+  registrarServiciosEngine,
+  sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import { crearMotorEditorTexto } from './editorTextoEngine';
 import type { EditorTextoEngineAPI, EditorTextoMountRefs } from './types';
 
@@ -69,14 +69,14 @@ export function inicializarMotorEditorTexto(): EditorTextoEngineAPI {
     return instanciaMotorEditorTexto;
   }
 
-  sincronizarEstadoEditorLegacy({
+  sincronizarEstadoEngine({
     modoEditorTextoActivo: false,
     catalogoFuentesEditor: [],
   });
 
   const motor = crearMotorEditorTexto();
   motor.mount(leerRefsEditorDOM());
-  registrarPuenteEditorTextoEngine(motor.callbacks);
+  registrarServiciosEngine(motor.callbacks);
   instanciaMotorEditorTexto = motor;
   return motor;
 }

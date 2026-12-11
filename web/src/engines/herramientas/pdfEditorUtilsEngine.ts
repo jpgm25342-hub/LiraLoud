@@ -2,13 +2,13 @@ import {
   leerContextoProyeccionPdfLegacy,
   leerMoverFigurasWin,
   traducirEditorLegacy,
-} from '../../compat/moverFigurasLegacyHelpers';
+} from '../../core/runtime/moverFigurasRuntime';
 import type {
   LayoutPaginaProyeccionLegacy,
   LimitesCanvasPdf,
   LiraPdfEditorUtilsApi,
   RectVisualPdf,
-} from '../../compat/moverFigurasLegacyTypes';
+} from '../../core/runtime/moverFigurasTypes';
 import type { PdfBBox } from '../../types/bridge';
 import {
   aplicarImanRotacion,

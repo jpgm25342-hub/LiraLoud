@@ -4,8 +4,8 @@ import {
   leerNombreLibroActivoLegacy,
   obtenerTextoMensajeLegacy,
   notificarNotasActualizadasLegacy,
-} from '../../compat/liraAILegacyHelpers';
-import { leerRutaNotasPersonalizadaLegacy } from '../../compat/tutorialBridge';
+} from '../../core/runtime/liraAIRuntime';
+import { leerRutaNotasPersonalizadaLegacy } from '../../core/runtime/uiRuntimeOps';
 import type { NotaItem } from '../../types/bridge';
 import { mostrarToastLira } from './liraAICitasNav';
 import { ejecutarSolicitudPersonalizada } from './liraAISolicitudesStore';

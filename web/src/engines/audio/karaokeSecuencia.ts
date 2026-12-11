@@ -9,8 +9,9 @@ import {
   leerLeyendoAudioLegacy,
   leerVozActualSecuenciaLegacy,
   restaurarOracionesRecortadasAudioLegacy,
-} from '../../compat/audioLegacyHelpers';
-import { sincronizarEstadoAudioLegacy } from '../../compat/tutorialBridge';
+  } from '../../core/runtime/audioRuntime';
+import { sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import { resolverVozSeguraParaLectura } from './karaokeControles';
 import { hablarTexto } from './karaokeHablar';
 import { sanitizarMotorTraduccionPrivacidad } from './karaokePure';
@@ -55,7 +56,7 @@ export function manejarFinDePaginaLectura(detenerLecturaFn: (resetUI?: boolean) 
   const { timerAutoAvance } = leerEstadoTimersAudioLegacy();
   if (timerAutoAvance !== null) clearTimeout(timerAutoAvance);
   const nuevoTimer = setTimeout(() => cambiarPaginaAudioLegacy(1), 500);
-  sincronizarEstadoAudioLegacy({ autoContinuarLectura: true, timerAutoAvance: nuevoTimer });
+  sincronizarEstadoEngine({ autoContinuarLectura: true, timerAutoAvance: nuevoTimer });
 }
 
 function leerConfigTraduccionSecuencia(): ConfigTraduccionSecuencia {
@@ -83,11 +84,11 @@ function prepararOracionActualSecuencia(idx: number, oracion: OracionKaraoke | u
   const { oracionRecortadaIdx } = leerEstadoPausaYContextoLegacy();
   if (oracionRecortadaIdx !== -1 && oracionRecortadaIdx !== idx) {
     restaurarOracionesRecortadasAudioLegacy();
-    sincronizarEstadoAudioLegacy({ _oracionRecortadaActivaIdx: -1 });
+    sincronizarEstadoEngine({ _oracionRecortadaActivaIdx: -1 });
   }
   const { requestID_Karaoke } = leerEstadoTimersAudioLegacy();
   if (requestID_Karaoke !== null) cancelAnimationFrame(requestID_Karaoke);
-  sincronizarEstadoAudioLegacy({
+  sincronizarEstadoEngine({
     indiceOracion: idx,
     oracionActiva: oracion ?? null,
     requestID_Karaoke: null,
@@ -105,7 +106,7 @@ function prepararPalabrasVisualesSecuencia(oracion: OracionKaraoke): {
   const textoParaAudio = String(oracion.texto || '');
   const res = aplicarMascaraParentesisLegacy(oracion.palabras || []);
   for (const p of res.listaVisual) p.yaLeida = false;
-  sincronizarEstadoAudioLegacy({
+  sincronizarEstadoEngine({
     listaPalabrasActuales: res.listaVisual,
     ...(res.listaVisual.length > 0 ? { palabraKaraoke: res.listaVisual[0] } : {}),
   });
@@ -157,7 +158,7 @@ async function despacharTraduccionSecuencia(
     reproducirModoAprendizajeDual(idx, textoParaAudio, textoClean, vozActual, tradCfg, deps);
     return true;
   }
-  sincronizarEstadoAudioLegacy({ subtituloEsAudioDirecto: false });
+  sincronizarEstadoEngine({ subtituloEsAudioDirecto: false });
   obtenerTraduccionOptimizada(textoClean, tradCfg.origen, tradCfg.destino, tradCfg.motor)
     .then((res) => mostrarSubtituloSiCorresponde(res, idx, tradCfg))
     .catch((e) => console.warn('Error en subtítulo:', e));
@@ -190,12 +191,12 @@ async function lanzarOracionEnSecuencia(
   actualizarTextoLecturaDOM(textoParaAudio);
   dibujarAudioLegacy();
   aplicarScrollOracion(idx, oracion, totalOraciones, factorZoom);
-  sincronizarEstadoAudioLegacy({ contadorPalabrasOracion: 0, colaEsperaPalabras: [], duracionAudioAcumulada: 0 });
+  sincronizarEstadoEngine({ contadorPalabrasOracion: 0, colaEsperaPalabras: [], duracionAudioAcumulada: 0 });
 
   if (await despacharTraduccionSecuencia(idx, textoParaAudio, textoClean, vozActual, tradCfg, esAutomatico, reproducirSecuenciaFn)) {
     return;
   }
-  sincronizarEstadoAudioLegacy({ subtituloEsAudioDirecto: false });
+  sincronizarEstadoEngine({ subtituloEsAudioDirecto: false });
   void hablarTexto(
     textoParaAudio,
     () => { if (leerLeyendoAudioLegacy()) void reproducirSecuenciaFn(idx + 1, true); },

@@ -1,4 +1,4 @@
-import type { DatosPaginaAudioLegacy } from '../../compat/audioLegacyTypes';
+import type { DatosPaginaAudioLegacy } from '../../core/runtime/audioRuntimeTypes';
 import type { PalabraKaraokeVisual } from './types';
 
 export interface FlagsHerramientaSoloLectura {

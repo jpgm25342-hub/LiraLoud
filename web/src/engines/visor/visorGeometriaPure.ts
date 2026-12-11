@@ -1,4 +1,4 @@
-import type { PalabraPdf } from '../../compat/visorLegacyTypes';
+import type { PalabraPdf } from '../../core/runtime/visorRuntimeTypes';
 import type { PdfBBox } from '../../types/bridge';
 import type { CorteVertical, CorteVerticalObjeto, LimitesHorizontalesMapa, ZonaExcluida } from '../pdf/types';
 import type { HitCorteV, HitLimiteH, RectVisibleCanvas, ResultadoInteraccionZona } from './types';

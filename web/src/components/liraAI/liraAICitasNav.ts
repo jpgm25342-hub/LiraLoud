@@ -5,11 +5,11 @@ import {
   limpiarTextoEmojiLegacy,
   mostrarToastExternoLegacy,
   navegarPaginaVisorLegacy,
-} from '../../compat/liraAILegacyHelpers';
+} from '../../core/runtime/liraAIRuntime';
 import {
   aplicarResaltadoBusquedaLegacy,
   sincronizarSnippetMapLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 
 let toastLocalTimer: ReturnType<typeof setTimeout> | null = null;
 

@@ -118,17 +118,17 @@ test.describe('LiraLoud v3 — Buscador PDF y Modales OCR (3.4B)', () => {
     await expect(page.locator('#btn-buscar-mas-pdf')).toHaveCount(0);
     await expect(page.locator('#busqueda-contador')).toHaveText('1/3');
 
-    await page.evaluate(() => (window as unknown as BuscadorOcrWindowView).navegarBusquedaPDF?.(1));
+    await page.evaluate(() => ((window as unknown as { __liraApp: BuscadorOcrWindowView }).__liraApp).navegarBusquedaPDF?.(1));
     await expect(page.locator('#busqueda-contador')).toHaveText('2/3');
-    await page.evaluate(() => (window as unknown as BuscadorOcrWindowView).navegarBusquedaPDF?.(-1));
+    await page.evaluate(() => ((window as unknown as { __liraApp: BuscadorOcrWindowView }).__liraApp).navegarBusquedaPDF?.(-1));
     await expect(page.locator('#busqueda-contador')).toHaveText('1/3');
-    await page.evaluate(() => (window as unknown as BuscadorOcrWindowView).navegarBusquedaPDF?.(-1));
+    await page.evaluate(() => ((window as unknown as { __liraApp: BuscadorOcrWindowView }).__liraApp).navegarBusquedaPDF?.(-1));
     await expect(page.locator('#busqueda-contador')).toHaveText('3/3');
 
     await page.keyboard.press('Escape');
     await expect(page.locator('#panel-busqueda')).toHaveCSS('display', 'none');
     const postBusq = await page.evaluate(() => {
-      const w = window as unknown as BuscadorOcrWindowView;
+      const w = (window as unknown as { __liraApp: BuscadorOcrWindowView }).__liraApp;
       return { res: w.resaltadoBusqueda, pag: w.resaltadoPagina, mapa: w.busquedaResultadosPorPagina };
     });
     expect(postBusq).toEqual({ res: null, pag: null, mapa: null });
@@ -136,7 +136,7 @@ test.describe('LiraLoud v3 — Buscador PDF y Modales OCR (3.4B)', () => {
     // --- Flujo OCR ---
     const callbacksOk = await page.evaluate(() => {
       const w = window as unknown as Record<string, unknown>;
-      const exp = (window as unknown as BuscadorOcrWindowView).eel?._exposed_functions ?? {};
+      const exp = ((window as unknown as { __liraApp: BuscadorOcrWindowView }).__liraApp).eel?._exposed_functions ?? {};
       const keys = [
         'notificar_inicio_ocr_pagina', 'notificar_fin_ocr_pagina',
         'actualizar_progreso_ocr_batch', 'finalizar_batch_ocr', 'abrir_desde_extension',
@@ -147,7 +147,7 @@ test.describe('LiraLoud v3 — Buscador PDF y Modales OCR (3.4B)', () => {
 
     const tOcr = Date.now();
     await page.evaluate(() => {
-      const w = window as unknown as BuscadorOcrWindowView;
+      const w = (window as unknown as { __liraApp: BuscadorOcrWindowView }).__liraApp;
       w.totalPaginas = 5;
       w.abrirModalOCRDecision?.();
     });
@@ -155,14 +155,14 @@ test.describe('LiraLoud v3 — Buscador PDF y Modales OCR (3.4B)', () => {
     expect(Date.now() - tOcr).toBeLessThan(1000);
 
     await page.evaluate(() => {
-      const w = window as unknown as BuscadorOcrWindowView;
+      const w = (window as unknown as { __liraApp: BuscadorOcrWindowView }).__liraApp;
       w.cambiarIdiomaOCR?.('chinese');
       w.toggleOcrAltaPrecision?.(true);
     });
     await expect(page.locator('#sel-ocr-idioma-decision')).toHaveValue('chinese');
     await expect(page.locator('#chk-ocr-alta-precision-decision')).toBeChecked();
 
-    await page.evaluate(() => (window as unknown as BuscadorOcrWindowView).abrirModalRangoOCR?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: BuscadorOcrWindowView }).__liraApp).abrirModalRangoOCR?.());
     await expect(page.locator('#modal-ocr-rango')).toHaveCSS('display', 'flex');
     await expect(page.locator('#ocr-rango-img-desde')).toHaveAttribute('src', MINIATURA_PNG, { timeout: 3000 });
     await expect(page.locator('#ocr-rango-img-hasta')).toHaveAttribute('src', MINIATURA_PNG, { timeout: 3000 });
@@ -171,13 +171,13 @@ test.describe('LiraLoud v3 — Buscador PDF y Modales OCR (3.4B)', () => {
     await page.locator('#btn-ocr-rango-confirmar').click();
     await expect(page.locator('#modal-ocr-progreso')).toHaveCSS('display', 'flex');
 
-    await page.evaluate(() => (window as unknown as BuscadorOcrWindowView).actualizar_progreso_ocr_batch?.(2, 5, 40, '10s'));
+    await page.evaluate(() => ((window as unknown as { __liraApp: BuscadorOcrWindowView }).__liraApp).actualizar_progreso_ocr_batch?.(2, 5, 40, '10s'));
     await expect(page.locator('#barra-ocr-progreso-fill')).toHaveAttribute('style', /width:\s*40%/);
     await expect(page.locator('#ocr-progreso-contador')).toHaveText('Página 2 de 5');
     await expect(page.locator('#ocr-progreso-porcentaje')).toHaveText('40%');
     await expect(page.locator('#ocr-progreso-tiempo-texto')).toHaveText('Tiempo estimado: 10s');
 
-    await page.evaluate(() => (window as unknown as BuscadorOcrWindowView).cancelarBatchOCRYLeer?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: BuscadorOcrWindowView }).__liraApp).cancelarBatchOCRYLeer?.());
     await expect(page.locator('#modal-ocr-progreso')).toHaveCSS('display', 'none');
 
     const calls = await getEelMockCalls(page);

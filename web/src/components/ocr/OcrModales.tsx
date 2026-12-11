@@ -1,5 +1,5 @@
 import { useEffect } from 'preact/hooks';
-import { aplicarTraduccionesLegacy } from '../../compat/configLegacyHelpers';
+import { aplicarTraduccionesLegacy } from '../../core/runtime/configRuntime';
 import { OcrDecisionModal } from './OcrDecisionModal';
 import { OcrProgresoModal } from './OcrProgresoModal';
 import { OcrRangoModal } from './OcrRangoModal';

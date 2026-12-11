@@ -1,4 +1,4 @@
-import { traducirTextoLegacy } from '../../compat/tutorialBridge';
+import { traducirTextoLegacy } from '../../core/runtime/uiRuntimeOps';
 import { aplicarFormatoNota } from './notasFormato';
 import {
   BotonDictadoNotas,

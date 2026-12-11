@@ -2,7 +2,7 @@ import {
   leerEstadoPdfLegacy,
   leerModoPrivacidadPdfLegacy,
   leerVozActivaSnapshotLegacy,
-} from '../../compat/pdfLegacyHelpers';
+} from '../../core/runtime/pdfRuntime';
 import { $ajustes, $modoPrivacidad } from '../../store';
 import type { AjustesLectura, DiccionarioData } from '../../types/bridge';
 import { construirLayoutsBloquePreRender } from './pdfLayoutPure';

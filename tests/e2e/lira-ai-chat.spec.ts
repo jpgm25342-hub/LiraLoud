@@ -88,7 +88,7 @@ async function prepararAppChat(
   });
 
   await page.evaluate(() => {
-    const win = window as unknown as TestChatWindowBridge;
+    const win = (window as unknown as { __liraApp: TestChatWindowBridge }).__liraApp;
     win.rutaPDFActual = 'C:/docs/ManualV3.pdf';
     win.paginaActual = 1;
     win.abrirModalIA?.();
@@ -122,7 +122,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 3 (Chat RAG, Markdown & P
 
     // Streaming parcial simulado en burbuja de carga
     await page.evaluate(() => {
-      const win = window as unknown as TestChatWindowBridge;
+      const win = (window as unknown as { __liraApp: TestChatWindowBridge }).__liraApp;
       const hist = document.getElementById('ia-chat-historial');
       if (!hist) return;
       const div = document.createElement('div');
@@ -150,7 +150,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 3 (Chat RAG, Markdown & P
     });
     expect(msgId).not.toBe('');
     await page.evaluate((id) => {
-      const win = window as unknown as TestChatWindowBridge;
+      const win = (window as unknown as { __liraApp: TestChatWindowBridge }).__liraApp;
       return win.liraImportarMensajeANotas?.(id);
     }, msgId);
 
@@ -201,7 +201,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 3 (Chat RAG, Markdown & P
     );
 
     await page.evaluate(() => {
-      const win = window as unknown as TestChatWindowBridge;
+      const win = (window as unknown as { __liraApp: TestChatWindowBridge }).__liraApp;
       win.eel?._exposed_functions?.recibirStreamIA?.('solicitud', 'Parcial solicitud **MD**');
     });
     await expect(page.locator('#ia-resultado-cuerpo')).toContainText(
@@ -240,7 +240,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 3 (Chat RAG, Markdown & P
     });
 
     await page.evaluate(() => {
-      const win = window as unknown as TestChatWindowBridge;
+      const win = (window as unknown as { __liraApp: TestChatWindowBridge }).__liraApp;
       if (win.configProveedores) win.configProveedores.proveedorActivo = 'gemini';
     });
 

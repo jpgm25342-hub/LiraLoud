@@ -3,7 +3,7 @@ import {
   leerContextoDocumentoNotasLegacy,
   mostrarAlertaLegacy,
   sincronizarNotaSeleccionadaLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import {
   $editorClasificacion,
   $editorEstadoGuardado,

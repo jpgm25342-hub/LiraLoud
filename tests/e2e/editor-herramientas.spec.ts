@@ -52,7 +52,7 @@ test.describe('LiraLoud v3 — Cursores, Cuadro de Texto y Menú Contextual de E
         'js/navegacion/menuContextualElementos.js',
       ].filter((j) => srcs.some((s) => s.includes(j)));
       const hasLegacyHtml = document.querySelectorAll('[data-componente*="toolbar-formato.html"]').length > 0;
-      const w = window as unknown as EditorHerramientasWin;
+      const w = (window as unknown as { __liraApp: EditorHerramientasWin }).__liraApp;
       const rect = { left: 100, top: 100, right: 260, bottom: 160 };
       return {
         hasLegacyScripts,
@@ -74,7 +74,7 @@ test.describe('LiraLoud v3 — Cursores, Cuadro de Texto y Menú Contextual de E
 
     // 1. Crear cuadro de texto flotante, aplicar formato y guardar vía eel.agregar_anotacion_freetext
     await page.evaluate(() => {
-      const w = window as unknown as EditorHerramientasWin;
+      const w = (window as unknown as { __liraApp: EditorHerramientasWin }).__liraApp;
       w.rutaPDFActual = '/libros/demo.pdf';
       w.paginaActual = 0;
       w.pdfRectFromCanvas = (r) => [r.x, r.y, r.x + r.w, r.y + r.h];
@@ -115,11 +115,11 @@ test.describe('LiraLoud v3 — Cursores, Cuadro de Texto y Menú Contextual de E
     await expect(page.locator('#visor-container .caja-texto-flotante')).toHaveCount(1);
     await page.locator('#toolbar-formato-texto .fmt-action-btn').first().click();
     await expect(page.locator('#visor-container .caja-texto-flotante')).toHaveCount(0);
-    await page.evaluate(() => (window as unknown as EditorHerramientasWin).activarModoCuadroTexto?.(false));
+    await page.evaluate(() => ((window as unknown as { __liraApp: EditorHerramientasWin }).__liraApp).activarModoCuadroTexto?.(false));
 
     // 2. Menú contextual para imagen, figura y freetext + submenús + Escape + mousedown fuera
     await page.evaluate(() => {
-      const w = window as unknown as EditorHerramientasWin & { _ctxLog?: string[] };
+      const w = (window as unknown as { __liraApp: EditorHerramientasWin & { _ctxLog?: string[] } }).__liraApp;
       w._ctxLog = [];
       w.restablecerRotacionImagenMover = () => w._ctxLog?.push('reset-0');
       w.cambiarCapaElementoMover = (_el, acc) => w._ctxLog?.push(`capa:${acc}`);
@@ -129,7 +129,7 @@ test.describe('LiraLoud v3 — Cursores, Cuadro de Texto y Menú Contextual de E
 
     const tMenu = Date.now();
     await page.evaluate(() => {
-      (window as unknown as EditorHerramientasWin).abrirMenuContextualElemento?.({ tipo: 'imagen', id: 'img1' }, 180, 180);
+      ((window as unknown as { __liraApp: EditorHerramientasWin }).__liraApp).abrirMenuContextualElemento?.({ tipo: 'imagen', id: 'img1' }, 180, 180);
     });
     const menu = page.locator('#menu-contextual-elementos');
     await expect(menu).toHaveCSS('display', 'block');
@@ -144,7 +144,7 @@ test.describe('LiraLoud v3 — Cursores, Cuadro de Texto y Menú Contextual de E
 
     // Figura + Escape
     await page.evaluate(() => {
-      (window as unknown as EditorHerramientasWin).abrirMenuContextualElemento?.({ tipo: 'figura', id: 'fig1' }, 200, 200);
+      ((window as unknown as { __liraApp: EditorHerramientasWin }).__liraApp).abrirMenuContextualElemento?.({ tipo: 'figura', id: 'fig1' }, 200, 200);
     });
     await expect(menu.locator('[data-accion="estilo"]')).toHaveCount(1);
     await expect(menu.locator('[data-accion="reemplazar"]')).toHaveCount(0);
@@ -153,14 +153,14 @@ test.describe('LiraLoud v3 — Cursores, Cuadro de Texto y Menú Contextual de E
 
     // FreeText + mousedown fuera
     await page.evaluate(() => {
-      (window as unknown as EditorHerramientasWin).abrirMenuContextualElemento?.({ tipo: 'freetext', id: 'ft1' }, 220, 220);
+      ((window as unknown as { __liraApp: EditorHerramientasWin }).__liraApp).abrirMenuContextualElemento?.({ tipo: 'freetext', id: 'ft1' }, 220, 220);
     });
     await expect(menu.locator('#submenu-capas-elementos')).toHaveCount(1);
     await expect(menu.locator('[data-accion="eliminar"]')).toHaveCount(1);
     await page.mouse.click(10, 10);
     await expect(menu).toHaveCSS('display', 'none');
 
-    const ctxLog = await page.evaluate(() => (window as unknown as { _ctxLog?: string[] })._ctxLog ?? []);
+    const ctxLog = await page.evaluate(() => ((window as unknown as { __liraApp: { _ctxLog?: string[] } }).__liraApp)._ctxLog ?? []);
     expect(ctxLog).toEqual(['reset-0']);
 
     expect(badResponses).toEqual([]);

@@ -1,16 +1,16 @@
-import { leerModoSoloLecturaAudioLegacy } from '../../../compat/audioLegacyHelpers';
+import { leerModoSoloLecturaAudioLegacy } from '../../../core/runtime/audioRuntime';
 import {
   agregarCorteVHerramientasLegacy,
   cambiarPaginaHerramientasLegacy,
   toggleModoBorradorHerramientasLegacy,
   toggleModoSubrayadorHerramientasLegacy,
-} from '../../../compat/herramientasLegacyHelpers';
-import { irAPaginaDirectaBuscadorLegacy } from '../../../compat/buscadorOcrLegacyHelpers';
-import { invocarFuncionWindowPorNombre } from '../../../compat/tutorialBridge';
+} from '../../../core/runtime/herramientasRuntime';
+import { irAPaginaDirectaBuscadorLegacy } from '../../../core/runtime/buscadorOcrRuntime';
+import { invocarFuncionWindowPorNombre } from '../../../core/runtime/uiRuntimeOps';
 import {
   invocarActualizarFiltrosZenLegacy,
   invocarGuardarAjustesZenLegacy,
-} from '../../../compat/zenLegacyHelpers';
+} from '../../../core/runtime/zenRuntime';
 import { detenerLectura, toggleModoSoloLectura } from '../../../engines/audio';
 import {
   activarModoCuadroTexto,

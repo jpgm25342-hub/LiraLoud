@@ -1,10 +1,9 @@
-import { leerModoSoloLecturaAudioLegacy } from '../../compat/audioLegacyHelpers';
 import {
-  registrarPuenteAudioEngine,
-  registrarPuenteGestorVocesCombos,
-  registrarPuenteUiControles,
-  sincronizarEstadoAudioLegacy,
-} from '../../compat/tutorialBridge';
+  leerModoSoloLecturaAudioLegacy } from '../../core/runtime/audioRuntime';
+import {
+  registrarServiciosEngine,
+  sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import {
   actConfig, aplicarCambiosLectura, buscarOracionPorGeometria, cambiarValorInput, cambiarVozLive,
   destruirControlesLectura, empezarDesdePalabra, llenarTodosLosSelectores, obtenerPalabrasDeOracion,
@@ -283,7 +282,7 @@ export function inicializarMotorAudioKaraoke(): AudioKaraokeEngineAPI {
     return instanciaMotorAudioKaraoke;
   }
 
-  sincronizarEstadoAudioLegacy({
+  sincronizarEstadoEngine({
     lastProcessedSID: -1,
     modoSoloLecturaActivo: leerModoSoloLecturaAudioLegacy(),
     cacheTraduccionesJS: new Map(),
@@ -292,8 +291,8 @@ export function inicializarMotorAudioKaraoke(): AudioKaraokeEngineAPI {
 
   const motor = crearMotorAudioKaraoke();
   motor.mount(leerRefsAudioDOM());
-  registrarPuenteAudioEngine(motor.callbacks);
-  registrarPuenteGestorVocesCombos({
+  registrarServiciosEngine(motor.callbacks);
+  registrarServiciosEngine({
     togglePinVoz, abrirComboLive, filtrarComboLive, seleccionarComboLive,
     cargarVocesSistema, filtrarVocesPorIdioma, fijarVozPredeterminada,
     esModoPrivacidadEstrictaActivo, esVozOnlineRestringida, recolectarVocesDisponibles,
@@ -301,7 +300,7 @@ export function inicializarMotorAudioKaraoke(): AudioKaraokeEngineAPI {
     sincronizarVozConIdiomaUI, guardarPreferenciaIdioma, filtrarVocesPorIdiomaLive,
     abrirComboSelect, filtrarComboSelect, seleccionarComboSelect,
   });
-  registrarPuenteUiControles({
+  registrarServiciosEngine({
     toggleMediaFondoPlayPause, buscarEnPDF, sincronizarSlider, sincronizarInput,
     toggleSidebarIzquierda, abrirLegalExterno, llenarTodosLosSelectores, cambiarVozLive,
     cambiarValorInput, aplicarCambiosLectura, actConfig, buscarOracionPorGeometria,

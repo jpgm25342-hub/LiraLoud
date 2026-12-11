@@ -2,7 +2,7 @@ import { useStore } from '@nanostores/preact';
 import {
   guardarTodosAjustesLegacy,
   traducirTextoLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import { LiraAICloudConfigCard } from './LiraAICloudConfigCard';
 import { LiraAIOllamaCard } from './LiraAIOllamaCard';
 import { LiraAITokenGaugeCard } from './LiraAITokenGaugeCard';

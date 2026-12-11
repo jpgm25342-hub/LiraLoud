@@ -56,6 +56,8 @@ test.describe('LiraLoud v3 — Cierre SPA Bloque 1: sin web/js, sin web/componen
     // 1. Verificación en disco y en build dist/
     expect(existsSync(resolve(process.cwd(), 'web/js'))).toBe(false);
     expect(existsSync(resolve(process.cwd(), 'web/componentes'))).toBe(false);
+    expect(existsSync(resolve(process.cwd(), 'web/src/compat'))).toBe(false);
+    expect(existsSync(resolve(process.cwd(), 'web/src/bootstrapPuentes.ts'))).toBe(false);
     expect(existsSync(resolve(process.cwd(), 'web/dist/js'))).toBe(false);
     expect(existsSync(resolve(process.cwd(), 'web/dist/componentes'))).toBe(false);
     expect(existsSync(resolve(process.cwd(), 'web/dist/assets/v3-main.js'))).toBe(true);
@@ -65,6 +67,26 @@ test.describe('LiraLoud v3 — Cierre SPA Bloque 1: sin web/js, sin web/componen
     await installEelMock(page);
     await page.goto('/', { waitUntil: 'load' });
     await expect(page.locator('#pantalla-carga')).toHaveCount(0, { timeout: 15_000 });
+
+    // 1b. Sin funciones/propiedades legadas sueltas en window.* (solo eel + __liraApp en E2E)
+    const globalsCheck = await page.evaluate(() => {
+      const w = window as unknown as Record<string, unknown>;
+      const legacyKeys = [
+        'abrirTutorial',
+        'toggleModoZen',
+        'datosPagina',
+        'cargarPagina',
+        'dibujar',
+        'liraAlert',
+        'obtenerTraduccionOptimizada',
+      ];
+      return {
+        eelPresent: typeof w.eel === 'object' && w.eel !== null,
+        liraAppPresent: typeof w.__liraApp === 'object' && w.__liraApp !== null,
+        leaked: legacyKeys.filter((k) => w[k] !== undefined),
+      };
+    });
+    expect(globalsCheck).toEqual({ eelPresent: true, liraAppPresent: true, leaked: [] });
 
     // 2. Validar carga de estático SPA (CREDITS.txt) sin 404
     const creditsStatus = await page.evaluate(async () => {
@@ -88,20 +110,20 @@ test.describe('LiraLoud v3 — Cierre SPA Bloque 1: sin web/js, sin web/componen
 
     // A. Deduplicación en vuelo + caché en memoria para obtenerTraduccionOptimizada
     const resTrad = await page.evaluate(async () => {
-      const win = window as unknown as CierreSpaWindow;
+      const app = (window as unknown as { __liraApp: CierreSpaWindow }).__liraApp;
       let llamadas = 0;
-      if (win.eel) {
-        win.eel.traducir_texto_backend = (txt: string) => () =>
+      if (app.eel) {
+        app.eel.traducir_texto_backend = (txt: string) => () =>
           new Promise((res) => {
             llamadas += 1;
             setTimeout(() => res({ texto_traducido: `TR:${txt}`, origen_detectado: 'en' }), 20);
           });
       }
       const [r1, r2] = await Promise.all([
-        win.obtenerTraduccionOptimizada?.('Unique concurrent text 37', 'en', 'es', 'online'),
-        win.obtenerTraduccionOptimizada?.('Unique concurrent text 37', 'en', 'es', 'online'),
+        app.obtenerTraduccionOptimizada?.('Unique concurrent text 37', 'en', 'es', 'online'),
+        app.obtenerTraduccionOptimizada?.('Unique concurrent text 37', 'en', 'es', 'online'),
       ]);
-      const r3 = await win.obtenerTraduccionOptimizada?.('Unique concurrent text 37', 'en', 'es', 'online');
+      const r3 = await app.obtenerTraduccionOptimizada?.('Unique concurrent text 37', 'en', 'es', 'online');
       return { llamadas, t1: r1?.texto_traducido, t2: r2?.texto_traducido, t3: r3?.texto_traducido };
     });
 
@@ -112,8 +134,8 @@ test.describe('LiraLoud v3 — Cierre SPA Bloque 1: sin web/js, sin web/componen
 
     // B. Subtítulo flotante de traducción: mostrar y cerrar
     await page.evaluate(() => {
-      const win = window as unknown as CierreSpaWindow;
-      win.mostrarSubtituloTraduccion?.('Subtítulo de prueba SPA', 'EN', 'ES');
+      const app = (window as unknown as { __liraApp: CierreSpaWindow }).__liraApp;
+      app.mostrarSubtituloTraduccion?.('Subtítulo de prueba SPA', 'EN', 'ES');
     });
     const subtitulo = page.locator('#subtitulo-traduccion-flotante');
     await expect(subtitulo).toBeVisible();
@@ -121,27 +143,27 @@ test.describe('LiraLoud v3 — Cierre SPA Bloque 1: sin web/js, sin web/componen
     await expect(page.locator('#subtitulo-idiomas-tag')).toContainText('EN');
 
     await page.evaluate(() => {
-      (window as unknown as CierreSpaWindow).mostrarSubtituloTraduccion?.('');
+      (window as unknown as { __liraApp: CierreSpaWindow }).__liraApp.mostrarSubtituloTraduccion?.('');
     });
     await expect(page.locator('#subtitulo-texto-traducido')).toHaveText('...');
 
     await page.evaluate(() => {
-      (window as unknown as CierreSpaWindow).cerrarSubtituloTraduccion?.();
+      (window as unknown as { __liraApp: CierreSpaWindow }).__liraApp.cerrarSubtituloTraduccion?.();
     });
     await expect(subtitulo).toBeHidden();
 
     // C. Anti-reentrada en lanzarCaptura: dos llamadas simultáneas -> 1 sola llamada backend
     const capturasDisparadas = await page.evaluate(async () => {
-      const win = window as unknown as CierreSpaWindow;
+      const app = (window as unknown as { __liraApp: CierreSpaWindow }).__liraApp;
       let calls = 0;
-      if (win.eel) {
-        win.eel.iniciar_captura_pantalla = () => () =>
+      if (app.eel) {
+        app.eel.iniciar_captura_pantalla = () => () =>
           new Promise((res) => {
             calls += 1;
             setTimeout(() => res({ cancelado: true }), 40);
           });
       }
-      await Promise.all([win.lanzarCaptura?.(), win.lanzarCaptura?.()]);
+      await Promise.all([app.lanzarCaptura?.(), app.lanzarCaptura?.()]);
       return calls;
     });
     expect(capturasDisparadas).toBe(1);

@@ -1,4 +1,4 @@
-import { esPrivacidadActivaEditorLegacy } from '../../compat/editorLegacyHelpers';
+import { esPrivacidadActivaEditorLegacy } from '../../core/runtime/editorRuntime';
 import type { PdfBBox } from '../../types/bridge';
 import {
   actualizarBotonDescargaFuenteEditor,

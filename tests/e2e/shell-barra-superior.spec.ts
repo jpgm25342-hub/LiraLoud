@@ -28,7 +28,7 @@ function attachListeners(page: Page) {
 }
 
 const leerFlag = (page: Page, clave: 'modoSoloLecturaActivo' | 'colorSubrayadorActual') =>
-  page.evaluate((k) => (window as unknown as BarraTestWindow)[k], clave);
+  page.evaluate((k) => ((window as unknown as { __liraApp: BarraTestWindow }).__liraApp)[k], clave);
 
 test.describe('LiraLoud v3 — Shell principal: BarraSuperior, PantallaCarga y DialogoOverlay (3.5B)', () => {
   test('retira HTML inline, monta la barra Preact sin IDs duplicados y valida sus interacciones', async ({ page }) => {
@@ -57,7 +57,7 @@ test.describe('LiraLoud v3 — Shell principal: BarraSuperior, PantallaCarga y D
     expect(duplicados, `IDs duplicados: ${duplicados.join(', ')}`).toEqual([]);
 
     await page.evaluate(() => {
-      const win = window as unknown as BarraTestWindow;
+      const win = (window as unknown as { __liraApp: BarraTestWindow }).__liraApp;
       win._destruirBienvenida?.();
       win.toggleModoZen?.(false);
     });
@@ -74,7 +74,7 @@ test.describe('LiraLoud v3 — Shell principal: BarraSuperior, PantallaCarga y D
     await page.locator('#btn-pdf').click();
     await expect(page.locator('#lira-lanzador-overlay')).toHaveClass(/activo/);
     expect(Date.now() - tLanzador).toBeLessThan(1000);
-    await page.evaluate(() => (window as unknown as { cerrarLanzador?: () => void }).cerrarLanzador?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: { cerrarLanzador?: () => void } }).__liraApp).cerrarLanzador?.());
     await expect(page.locator('#lira-lanzador-overlay')).not.toHaveClass(/activo/);
 
     const soloAntes = Boolean(await leerFlag(page, 'modoSoloLecturaActivo'));
@@ -93,7 +93,7 @@ test.describe('LiraLoud v3 — Shell principal: BarraSuperior, PantallaCarga y D
     ).toBeGreaterThan(guardadosAntes);
 
     // 5. Diálogo overlay
-    await page.evaluate(() => { void (window as unknown as BarraTestWindow).liraAlert?.('Alerta barra', 'exito'); });
+    await page.evaluate(() => { void ((window as unknown as { __liraApp: BarraTestWindow }).__liraApp).liraAlert?.('Alerta barra', 'exito'); });
     await expect(page.locator('#lira-dialog-overlay.activo')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('#lira-dialog-overlay.activo')).toHaveCount(0);

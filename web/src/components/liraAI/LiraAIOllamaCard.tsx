@@ -2,7 +2,7 @@ import { useStore } from '@nanostores/preact';
 import {
   guardarTodosAjustesLegacy,
   traducirTextoLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import { OllamaDescargasPanel, abrirTiendaOllama } from '../tiendaOllama';
 import {
   conectarOIniciarOllama,

@@ -1,4 +1,4 @@
-import type { TipoElementoContextualPdf } from '../../compat/editorHerramientasLegacyTypes';
+import type { TipoElementoContextualPdf } from '../../core/runtime/editorHerramTypes';
 
 export interface AnguloRotarOpcion {
   key: string;

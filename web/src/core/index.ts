@@ -8,9 +8,22 @@ export {
 } from './estadoCatalogos';
 export { crearEstadoCoreInicial, inicializarEstadoCore } from './estadoCore';
 export {
+  getServicioApp,
+  invocarServicioApp,
+  registrarServiciosApp,
+  resetServiciosAppForTests,
+  setServicesExternalMirror,
+  tieneServicioApp,
+  type AppServiceFn,
+  type AppServicesRecord,
+  type ServicesExternalMirror,
+} from './appServices';
+export {
+  asegurarEelBridgeRecord,
   crearProxyEel,
   crearProxyReturnValuesCallbacks,
   destruirWebviewBridge,
+  getEelBridge,
   inicializarWebviewBridge,
 } from './webviewBridge';
 export type {

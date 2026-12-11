@@ -6,7 +6,7 @@ import {
   liraAlertEditorLegacy,
   liraConfirmEditorLegacy,
   notificarBloqueoPrivacidadEditorLegacy,
-} from '../../compat/editorLegacyHelpers';
+} from '../../core/runtime/editorRuntime';
 import type { PdfBBox } from '../../types/bridge';
 import {
   actualizarBotonDescargaFuenteEditor,

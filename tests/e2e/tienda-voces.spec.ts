@@ -91,7 +91,7 @@ async function iniciarYAbrirTiendaVoces(
 
   const inicioMs = Date.now();
   await page.evaluate(() => {
-    const win = window as unknown as TestVocesWindowBridge;
+    const win = (window as unknown as { __liraApp: TestVocesWindowBridge }).__liraApp;
     void win.abrirTiendaVoces?.();
   });
   await expect(page.getByTestId('modal-tienda-voces')).toBeVisible();
@@ -140,7 +140,7 @@ test.describe('LiraLoud v3 — Tienda de Voces (Preact + TS)', () => {
 
     // Configurar respuesta dinámica para obtener_token_hf_tienda tras guardar/quitar
     await page.evaluate(() => {
-      const win = window as unknown as TestVocesWindowBridge;
+      const win = (window as unknown as { __liraApp: TestVocesWindowBridge }).__liraApp;
       let tokenGuardado = '';
       if (!win.pywebview?.api) return;
       win.pywebview.api.guardar_token_hf_tienda = (...args: unknown[]) => {
@@ -190,7 +190,7 @@ test.describe('LiraLoud v3 — Tienda de Voces (Preact + TS)', () => {
 
     // Interceptar descargar_voz_tienda para controlar cuándo termina la descarga
     await page.evaluate(() => {
-      const win = window as unknown as TestVocesWindowBridge;
+      const win = (window as unknown as { __liraApp: TestVocesWindowBridge }).__liraApp;
       if (!win.pywebview?.api) return;
       win.pywebview.api.descargar_voz_tienda = (...args: unknown[]) => {
         win.__eelMockCalls?.push({ method: 'descargar_voz_tienda', args });
@@ -205,7 +205,7 @@ test.describe('LiraLoud v3 — Tienda de Voces (Preact + TS)', () => {
     await expect(page.locator(`#prog-wrap-${VOZ_NUEVA_ID}`)).toBeVisible();
 
     await page.evaluate((vozId) => {
-      const win = window as unknown as TestVocesWindowBridge;
+      const win = (window as unknown as { __liraApp: TestVocesWindowBridge }).__liraApp;
       win.actualizarProgresoVozTienda?.(vozId, 45);
     }, VOZ_NUEVA_ID);
 
@@ -223,7 +223,7 @@ test.describe('LiraLoud v3 — Tienda de Voces (Preact + TS)', () => {
 
     await page.locator(`#btn-cancel-${VOZ_NUEVA_ID}`).click();
     await page.evaluate(() => {
-      const win = window as unknown as TestVocesWindowBridge;
+      const win = (window as unknown as { __liraApp: TestVocesWindowBridge }).__liraApp;
       win.__resolverDescargaVoz?.({ ok: false, cancelada: true });
     });
     await expect(page.locator(`#btn-dl-${VOZ_NUEVA_ID}`)).toBeVisible();
@@ -231,7 +231,7 @@ test.describe('LiraLoud v3 — Tienda de Voces (Preact + TS)', () => {
     // 2. Completar descarga y verificar recarga de catálogo + eliminación
     const catalogoActualizado = crearCatalogoMock(true);
     await page.evaluate((nuevoCatalogo) => {
-      const win = window as unknown as TestVocesWindowBridge;
+      const win = (window as unknown as { __liraApp: TestVocesWindowBridge }).__liraApp;
       if (!win.pywebview?.api) return;
       win.pywebview.api.obtener_catalogo_tienda_voces = (...args: unknown[]) => {
         win.__eelMockCalls?.push({
@@ -244,7 +244,7 @@ test.describe('LiraLoud v3 — Tienda de Voces (Preact + TS)', () => {
 
     await page.locator(`#btn-dl-${VOZ_NUEVA_ID}`).click();
     await page.evaluate(() => {
-      const win = window as unknown as TestVocesWindowBridge;
+      const win = (window as unknown as { __liraApp: TestVocesWindowBridge }).__liraApp;
       win.__resolverDescargaVoz?.({ ok: true });
     });
 
@@ -254,7 +254,7 @@ test.describe('LiraLoud v3 — Tienda de Voces (Preact + TS)', () => {
 
     // Eliminar la voz recién descargada
     await page.evaluate((catalogoTrasEliminar) => {
-      const win = window as unknown as TestVocesWindowBridge;
+      const win = (window as unknown as { __liraApp: TestVocesWindowBridge }).__liraApp;
       if (!win.pywebview?.api) return;
       win.pywebview.api.obtener_catalogo_tienda_voces = (...args: unknown[]) => {
         win.__eelMockCalls?.push({
@@ -332,7 +332,7 @@ test.describe('LiraLoud v3 — Tienda de Voces (Preact + TS)', () => {
 
     // Reabrir y cerrar con .btn-cerrar-x
     await page.evaluate(() => {
-      const win = window as unknown as TestVocesWindowBridge;
+      const win = (window as unknown as { __liraApp: TestVocesWindowBridge }).__liraApp;
       void win.abrirTiendaVoces?.();
     });
     await expect(modal).toBeVisible();

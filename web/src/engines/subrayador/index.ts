@@ -1,7 +1,7 @@
 import {
-  registrarPuenteSubrayadorEngine,
-  sincronizarEstadoSubrayadorLegacy,
-} from '../../compat/tutorialBridge';
+  registrarServiciosEngine,
+  sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import { crearMotorSubrayador } from './subrayadorEngine';
 import type { SubrayadorEngineAPI, SubrayadorMountRefs } from './types';
 
@@ -48,7 +48,7 @@ export function inicializarMotorSubrayador(): SubrayadorEngineAPI {
     return instanciaMotorSubrayador;
   }
 
-  sincronizarEstadoSubrayadorLegacy({
+  sincronizarEstadoEngine({
     modoSubrayadorActivo: false,
     modoBorradorActivo: false,
     colorSubrayadorActual: '#FFFF00',
@@ -56,7 +56,7 @@ export function inicializarMotorSubrayador(): SubrayadorEngineAPI {
 
   const motor = crearMotorSubrayador();
   motor.mount(leerRefsSubrayadorDOM());
-  registrarPuenteSubrayadorEngine(motor.callbacks);
+  registrarServiciosEngine(motor.callbacks);
   instanciaMotorSubrayador = motor;
   return motor;
 }

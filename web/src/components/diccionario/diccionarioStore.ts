@@ -10,7 +10,7 @@ import {
   mostrarAlertaLegacy,
   recargarPaginaActualLegacy,
   sincronizarDbDiccionarioLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import {
   abrirMenuContextualTab,
   abrirRenombrarSeccionActual,

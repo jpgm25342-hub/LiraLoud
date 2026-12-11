@@ -126,7 +126,7 @@ async function prepararAppFuentesAudio(
   });
 
   await page.evaluate(() => {
-    const win = window as unknown as TestFuentesAudioWindowBridge;
+    const win = (window as unknown as { __liraApp: TestFuentesAudioWindowBridge }).__liraApp;
     const spies = { hablados: [] as string[], dibujado: 0, soloLecturaBloqueado: 0 };
     win.__spies = spies;
     win.rutaPDFActual = 'C:/docs/Tratado.pdf';
@@ -156,7 +156,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 2 (Fuentes & Motor Audio 
     await prepararAppFuentesAudio(page);
 
     await page.evaluate(() => {
-      const win = window as unknown as TestFuentesAudioWindowBridge;
+      const win = (window as unknown as { __liraApp: TestFuentesAudioWindowBridge }).__liraApp;
       win.abrirModalIA?.();
     });
     await page.locator('#btn-tab-fuentes').click();
@@ -168,9 +168,9 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 2 (Fuentes & Motor Audio 
     await expect(page.locator('#ia-sub-opciones-notas')).toBeVisible();
 
     await page.evaluate(() => {
-      const win = window as unknown as TestFuentesAudioWindowBridge & {
-        guardarTodosAjustes?: () => void;
-      };
+      const win = (window as unknown as {
+        __liraApp: TestFuentesAudioWindowBridge & { guardarTodosAjustes?: () => void };
+      }).__liraApp;
       win.__spies = win.__spies || { hablados: [], dibujado: 0, soloLecturaBloqueado: 0 };
       let guardados = 0;
       const origGuardar = win.guardarTodosAjustes;
@@ -182,9 +182,9 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 2 (Fuentes & Motor Audio 
       win.seleccionarTodosColoresSubrayados?.(false);
     });
     const guardoColores = await page.evaluate(() => {
-      const win = window as unknown as {
-        __spies?: { getGuardados?: () => number };
-      };
+      const win = (window as unknown as {
+        __liraApp: { __spies?: { getGuardados?: () => number } };
+      }).__liraApp;
       return (win.__spies?.getGuardados?.() || 0) > 0;
     });
     expect(guardoColores).toBe(true);
@@ -202,7 +202,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 2 (Fuentes & Motor Audio 
     );
 
     const ctx = await page.evaluate(async () => {
-      const win = window as unknown as TestFuentesAudioWindowBridge;
+      const win = (window as unknown as { __liraApp: TestFuentesAudioWindowBridge }).__liraApp;
       return win.construirContextoFuentesParaIA?.();
     });
     expect(ctx?.ignorarPdf).toBe(true);
@@ -212,7 +212,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 2 (Fuentes & Motor Audio 
     expect(ctx?.contextoExtra).not.toContain('No debería incluirse');
 
     await page.evaluate(() => {
-      const win = window as unknown as TestFuentesAudioWindowBridge;
+      const win = (window as unknown as { __liraApp: TestFuentesAudioWindowBridge }).__liraApp;
       win.seleccionarTodosColoresSubrayados?.(true);
     });
     await page.locator('#txt-ia-sub-paginas').fill('');
@@ -221,7 +221,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 2 (Fuentes & Motor Audio 
     await page.locator('#txt-ia-notas-clasif').dispatchEvent('input');
 
     const ctxSinFiltros = await page.evaluate(async () => {
-      const win = window as unknown as TestFuentesAudioWindowBridge;
+      const win = (window as unknown as { __liraApp: TestFuentesAudioWindowBridge }).__liraApp;
       return win.construirContextoFuentesParaIA?.();
     });
     expect(ctxSinFiltros?.contextoExtra).toContain('Subrayado rojo pag 3');
@@ -238,7 +238,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 2 (Fuentes & Motor Audio 
     await prepararAppFuentesAudio(page);
 
     const nav = await page.evaluate(async () => {
-      const win = window as unknown as TestFuentesAudioWindowBridge;
+      const win = (window as unknown as { __liraApp: TestFuentesAudioWindowBridge }).__liraApp;
       win.abrirModalIA?.();
       const key = win._registrarSnippetCitaIA?.('Fragmento de prueba') || '';
       await win.liraNavegarYResaltarFuente?.(3, key);
@@ -266,7 +266,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 2 (Fuentes & Motor Audio 
     await prepararAppFuentesAudio(page);
 
     const estadoLectura = await page.evaluate(() => {
-      const win = window as unknown as TestFuentesAudioWindowBridge;
+      const win = (window as unknown as { __liraApp: TestFuentesAudioWindowBridge }).__liraApp;
       win.abrirModalIA?.();
       const cuerpo = document.getElementById('ia-resultado-cuerpo');
       if (!cuerpo) return null;

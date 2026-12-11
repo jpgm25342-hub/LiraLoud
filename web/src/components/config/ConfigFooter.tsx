@@ -1,7 +1,7 @@
 import {
   abrirLegalExternoLegacy,
   abrirTutorialLegacy,
-} from '../../compat/configLegacyHelpers';
+} from '../../core/runtime/configRuntime';
 import { cerrarConfiguracion } from './configRendimientoStore';
 
 export function ConfigFooter() {

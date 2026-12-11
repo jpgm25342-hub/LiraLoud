@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/preact';
-import { traducirTextoLegacy } from '../../compat/tutorialBridge';
+import { traducirTextoLegacy } from '../../core/runtime/uiRuntimeOps';
 import {
   $filtroNotasBusqueda,
   $notaSeleccionada,

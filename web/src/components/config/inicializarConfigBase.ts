@@ -1,7 +1,7 @@
 import {
   leerMisAtajosLegacy,
   obtenerIdiomaActualLegacy,
-} from '../../compat/configLegacyHelpers';
+} from '../../core/runtime/configRuntime';
 import {
   registrarPuenteConfigBase,
   registrarPuenteConfigEstiloDuckingTrad,
@@ -10,7 +10,7 @@ import {
   sincronizarMisAtajosLegacy,
   sincronizarPrivacidadLegacy,
   sincronizarSubtituloPalabrasLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import { $ajustes, $modoPrivacidad } from '../../store';
 import type { AjustesLectura } from '../../types/bridge';
 import { ATAJOS_DEFAULTS } from './configAtajosCatalogo';

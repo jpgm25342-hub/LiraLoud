@@ -1,11 +1,19 @@
 import {
-  abrirDiccionarioConPalabraVisorLegacy, buscarOracionPorGeometriaVisorLegacy,
-  detenerAudioGuillotinaVisorLegacy, empezarDesdePalabraVisorLegacy, leerArrastreVisor,
-  leerDatosPaginaVisor, leerFlagsVisor, leerPalabraHoverVisor, leerZonasExcluidasVisor,
-  reproducirSecuenciaVisorLegacy, restaurarOracionesRecortadasVisorLegacy,
-} from '../../compat/visorLegacyHelpers';
-import { sincronizarEstadoVisorLegacy } from '../../compat/tutorialBridge';
-import type { PalabraPdf } from '../../compat/visorLegacyTypes';
+  abrirDiccionarioConPalabraVisorLegacy,
+  buscarOracionPorGeometriaVisorLegacy,
+  detenerAudioGuillotinaVisorLegacy,
+  empezarDesdePalabraVisorLegacy,
+  leerArrastreVisor,
+  leerDatosPaginaVisor,
+  leerFlagsVisor,
+  leerPalabraHoverVisor,
+  leerZonasExcluidasVisor,
+  reproducirSecuenciaVisorLegacy,
+  restaurarOracionesRecortadasVisorLegacy,
+  } from '../../core/runtime/visorRuntime';
+import { sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
+import type { PalabraPdf } from '../../core/runtime/visorRuntimeTypes';
 import { $leyendo } from '../../store';
 import { eliminarZonaExcluidaEnIndice, obtenerCoordsCanvasEvento } from './visorEventosDrag';
 import { buscarIndiceZonaExcluidaEnPunto } from './visorGeometriaPure';
@@ -57,7 +65,7 @@ function iniciarLecturaEnPalabra(palabra: PalabraPdf): void {
   if (idx === -1) return;
   detenerAudioGuillotinaVisorLegacy();
   restaurarOracionesRecortadasVisorLegacy();
-  sincronizarEstadoVisorLegacy({ leyendo: true });
+  sincronizarEstadoEngine({ leyendo: true });
   $leyendo.set(true);
   reproducirSecuenciaVisorLegacy(idx);
 }
@@ -143,7 +151,7 @@ export function manejarContextMenuCanvas(
   if (!palabraHover || leerArrastreVisor().tipo) return;
 
   const palabraSeleccionada: PalabraPdf = { ...palabraHover };
-  sincronizarEstadoVisorLegacy({ palabraContextual: palabraSeleccionada });
+  sincronizarEstadoEngine({ palabraContextual: palabraSeleccionada });
 
   const menu = document.getElementById('menu-contextual');
   if (!menu) return;

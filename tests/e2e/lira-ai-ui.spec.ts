@@ -101,7 +101,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 4 (Shell Preact, IME, Esc
     await expect(modalEnRoot).toHaveCSS('display', 'none');
 
     const duracionMs = await page.evaluate(() => {
-      const win = window as unknown as TestLiraAIUiWindowBridge;
+      const win = (window as unknown as { __liraApp: TestLiraAIUiWindowBridge }).__liraApp;
       const t0 = performance.now();
       win.abrirModalIA?.();
       return performance.now() - t0;
@@ -132,7 +132,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 4 (Shell Preact, IME, Esc
     await prepararAppLiraAIUi(page);
 
     await page.evaluate(() => {
-      (window as unknown as TestLiraAIUiWindowBridge).abrirModalIA?.();
+      ((window as unknown as { __liraApp: TestLiraAIUiWindowBridge }).__liraApp).abrirModalIA?.();
     });
     await expect(page.locator('#modal-ia')).toHaveCSS('display', 'flex');
 
@@ -203,7 +203,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 4 (Shell Preact, IME, Esc
     );
 
     await page.evaluate(() => {
-      const win = window as unknown as TestLiraAIUiWindowBridge;
+      const win = (window as unknown as { __liraApp: TestLiraAIUiWindowBridge }).__liraApp;
       win.actualizarProgresoOllama?.(
         'hf.co/Qwen/Qwen2.5-7B-GGUF:Q4_K_M',
         45,
@@ -260,7 +260,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 4 (Shell Preact, IME, Esc
     });
 
     await page.evaluate(() => {
-      (window as unknown as TestLiraAIUiWindowBridge).abrirModalIA?.();
+      ((window as unknown as { __liraApp: TestLiraAIUiWindowBridge }).__liraApp).abrirModalIA?.();
     });
     await expect(page.locator('#modal-ia')).toHaveCSS('display', 'flex');
 

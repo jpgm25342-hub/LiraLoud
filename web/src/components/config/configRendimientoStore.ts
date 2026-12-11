@@ -6,12 +6,12 @@ import {
   leerMisAtajosLegacy,
   obtenerIdiomaActualLegacy,
   toggleIdiomaDropLegacy,
-} from '../../compat/configLegacyHelpers';
+} from '../../core/runtime/configRuntime';
 import {
   sincronizarMisAtajosLegacy,
   sincronizarPrecargaHojasLegacy,
   sincronizarPrivacidadLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import { $ajustes, $modoPrivacidad, guardarAjustesParciales } from '../../store';
 import type { AjustesLectura, AtajosMapa } from '../../types/bridge';
 import { ATAJOS_DEFAULTS } from './configAtajosCatalogo';

@@ -1,8 +1,8 @@
 import {
   desactivarOtrasHerramientasParaRecorteLegacy, leerCapturaWindow,
   leerEstadoRecorteLegacy, notificarAvisoCapturaLegacy,
-} from '../../compat/capturaLegacyHelpers';
-import { sincronizarEstadoCapturaLegacy } from '../../compat/tutorialBridge';
+} from '../../core/runtime/capturaRuntime';
+import { sincronizarEstadoCapturaLegacy } from '../../core/runtime/uiRuntimeOps';
 import { calcularInterseccionRecorteCanvas } from './capturaExtraccionPure';
 import { abrirModalGuardarCaptura } from './capturaExtraccionStore';
 

@@ -3,7 +3,7 @@ import { useRef, useState } from 'preact/hooks';
 import {
   solicitarTextoLegacy,
   traducirTextoLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import {
   $dbDiccionario,
   $seccionActual,

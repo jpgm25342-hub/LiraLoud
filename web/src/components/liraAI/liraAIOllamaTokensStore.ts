@@ -2,12 +2,12 @@ import {
   detenerLecturaAudioIALegacy,
   leerDiccionarioUsuarioLegacy,
   limpiarResaltadoBusquedaLegacy,
-} from '../../compat/liraAILegacyHelpers';
+} from '../../core/runtime/liraAIRuntime';
 import {
   cerrarOtrasFuncionesPrincipalesLegacy,
   mostrarAlertaLegacy,
   mostrarToastLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import { $ajustes } from '../../store';
 import {
   agregarMensajeAIChat,

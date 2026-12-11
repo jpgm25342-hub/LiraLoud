@@ -2,11 +2,11 @@ import { atom } from 'nanostores';
 import {
   confirmarAccionCapturaLegacy, invocarRenderTarjetaSubrayadoLegacy, leerCapturaWindow,
   leerEelCapturaLegacy, leerEstadoRecorteLegacy, notificarAvisoCapturaLegacy,
-} from '../../compat/capturaLegacyHelpers';
+} from '../../core/runtime/capturaRuntime';
 import type {
   CapturaExtraccionItem, SubrayadoExtraccionItem, TabExtraccionTipo,
-} from '../../compat/capturaLegacyTypes';
-import { sincronizarEstadoCapturaLegacy } from '../../compat/tutorialBridge';
+} from '../../core/runtime/capturaTypes';
+import { sincronizarEstadoCapturaLegacy } from '../../core/runtime/uiRuntimeOps';
 import {
   calcularContadoresExtraccionPure, clasificarVisibilidadTarjetaPorTab, normalizarTituloCaptura,
 } from './capturaExtraccionPure';

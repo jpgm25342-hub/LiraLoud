@@ -66,29 +66,29 @@ test.describe('LiraLoud v3 — Shell principal: Bienvenida, Lanzador y CuerpoPri
 
     // 4. Lanzador interactivo (< 1000 ms)
     const tLanzador = Date.now();
-    await page.evaluate(() => (window as unknown as ShellTestWindow).abrirLanzador?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: ShellTestWindow }).__liraApp).abrirLanzador?.());
     await expect(page.locator('#lira-lanzador-overlay')).toHaveClass(/activo/);
     await expect(page.locator('#lanzador-vista-grid')).toBeVisible();
     expect(Date.now() - tLanzador).toBeLessThan(1000);
 
-    await page.evaluate(() => (window as unknown as ShellTestWindow).lanzarAbrirURL?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: ShellTestWindow }).__liraApp).lanzarAbrirURL?.());
     await expect(page.locator('#lira-url-submodal')).toHaveClass(/activo/);
     await expect(page.locator('#lira-url-input')).toBeVisible();
 
-    await page.evaluate(() => (window as unknown as ShellTestWindow).mostrarVistaGrid?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: ShellTestWindow }).__liraApp).mostrarVistaGrid?.());
     await expect(page.locator('#lanzador-vista-grid')).toBeVisible();
     await expect(page.locator('#lira-url-submodal')).not.toHaveClass(/activo/);
 
-    await page.evaluate(() => (window as unknown as ShellTestWindow).lanzarAbrirTexto?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: ShellTestWindow }).__liraApp).lanzarAbrirTexto?.());
     await expect(page.locator('#lira-texto-submodal')).toHaveClass(/activo/);
     await expect(page.locator('#lira-texto-input')).toBeVisible();
 
-    await page.evaluate(() => (window as unknown as ShellTestWindow).cerrarLanzador?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: ShellTestWindow }).__liraApp).cerrarLanzador?.());
     await expect(page.locator('#lira-lanzador-overlay')).not.toHaveClass(/activo/);
 
     // Ocultar bienvenida y salir de modo Zen para interactuar con el sidebar clásico
     await page.evaluate(() => {
-      const win = window as unknown as ShellTestWindow;
+      const win = (window as unknown as { __liraApp: ShellTestWindow }).__liraApp;
       win._destruirBienvenida?.();
       win.toggleModoZen?.(false);
     });

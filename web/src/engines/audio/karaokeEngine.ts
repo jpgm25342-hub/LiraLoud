@@ -16,8 +16,9 @@ import {
   leerModoSoloLecturaAudioLegacy,
   limpiarSubtitulosTraduccionAudioLegacy,
   restaurarOracionesRecortadasAudioLegacy,
-} from '../../compat/audioLegacyHelpers';
-import { sincronizarEstadoAudioLegacy } from '../../compat/tutorialBridge';
+  } from '../../core/runtime/audioRuntime';
+import { sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import { $leyendo } from '../../store';
 import { destruirDspAudio, detenerAudioDsp } from './dspAudioEngine';
 import { limpiarTimerFinFrasePiper } from './dspAudioPiper';
@@ -69,18 +70,18 @@ export async function iniciarLectura(): Promise<void> {
 
   eelTriggerDuckLegacy();
   $leyendo.set(true);
-  sincronizarEstadoAudioLegacy({ leyendo: true });
+  sincronizarEstadoEngine({ leyendo: true });
   actualizarBotonPlayPause(true);
 
   const { palabraPausada } = leerEstadoPausaYContextoLegacy();
   if (palabraPausada) {
-    sincronizarEstadoAudioLegacy({ palabraPausada: null });
+    sincronizarEstadoEngine({ palabraPausada: null });
     empezarDesdePalabraAudioLegacy(palabraPausada);
     return;
   }
   const idx = leerIndiceOracionAudioLegacy();
   const idxInicio = idx === -1 ? 0 : idx;
-  if (idx === -1) sincronizarEstadoAudioLegacy({ indiceOracion: 0 });
+  if (idx === -1) sincronizarEstadoEngine({ indiceOracion: 0 });
   void reproducirSecuencia(idxInicio);
 }
 
@@ -94,7 +95,7 @@ export function pausarLectura(): void {
   const { ultimoIdxAudio } = leerEstadoPausaYContextoLegacy();
   const palabra =
     lista && ultimoIdxAudio !== undefined && ultimoIdxAudio >= 0 ? lista[ultimoIdxAudio] : null;
-  sincronizarEstadoAudioLegacy({
+  sincronizarEstadoEngine({
     leyendo: false,
     ...(palabra ? { palabraPausada: palabra } : {}),
   });
@@ -108,7 +109,7 @@ function limpiarTimersDeControl(): void {
   limpiarTimerFinFrasePiper();
   limpiarTimersSecuencia();
   cancelarTimersTraduccion();
-  sincronizarEstadoAudioLegacy({ piperSetupTimeout: null, timerAutoAvance: null });
+  sincronizarEstadoEngine({ piperSetupTimeout: null, timerAutoAvance: null });
 }
 
 function resetearUiAlDetener(): void {
@@ -116,7 +117,7 @@ function resetearUiAlDetener(): void {
   actualizarBotonPlayPause(false);
   limpiarSubtitulosTraduccionAudioLegacy();
   leerCachesTraduccionAudioLegacy().promesas?.clear();
-  sincronizarEstadoAudioLegacy({
+  sincronizarEstadoEngine({
     _oracionRecortadaActivaIdx: -1,
     palabraPausada: null,
     oracionActiva: null,
@@ -132,12 +133,12 @@ export function detenerLectura(resetUI = true): void {
     const { piperQueueTimer, requestID_Karaoke } = leerEstadoTimersAudioLegacy();
     if (piperQueueTimer !== null) clearInterval(piperQueueTimer);
     if (requestID_Karaoke !== null) cancelAnimationFrame(requestID_Karaoke);
-    sincronizarEstadoAudioLegacy({ piperQueueTimer: null, requestID_Karaoke: null, partituraActual: null });
+    sincronizarEstadoEngine({ piperQueueTimer: null, requestID_Karaoke: null, partituraActual: null });
     return;
   }
   if (estabaLeyendo) eelTriggerUnduckLegacy();
   $leyendo.set(false);
-  sincronizarEstadoAudioLegacy({ leyendo: false, isPlayingPiper: false });
+  sincronizarEstadoEngine({ leyendo: false, isPlayingPiper: false });
   leerEstadoPausaYContextoLegacy().synth?.cancel();
   detenerAudioDsp(resetUI);
   eelDetenerStreamingBackendLegacy();
@@ -151,7 +152,7 @@ export function resolverPalabraKaraoke(
 ): PalabraKaraokeVisual | null {
   const st = leerAlignStateAudioLegacy() ?? crearEstadoAlineacionKaraoke();
   const res = resolverPalabraKaraokePure(pAudio, listaPalabras, pIdx, st);
-  sincronizarEstadoAudioLegacy({ _karaokeAlignState: st });
+  sincronizarEstadoEngine({ _karaokeAlignState: st });
   return res;
 }
 

@@ -1,5 +1,5 @@
-import { abrirPopoverFiguraLegacy, leerMoverFigurasWin, recargarPaginaEditorLegacy } from '../../compat/moverFigurasLegacyHelpers';
-import type { ElementoPdfMover, HandleDireccionPdf, LimitesCanvasPdf, RectVisualPdf, TipoFiguraPdf } from '../../compat/moverFigurasLegacyTypes';
+import { abrirPopoverFiguraLegacy, leerMoverFigurasWin, recargarPaginaEditorLegacy } from '../../core/runtime/moverFigurasRuntime';
+import type { ElementoPdfMover, HandleDireccionPdf, LimitesCanvasPdf, RectVisualPdf, TipoFiguraPdf } from '../../core/runtime/moverFigurasTypes';
 import type { PdfBBox, RpcStatusResponse } from '../../types/bridge';
 import { seleccionarElementoPendienteMover, toggleModoMoverElementos } from './moverElementosEngine';
 import { obtenerLimitesPaginaCanvasEditor, obtenerPaginaIdxEditor, obtenerRutaPdfEditor, proyectarCanvasAPdfEditor, proyectarPdfACanvasEditor } from './pdfEditorUtilsEngine';

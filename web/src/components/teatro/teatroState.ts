@@ -6,7 +6,7 @@ import {
   leerObraActualTeatroLegacy,
   leerPrivacidadLegacyDOM,
   sincronizarEstadoTeatroLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import {
   $ajustes,
   $ajustesHidratados,

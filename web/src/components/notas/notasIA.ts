@@ -7,7 +7,7 @@ import {
   mostrarToastLegacy,
   sincronizarNotaSeleccionadaLegacy,
   solicitarTextoLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import {
   $ajustes,
   $ajustesHidratados,

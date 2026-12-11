@@ -4,7 +4,7 @@ import {
   leerDbDiccionarioExportLegacy, leerTieneCortesVExportLegacy, leerTotalPaginasExportLegacy,
   mostrarAlertaExportLegacy, obtenerEelExportLegacy, obtenerIntervencionesTeatroExportLegacy,
   poblarSelectIdiomasExportLegacy, tienePoblarSelectIdiomasExportLegacy, traducirTextoExportLegacy,
-} from '../../compat/exportadorLegacyHelpers';
+} from '../../core/runtime/exportadorRuntime';
 import { abrirComboSelect, filtrarComboSelect, seleccionarComboSelect } from '../../engines/audio/combosLiveEngine';
 import { clonarOpcionesSelect, poblarSelectVocesSimples, recolectarVocesDisponibles } from '../../engines/audio/gestorVocesEngine';
 import type { PaginaDataResponse, RpcStatusResponse } from '../../types/bridge';

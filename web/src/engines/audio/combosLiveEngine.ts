@@ -2,7 +2,7 @@ import {
   invocarCambiarVozLiveLegacy,
   invocarGuardarTodosAjustesLegacy,
   leerSynthLegacy,
-} from '../../compat/vocesLegacyHelpers';
+} from '../../core/runtime/vocesRuntime';
 import { actualizarListaVocesUI } from './gestorVocesEngine';
 import {
   coincideOpcionCombo,

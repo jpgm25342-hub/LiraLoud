@@ -3,7 +3,7 @@ import {
   leerPrivacidadLegacyDOM,
   mostrarToastLegacy,
   sincronizarEstadoIALegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import {
   $ajustes,
   $ajustesHidratados,
@@ -82,62 +82,55 @@ async function asegurarAjustesHidratados(): Promise<void> {
   }
 }
 
+async function obtenerHardwareOllamaSeguro(): Promise<HardwareInfoOllama> {
+  const fn = typeof window !== 'undefined' ? window.eel?.obtener_info_hardware_ollama : undefined;
+  if (typeof fn !== 'function') return normalizarHardwareInfo(null);
+  try {
+    return normalizarHardwareInfo(await fn()());
+  } catch {
+    return normalizarHardwareInfo(null);
+  }
+}
+
+async function intentarIniciarOllamaSiInactivo(info: HardwareInfoOllama): Promise<{
+  info: HardwareInfoOllama;
+  noInstaladoMsg: string | null;
+}> {
+  const fnInit = typeof window !== 'undefined' ? window.eel?.iniciar_ollama_local : undefined;
+  if (info.ollama_activo || typeof fnInit !== 'function') return { info, noInstaladoMsg: null };
+  try {
+    const initRes = normalizarIniciarOllama(await fnInit()());
+    if (initRes.exito) return { info: await obtenerHardwareOllamaSeguro(), noInstaladoMsg: null };
+    if (initRes.instalado === false) {
+      return {
+        info,
+        noInstaladoMsg: initRes.mensaje
+          || 'Ollama no está instalado. Descarga Ollama desde ollama.com para acceder a los modelos locales.',
+      };
+    }
+  } catch { /* conservar info actual */ }
+  return { info, noInstaladoMsg: null };
+}
+
 export async function abrirTiendaOllama(): Promise<void> {
   $tiendaOllamaAbierta.set(true);
   await asegurarAjustesHidratados();
-
   $alertaNoInstalado.set(null);
   $recomPanelAbierto.set(false);
   $cargandoHardware.set(true);
 
-  let info = normalizarHardwareInfo(null);
-  if (
-    typeof window !== 'undefined' &&
-    typeof window.eel?.obtener_info_hardware_ollama === 'function'
-  ) {
-    try {
-      const rawInfo = await window.eel.obtener_info_hardware_ollama()();
-      info = normalizarHardwareInfo(rawInfo);
-    } catch {
-      // Conservar defaults seguros
-    }
-  }
-
-  if (
-    !info.ollama_activo &&
-    typeof window !== 'undefined' &&
-    typeof window.eel?.iniciar_ollama_local === 'function'
-  ) {
-    try {
-      const rawInit = await window.eel.iniciar_ollama_local()();
-      const initRes = normalizarIniciarOllama(rawInit);
-      if (initRes.exito) {
-        if (typeof window.eel?.obtener_info_hardware_ollama === 'function') {
-          try {
-            const refreshed = await window.eel.obtener_info_hardware_ollama()();
-            info = normalizarHardwareInfo(refreshed);
-          } catch {
-            // Conservar info previa
-          }
-        }
-      } else if (initRes.instalado === false) {
-        $alertaNoInstalado.set(
-          initRes.mensaje ||
-            'Ollama no está instalado. Descarga Ollama desde ollama.com para acceder a los modelos locales.'
-        );
-        $cargandoHardware.set(false);
-        await cargarCatalogoHF();
-        return;
-      }
-    } catch {
-      // Continuar con info actual
-    }
+  const inicial = await obtenerHardwareOllamaSeguro();
+  const { info, noInstaladoMsg } = await intentarIniciarOllamaSiInactivo(inicial);
+  if (noInstaladoMsg) {
+    $alertaNoInstalado.set(noInstaladoMsg);
+    $cargandoHardware.set(false);
+    await cargarCatalogoHF();
+    return;
   }
 
   $hardwareInfo.set(info);
   $instaladosOllama.set(info.instalados);
   $cargandoHardware.set(false);
-
   await cargarCatalogoHF();
 }
 
@@ -149,11 +142,18 @@ export function toggleRecomendacionHardware(): void {
   $recomPanelAbierto.set(!$recomPanelAbierto.get());
 }
 
-export async function cargarCatalogoHF(queryOverride?: string): Promise<void> {
-  if (queryOverride !== undefined) {
-    $queryHF.set(queryOverride);
+async function consultarModelosHfSeguro(query: string): Promise<unknown> {
+  const fn = typeof window !== 'undefined' ? window.eel?.buscar_modelos_hf_gguf : undefined;
+  if (typeof fn !== 'function') return { exito: false, modelos: [] };
+  try {
+    return await fn(query, 15)();
+  } catch {
+    return { exito: false, modelos: [] };
   }
+}
 
+export async function cargarCatalogoHF(queryOverride?: string): Promise<void> {
+  if (queryOverride !== undefined) $queryHF.set(queryOverride);
   if (estaModoPrivacidadActivo()) {
     $bloqueadoPorPrivacidad.set(true);
     $modelosHF.set([]);
@@ -161,41 +161,21 @@ export async function cargarCatalogoHF(queryOverride?: string): Promise<void> {
     $errorCatalogo.set(null);
     return;
   }
-
   $bloqueadoPorPrivacidad.set(false);
   $cargandoCatalogo.set(true);
   $errorCatalogo.set(null);
 
   const requestId = ++catalogoRequestSeq;
-  const query = $queryHF.get();
-
-  let rawResponse: unknown = { exito: false, modelos: [] };
-  if (
-    typeof window !== 'undefined' &&
-    typeof window.eel?.buscar_modelos_hf_gguf === 'function'
-  ) {
-    try {
-      rawResponse = await window.eel.buscar_modelos_hf_gguf(query, 15)();
-    } catch {
-      rawResponse = { exito: false, modelos: [] };
-    }
-  }
-
-  if (requestId !== catalogoRequestSeq) {
-    return;
-  }
+  const rawResponse = await consultarModelosHfSeguro($queryHF.get());
+  if (requestId !== catalogoRequestSeq) return;
 
   const res = normalizarCatalogoHF(rawResponse);
   $cargandoCatalogo.set(false);
-
   if (!res.exito || res.modelos.length === 0) {
     $modelosHF.set([]);
-    $errorCatalogo.set(
-      `No se pudieron cargar modelos de Hugging Face${res.error ? ': ' + res.error : ''}.`
-    );
+    $errorCatalogo.set(`No se pudieron cargar modelos de Hugging Face${res.error ? ': ' + res.error : ''}.`);
     return;
   }
-
   $modelosHF.set(res.modelos);
   $errorCatalogo.set(null);
 }
@@ -221,29 +201,27 @@ export async function asignarModeloOllamaActivo(
   mostrarToastLegacy(`Modelo activo: ${nombre}`, 'exito');
 }
 
+function estaModeloOllamaInstalado(nombre: string): boolean {
+  const sinPrefijo = nombre.startsWith('hf.co/') ? nombre.slice('hf.co/'.length) : '';
+  return $instaladosOllama
+    .get()
+    .some((x) => x.includes(nombre) || (sinPrefijo.length > 0 && x.includes(sinPrefijo)));
+}
+
 export async function instalarModeloOllama(
   nombre: string,
   tipo: TipoModeloOllama
 ): Promise<void> {
-  const sinPrefijo = nombre.startsWith('hf.co/') ? nombre.slice('hf.co/'.length) : '';
-  const yaInstalado = $instaladosOllama
-    .get()
-    .some((x) => x.includes(nombre) || (sinPrefijo.length > 0 && x.includes(sinPrefijo)));
-  if (yaInstalado) {
+  if (estaModeloOllamaInstalado(nombre)) {
     await asignarModeloOllamaActivo(nombre, tipo);
     return;
   }
-
   if (estaModoPrivacidadActivo()) {
-    mostrarToastLegacy(
-      'Modo privacidad activo: descargas externas bloqueadas.',
-      'advertencia'
-    );
+    mostrarToastLegacy('Modo privacidad activo: descargas externas bloqueadas.', 'advertencia');
     return;
   }
 
   const pctPrev = $ultimoPctPorModelo.get()[nombre] ?? 0;
-
   setRecordKey($estadoDescargaPorModelo, nombre, 'descargando');
   setRecordKey($tipoPendientePorModelo, nombre, tipo);
   setRecordKey($progresoTarjetaPorModelo, nombre, {
@@ -258,12 +236,8 @@ export async function instalarModeloOllama(
     esError: false,
   });
 
-  if (
-    typeof window !== 'undefined' &&
-    typeof window.eel?.descargar_modelo_ollama === 'function'
-  ) {
-    await window.eel.descargar_modelo_ollama(nombre)();
-  }
+  const fn = typeof window !== 'undefined' ? window.eel?.descargar_modelo_ollama : undefined;
+  if (typeof fn === 'function') await fn(nombre)();
 }
 
 export async function pausarDescargaOllama(nombre: string): Promise<void> {
@@ -324,58 +298,33 @@ function debeDescartarEventoOllama(
   return estadoLocal === 'pausado' && estado !== 'Pausado' && !esError;
 }
 
-export function actualizarProgresoOllama(
+function finalizarDescargaOllamaCompletada(nombre: string, pct: number, estado: string): void {
+  deleteRecordKey($estadoDescargaPorModelo, nombre);
+  deleteRecordKey($ultimoPctPorModelo, nombre);
+  deleteRecordKey($descargasActivas, nombre);
+
+  const instalados = $instaladosOllama.get();
+  if (!instalados.includes(nombre)) $instaladosOllama.set([...instalados, nombre]);
+  setRecordKey($progresoTarjetaPorModelo, nombre, {
+    texto: `${estado} (${pct}%)`,
+    color: '#0984e3',
+    visible: true,
+  });
+  void asignarModeloOllamaActivo(nombre, $tipoPendientePorModelo.get()[nombre] ?? 'chat');
+}
+
+function resolverColorProgresoOllama(estado: string, esError: boolean): string {
+  if (esError) return '#d63031';
+  return estado === 'Pausado' ? '#e67e22' : '#0984e3';
+}
+
+function registrarProgresoEnCursoOllama(
   nombre: string,
   pct: number,
   estado: string,
-  completado: boolean,
   esError: boolean
 ): void {
-  const estadoLocal = $estadoDescargaPorModelo.get()[nombre];
-  if (debeDescartarEventoOllama(estadoLocal, estado, esError)) {
-    return;
-  }
-
-  if (!completado && !esError && estado !== 'Pausado') {
-    setRecordKey($ultimoPctPorModelo, nombre, pct);
-  }
-
-  if (completado) {
-    deleteRecordKey($estadoDescargaPorModelo, nombre);
-    deleteRecordKey($ultimoPctPorModelo, nombre);
-    deleteRecordKey($descargasActivas, nombre);
-
-    const instalados = $instaladosOllama.get();
-    if (!instalados.includes(nombre)) {
-      $instaladosOllama.set([...instalados, nombre]);
-    }
-
-    setRecordKey($progresoTarjetaPorModelo, nombre, {
-      texto: `${estado} (${pct}%)`,
-      color: '#0984e3',
-      visible: true,
-    });
-
-    const tipo = $tipoPendientePorModelo.get()[nombre] ?? 'chat';
-    void asignarModeloOllamaActivo(nombre, tipo);
-    return;
-  }
-
-  if (esError && estado === 'Cancelado') {
-    setRecordKey($ultimoPctPorModelo, nombre, 0);
-    deleteRecordKey($descargasActivas, nombre);
-    setRecordKey($progresoTarjetaPorModelo, nombre, {
-      texto: estado,
-      color: '#d63031',
-      visible: true,
-    });
-    return;
-  }
-
-  if (esError) {
-    deleteRecordKey($estadoDescargaPorModelo, nombre);
-  }
-
+  if (esError) deleteRecordKey($estadoDescargaPorModelo, nombre);
   if (nombre) {
     setRecordKey($descargasActivas, nombre, {
       pct: Number(pct) || 0,
@@ -384,13 +333,31 @@ export function actualizarProgresoOllama(
       esError: Boolean(esError),
     });
   }
-
-  const color = esError ? '#d63031' : estado === 'Pausado' ? '#e67e22' : '#0984e3';
   setRecordKey($progresoTarjetaPorModelo, nombre, {
     texto: esError ? estado : `${estado} (${pct}%)`,
-    color,
+    color: resolverColorProgresoOllama(estado, esError),
     visible: true,
   });
+}
+
+export function actualizarProgresoOllama(
+  nombre: string,
+  pct: number,
+  estado: string,
+  completado: boolean,
+  esError: boolean
+): void {
+  if (debeDescartarEventoOllama($estadoDescargaPorModelo.get()[nombre], estado, esError)) return;
+  if (!completado && !esError && estado !== 'Pausado') setRecordKey($ultimoPctPorModelo, nombre, pct);
+  if (completado) { finalizarDescargaOllamaCompletada(nombre, pct, estado); return; }
+
+  if (esError && estado === 'Cancelado') {
+    setRecordKey($ultimoPctPorModelo, nombre, 0);
+    deleteRecordKey($descargasActivas, nombre);
+    setRecordKey($progresoTarjetaPorModelo, nombre, { texto: estado, color: '#d63031', visible: true });
+    return;
+  }
+  registrarProgresoEnCursoOllama(nombre, pct, estado, esError);
 }
 
 export function registrarBridgeEelOllama(): void {

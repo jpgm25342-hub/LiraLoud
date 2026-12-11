@@ -3,7 +3,8 @@
  * Licensed under the Apache License, Version 2.0
  */
 
-import { sincronizarEstadoTutorialLegacy } from '../../compat/tutorialBridge';
+import { crearVistaRuntime } from '../../core/runtime/runtimeProxy';
+import { patchRuntimeState } from '../../store/runtimeState';
 import type {
   DemoCapturaTutorial,
   DemoSubrayadoTutorial,
@@ -145,13 +146,14 @@ export const tutorialState: TutorialRuntimeState = {
   timeouts: [],
 };
 
+const tutorialHostView = crearVistaRuntime<TutorialHostWindowView>();
+
 export function getTutorialHostWindow(): TutorialHostWindowView | null {
-  if (typeof window === 'undefined') return null;
-  return window as unknown as TutorialHostWindowView;
+  return tutorialHostView;
 }
 
 export function syncTutorialLegacy(parcial: TutorialEstadoLegacyParcial): void {
-  sincronizarEstadoTutorialLegacy(parcial);
+  patchRuntimeState(parcial as Record<string, unknown>);
 }
 
 export function esTutorialActivo(): boolean {

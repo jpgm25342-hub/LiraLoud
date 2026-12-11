@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import {
   invocarAplicarZoomZenLegacy, invocarGuardarAjustesZenLegacy, leerZenWin,
-} from '../../compat/zenLegacyHelpers';
+} from '../../core/runtime/zenRuntime';
 import {
   calcularNuevoZoomZen, sincronizarSelectTraduccion, sincronizarTraduccionDesdeZen, toggleZenMenu,
 } from '../../engines/herramientas';

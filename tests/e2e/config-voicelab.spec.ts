@@ -64,7 +64,7 @@ async function prepararAppVoiceLab(
   await expect(page.locator('#pantalla-carga')).toHaveCount(0, { timeout: 15_000 });
 
   await page.evaluate(() => {
-    const win = window as unknown as TestVoiceLabBridge;
+    const win = (window as unknown as { __liraApp: TestVoiceLabBridge }).__liraApp;
     win.abrirConfiguracionEnTab?.('tab-karaoke');
   });
 

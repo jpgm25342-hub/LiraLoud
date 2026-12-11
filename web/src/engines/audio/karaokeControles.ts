@@ -11,8 +11,9 @@ import {
   notificarToastOEstadoAudioLegacy,
   toggleCapturaCorteAudioLegacy,
   traducirI18nAudioLegacy,
-} from '../../compat/audioLegacyHelpers';
-import { sincronizarEstadoAudioLegacy } from '../../compat/tutorialBridge';
+  } from '../../core/runtime/audioRuntime';
+import { sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import { esVozLocalSegura } from './karaokePure';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -92,7 +93,7 @@ export function toggleModoSoloLectura(
   detenerLecturaFn?: (resetUI?: boolean) => void
 ): void {
   const nuevo = Boolean(activo);
-  sincronizarEstadoAudioLegacy({ modoSoloLecturaActivo: nuevo });
+  sincronizarEstadoEngine({ modoSoloLecturaActivo: nuevo });
   sincronizarUIBotonSoloLectura(nuevo);
   aplicarTransicionSoloLectura(nuevo, silencioso, detenerLecturaFn);
   if (!silencioso && nuevo) notificarBloqueoSoloLectura();
@@ -117,7 +118,7 @@ function aplicarVozSeguraEnSelect(sel: HTMLSelectElement | null, vozSegura: stri
   if (sel && Array.from(sel.options).some((o) => o.value === vozSegura)) {
     sel.value = vozSegura;
   }
-  sincronizarEstadoAudioLegacy({
+  sincronizarEstadoEngine({
     vozIntencionUsuario: vozSegura,
     vozPredeterminada: vozSegura,
   });

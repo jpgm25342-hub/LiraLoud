@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import {
   guardarTodosAjustesLegacy,
   traducirTextoLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import {
   $docNombreChatIA,
   autoAjustarTextarea,

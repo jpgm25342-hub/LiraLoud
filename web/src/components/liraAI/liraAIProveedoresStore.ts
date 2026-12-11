@@ -1,11 +1,11 @@
 import {
   leerConfigProveedoresLegacy,
   notificarBloqueoPrivacidadLegacy,
-} from '../../compat/liraAILegacyHelpers';
+} from '../../core/runtime/liraAIRuntime';
 import {
   mostrarToastLegacy,
   solicitarTextoLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import { actualizarGaugeTokensUI } from './liraAIGaugeTokens';
 import {
   esProveedorCloud,

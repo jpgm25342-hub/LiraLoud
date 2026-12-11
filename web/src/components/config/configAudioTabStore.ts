@@ -5,11 +5,11 @@ import {
   sincronizarInputsAudioToolbarLegacy,
   sincronizarVolumenLegacy,
   toggleOpcionesSegmentacionLegacy,
-} from '../../compat/configLegacyHelpers';
+} from '../../core/runtime/configRuntime';
 import {
   establecerIdiomaDictadoLegacy,
   establecerPerfilEqPiperLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import { guardarAjustesParciales } from '../../store';
 import type { AjustesLectura } from '../../types/bridge';
 import { $estadoAudio, asegurarAjustesHidratadosConfig } from './configState';

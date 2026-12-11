@@ -4,9 +4,9 @@ import {
   leerBusquedaResultadosPorPaginaLegacy, leerDimensionesPaginaBuscadorLegacy,
   leerPaginaActualBuscadorLegacy, leerResaltadoBBoxLegacy,
   leerResaltadoBusquedaLegacy, leerResaltadoPaginaLegacy,
-} from '../../compat/buscadorOcrLegacyHelpers';
-import type { CoordsBusquedaPdf, MapaResultadosPorPagina, ResultadoBusquedaItem } from '../../compat/buscadorOcrLegacyTypes';
-import { sincronizarEstadoBuscadorLegacy } from '../../compat/tutorialBridge';
+} from '../../core/runtime/buscadorOcrRuntime';
+import type { CoordsBusquedaPdf, MapaResultadosPorPagina, ResultadoBusquedaItem } from '../../core/runtime/buscadorOcrTypes';
+import { sincronizarEstadoBuscadorLegacy } from '../../core/runtime/uiRuntimeOps';
 import type { PdfBBox } from '../../types/bridge';
 import {
   calcularIndiceNavegacionBusqueda, calcularScrollVisorARect, claveCoincidenciaBusqueda,

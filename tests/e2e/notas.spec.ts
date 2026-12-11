@@ -93,14 +93,14 @@ async function prepararAppYAbrirNotaRapida(
   });
 
   await page.evaluate((pag) => {
-    const win = window as unknown as TestNotasWindowBridge;
+    const win = (window as unknown as { __liraApp: TestNotasWindowBridge }).__liraApp;
     win.paginaActual = pag;
     win.rutaPDFActual = 'C:/docs/EnsayoDemo.pdf';
   }, pagina);
 
   const inicioMs = Date.now();
   await page.evaluate(() => {
-    const win = window as unknown as TestNotasWindowBridge;
+    const win = (window as unknown as { __liraApp: TestNotasWindowBridge }).__liraApp;
     win.togglePanelNotaRapida?.();
   });
 
@@ -230,7 +230,7 @@ test.describe('LiraLoud v3 — Notas · Subcomponente 1 (NotaRapidaPanel + Store
 
     // Reabrir y navegar al Cuaderno (#modal-notas)
     await page.evaluate(() => {
-      const win = window as unknown as TestNotasWindowBridge;
+      const win = (window as unknown as { __liraApp: TestNotasWindowBridge }).__liraApp;
       win.abrirPanelNotaRapida?.();
     });
     await expect(panel).toBeVisible();
@@ -241,7 +241,7 @@ test.describe('LiraLoud v3 — Notas · Subcomponente 1 (NotaRapidaPanel + Store
 
     // Cerrar cuaderno y probar cierre por .notas-btn-close en Nota Rápida
     await page.evaluate(() => {
-      const win = window as unknown as TestNotasWindowBridge;
+      const win = (window as unknown as { __liraApp: TestNotasWindowBridge }).__liraApp;
       win.cerrarModalNotas?.();
       win.abrirPanelNotaRapida?.();
     });
@@ -289,14 +289,14 @@ async function prepararAppYAbrirModalNotas(
   });
 
   await page.evaluate(() => {
-    const win = window as unknown as TestNotasWindowBridge;
+    const win = (window as unknown as { __liraApp: TestNotasWindowBridge }).__liraApp;
     win.paginaActual = 2;
     win.rutaPDFActual = 'C:/docs/EnsayoDemo.pdf';
   });
 
   const inicioMs = Date.now();
   await page.evaluate(() => {
-    const win = window as unknown as TestNotasWindowBridge;
+    const win = (window as unknown as { __liraApp: TestNotasWindowBridge }).__liraApp;
     win.toggleModalNotas?.();
   });
 
@@ -465,7 +465,7 @@ test.describe('LiraLoud v3 — Notas · Subcomponente 2 (NotasModal 3 columnas)'
 
     // Reabrir y cerrar haciendo clic en backdrop
     await page.evaluate(() => {
-      const win = window as unknown as TestNotasWindowBridge;
+      const win = (window as unknown as { __liraApp: TestNotasWindowBridge }).__liraApp;
       win.abrirModalNotas?.();
     });
     await expect(modal).toBeVisible();
@@ -474,7 +474,7 @@ test.describe('LiraLoud v3 — Notas · Subcomponente 2 (NotasModal 3 columnas)'
 
     // Reabrir y cerrar con .notas-btn-close
     await page.evaluate(() => {
-      const win = window as unknown as TestNotasWindowBridge;
+      const win = (window as unknown as { __liraApp: TestNotasWindowBridge }).__liraApp;
       win.abrirModalNotas?.();
     });
     await expect(modal).toBeVisible();

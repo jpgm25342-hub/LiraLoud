@@ -1,11 +1,13 @@
-import { sincronizarEstadoVocesLegacy } from '../../compat/tutorialBridge';
+import {
+  sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import {
   invocarActualizarBotonCorazonLegacy, invocarCambiarVozLiveLegacy,
   invocarEelGuardarVozDefaultLegacy, invocarEelVocesFavoritasLegacy,
   leerCurrentLanguageLegacy, leerModoPrivacidadEstrictaLegacy, leerSynthLegacy,
   leerVocesFavoritasLegacy, leerVocesPythonLegacy, leerVocesSistemaLegacy,
   leerVozPredeterminadaLegacy, poblarSelectIdiomasLegacyVoces,
-} from '../../compat/vocesLegacyHelpers';
+} from '../../core/runtime/vocesRuntime';
 import {
   esVozOnlineRestringida, recolectarVocesDisponiblesPure, vozCoincideConIdioma,
   type OpcionesPoblarVocesSimples, type VozDisponible,
@@ -54,7 +56,7 @@ export function cargarVocesSistema(): void {
   const synth = leerSynthLegacy();
   if (!synth) return;
   const voces = synth.getVoices();
-  sincronizarEstadoVocesLegacy({ vocesSistema: voces });
+  sincronizarEstadoEngine({ vocesSistema: voces });
   if (voces.length === 0) { setTimeout(cargarVocesSistema, 500); return; }
   const selIdioma = getSelectEl('filtro-idioma');
   if (!selIdioma) return;
@@ -97,7 +99,7 @@ export async function togglePinVoz(): Promise<void> {
   const favs = [...leerVocesFavoritasLegacy()];
   const index = favs.indexOf(sel.value);
   if (index === -1) favs.push(sel.value); else favs.splice(index, 1);
-  sincronizarEstadoVocesLegacy({ vocesFavoritas: favs });
+  sincronizarEstadoEngine({ vocesFavoritas: favs });
   actualizarListaVocesUI();
   animarBotonPulso('btn-pin-voz', true);
   await invocarEelVocesFavoritasLegacy(favs);
@@ -107,7 +109,7 @@ export async function fijarVozPredeterminada(): Promise<void> {
   const sel = getSelectEl('selector-voz-live');
   if (!sel || !sel.value) return;
   const nueva = leerVozPredeterminadaLegacy() === sel.value ? '' : sel.value;
-  sincronizarEstadoVocesLegacy({ vozPredeterminada: nueva });
+  sincronizarEstadoEngine({ vozPredeterminada: nueva });
   await invocarEelGuardarVozDefaultLegacy(nueva);
   invocarActualizarBotonCorazonLegacy();
   animarBotonPulso('btn-default-voz');
@@ -131,7 +133,7 @@ function renderizarOpcionesVocesConFavoritos(sel: HTMLSelectElement, todas: read
   sel.replaceChildren(...opciones);
 }
 function aplicarVozActivaYBuscador(vozId: string, textoOpt: string): void {
-  sincronizarEstadoVocesLegacy({ vozIntencionUsuario: vozId, vozPredeterminada: vozId });
+  sincronizarEstadoEngine({ vozIntencionUsuario: vozId, vozPredeterminada: vozId });
   const inp = document.getElementById('busqueda-voz-live');
   if (inp instanceof HTMLInputElement && textoOpt) inp.value = textoOpt.replace(/^⭐\s*/, '').trim();
 }
@@ -157,7 +159,7 @@ export function actualizarBotonEstrella(): void {
 function aplicarSeleccionListaVoces(sel: HTMLSelectElement, valorActual: string): boolean {
   const bloqueada = esModoPrivacidadEstrictaActivo() && esVozOnlineRestringida(valorActual);
   const existe = Array.from(sel.options).some((o) => o.value === valorActual) && !bloqueada;
-  if (existe) { sel.value = valorActual; sincronizarEstadoVocesLegacy({ vozIntencionUsuario: valorActual }); }
+  if (existe) { sel.value = valorActual; sincronizarEstadoEngine({ vozIntencionUsuario: valorActual }); }
   else if (sel.options.length > 0 && !sel.options[0].disabled) { sel.selectedIndex = 0; aplicarVozActivaYBuscador(sel.options[0].value, sel.options[0].text); }
   return existe;
 }

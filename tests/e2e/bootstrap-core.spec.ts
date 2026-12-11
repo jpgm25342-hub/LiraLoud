@@ -68,7 +68,7 @@ test.describe('LiraLoud v3 — Núcleo Bootstrap (Arranque y Persistencia)', () 
       const srcs = Array.from(document.querySelectorAll('script[src]')).map(
         (s) => s.getAttribute('src') || ''
       );
-      const win = window as unknown as BootstrapWindowView;
+      const win = (window as unknown as { __liraApp: BootstrapWindowView }).__liraApp;
       const exposed = win.eel?._exposed_functions ?? {};
       return {
         tieneInitJs: srcs.some((s) => s.includes('js/core/init.js')),
@@ -107,7 +107,7 @@ test.describe('LiraLoud v3 — Núcleo Bootstrap (Arranque y Persistencia)', () 
     await expect(page.locator('input[name="radio-idioma"][value="fr"]')).toBeChecked();
 
     await page.evaluate(async () => {
-      const win = window as unknown as BootstrapWindowView;
+      const win = (window as unknown as { __liraApp: BootstrapWindowView }).__liraApp;
       await win.guardarTodosAjustes?.(false);
     });
 

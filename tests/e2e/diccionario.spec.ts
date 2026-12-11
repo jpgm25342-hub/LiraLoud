@@ -54,7 +54,7 @@ async function prepararAppDiccionario(
   });
 
   await page.evaluate(() => {
-    const win = window as unknown as TestDiccionarioWindowBridge;
+    const win = (window as unknown as { __liraApp: TestDiccionarioWindowBridge }).__liraApp;
     win.liraAlert = async () => {};
     win.liraConfirm = async () => true;
   });
@@ -97,7 +97,7 @@ test.describe('LiraLoud v3 — Diccionario (Preact + TS)', () => {
 
     const inicioMs = Date.now();
     await page.evaluate(() => {
-      const win = window as unknown as TestDiccionarioWindowBridge;
+      const win = (window as unknown as { __liraApp: TestDiccionarioWindowBridge }).__liraApp;
       void win.abrirDiccionario?.();
     });
     const modal = page.getByTestId('modal-diccionario');
@@ -116,7 +116,7 @@ test.describe('LiraLoud v3 — Diccionario (Preact + TS)', () => {
     ]);
 
     const consolidado = await page.evaluate(() => {
-      const win = window as unknown as TestDiccionarioWindowBridge;
+      const win = (window as unknown as { __liraApp: TestDiccionarioWindowBridge }).__liraApp;
       return win.obtenerDiccionarioConsolidado?.() ?? {};
     });
     expect(consolidado['p.ej.']).toBe('por ejemplo');
@@ -156,7 +156,7 @@ test.describe('LiraLoud v3 — Diccionario (Preact + TS)', () => {
     await prepararAppDiccionario(page);
 
     await page.evaluate(() => {
-      const win = window as unknown as TestDiccionarioWindowBridge;
+      const win = (window as unknown as { __liraApp: TestDiccionarioWindowBridge }).__liraApp;
       win.liraPrompt = async () => 'Ciencias';
       void win.abrirDiccionario?.();
     });
@@ -211,7 +211,7 @@ test.describe('LiraLoud v3 — Diccionario (Preact + TS)', () => {
     });
 
     await page.evaluate(() => {
-      const win = window as unknown as TestDiccionarioWindowBridge;
+      const win = (window as unknown as { __liraApp: TestDiccionarioWindowBridge }).__liraApp;
       void win.abrirDiccionario?.();
     });
     await expect(page.getByTestId('modal-diccionario')).toBeVisible();
@@ -269,7 +269,7 @@ test.describe('LiraLoud v3 — Diccionario (Preact + TS)', () => {
     await prepararAppDiccionario(page);
 
     await page.evaluate(() => {
-      const win = window as unknown as TestDiccionarioWindowBridge;
+      const win = (window as unknown as { __liraApp: TestDiccionarioWindowBridge }).__liraApp;
       win.abrirDiccionarioConPalabra?.('RAE');
     });
     const modal = page.getByTestId('modal-diccionario');
@@ -298,7 +298,7 @@ test.describe('LiraLoud v3 — Diccionario (Preact + TS)', () => {
     ).toBe(true);
 
     await page.evaluate(() => {
-      const win = window as unknown as TestDiccionarioWindowBridge;
+      const win = (window as unknown as { __liraApp: TestDiccionarioWindowBridge }).__liraApp;
       void win.abrirDiccionario?.();
       const overlay = document.getElementById('lira-dialog-overlay');
       overlay?.classList.add('activo');

@@ -1,4 +1,4 @@
-import type { SubrayadorEngineBridgeCallbacks } from '../../compat/subrayadorLegacyTypes';
+import type { SubrayadorEngineBridgeCallbacks } from '../../core/runtime/subrayadorRuntimeTypes';
 import type { PdfBBox } from '../../types/bridge';
 
 export interface CoordenadaSubrayadoPdf {

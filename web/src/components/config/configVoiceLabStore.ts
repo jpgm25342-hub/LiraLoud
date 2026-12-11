@@ -1,4 +1,4 @@
-import { liraAlertLegacy, liraConfirmLegacy } from '../../compat/configLegacyHelpers';
+import { liraAlertLegacy, liraConfirmLegacy } from '../../core/runtime/configRuntime';
 import { guardarAjustesParciales } from '../../store';
 import type { AjustesLectura, RpcStatusResponse } from '../../types/bridge';
 import { $blendsKokoro, $estadoVoiceLab, asegurarAjustesHidratadosConfig } from './configState';

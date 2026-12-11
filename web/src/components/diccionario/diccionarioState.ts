@@ -3,7 +3,7 @@ import {
   leerDbDiccionarioLegacy,
   leerSeccionActualDiccionarioLegacy,
   sincronizarDbDiccionarioLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import {
   normalizarDiccionario,
   serializarDiccionarioSinEsteLibro,

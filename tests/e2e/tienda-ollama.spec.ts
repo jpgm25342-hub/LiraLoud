@@ -102,7 +102,7 @@ async function prepararAppYAbrirPanelIA(
   });
 
   await page.evaluate(() => {
-    const win = window as unknown as TestWindowBridge;
+    const win = (window as unknown as { __liraApp: TestWindowBridge }).__liraApp;
     win.abrirModalIA?.();
   });
 
@@ -219,7 +219,7 @@ test.describe('LiraLoud v3 — Tienda Ollama (Preact + TS)', () => {
       .toBe(true);
 
     await page.evaluate((tag) => {
-      const win = window as unknown as TestWindowBridge;
+      const win = (window as unknown as { __liraApp: TestWindowBridge }).__liraApp;
       win.actualizarProgresoOllama?.(tag, 40, 'Descargando', false, false);
     }, MOCK_MODELO_NUEVO_TAG);
 
@@ -250,7 +250,7 @@ test.describe('LiraLoud v3 — Tienda Ollama (Preact + TS)', () => {
 
     // Inyectar evento rezagado (55%) mientras está pausado: debe descartarse
     await page.evaluate((tag) => {
-      const win = window as unknown as TestWindowBridge;
+      const win = (window as unknown as { __liraApp: TestWindowBridge }).__liraApp;
       win.actualizarProgresoOllama?.(tag, 55, 'Descargando', false, false);
     }, MOCK_MODELO_NUEVO_TAG);
 
@@ -265,7 +265,7 @@ test.describe('LiraLoud v3 — Tienda Ollama (Preact + TS)', () => {
 
     // Completar descarga al 100%
     await page.evaluate((tag) => {
-      const win = window as unknown as TestWindowBridge;
+      const win = (window as unknown as { __liraApp: TestWindowBridge }).__liraApp;
       win.actualizarProgresoOllama?.(tag, 100, 'Completado', true, false);
     }, MOCK_MODELO_NUEVO_TAG);
 

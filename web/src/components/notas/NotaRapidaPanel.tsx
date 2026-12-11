@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import {
   abrirCuadernoDesdeNotaRapidaLegacy,
   traducirTextoLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import {
   $clasificacionesNotas,
   $notaRapidaAbierta,

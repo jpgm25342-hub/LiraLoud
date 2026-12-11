@@ -1,5 +1,5 @@
 import { atom } from 'nanostores';
-import { leerPrivacidadLegacyDOM } from '../../compat/tutorialBridge';
+import { leerPrivacidadLegacyDOM } from '../../core/runtime/uiRuntimeOps';
 import {
   $ajustes,
   $ajustesHidratados,

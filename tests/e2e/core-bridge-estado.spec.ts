@@ -67,7 +67,8 @@ test.describe('LiraLoud v3 — Core Bridge, Componentes y Estado (3.2D)', () => 
       const srcs = Array.from(document.querySelectorAll('script[src]')).map(
         (s) => s.getAttribute('src') || ''
       );
-      const win = window as unknown as CoreBridgeWindowView;
+      const win = (window as unknown as { __liraApp: CoreBridgeWindowView }).__liraApp;
+      const rawWin = window as unknown as CoreBridgeWindowView & Record<string, unknown>;
       const tPuente = performance.now();
       const ajustes = await win.eel?.cargar_ajustes_lectura()();
       const respuestaPuenteMs = performance.now() - tPuente;
@@ -89,8 +90,8 @@ test.describe('LiraLoud v3 — Core Bridge, Componentes y Estado (3.2D)', () => 
         tieneEstadoJs: srcs.some((s) => s.includes('js/core/estado.js')),
         ajustesVelocidad: ajustes?.velocidad,
         exposeFunciona:
-          typeof win.__pruebaExposeE2E === 'function' &&
-          win.__pruebaExposeE2E() === 'ok_expose' &&
+          typeof rawWin.__pruebaExposeE2E === 'function' &&
+          rawWin.__pruebaExposeE2E() === 'ok_expose' &&
           typeof exposed.__pruebaExposeE2E === 'function',
         ocrCallbacksEnWindow: [
           'notificar_inicio_ocr_pagina',
@@ -98,7 +99,7 @@ test.describe('LiraLoud v3 — Core Bridge, Componentes y Estado (3.2D)', () => 
           'actualizar_progreso_ocr_batch',
           'finalizar_batch_ocr',
           'abrir_desde_extension',
-        ].every((k) => typeof (win as unknown as Record<string, unknown>)[k] === 'function'),
+        ].every((k) => typeof rawWin[k] === 'function'),
         ocrCallbacksExpuestos: [
           'notificar_inicio_ocr_pagina',
           'notificar_fin_ocr_pagina',

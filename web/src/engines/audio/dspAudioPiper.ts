@@ -10,8 +10,9 @@ import {
   leerLeyendoAudioLegacy,
   leerNextScheduleTimeAudioLegacy,
   leerPausaPuntoAudioLegacy,
-} from '../../compat/audioLegacyHelpers';
-import { sincronizarEstadoAudioLegacy } from '../../compat/tutorialBridge';
+  } from '../../core/runtime/audioRuntime';
+import { sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import { procesarAudioRaw } from './dspAudioEngine';
 import { calcularDelayFinFrasePiper } from './dspAudioPure';
 import type { PaqueteAudioObjeto, PaqueteAudioPiper } from './types';
@@ -27,12 +28,12 @@ export function limpiarTimerFinFrasePiper(): void {
 
 function ejecutarFinFrasePiper(sesionAlLlegarFin: number, pausaExtra: number): void {
   if (leerCurrentReadingSessionAudioLegacy() !== sesionAlLlegarFin) return;
-  sincronizarEstadoAudioLegacy({ isPlayingPiper: false });
+  sincronizarEstadoEngine({ isPlayingPiper: false });
   const { onPiperEndCallback } = leerEstadoPausaYContextoLegacy();
   if (!onPiperEndCallback || !leerLeyendoAudioLegacy()) return;
   const nextTime = leerNextScheduleTimeAudioLegacy();
   if (pausaExtra > 0 && nextTime > 0) {
-    sincronizarEstadoAudioLegacy({ nextScheduleTime: nextTime + pausaExtra / 1000 });
+    sincronizarEstadoEngine({ nextScheduleTime: nextTime + pausaExtra / 1000 });
   }
   onPiperEndCallback();
 }
@@ -59,20 +60,20 @@ export function manejarFinFrasePiper(): void {
   const { piperQueueTimer } = leerEstadoTimersAudioLegacy();
   if (piperQueueTimer !== null) {
     clearInterval(piperQueueTimer);
-    sincronizarEstadoAudioLegacy({ piperQueueTimer: null });
+    sincronizarEstadoEngine({ piperQueueTimer: null });
   }
 }
 
 function enrutarLyricsPiper(paquete: PaqueteAudioObjeto, sesionActual: number): void {
   if (!Array.isArray(paquete.data)) return;
   if (paquete.sid === undefined || paquete.sid >= sesionActual) {
-    sincronizarEstadoAudioLegacy({ partituraActual: paquete.data });
+    sincronizarEstadoEngine({ partituraActual: paquete.data });
   }
 }
 
 function enrutarMetaOFinPiper(tipo: string, paquete: PaqueteAudioObjeto): void {
   if (tipo === 'meta' && typeof paquete.sr === 'number') {
-    sincronizarEstadoAudioLegacy({ piperSampleRate: paquete.sr });
+    sincronizarEstadoEngine({ piperSampleRate: paquete.sr });
     return;
   }
   if (tipo === 'fin' || tipo === 'FIN') manejarFinFrasePiper();
@@ -102,10 +103,10 @@ export function cicloConsumoPiper(): void {
     const promesa = eelObtenerChunkAudioLegacy();
     if (!promesa) return;
     promesa.then(enrutarPaquetePiper).catch(() => {
-      sincronizarEstadoAudioLegacy({ isPlayingPiper: false });
+      sincronizarEstadoEngine({ isPlayingPiper: false });
     });
   } catch (e) {
     console.error('🔥 [ADUANA] Error crítico:', e);
-    sincronizarEstadoAudioLegacy({ isPlayingPiper: false });
+    sincronizarEstadoEngine({ isPlayingPiper: false });
   }
 }

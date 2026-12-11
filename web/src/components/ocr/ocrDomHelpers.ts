@@ -2,9 +2,9 @@ import {
   dibujarBuscadorLegacy,
   obtenerCanvasOcrLegacy,
   mostrarToastOcrLegacy,
-} from '../../compat/buscadorOcrLegacyHelpers';
-import type { DatosPaginaOcrLegacy } from '../../compat/buscadorOcrLegacyTypes';
-import { sincronizarEstadoOcrLegacy } from '../../compat/tutorialBridge';
+} from '../../core/runtime/buscadorOcrRuntime';
+import type { DatosPaginaOcrLegacy } from '../../core/runtime/buscadorOcrTypes';
+import { sincronizarEstadoOcrLegacy } from '../../core/runtime/uiRuntimeOps';
 import { IDIOMAS_OCR_CATALOGO } from './ocrPure';
 
 export function guardarPreferenciaOcrRecordada(modo: string): void {

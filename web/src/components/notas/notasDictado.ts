@@ -5,7 +5,7 @@ import {
   poblarSelectIdiomasLegacy,
   sincronizarIdiomaDictadoLegacy,
   sincronizarNotaSeleccionadaLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import { $ajustes } from '../../store';
 import {
   $notaSeleccionada,

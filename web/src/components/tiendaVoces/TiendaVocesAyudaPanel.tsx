@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/preact';
-import { traducirTextoLegacy } from '../../compat/tutorialBridge';
+import { traducirTextoLegacy } from '../../core/runtime/uiRuntimeOps';
 import { $ayudaTiendaVocesAbierta } from './tiendaVocesStore';
 
 const IDIOMAS_AYUDA_PIPER: ReadonlyArray<readonly [string, string]> = [

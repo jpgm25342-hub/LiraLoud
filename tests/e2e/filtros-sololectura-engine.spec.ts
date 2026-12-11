@@ -102,13 +102,13 @@ async function prepararEntorno(page: Page, overrides: EelMockResponseMap = {}): 
   await page.goto('/', { waitUntil: 'load' });
   await expect(page.locator('#pantalla-carga')).toHaveCount(0, { timeout: 15_000 });
   await page.evaluate(async () => {
-    const w = window as unknown as FiltrosSoloLecturaWindow;
+    const w = (window as unknown as { __liraApp: FiltrosSoloLecturaWindow }).__liraApp;
     w._destruirBienvenida?.();
     w.cerrarLanzador?.();
     document.getElementById('lira-bienvenida')?.remove();
     await w.abrirDocumentoDesdeRuta?.('C:/libros/filtros_solo_lectura.pdf');
   });
-  await expect.poll(() => page.evaluate(() => Boolean((window as unknown as FiltrosSoloLecturaWindow).datosPagina))).toBe(true);
+  await expect.poll(() => page.evaluate(() => Boolean(((window as unknown as { __liraApp: FiltrosSoloLecturaWindow }).__liraApp).datosPagina))).toBe(true);
 }
 
 test.describe('LiraLoud v3 — Filtros de lectura y Solo Lectura rápida en TS puro', () => {
@@ -118,7 +118,7 @@ test.describe('LiraLoud v3 — Filtros de lectura y Solo Lectura rápida en TS p
 
     const estadoScripts = await page.evaluate(() => {
       const srcs = Array.from(document.querySelectorAll('script[src]')).map((s) => s.getAttribute('src') || '');
-      const w = window as unknown as FiltrosSoloLecturaWindow;
+      const w = (window as unknown as { __liraApp: FiltrosSoloLecturaWindow }).__liraApp;
       return {
         tieneFiltrosLegacy: srcs.some((s) => s.includes('filtrosLectura.js')),
         tieneSoloLecturaLegacy: srcs.some((s) => s.includes('soloLecturaRapida.js')),
@@ -138,7 +138,7 @@ test.describe('LiraLoud v3 — Filtros de lectura y Solo Lectura rápida en TS p
     expect(estadoScripts.puenteOk).toBe(true);
 
     const volYMask = await page.evaluate(() => {
-      const w = window as unknown as FiltrosSoloLecturaWindow;
+      const w = (window as unknown as { __liraApp: FiltrosSoloLecturaWindow }).__liraApp;
       w.sincronizarVolumen?.(65);
       const rng = document.getElementById('rng-volumen-master') as HTMLInputElement | null;
       const num = document.getElementById('num-volumen-master') as HTMLInputElement | null;
@@ -164,7 +164,7 @@ test.describe('LiraLoud v3 — Filtros de lectura y Solo Lectura rápida en TS p
     expect(volYMask.mascara?.textoClean).toBe('Texto final');
 
     const snapInfo = await page.evaluate(async () => {
-      const w = window as unknown as FiltrosSoloLecturaWindow;
+      const w = (window as unknown as { __liraApp: FiltrosSoloLecturaWindow }).__liraApp;
       const t0 = performance.now();
       await w.actualizarFiltrosSnapshot?.(false);
       return {
@@ -180,7 +180,7 @@ test.describe('LiraLoud v3 — Filtros de lectura y Solo Lectura rápida en TS p
     expect(calls.some((c) => c.method === 'reaplicar_filtros_desde_snapshot')).toBe(true);
 
     const soloLecturaInfo = await page.evaluate(async () => {
-      const w = window as unknown as FiltrosSoloLecturaWindow;
+      const w = (window as unknown as { __liraApp: FiltrosSoloLecturaWindow }).__liraApp;
       w.mostrarOverlayCargaAudio?.(true);
       const overlayVisible = Boolean(document.getElementById('lira-overlay-carga-audio'));
       w.mostrarOverlayCargaAudio?.(false);
@@ -216,7 +216,7 @@ test.describe('LiraLoud v3 — Filtros de lectura y Solo Lectura rápida en TS p
     expect(soloLecturaInfo.displaySinHerramienta).toBe('block');
 
     const escInfo = await page.evaluate(() => {
-      const w = window as unknown as FiltrosSoloLecturaWindow;
+      const w = (window as unknown as { __liraApp: FiltrosSoloLecturaWindow }).__liraApp;
       const modalCfg = document.getElementById('modalConfig');
       const dlgOverlay = document.getElementById('lira-dialog-overlay');
       if (!modalCfg || !dlgOverlay) return null;

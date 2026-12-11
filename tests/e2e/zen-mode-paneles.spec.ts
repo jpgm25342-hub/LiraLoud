@@ -52,18 +52,18 @@ test.describe('LiraLoud v3 — Zen Mode y Paneles Satélites (3.4F)', () => {
     await expect(page.locator('.fila-filtros #barra-segmentacion-manual-main')).toHaveCount(1);
 
     await page.evaluate(() => {
-      (window as unknown as ZenTestWindow)._destruirBienvenida?.();
+      ((window as unknown as { __liraApp: ZenTestWindow }).__liraApp)._destruirBienvenida?.();
       document.getElementById('pantalla-bienvenida')?.remove();
     });
 
     // 3. Reparentado en toggleModoZen(true / false)
-    await page.evaluate(() => (window as unknown as ZenTestWindow).toggleModoZen?.(false));
+    await page.evaluate(() => ((window as unknown as { __liraApp: ZenTestWindow }).__liraApp).toggleModoZen?.(false));
     await expect(page.locator('body')).not.toHaveClass(/modo-minimalista/);
     await expect(page.locator('#banner-container .fila-filtros')).toHaveCount(1);
     await expect(page.locator('.fila-top .box-columnas')).toHaveCount(1);
     await expect(page.locator('.fila-ajustes #busqueda-idioma-live')).toHaveCount(1);
 
-    await page.evaluate(() => (window as unknown as ZenTestWindow).toggleModoZen?.(true));
+    await page.evaluate(() => ((window as unknown as { __liraApp: ZenTestWindow }).__liraApp).toggleModoZen?.(true));
     await expect(page.locator('body')).toHaveClass(/modo-minimalista/);
     await expect(page.locator('#zen-filtros-container .fila-filtros')).toHaveCount(1);
     await expect(page.locator('#zen-limites-container .box-columnas')).toHaveCount(1);
@@ -72,12 +72,12 @@ test.describe('LiraLoud v3 — Zen Mode y Paneles Satélites (3.4F)', () => {
 
     // 4. toggleZenVoz y toggleZenMenu (< 1000 ms) + clic fuera
     const tVoz = Date.now();
-    await page.evaluate(() => (window as unknown as ZenTestWindow).toggleZenVoz?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: ZenTestWindow }).__liraApp).toggleZenVoz?.());
     await expect(page.locator('#zen-panel-voz')).toBeVisible();
     expect(Date.now() - tVoz).toBeLessThan(1000);
 
     const tMenu = Date.now();
-    await page.evaluate(() => (window as unknown as ZenTestWindow).toggleZenMenu?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: ZenTestWindow }).__liraApp).toggleZenMenu?.());
     await expect(page.locator('#zen-panel-menu')).toBeVisible();
     await expect(page.locator('#zen-panel-voz')).toBeHidden();
     expect(Date.now() - tMenu).toBeLessThan(1000);
@@ -99,18 +99,18 @@ test.describe('LiraLoud v3 — Zen Mode y Paneles Satélites (3.4F)', () => {
     await expect(page.locator('#zen-panel-menu')).toBeHidden();
 
     // 6. toggleEtiquetasZen y toggleUnirSoloLecturaZen
-    await page.evaluate(() => (window as unknown as ZenTestWindow).toggleEtiquetasZen?.(false));
+    await page.evaluate(() => ((window as unknown as { __liraApp: ZenTestWindow }).__liraApp).toggleEtiquetasZen?.(false));
     await expect(page.locator('#zen-panel-menu')).toHaveClass(/zen-sin-etiquetas/);
-    await page.evaluate(() => (window as unknown as ZenTestWindow).toggleEtiquetasZen?.(true));
+    await page.evaluate(() => ((window as unknown as { __liraApp: ZenTestWindow }).__liraApp).toggleEtiquetasZen?.(true));
     await expect(page.locator('#zen-panel-menu')).not.toHaveClass(/zen-sin-etiquetas/);
 
-    await page.evaluate(() => (window as unknown as ZenTestWindow).toggleUnirSoloLecturaZen?.(true));
+    await page.evaluate(() => ((window as unknown as { __liraApp: ZenTestWindow }).__liraApp).toggleUnirSoloLecturaZen?.(true));
     await expect(page.locator('body')).toHaveClass(/zen-unir-solo-lectura/);
-    await page.evaluate(() => (window as unknown as ZenTestWindow).toggleUnirSoloLecturaZen?.(false));
+    await page.evaluate(() => ((window as unknown as { __liraApp: ZenTestWindow }).__liraApp).toggleUnirSoloLecturaZen?.(false));
     await expect(page.locator('body')).not.toHaveClass(/zen-unir-solo-lectura/);
 
     // 7. Zoom desde #zen-details-zoom
-    await page.evaluate(() => (window as unknown as ZenTestWindow).toggleZenMenu?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: ZenTestWindow }).__liraApp).toggleZenMenu?.());
     await page.locator('#btn-zen-summary-zoom').click();
     await expect(page.locator('#zen-details-zoom')).toHaveAttribute('open', '');
     await page.locator('#zen-details-zoom button[data-i18n-title="ttl-zoom-in"]').click();
@@ -121,12 +121,12 @@ test.describe('LiraLoud v3 — Zen Mode y Paneles Satélites (3.4F)', () => {
     await expect(page.locator('#btn-zen-zoom-reset')).toHaveText('85%');
     await page.locator('#btn-zen-zoom-reset').click();
     await expect(page.locator('#btn-zen-zoom-reset')).toHaveText('100%');
-    await page.evaluate(() => (window as unknown as ZenTestWindow).toggleZenMenu?.(true));
+    await page.evaluate(() => ((window as unknown as { __liraApp: ZenTestWindow }).__liraApp).toggleZenMenu?.(true));
 
     // 8. Sincronización #rng-sensibilidad-salto-main
     await page.evaluate(() => {
-      (window as unknown as ZenTestWindow).toggleModoZen?.(false);
-      (window as unknown as ZenTestWindow).abrirConfiguracionEnTab?.('tab-karaoke');
+      ((window as unknown as { __liraApp: ZenTestWindow }).__liraApp).toggleModoZen?.(false);
+      ((window as unknown as { __liraApp: ZenTestWindow }).__liraApp).abrirConfiguracionEnTab?.('tab-karaoke');
     });
     await expect(page.locator('#chk-usar-bloques')).toBeVisible();
     await page.locator('#chk-usar-bloques').uncheck();

@@ -76,7 +76,7 @@ test.describe('LiraLoud v3 — Captura de Recortes y Menú Contextual (3.4C)', (
     }
 
     // 1. Modo recorte + Escape
-    await page.evaluate(() => (window as unknown as CapturaWindowView).toggleModoRecorteExtraccion?.(true));
+    await page.evaluate(() => ((window as unknown as { __liraApp: CapturaWindowView }).__liraApp).toggleModoRecorteExtraccion?.(true));
     await expect(page.locator('#capa-seleccion-recorte')).toHaveCount(1);
     await page.keyboard.press('Escape');
     await expect(page.locator('#capa-seleccion-recorte')).toHaveCount(0);
@@ -84,7 +84,7 @@ test.describe('LiraLoud v3 — Captura de Recortes y Menú Contextual (3.4C)', (
     // 2. Modal guardar captura + edición + confirmarGuardarCaptura
     const tGuardar = Date.now();
     await page.evaluate((img) => {
-      const w = window as unknown as CapturaWindowView;
+      const w = (window as unknown as { __liraApp: CapturaWindowView }).__liraApp;
       w.rutaPDFActual = '/libros/demo.pdf';
       w.abrirModalGuardarCaptura?.(img, 2);
     }, PNG_DEMO);
@@ -93,12 +93,12 @@ test.describe('LiraLoud v3 — Captura de Recortes y Menú Contextual (3.4C)', (
     await expect(page.locator('#lbl-captura-pagina')).toHaveText('Página 3');
 
     await page.locator('#input-titulo-captura').fill('Algoritmo Dijkstra');
-    await page.evaluate(() => (window as unknown as CapturaWindowView).confirmarGuardarCaptura?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: CapturaWindowView }).__liraApp).confirmarGuardarCaptura?.());
     await expect(page.locator('#modal-guardar-captura')).toHaveCSS('display', 'none');
 
     // 3. Cargar extracciones + contadores + pestañas + lightbox + eliminar
     await page.evaluate(async () => {
-      const w = window as unknown as CapturaWindowView;
+      const w = (window as unknown as { __liraApp: CapturaWindowView }).__liraApp;
       w.mostrarPanelSubrayados?.();
       await w.cargarExtraccionesCompletas?.();
     });
@@ -106,11 +106,11 @@ test.describe('LiraLoud v3 — Captura de Recortes y Menú Contextual (3.4C)', (
     await expect(page.locator('#count-ext-textos')).toHaveText('(1)');
     await expect(page.locator('#count-ext-capturas')).toHaveText('(1)');
 
-    await page.evaluate(() => (window as unknown as CapturaWindowView).cambiarTabExtraccion?.('textos'));
+    await page.evaluate(() => ((window as unknown as { __liraApp: CapturaWindowView }).__liraApp).cambiarTabExtraccion?.('textos'));
     await expect(page.locator('#card_cap_1')).toHaveCSS('display', 'none');
-    await page.evaluate(() => (window as unknown as CapturaWindowView).cambiarTabExtraccion?.('capturas'));
+    await page.evaluate(() => ((window as unknown as { __liraApp: CapturaWindowView }).__liraApp).cambiarTabExtraccion?.('capturas'));
     await expect(page.locator('#card_cap_1')).toHaveCSS('display', 'flex');
-    await page.evaluate(() => (window as unknown as CapturaWindowView).cambiarTabExtraccion?.('todas'));
+    await page.evaluate(() => ((window as unknown as { __liraApp: CapturaWindowView }).__liraApp).cambiarTabExtraccion?.('todas'));
 
     // Lightbox #modal-ver-captura + Escape
     const tVer = Date.now();

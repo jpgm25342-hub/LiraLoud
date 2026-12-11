@@ -1,14 +1,30 @@
 import {
-  actualizarCursorSubrayadorVisorLegacy, borrarSubrayadoPuntualVisorLegacy, cargarPaginaVisorLegacy,
-  finalizarTrazoBorradoVisorLegacy, finalizarTrazoSubrayadoVisorLegacy, guardarEstadoPaginaVisorLegacy,
-  iniciarTrazoSubrayadoVisorLegacy, leerArrastreVisor, leerCortesVVisor, leerDatosPaginaVisor,
-  leerEstadoSubrayadorVisor, leerEstadoZonasVisor, leerFlagsVisor, leerLimitesHVisor,
-  leerMemoriaLayoutVisor, leerPaginaActualVisor, leerPalabraHoverVisor, leerZonasExcluidasVisor,
-  notificarToastVisorLegacy, obtenerLimitesVisiblesRecorteVisorLegacy, procesarPalabraSubrayadoVisorLegacy,
+  actualizarCursorSubrayadorVisorLegacy,
+  borrarSubrayadoPuntualVisorLegacy,
+  cargarPaginaVisorLegacy,
+  finalizarTrazoBorradoVisorLegacy,
+  finalizarTrazoSubrayadoVisorLegacy,
+  guardarEstadoPaginaVisorLegacy,
+  iniciarTrazoSubrayadoVisorLegacy,
+  leerArrastreVisor,
+  leerCortesVVisor,
+  leerDatosPaginaVisor,
+  leerEstadoSubrayadorVisor,
+  leerEstadoZonasVisor,
+  leerFlagsVisor,
+  leerLimitesHVisor,
+  leerMemoriaLayoutVisor,
+  leerPaginaActualVisor,
+  leerPalabraHoverVisor,
+  leerZonasExcluidasVisor,
+  notificarToastVisorLegacy,
+  obtenerLimitesVisiblesRecorteVisorLegacy,
+  procesarPalabraSubrayadoVisorLegacy,
   recalcularLayoutVisorLegacy,
-} from '../../compat/visorLegacyHelpers';
-import { sincronizarEstadoVisorLegacy } from '../../compat/tutorialBridge';
-import type { ArrastreCanvas, PalabraPdf } from '../../compat/visorLegacyTypes';
+  } from '../../core/runtime/visorRuntime';
+import { sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
+import type { ArrastreCanvas, PalabraPdf } from '../../core/runtime/visorRuntimeTypes';
 import type { DatosPaginaPdf, MemoriaLayoutLibro } from '../pdf/types';
 import type { CoordsEventoCanvas, RectVisibleCanvas, ResultadoInteraccionZona } from './types';
 import {
@@ -26,8 +42,8 @@ export function limpiarTimersEventos(): void {
 }
 function marcarHandleRecienPulsada(): void {
   limpiarTimersEventos();
-  sincronizarEstadoVisorLegacy({ handleJustClicked: true });
-  handleJustClickedTimer = setTimeout(() => { handleJustClickedTimer = null; sincronizarEstadoVisorLegacy({ handleJustClicked: false }); }, 150);
+  sincronizarEstadoEngine({ handleJustClicked: true });
+  handleJustClickedTimer = setTimeout(() => { handleJustClickedTimer = null; sincronizarEstadoEngine({ handleJustClicked: false }); }, 150);
 }
 export function obtenerCoordsCanvasEvento(canvas: HTMLCanvasElement, datos: DatosPaginaPdf, e: MouseEvent): CoordsEventoCanvas {
   const rect = canvas.getBoundingClientRect();
@@ -39,7 +55,7 @@ export function obtenerCoordsCanvasEvento(canvas: HTMLCanvasElement, datos: Dato
 export function eliminarZonaExcluidaEnIndice(index: number): void {
   const zonas = leerZonasExcluidasVisor();
   zonas.splice(index, 1);
-  sincronizarEstadoVisorLegacy({ zonasExcluidas: zonas, zonaExcluidaHoverIndex: -1, hoverTacheZonaExcluida: -1 });
+  sincronizarEstadoEngine({ zonasExcluidas: zonas, zonaExcluidaHoverIndex: -1, hoverTacheZonaExcluida: -1 });
   guardarEstadoPaginaVisorLegacy();
   notificarToastVisorLegacy('Zona excluida eliminada', 'borrar');
   cargarPaginaVisorLegacy(leerPaginaActualVisor());
@@ -50,12 +66,12 @@ function asegurarObjCorteV(index: number, altoPagina: number): { x: number; yMin
   if (typeof raw === 'object' && raw !== null && raw.yMin !== undefined && raw.yMax !== undefined) return raw as { x: number; yMin: number; yMax: number };
   const obj = normalizarObjCorteV(raw, altoPagina);
   cortesV[index] = obj;
-  sincronizarEstadoVisorLegacy({ cortesV });
+  sincronizarEstadoEngine({ cortesV });
   return obj;
 }
 function manejarMouseDownZonaExcluida(e: MouseEvent, coords: CoordsEventoCanvas): boolean {
   if (e.altKey && e.button === 0) {
-    sincronizarEstadoVisorLegacy({
+    sincronizarEstadoEngine({
       creandoZonaExcluida: true, puntoInicioZona: { x: coords.pdfX, y: coords.pdfY },
       zonaExcluidaTemp: { x0: coords.pdfX, y0: coords.pdfY, x1: coords.pdfX, y1: coords.pdfY }, arrastre: { tipo: null, index: -1 },
     });
@@ -67,7 +83,7 @@ function manejarMouseDownZonaExcluida(e: MouseEvent, coords: CoordsEventoCanvas)
   const inter = evaluarInteraccionZonaExcluida(coords.x, coords.y, coords.z, zonas);
   if (!inter) return false;
   if (inter.tipo === 'delete') eliminarZonaExcluidaEnIndice(inter.index);
-  else sincronizarEstadoVisorLegacy({
+  else sincronizarEstadoEngine({
     arrastreZonaExcluida: { index: inter.index, tipo: inter.tipo, handle: inter.handle ?? 'move', origBox: [...zonas[inter.index]], startX: coords.pdfX, startY: coords.pdfY },
     arrastre: { tipo: null, index: -1 },
   });
@@ -77,7 +93,7 @@ function manejarMouseDownZonaExcluida(e: MouseEvent, coords: CoordsEventoCanvas)
 function iniciarSubrayadoMouseDown(datos: DatosPaginaPdf): boolean {
   const ph = leerPalabraHoverVisor();
   const idx = ph ? ((datos.palabras ?? []) as unknown as PalabraPdf[]).indexOf(ph) : -1;
-  sincronizarEstadoVisorLegacy({ isDraggingSubrayador: true, startIndexSubrayado: idx, currentIndexSubrayado: idx });
+  sincronizarEstadoEngine({ isDraggingSubrayador: true, startIndexSubrayado: idx, currentIndexSubrayado: idx });
   iniciarTrazoSubrayadoVisorLegacy();
   procesarPalabraSubrayadoVisorLegacy();
   return true;
@@ -99,10 +115,10 @@ export function manejarMouseDown(ctx: VisorDragContext, e: MouseEvent): void {
   if (manejarMouseDownZonaExcluida(e, coords) || manejarMouseDownSubrayador(e, coords, datos)) return;
   const vis = obtenerLimitesVisiblesRecorteVisorLegacy();
   const hitV = detectarHitCorteV(coords.x, coords.y, coords.z, vis, leerCortesVVisor(), datos.alto_pagina_pdf ?? 0);
-  if (hitV) { sincronizarEstadoVisorLegacy({ arrastre: { tipo: hitV.tipo, index: hitV.index }, corteVSeleccionado: hitV.index }); marcarHandleRecienPulsada(); ctx.dibujar(); return; }
-  if (leerFlagsVisor().corteVSeleccionado !== -1) { sincronizarEstadoVisorLegacy({ corteVSeleccionado: -1 }); ctx.dibujar(); }
+  if (hitV) { sincronizarEstadoEngine({ arrastre: { tipo: hitV.tipo, index: hitV.index }, corteVSeleccionado: hitV.index }); marcarHandleRecienPulsada(); ctx.dibujar(); return; }
+  if (leerFlagsVisor().corteVSeleccionado !== -1) { sincronizarEstadoEngine({ corteVSeleccionado: -1 }); ctx.dibujar(); }
   const hitH = detectarHitLimiteH(coords.x, coords.y, coords.z, vis, leerCortesVVisor(), leerLimitesHVisor(), datos.ancho_pagina_pdf ?? 0);
-  if (hitH) { sincronizarEstadoVisorLegacy({ arrastre: { ...hitH, index: -1 } }); marcarHandleRecienPulsada(); }
+  if (hitH) { sincronizarEstadoEngine({ arrastre: { ...hitH, index: -1 } }); marcarHandleRecienPulsada(); }
 }
 function moverCreandoZona(ctx: VisorDragContext, e: MouseEvent, datos: DatosPaginaPdf, coords: CoordsEventoCanvas, pInicio: { x: number; y: number }): void {
   const visor = ctx.visorContainer?.isConnected ? ctx.visorContainer : document.getElementById('visor-container');
@@ -111,7 +127,7 @@ function moverCreandoZona(ctx: VisorDragContext, e: MouseEvent, datos: DatosPagi
     if (e.clientY > vRect.bottom - 45) visor.scrollTop += 16;
     else if (e.clientY < vRect.top + 45) visor.scrollTop -= 16;
   }
-  sincronizarEstadoVisorLegacy({ zonaExcluidaTemp: { x0: pInicio.x, y0: pInicio.y, x1: Math.max(0, Math.min(datos.ancho_pagina_pdf ?? 0, coords.pdfX)), y1: Math.max(0, Math.min(datos.alto_pagina_pdf ?? 0, coords.pdfY)) } });
+  sincronizarEstadoEngine({ zonaExcluidaTemp: { x0: pInicio.x, y0: pInicio.y, x1: Math.max(0, Math.min(datos.ancho_pagina_pdf ?? 0, coords.pdfX)), y1: Math.max(0, Math.min(datos.alto_pagina_pdf ?? 0, coords.pdfY)) } });
   ctx.dibujar();
 }
 function aplicarParLimiteH(par: [number, number], cual: 0 | 1 | null | undefined, altoPag: number, coords: CoordsEventoCanvas, vis: RectVisibleCanvas): void {
@@ -123,7 +139,7 @@ function moverLimiteH(e: MouseEvent, arr: ArrastreCanvas, altoPag: number, coord
   const todas = Object.keys(limitesH);
   const keys = e.shiftKey && todas.length > 0 ? todas : [arr.colKey ?? '0'];
   for (const k of keys) { if (limitesH[k]) aplicarParLimiteH(limitesH[k], arr.cual, altoPag, coords, vis); }
-  sincronizarEstadoVisorLegacy({ limitesH });
+  sincronizarEstadoEngine({ limitesH });
 }
 function moverArrastreCorteOLimite(ctx: VisorDragContext, e: MouseEvent, arr: ArrastreCanvas, datos: DatosPaginaPdf, coords: CoordsEventoCanvas, vis: RectVisibleCanvas): void {
   const altoPag = datos.alto_pagina_pdf ?? 0;
@@ -154,11 +170,11 @@ function detectarHoverHandle(canvas: HTMLCanvasElement, coords: CoordsEventoCanv
 }
 function sincronizarHoverYSubrayado(ctx: VisorDragContext, mejor: PalabraPdf | null, palabras: readonly PalabraPdf[], huboCambioZona: boolean): void {
   if (mejor === leerPalabraHoverVisor() && !huboCambioZona) return;
-  sincronizarEstadoVisorLegacy({ palabraHover: mejor });
+  sincronizarEstadoEngine({ palabraHover: mejor });
   ctx.dibujar();
   const sub = leerEstadoSubrayadorVisor();
   if (!sub.isDragging) return;
-  if (mejor) { const idx = palabras.indexOf(mejor); sincronizarEstadoVisorLegacy({ startIndexSubrayado: sub.startIndex === -1 ? idx : sub.startIndex, currentIndexSubrayado: idx }); }
+  if (mejor) { const idx = palabras.indexOf(mejor); sincronizarEstadoEngine({ startIndexSubrayado: sub.startIndex === -1 ? idx : sub.startIndex, currentIndexSubrayado: idx }); }
   procesarPalabraSubrayadoVisorLegacy();
 }
 function procesarHoverMouseMove(ctx: VisorDragContext, e: MouseEvent, datos: DatosPaginaPdf, coords: CoordsEventoCanvas, vis: RectVisibleCanvas): void {
@@ -168,7 +184,7 @@ function procesarHoverMouseMove(ctx: VisorDragContext, e: MouseEvent, datos: Dat
   const nuevoHover = interZona ? interZona.index : -1;
   const nuevoTache = interZona?.tipo === 'delete' ? interZona.index : -1;
   const huboCambioZona = ez.hoverIndex !== nuevoHover || ez.hoverTache !== nuevoTache;
-  if (huboCambioZona) sincronizarEstadoVisorLegacy({ zonaExcluidaHoverIndex: nuevoHover, hoverTacheZonaExcluida: nuevoTache });
+  if (huboCambioZona) sincronizarEstadoEngine({ zonaExcluidaHoverIndex: nuevoHover, hoverTacheZonaExcluida: nuevoTache });
   const palabras = (datos.palabras ?? []) as unknown as PalabraPdf[];
   const mejor = !hoveredHandle && !interZona ? buscarPalabraHoverEnPunto(coords.x, coords.y, coords.z, palabras) : null;
   actualizarCursorHover(ctx.canvas, e, interZona, hoveredHandle, mejor);
@@ -184,7 +200,7 @@ export function manejarMouseMove(ctx: VisorDragContext, e: MouseEvent): void {
   if (ez.arrastreZona) {
     const zonas = leerZonasExcluidasVisor();
     zonas[ez.arrastreZona.index] = calcularNuevaCajaArrastreZona(ez.arrastreZona.origBox, ez.arrastreZona.tipo, ez.arrastreZona.handle, coords.pdfX - ez.arrastreZona.startX, coords.pdfY - ez.arrastreZona.startY, datos.ancho_pagina_pdf ?? 0, datos.alto_pagina_pdf ?? 0);
-    sincronizarEstadoVisorLegacy({ zonasExcluidas: zonas }); ctx.dibujar(); return;
+    sincronizarEstadoEngine({ zonasExcluidas: zonas }); ctx.dibujar(); return;
   }
   const arr = leerArrastreVisor();
   if (arr.tipo) { moverArrastreCorteOLimite(ctx, e, arr, datos, coords, vis); return; }
@@ -193,8 +209,8 @@ export function manejarMouseMove(ctx: VisorDragContext, e: MouseEvent): void {
 export function manejarMouseLeave(dibujar: () => void): void {
   const ez = leerEstadoZonasVisor();
   let redibujar = false;
-  if (ez.hoverIndex !== -1 || ez.hoverTache !== -1) { sincronizarEstadoVisorLegacy({ zonaExcluidaHoverIndex: -1, hoverTacheZonaExcluida: -1 }); redibujar = true; }
-  if (document.getElementById('menu-contextual')?.style.display !== 'block' && leerPalabraHoverVisor() !== null) { sincronizarEstadoVisorLegacy({ palabraHover: null }); redibujar = true; }
+  if (ez.hoverIndex !== -1 || ez.hoverTache !== -1) { sincronizarEstadoEngine({ zonaExcluidaHoverIndex: -1, hoverTacheZonaExcluida: -1 }); redibujar = true; }
+  if (document.getElementById('menu-contextual')?.style.display !== 'block' && leerPalabraHoverVisor() !== null) { sincronizarEstadoEngine({ palabraHover: null }); redibujar = true; }
   if (redibujar) dibujar();
 }
 function normalizarCajaSiValida(a: number, b: number, c: number, d: number): [number, number, number, number] | null {
@@ -206,17 +222,17 @@ function finalizarZonaUp(dibujar: () => void, idx: number | null): void {
   const ez = leerEstadoZonasVisor();
   const zonas = leerZonasExcluidasVisor();
   if (idx !== null) {
-    sincronizarEstadoVisorLegacy({ arrastreZonaExcluida: null });
+    sincronizarEstadoEngine({ arrastreZonaExcluida: null });
     const b = zonas[idx];
     if (!b) return;
     const caja = normalizarCajaSiValida(b[0], b[1], b[2], b[3]);
-    if (caja) { zonas[idx] = caja; sincronizarEstadoVisorLegacy({ zonasExcluidas: zonas }); }
+    if (caja) { zonas[idx] = caja; sincronizarEstadoEngine({ zonasExcluidas: zonas }); }
   } else {
-    sincronizarEstadoVisorLegacy({ creandoZonaExcluida: false, zonaExcluidaTemp: null, puntoInicioZona: null });
+    sincronizarEstadoEngine({ creandoZonaExcluida: false, zonaExcluidaTemp: null, puntoInicioZona: null });
     const caja = ez.temp ? normalizarCajaSiValida(ez.temp.x0, ez.temp.y0, ez.temp.x1, ez.temp.y1) : null;
     if (!caja) { dibujar(); return; }
     zonas.push(caja);
-    sincronizarEstadoVisorLegacy({ zonasExcluidas: zonas });
+    sincronizarEstadoEngine({ zonasExcluidas: zonas });
   }
   if (leerFlagsVisor().tutorialActivo) { dibujar(); return; }
   guardarEstadoPaginaVisorLegacy();
@@ -233,16 +249,16 @@ export function manejarMouseUp(dibujar: () => void): void {
   if (ez.arrastreZona) { finalizarZonaUp(dibujar, ez.arrastreZona.index); return; }
   if (ez.creando) { finalizarZonaUp(dibujar, null); return; }
   const sub = leerEstadoSubrayadorVisor();
-  if (sub.isDragging) { sincronizarEstadoVisorLegacy({ isDraggingSubrayador: false }); finalizarTrazoSubrayadoVisorLegacy(); }
-  if (sub.isRightClickErasing) { sincronizarEstadoVisorLegacy({ isRightClickErasing: false }); finalizarTrazoBorradoVisorLegacy(); }
+  if (sub.isDragging) { sincronizarEstadoEngine({ isDraggingSubrayador: false }); finalizarTrazoSubrayadoVisorLegacy(); }
+  if (sub.isRightClickErasing) { sincronizarEstadoEngine({ isRightClickErasing: false }); finalizarTrazoBorradoVisorLegacy(); }
   const arr = leerArrastreVisor();
   if (!arr.tipo) return;
   const tipo = arr.tipo;
-  sincronizarEstadoVisorLegacy({ arrastre: { tipo: null, index: -1 } });
+  sincronizarEstadoEngine({ arrastre: { tipo: null, index: -1 } });
   const memoria = leerMemoriaLayoutVisor();
   const pag = leerPaginaActualVisor();
   marcarMemoriaManual(memoria, pag.toString(), tipo);
-  sincronizarEstadoVisorLegacy({ memoriaLayout: memoria });
+  sincronizarEstadoEngine({ memoriaLayout: memoria });
   if (leerFlagsVisor().tutorialActivo) { dibujar(); return; }
   if (!recalcularLayoutVisorLegacy()) { guardarEstadoPaginaVisorLegacy(); cargarPaginaVisorLegacy(pag); }
 }
@@ -250,6 +266,6 @@ export function manejarWheel(canvas: HTMLCanvasElement, dibujar: () => void, e: 
   const ez = leerEstadoZonasVisor(), datos = leerDatosPaginaVisor();
   if (!ez.creando || !datos || !ez.temp) return;
   const coords = obtenerCoordsCanvasEvento(canvas, datos, e);
-  sincronizarEstadoVisorLegacy({ zonaExcluidaTemp: { ...ez.temp, x1: Math.max(0, Math.min(datos.ancho_pagina_pdf ?? 0, coords.pdfX)), y1: Math.max(0, Math.min(datos.alto_pagina_pdf ?? 0, coords.pdfY)) } });
+  sincronizarEstadoEngine({ zonaExcluidaTemp: { ...ez.temp, x1: Math.max(0, Math.min(datos.ancho_pagina_pdf ?? 0, coords.pdfX)), y1: Math.max(0, Math.min(datos.alto_pagina_pdf ?? 0, coords.pdfY)) } });
   dibujar();
 }

@@ -1,6 +1,8 @@
-import { leerEstadoPdfLegacy } from '../../compat/pdfLegacyHelpers';
-import type { PdfEstadoLegacyParcial } from '../../compat/pdfLegacyTypes';
-import { sincronizarEstadoPdfLegacy } from '../../compat/tutorialBridge';
+import {
+  leerEstadoPdfLegacy } from '../../core/runtime/pdfRuntime';
+import type { PdfEstadoLegacyParcial } from '../../core/runtime/pdfRuntimeTypes';
+import { sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import { $paginaActual, $rutaPDFActual, $totalPaginas } from '../../store';
 import type {
   CorteVertical,
@@ -215,7 +217,7 @@ export class PdfEngineState {
   setEstado(parcial: PdfEstadoLegacyParcial): void {
     actualizarCamposInternos(this.estado, parcial);
     sincronizarAtomsStore(parcial);
-    sincronizarEstadoPdfLegacy(parcial);
+    sincronizarEstadoEngine(parcial);
   }
 
   getRutaPDFActual(): string { return leerEstadoPdfLegacy().rutaPDFActual ?? this.estado.rutaPDFActual; }

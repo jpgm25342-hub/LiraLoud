@@ -1,7 +1,7 @@
 import {
   guardarTodosAjustesLegacy,
   traducirTextoLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import {
   actualizarEstadoFuentesUI,
   toggleOpcionesNotasUI,

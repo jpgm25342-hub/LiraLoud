@@ -1,4 +1,4 @@
-import type { TabExtraccionTipo } from '../../compat/capturaLegacyTypes';
+import type { TabExtraccionTipo } from '../../core/runtime/capturaTypes';
 
 export interface CajaRectInput {
   left: number;

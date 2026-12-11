@@ -306,6 +306,7 @@ export async function installEelMock(
       },
     });
 
+    (window as unknown as Record<string, unknown>).__LIRA_E2E__ = true;
     (window as unknown as Record<string, unknown>).__eelMockCalls = callLog;
     (window as unknown as { pywebview: { api: typeof apiProxy } }).pywebview = {
       api: apiProxy,

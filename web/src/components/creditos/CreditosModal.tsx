@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { aplicarTraduccionesLegacy } from '../../compat/configLegacyHelpers';
-import { abrirLegalExternoLegacy } from '../../compat/herramientasLegacyHelpers';
+import { aplicarTraduccionesLegacy } from '../../core/runtime/configRuntime';
+import { abrirLegalExternoLegacy } from '../../core/runtime/herramientasRuntime';
 import type { BloqueCreditos, SegmentoCreditos } from './creditosPure';
 import { $creditosModal, cerrarModalCreditos, type EstadoCargaCreditos } from './creditosStore';
 

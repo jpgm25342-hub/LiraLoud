@@ -74,7 +74,7 @@ test.describe('LiraLoud v3 — Config Base (Privacidad, Rendimiento, Idioma y At
 
     const inicioMs = Date.now();
     await page.evaluate(() => {
-      const win = window as unknown as TestConfigWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigWindowBridge }).__liraApp;
       win.abrirConfiguracion?.();
     });
 
@@ -95,13 +95,13 @@ test.describe('LiraLoud v3 — Config Base (Privacidad, Rendimiento, Idioma y At
     }
 
     await page.evaluate(() => {
-      const win = window as unknown as TestConfigWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigWindowBridge }).__liraApp;
       win.cerrarConfiguracion?.();
     });
     await expect(modal).toBeHidden();
 
     await page.evaluate(() => {
-      const win = window as unknown as TestConfigWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigWindowBridge }).__liraApp;
       win.abrirConfiguracionEnTab?.('tab-rendimiento');
     });
     await expect(modal).toBeVisible();
@@ -121,7 +121,7 @@ test.describe('LiraLoud v3 — Config Base (Privacidad, Rendimiento, Idioma y At
     await prepararAppConfig(page);
 
     await page.evaluate(() => {
-      const win = window as unknown as TestConfigWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigWindowBridge }).__liraApp;
       win.cambiarProveedorIA?.('gemini', false);
       win.abrirConfiguracionEnTab?.('tab-karaoke');
     });
@@ -129,7 +129,7 @@ test.describe('LiraLoud v3 — Config Base (Privacidad, Rendimiento, Idioma y At
     await page.locator('#sel-traduccion-motor').selectOption('online');
 
     await page.evaluate(() => {
-      const win = window as unknown as TestConfigWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigWindowBridge }).__liraApp;
       win.abrirConfiguracionEnTab?.('tab-rendimiento');
     });
 
@@ -145,7 +145,7 @@ test.describe('LiraLoud v3 — Config Base (Privacidad, Rendimiento, Idioma y At
     await expect(page.locator('#panel-precarga-hojas')).toBeHidden();
 
     const estadoPriv = await page.evaluate(() => {
-      const win = window as unknown as TestConfigWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigWindowBridge }).__liraApp;
       return {
         modoPriv: win.modoPrivacidadEstricta,
         provIA: win.configProveedores?.proveedorActivo,
@@ -161,7 +161,7 @@ test.describe('LiraLoud v3 — Config Base (Privacidad, Rendimiento, Idioma y At
 
     // Intento bloqueado de seleccionar motor online
     await page.evaluate(() => {
-      const win = window as unknown as TestConfigWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigWindowBridge }).__liraApp;
       win.abrirConfiguracionEnTab?.('tab-karaoke');
     });
     await page.locator('#sel-traduccion-motor').selectOption('online');
@@ -169,7 +169,7 @@ test.describe('LiraLoud v3 — Config Base (Privacidad, Rendimiento, Idioma y At
 
     // Desactivar privacidad habilita pre-traducción y ajuste de precarga de hojas (0..5)
     await page.evaluate(() => {
-      const win = window as unknown as TestConfigWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigWindowBridge }).__liraApp;
       win.abrirConfiguracionEnTab?.('tab-rendimiento');
     });
     await chkPriv.uncheck();
@@ -179,7 +179,7 @@ test.describe('LiraLoud v3 — Config Base (Privacidad, Rendimiento, Idioma y At
     await expect(page.locator('#panel-precarga-hojas')).toBeVisible();
 
     const clampeos = await page.evaluate(() => {
-      const win = window as unknown as TestConfigWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigWindowBridge }).__liraApp;
       const alto = win.establecerPrecargaHojas?.(9);
       const bajo = win.establecerPrecargaHojas?.(-3);
       const medio = win.establecerPrecargaHojas?.(4);
@@ -204,7 +204,7 @@ test.describe('LiraLoud v3 — Config Base (Privacidad, Rendimiento, Idioma y At
     await prepararAppConfig(page);
 
     await page.evaluate(() => {
-      const win = window as unknown as TestConfigWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigWindowBridge }).__liraApp;
       win.__noReloadSentinel = true;
       win.abrirConfiguracionEnTab?.('tab-atajos');
     });
@@ -226,7 +226,7 @@ test.describe('LiraLoud v3 — Config Base (Privacidad, Rendimiento, Idioma y At
     await expect(btnPlayPause).toHaveText('CTRL+SHIFT+K');
 
     const atajoGuardado = await page.evaluate(() => {
-      const win = window as unknown as TestConfigWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigWindowBridge }).__liraApp;
       return win.misAtajos?.play_pause;
     });
     expect(atajoGuardado).toBe('control+shift+k');
@@ -236,14 +236,14 @@ test.describe('LiraLoud v3 — Config Base (Privacidad, Rendimiento, Idioma y At
     await btnOpenPdf.click();
     await expect(btnOpenPdf).toHaveClass(/escuchando/);
     await page.evaluate(() => {
-      const win = window as unknown as TestConfigWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigWindowBridge }).__liraApp;
       win.cerrarConfiguracion?.();
     });
     await expect(btnOpenPdf).not.toHaveClass(/escuchando/);
 
     // Reabrir y restablecer sin location.reload()
     await page.evaluate(() => {
-      const win = window as unknown as TestConfigWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigWindowBridge }).__liraApp;
       win.abrirConfiguracionEnTab?.('tab-atajos');
     });
     await page.locator('#tab-atajos .btn-reset-sector').click();
@@ -255,7 +255,7 @@ test.describe('LiraLoud v3 — Config Base (Privacidad, Rendimiento, Idioma y At
     ).toHaveText('ESPACIO');
 
     const trasReset = await page.evaluate(() => {
-      const win = window as unknown as TestConfigWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigWindowBridge }).__liraApp;
       return {
         sentinel: win.__noReloadSentinel,
         playPause: win.misAtajos?.play_pause,
@@ -280,20 +280,20 @@ test.describe('LiraLoud v3 — Config Base (Privacidad, Rendimiento, Idioma y At
     await prepararAppConfig(page);
 
     await page.evaluate(() => {
-      const win = window as unknown as TestConfigWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigWindowBridge }).__liraApp;
       win.abrirConfiguracionEnTab?.('tab-idioma');
     });
 
     await page.locator('#tab-idioma input[name="radio-idioma"][value="en"]').check();
     const langEn = await page.evaluate(() => {
-      const win = window as unknown as TestConfigWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigWindowBridge }).__liraApp;
       return win.getCurrentLanguage?.();
     });
     expect(langEn).toBe('en');
 
     await page.locator('#tab-idioma input[name="radio-idioma"][value="es"]').check();
     const langEs = await page.evaluate(() => {
-      const win = window as unknown as TestConfigWindowBridge;
+      const win = (window as unknown as { __liraApp: TestConfigWindowBridge }).__liraApp;
       return win.getCurrentLanguage?.();
     });
     expect(langEs).toBe('es');

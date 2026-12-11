@@ -3,7 +3,7 @@ import type {
   RectVisualPdf,
   SeleccionPendienteMover,
   TipoElementoPdfMover,
-} from '../../compat/moverFigurasLegacyTypes';
+} from '../../core/runtime/moverFigurasTypes';
 import { clampEditor } from './pdfEditorUtilsPure';
 
 const TIPOS_MOVER_VALIDOS = new Set<string>(['imagen', 'freetext', 'figura']);

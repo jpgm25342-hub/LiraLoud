@@ -2,12 +2,12 @@ import {
   aplicarAtajosAlNavegadorLegacy,
   leerMisAtajosLegacy,
   liraConfirmLegacy,
-} from '../../compat/configLegacyHelpers';
+} from '../../core/runtime/configRuntime';
 import {
   registrarCancelarCapturaAtajoLegacy,
   sincronizarMisAtajosLegacy,
   traducirTextoLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import type { AtajosMapa } from '../../types/bridge';
 import {
   ATAJOS_DEFAULTS,

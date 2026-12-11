@@ -1,17 +1,37 @@
 import {
-  abrirBuscadorHerramientasLegacy, abrirDiccionarioHerramientasLegacy, agregarCorteVHerramientasLegacy,
-  cambiarPaginaHerramientasLegacy, cambiarValorInputHerramientasLegacy, cambiarVozLiveHerramientasLegacy,
-  cerrarBuscadorPDFHerramientasLegacy, cerrarDiccionarioHerramientasLegacy, cerrarModalesAbiertosHerramientasLegacy,
-  detenerLecturaHerramientasLegacy, dibujarHerramientasLegacy, eliminarCorteVPorIndiceHerramientasLegacy,
-  guardarTodosAjustesHerramientasLegacy, leerArrastreLegacy, leerBloqueoCambioPaginaLegacy,
-  leerCorteVSeleccionadoHerramientasLegacy, leerDatosPaginaLegacy, leerIndiceOracionLegacy,
-  leerLeyendoLegacy, leerMisAtajosHerramientasLegacy, leerTextoEditandoActivoLegacy,
-  leerTutorialBloquearEspacioLegacy, mostrarToastHerramientasLegacy, reproducirSecuenciaHerramientasLegacy,
-  tieneEliminarCorteVPorIndiceLegacy, toggleLecturaHerramientasLegacy, toggleModalNotasHerramientasLegacy,
-  toggleModoBorradorHerramientasLegacy, toggleModoRecorteExtraccionHerramientasLegacy,
-  toggleModoSubrayadorHerramientasLegacy, togglePanelNotaRapidaHerramientasLegacy,
-} from '../../compat/herramientasLegacyHelpers';
-import { establecerLeyendoLegacy, resetearArrastreCorteLegacy, resetearCorteVSeleccionadoLegacy } from '../../compat/tutorialBridge';
+  abrirBuscadorHerramientasLegacy,
+  abrirDiccionarioHerramientasLegacy,
+  agregarCorteVHerramientasLegacy,
+  cambiarPaginaHerramientasLegacy,
+  cambiarValorInputHerramientasLegacy,
+  cambiarVozLiveHerramientasLegacy,
+  cerrarBuscadorPDFHerramientasLegacy,
+  cerrarDiccionarioHerramientasLegacy,
+  cerrarModalesAbiertosHerramientasLegacy,
+  detenerLecturaHerramientasLegacy,
+  dibujarHerramientasLegacy,
+  eliminarCorteVPorIndiceHerramientasLegacy,
+  guardarTodosAjustesHerramientasLegacy,
+  leerArrastreLegacy,
+  leerBloqueoCambioPaginaLegacy,
+  leerCorteVSeleccionadoHerramientasLegacy,
+  leerDatosPaginaLegacy,
+  leerIndiceOracionLegacy,
+  leerLeyendoLegacy,
+  leerMisAtajosHerramientasLegacy,
+  leerTextoEditandoActivoLegacy,
+  leerTutorialBloquearEspacioLegacy,
+  mostrarToastHerramientasLegacy,
+  reproducirSecuenciaHerramientasLegacy,
+  tieneEliminarCorteVPorIndiceLegacy,
+  toggleLecturaHerramientasLegacy,
+  toggleModalNotasHerramientasLegacy,
+  toggleModoBorradorHerramientasLegacy,
+  toggleModoRecorteExtraccionHerramientasLegacy,
+  toggleModoSubrayadorHerramientasLegacy,
+  togglePanelNotaRapidaHerramientasLegacy,
+} from '../../core/runtime/herramientasRuntime';
+import { sincronizarEstadoEngine } from '../../core/runtime/engineRuntimeOps';
 import type { AtajosMapa } from '../../types/bridge';
 import { construirComboTeclado, esAtajoBloqueadoEnCambioPagina, esElementoEditableTeclado } from './atajosPure';
 
@@ -27,13 +47,13 @@ function manejarEscapeGlobal(e: KeyboardEvent): void {
   e.preventDefault();
   cerrarBuscadorPDFHerramientasLegacy();
   cerrarModalesAbiertosHerramientasLegacy();
-  if (leerCorteVSeleccionadoHerramientasLegacy() >= 0) { resetearCorteVSeleccionadoLegacy(); dibujarHerramientasLegacy(); }
+  if (leerCorteVSeleccionadoHerramientasLegacy() >= 0) { sincronizarEstadoEngine({ corteVSeleccionado: -1 }); dibujarHerramientasLegacy(); }
 }
 
 function resolverIndiceCorteABorrar(): number {
   const arr = leerArrastreLegacy();
   if (arr?.tipo && TIPOS_ARRASTRE_CORTE_V.has(arr.tipo) && typeof arr.index === 'number') {
-    resetearArrastreCorteLegacy();
+    sincronizarEstadoEngine({ arrastre: { tipo: null, index: -1 } });
     return arr.index;
   }
   const sel = leerCorteVSeleccionadoHerramientasLegacy();
@@ -127,10 +147,10 @@ export function navegarOracion(delta: number): void {
   }
   const nuevoIndice = indiceActual + delta;
   if (nuevoIndice < 0 || nuevoIndice >= oraciones.length) return;
-  establecerLeyendoLegacy(false);
+  sincronizarEstadoEngine({ leyendo: false });
   detenerLecturaHerramientasLegacy(false);
   cancelarSpeechSynthesis();
-  establecerLeyendoLegacy(true);
+  sincronizarEstadoEngine({ leyendo: true });
   reproducirSecuenciaHerramientasLegacy(nuevoIndice);
 }
 

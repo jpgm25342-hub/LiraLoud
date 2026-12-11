@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { aplicarTraduccionesLegacy } from '../../compat/configLegacyHelpers';
-import { traducirTextoLegacy } from '../../compat/tutorialBridge';
+import { aplicarTraduccionesLegacy } from '../../core/runtime/configRuntime';
+import { traducirTextoLegacy } from '../../core/runtime/uiRuntimeOps';
 import {
   actualizarNombrePocketClone,
   eliminarClonPocketLive,

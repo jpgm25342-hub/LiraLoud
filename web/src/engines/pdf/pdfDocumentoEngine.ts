@@ -5,7 +5,7 @@ import {
   limpiarEstadoMoverElementosLegacy, limpiarResaltadoBusquedaLegacy, liraAlertPdfLegacy,
   mostrarBienvenidaLegacy, reiniciarLibroTeatroLegacy, sincronizarConfigTabsDesdeAjustesLegacy,
   toggleOpcionesSegmentacionPdfLegacy,
-} from '../../compat/pdfLegacyHelpers';
+} from '../../core/runtime/pdfRuntime';
 import {
   $ajustes, $ajustesHidratados, guardarAjustesParciales, hidratarAjustesDesdeBackend,
 } from '../../store';

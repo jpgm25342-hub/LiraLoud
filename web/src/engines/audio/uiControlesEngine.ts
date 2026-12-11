@@ -3,7 +3,7 @@ import {
   ejecutarBusquedaPDFUiLegacy, invocarAbrirModalCreditosUiLegacy,
   invocarActualizarCursorSubrayadorUiLegacy, leerEstadoCanvasAltUiLegacy,
   leerPalabraContextualOHoverUiLegacy,
-} from '../../compat/uiControlesLegacyHelpers';
+} from '../../core/runtime/uiControlesRuntime';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const PATH_PLAY = 'M8 5v14l11-7z';

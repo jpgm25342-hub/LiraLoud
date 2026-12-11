@@ -1,4 +1,4 @@
-import { sincronizarEstadoBootstrapLegacy } from '../../compat/tutorialBridge';
+import { sincronizarEstadoBootstrapRuntime } from '../runtime/bootstrapRuntime';
 import {
   calcularProgresoVisualInterpolado,
   clasificarClaseLogCarga,
@@ -64,7 +64,7 @@ export function crearControladorPantallaCarga(): PantallaCargaController {
     if (intervaloMicroAvance !== null) {
       clearInterval(intervaloMicroAvance);
       intervaloMicroAvance = null;
-      sincronizarEstadoBootstrapLegacy({ intervaloMicroAvance: null });
+      sincronizarEstadoBootstrapRuntime({ intervaloMicroAvance: null });
     }
   };
 
@@ -151,9 +151,9 @@ export function crearControladorPantallaCarga(): PantallaCargaController {
         barra.style.width = `${porcentajeReal}%`;
         cancelarIntervaloProgreso();
       }
-      sincronizarEstadoBootstrapLegacy({ progresoVisualActual });
+      sincronizarEstadoBootstrapRuntime({ progresoVisualActual });
     }, 40);
-    sincronizarEstadoBootstrapLegacy({ progresoVisualActual, intervaloMicroAvance });
+    sincronizarEstadoBootstrapRuntime({ progresoVisualActual, intervaloMicroAvance });
   };
 
   const limpiarTimers = (): void => {

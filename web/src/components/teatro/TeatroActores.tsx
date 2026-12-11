@@ -1,6 +1,6 @@
 import { useStore } from '@nanostores/preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { traducirTextoLegacy } from '../../compat/tutorialBridge';
+import { traducirTextoLegacy } from '../../core/runtime/uiRuntimeOps';
 import {
   $busquedaActoresTeatro,
   $dbTeatro,

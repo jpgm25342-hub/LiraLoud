@@ -12,8 +12,9 @@ import {
   leerNextScheduleTimeAudioLegacy,
   leerReadingSessionIdAudioLegacy,
   leerVelocidadLecturaAudioLegacy,
-} from '../../compat/audioLegacyHelpers';
-import { sincronizarEstadoAudioLegacy } from '../../compat/tutorialBridge';
+  } from '../../core/runtime/audioRuntime';
+import { sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import { $leyendo } from '../../store';
 import { initAudioContext } from './dspAudioEngine';
 import { cicloConsumoPiper } from './dspAudioPiper';
@@ -34,7 +35,7 @@ function asegurarAudioCtxParaLectura(esTransicionAutomatica: boolean): void {
   }
   const prevNext = leerNextScheduleTimeAudioLegacy();
   if (!esTransicionAutomatica || !ctx || !prevNext || prevNext < ctx.currentTime) {
-    sincronizarEstadoAudioLegacy({ nextScheduleTime: ctx ? ctx.currentTime + 0.01 : 0 });
+    sincronizarEstadoEngine({ nextScheduleTime: ctx ? ctx.currentTime + 0.01 : 0 });
   }
 }
 
@@ -42,7 +43,7 @@ function limpiarColaAnteriorParaHablar(): void {
   const { piperQueueTimer, requestID_Karaoke } = leerEstadoTimersAudioLegacy();
   if (piperQueueTimer !== null) clearInterval(piperQueueTimer);
   if (requestID_Karaoke !== null) cancelAnimationFrame(requestID_Karaoke);
-  sincronizarEstadoAudioLegacy({
+  sincronizarEstadoEngine({
     piperQueueTimer: null,
     requestID_Karaoke: null,
     partituraActual: null,
@@ -60,14 +61,14 @@ function iniciarReproduccionPiperDiferida(
   const vozFinal = resolverVozSeguraParaLectura(vozForzada);
 
   limpiarColaAnteriorParaHablar();
-  sincronizarEstadoAudioLegacy({ onPiperEndCallback: callback ?? null });
+  sincronizarEstadoEngine({ onPiperEndCallback: callback ?? null });
   eelDetenerStreamingBackendLegacy(false);
   asegurarAudioCtxParaLectura(esTransicionAutomatica);
 
   const { teatroActivo, obraActiva, idiomaFiltro } = leerContextoTeatroAudioLegacy();
   eelTriggerDuckLegacy();
   const sesion = leerCurrentReadingSessionAudioLegacy();
-  sincronizarEstadoAudioLegacy({ isPlayingPiper: true, colaEsperaPalabras: [] });
+  sincronizarEstadoEngine({ isPlayingPiper: true, colaEsperaPalabras: [] });
   eelIniciarStreamingHibridoLegacy(
     texto,
     vozFinal,
@@ -79,7 +80,7 @@ function iniciarReproduccionPiperDiferida(
   );
 
   const timer = setInterval(cicloConsumoPiper, 15);
-  sincronizarEstadoAudioLegacy({ piperQueueTimer: timer, piperSetupTimeout: null });
+  sincronizarEstadoEngine({ piperQueueTimer: timer, piperSetupTimeout: null });
 }
 
 function resetearEstadoVisualHablar(
@@ -98,7 +99,7 @@ function resetearEstadoVisualHablar(
     ? listaPalabrasVisuales[0]
     : null;
 
-  sincronizarEstadoAudioLegacy({
+  sincronizarEstadoEngine({
     _karaokeAlignState: crearEstadoAlineacionKaraoke(),
     currentReadingSession: nuevaSesion,
     readingSessionID: nuevoSid,
@@ -127,7 +128,7 @@ export async function hablarTexto(
   const { piperSetupTimeout } = leerEstadoTimersAudioLegacy();
   if (piperSetupTimeout !== null) {
     clearTimeout(piperSetupTimeout);
-    sincronizarEstadoAudioLegacy({ piperSetupTimeout: null });
+    sincronizarEstadoEngine({ piperSetupTimeout: null });
   }
   resetearEstadoVisualHablar(listaPalabrasVisuales, esTransicionAutomatica);
   if (!String(texto || '').trim()) {
@@ -137,5 +138,5 @@ export async function hablarTexto(
   const lanzar = () =>
     iniciarReproduccionPiperDiferida(texto || '', callback, vozForzada, esTransicionAutomatica);
   if (esTransicionAutomatica) lanzar();
-  else sincronizarEstadoAudioLegacy({ piperSetupTimeout: setTimeout(lanzar, 50) });
+  else sincronizarEstadoEngine({ piperSetupTimeout: setTimeout(lanzar, 50) });
 }

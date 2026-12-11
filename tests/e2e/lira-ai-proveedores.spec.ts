@@ -107,7 +107,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 1 (Proveedores, Tokens & 
     await prepararAppLiraAI(page);
 
     const duracionAperturaMs = await page.evaluate(() => {
-      const win = window as unknown as TestLiraAIWindowBridge;
+      const win = (window as unknown as { __liraApp: TestLiraAIWindowBridge }).__liraApp;
       const inicio = performance.now();
       win.abrirModalIA?.();
       return performance.now() - inicio;
@@ -147,7 +147,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 1 (Proveedores, Tokens & 
     await page.locator('#sel-ia-modo-salida-config').selectOption('prosa');
 
     const estadoCompat = await page.evaluate(() => {
-      const win = window as unknown as TestLiraAIWindowBridge;
+      const win = (window as unknown as { __liraApp: TestLiraAIWindowBridge }).__liraApp;
       return {
         prov: win.configProveedores?.proveedorActivo,
         key: win.configProveedores?.keys.gemini,
@@ -201,14 +201,14 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 1 (Proveedores, Tokens & 
     });
 
     await page.evaluate(() => {
-      const win = window as unknown as TestLiraAIWindowBridge;
+      const win = (window as unknown as { __liraApp: TestLiraAIWindowBridge }).__liraApp;
       win.abrirModalIA?.();
     });
     await page.locator('#btn-tab-config').click();
     await page.locator('#sel-ia-proveedor').selectOption('gemini');
 
     const resultadoBloqueos = await page.evaluate(async () => {
-      const win = window as unknown as TestLiraAIWindowBridge;
+      const win = (window as unknown as { __liraApp: TestLiraAIWindowBridge }).__liraApp;
       const selProv = document.getElementById(
         'sel-ia-proveedor'
       ) as HTMLSelectElement;
@@ -261,7 +261,7 @@ test.describe('LiraLoud v3 — LiraAI · Subcomponente 1 (Proveedores, Tokens & 
     await prepararAppLiraAI(page);
 
     await page.evaluate(async () => {
-      const win = window as unknown as TestLiraAIWindowBridge;
+      const win = (window as unknown as { __liraApp: TestLiraAIWindowBridge }).__liraApp;
       win.abrirModalIA?.();
       await win.verificarEstadoIA?.();
     });

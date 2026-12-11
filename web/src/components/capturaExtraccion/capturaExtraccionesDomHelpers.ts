@@ -1,11 +1,11 @@
 import {
   leerCapturaWindow,
   leerEelCapturaLegacy,
-} from '../../compat/capturaLegacyHelpers';
+} from '../../core/runtime/capturaRuntime';
 import type {
   CapturaExtraccionItem,
   SubrayadoExtraccionItem,
-} from '../../compat/capturaLegacyTypes';
+} from '../../core/runtime/capturaTypes';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

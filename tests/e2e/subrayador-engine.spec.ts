@@ -95,14 +95,14 @@ async function prepararEntornoSubrayador(
   await page.goto('/', { waitUntil: 'load' });
   await expect(page.locator('#pantalla-carga')).toHaveCount(0, { timeout: 15_000 });
   await page.evaluate(async () => {
-    const w = window as unknown as SubrayadorBridgeWindow;
+    const w = (window as unknown as { __liraApp: SubrayadorBridgeWindow }).__liraApp;
     w._destruirBienvenida?.();
     w.cerrarLanzador?.();
     document.getElementById('lira-bienvenida')?.remove();
     await w.abrirDocumentoDesdeRuta?.('C:/libros/subrayador_v3.pdf');
   });
   await expect.poll(() =>
-    page.evaluate(() => Boolean((window as unknown as SubrayadorBridgeWindow).datosPagina))
+    page.evaluate(() => Boolean(((window as unknown as { __liraApp: SubrayadorBridgeWindow }).__liraApp).datosPagina))
   ).toBe(true);
   await page.locator('#lienzo-pdf').scrollIntoViewIfNeeded();
   await expect(page.locator('#btn-highlight')).toBeVisible();
@@ -123,7 +123,7 @@ test.describe('LiraLoud v3 — Motor Subrayador en TypeScript puro', () => {
 
     const info = await page.evaluate(() => {
       const scripts = Array.from(document.querySelectorAll('script[src]')).map((s) => s.getAttribute('src') || '');
-      const w = window as unknown as SubrayadorBridgeWindow;
+      const w = (window as unknown as { __liraApp: SubrayadorBridgeWindow }).__liraApp;
       return {
         tieneLegacy: scripts.some((s) => s.includes('navegacion/subrayador.js')),
         toggleSub: typeof w.toggleModoSubrayador === 'function',
@@ -165,7 +165,7 @@ test.describe('LiraLoud v3 — Motor Subrayador en TypeScript puro', () => {
     await page.locator('#color-palette .color-swatch[data-color="#00FFFF"]').click();
 
     const estadoColor = await page.evaluate(() => {
-      const w = window as unknown as SubrayadorBridgeWindow;
+      const w = (window as unknown as { __liraApp: SubrayadorBridgeWindow }).__liraApp;
       const ink = document.querySelector('#btn-highlight .dynamic-ink')?.getAttribute('fill') ?? '';
       const cursorValido = w.obtenerCursorSubrayador?.() ?? '';
       w.setSubrayadoColor?.('#FF0000" onclick="alert(1)', false);

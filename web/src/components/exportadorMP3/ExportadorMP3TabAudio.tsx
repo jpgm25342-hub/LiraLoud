@@ -1,4 +1,4 @@
-import { traducirTextoExportLegacy } from '../../compat/exportadorLegacyHelpers';
+import { traducirTextoExportLegacy } from '../../core/runtime/exportadorRuntime';
 import type { EstadoExportadorMP3, ModoCorteMp3 } from './exportadorMP3Pure';
 import {
   abrirComboMp3,

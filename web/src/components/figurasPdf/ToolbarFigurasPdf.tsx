@@ -1,6 +1,6 @@
 import { useStore } from '@nanostores/preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { TipoFiguraPdf } from '../../compat/moverFigurasLegacyTypes';
+import type { TipoFiguraPdf } from '../../core/runtime/moverFigurasTypes';
 import { insertarImagenDesdeToolbarFiguras, toggleModoFiguras } from '../../engines/herramientas/figurasPdfEngine';
 import { t } from '../../i18n';
 import {

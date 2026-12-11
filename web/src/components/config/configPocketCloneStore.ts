@@ -1,4 +1,4 @@
-import { liraAlertLegacy, liraConfirmLegacy } from '../../compat/configLegacyHelpers';
+import { liraAlertLegacy, liraConfirmLegacy } from '../../core/runtime/configRuntime';
 import type { RpcStatusResponse } from '../../types/bridge';
 import { $clonesPocket, $estadoPocketClone } from './configState';
 import {

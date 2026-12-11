@@ -67,13 +67,13 @@ test.describe('LiraLoud v3 — Sistema de tutorial tipado + TourGuia Preact (3.6
 
     // 3. Apertura ágil (< 1s) y renderizado del Paso 1 con botón de libro de prueba
     const t0 = Date.now();
-    await page.evaluate(() => { (window as unknown as TutorialTestWindow).abrirTutorial?.(0); });
+    await page.evaluate(() => { ((window as unknown as { __liraApp: TutorialTestWindow }).__liraApp).abrirTutorial?.(0); });
     await expect(page.locator('#tour-guia-overlay')).toBeVisible();
     await expect(page.locator('#tour-card')).toBeVisible();
     expect(Date.now() - t0).toBeLessThan(1000);
 
     const estadoPaso1 = await page.evaluate(() => {
-      const w = window as unknown as TutorialTestWindow;
+      const w = (window as unknown as { __liraApp: TutorialTestWindow }).__liraApp;
       return {
         activo: Boolean(w.tutorialActivo),
         paso: w.tutorialPasoActual,
@@ -88,7 +88,7 @@ test.describe('LiraLoud v3 — Sistema de tutorial tipado + TourGuia Preact (3.6
 
     // 4. Cargar libro de prueba desde el botón demo y avanzar automáticamente al Paso 2
     await page.locator('#btn-tour-demo-action').click();
-    await expect.poll(() => page.evaluate(() => (window as unknown as TutorialTestWindow).tutorialPasoActual)).toBe(1);
+    await expect.poll(() => page.evaluate(() => ((window as unknown as { __liraApp: TutorialTestWindow }).__liraApp).tutorialPasoActual)).toBe(1);
     await expect(page.locator('#btn-tour-prev')).toBeVisible();
 
     // 5. Navegación Siguiente / Anterior en controles Preact
@@ -98,9 +98,9 @@ test.describe('LiraLoud v3 — Sistema de tutorial tipado + TourGuia Preact (3.6
 
     // 6. Toggle y Repetir voz del tutorial
     await page.locator('#btn-tour-audio-toggle').click();
-    await expect.poll(() => page.evaluate(() => (window as unknown as TutorialTestWindow).tutorialAudioMuteado)).toBe(true);
+    await expect.poll(() => page.evaluate(() => ((window as unknown as { __liraApp: TutorialTestWindow }).__liraApp).tutorialAudioMuteado)).toBe(true);
     await page.locator('#btn-tour-repeat').click();
-    await expect.poll(() => page.evaluate(() => (window as unknown as TutorialTestWindow).tutorialAudioMuteado)).toBe(false);
+    await expect.poll(() => page.evaluate(() => ((window as unknown as { __liraApp: TutorialTestWindow }).__liraApp).tutorialAudioMuteado)).toBe(false);
 
     // 7. Botón Saltar Guía abre diálogo de confirmación y cancelar mantiene el tour activo
     await page.locator('#btn-tour-skip').click();
@@ -128,7 +128,7 @@ test.describe('LiraLoud v3 — Sistema de tutorial tipado + TourGuia Preact (3.6
     await expect(page.locator('#pantalla-carga')).toHaveCount(0, { timeout: 15_000 });
 
     await page.evaluate(async () => {
-      const w = window as unknown as TutorialTestWindow;
+      const w = (window as unknown as { __liraApp: TutorialTestWindow }).__liraApp;
       w.abrirTutorial?.(0);
       await w.narrarPasoTutorial?.('Texto de prueba en modo offline estricto', false);
     });

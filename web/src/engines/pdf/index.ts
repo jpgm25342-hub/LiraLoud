@@ -1,5 +1,7 @@
-import type { PdfEngineBridgeCallbacks } from '../../compat/pdfLegacyTypes';
-import { registrarPuentePdfEngine } from '../../compat/tutorialBridge';
+import type { PdfEngineBridgeCallbacks } from '../../core/runtime/pdfRuntimeTypes';
+import {
+  registrarServiciosEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import { crearPdfCargaEngine } from './pdfCargaEngine';
 import { crearPdfDocumentoEngine } from './pdfDocumentoEngine';
 import { crearPdfLayoutCortesEngine } from './pdfLayoutCortesEngine';
@@ -87,6 +89,6 @@ export function inicializarMotorPdf(): MotorPdfInstancia {
       capaEditor: document.getElementById('lira-pdf-text-editor-layer'),
     });
   }
-  registrarPuentePdfEngine(motor.callbacks);
+  registrarServiciosEngine(motor.callbacks);
   return motor;
 }

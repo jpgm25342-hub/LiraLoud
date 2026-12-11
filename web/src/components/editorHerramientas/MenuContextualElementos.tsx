@@ -1,8 +1,8 @@
 import { useStore } from '@nanostores/preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { invocarAccionElementoContextualLegacy } from '../../compat/editorHerramientasLegacyHelpers';
-import type { ElementoContextualPdf } from '../../compat/editorHerramientasLegacyTypes';
-import { traducirTextoLegacy } from '../../compat/legacyWindowHelpers';
+import { invocarAccionElementoContextualLegacy } from '../../core/runtime/editorHerramRuntime';
+import type { ElementoContextualPdf } from '../../core/runtime/editorHerramTypes';
+import { traducirTextoLegacy } from '../../core/runtime/uiRuntimeHelpers';
 import { MenuContextualSubmenu } from './MenuContextualSubmenu';
 import {
   ANGULOS_ROTAR_ELEMENTO, calcularPosicionMenuContextual, OPCIONES_CAPAS_ELEMENTO,

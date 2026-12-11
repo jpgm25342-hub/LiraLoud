@@ -5,7 +5,7 @@ import {
   leerRutaNotasPersonalizadaLegacy,
   sincronizarNotaSeleccionadaLegacy,
   sincronizarPreferenciasNotasLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import {
   $ajustes,
   $ajustesHidratados,

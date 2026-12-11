@@ -3,7 +3,7 @@
  * Licensed under the Apache License, Version 2.0
  */
 
-import { registrarPuenteTutorial } from '../../compat/tutorialBridge';
+import { registrarServiciosApp } from '../../core/appServices';
 import {
   CALIBRACION_POR_IDIOMA,
   DEMO_ABREVIATURAS_POR_IDIOMA,
@@ -241,7 +241,7 @@ export function inicializarMotorTutorial(): void {
     tutorialAudioMuteado: false,
   });
 
-  registrarPuenteTutorial({
+  registrarServiciosApp({
     CALIBRACION_POR_IDIOMA,
     DEMO_PASO4_POR_IDIOMA,
     DEMO_ABREVIATURAS_POR_IDIOMA,

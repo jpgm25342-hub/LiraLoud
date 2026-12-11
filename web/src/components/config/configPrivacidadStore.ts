@@ -6,11 +6,11 @@ import {
   leerVocesConmutacionPrivacidadLegacy,
   liraAlertLegacy,
   mostrarToastLiraLegacy,
-} from '../../compat/configLegacyHelpers';
+} from '../../core/runtime/configRuntime';
 import {
   sincronizarPrivacidadLegacy,
   sincronizarVozPrivacidadLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import { $ajustes, $modoPrivacidad, guardarAjustesParciales } from '../../store';
 import { cambiarProveedorIA } from '../liraAI';
 import {

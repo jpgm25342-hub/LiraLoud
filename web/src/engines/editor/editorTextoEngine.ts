@@ -8,8 +8,9 @@ import {
   obtenerBloquesTextoPaginaEel,
   obtenerEscalaBaseEditorLegacy,
   sincronizarCursorVisorEditorLegacy,
-} from '../../compat/editorLegacyHelpers';
-import { sincronizarEstadoEditorLegacy } from '../../compat/tutorialBridge';
+  } from '../../core/runtime/editorRuntime';
+import { sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import type { PdfBBox } from '../../types/bridge';
 import { cargarCatalogoFuentesEditor } from './editorTextoFuentes';
 import { crearControladorPopupEditor } from './editorTextoPopup';
@@ -144,7 +145,7 @@ export function crearMotorEditorTexto(): EditorTextoEngineAPI {
 
   function toggleModoEditorTexto(activo?: boolean): void {
     const nuevoEstado = typeof activo === 'boolean' ? activo : !leerModoEditorTextoActivoLegacy();
-    sincronizarEstadoEditorLegacy({ modoEditorTextoActivo: nuevoEstado });
+    sincronizarEstadoEngine({ modoEditorTextoActivo: nuevoEstado });
     const capa = obtenerCapa();
     actualizarBotonesUIEditorTexto(nuevoEstado);
     sincronizarCursorVisorEditorLegacy();

@@ -4,7 +4,7 @@ import {
   mostrarAlertaLegacy,
   sincronizarDbDiccionarioLegacy,
   solicitarTextoLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import {
   $dbDiccionario,
   $menuContextualTab,

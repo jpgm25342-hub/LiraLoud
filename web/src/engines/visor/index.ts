@@ -1,5 +1,7 @@
-import type { VisorEngineBridgeCallbacks } from '../../compat/visorLegacyTypes';
-import { registrarPuenteVisorEngine } from '../../compat/tutorialBridge';
+import type { VisorEngineBridgeCallbacks } from '../../core/runtime/visorRuntimeTypes';
+import {
+  registrarServiciosEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import type { VisorEngineLifecycle, VisorMountRefs } from './types';
 import { crearVisorCanvasRenderer } from './visorCanvasRenderer';
 import { crearMenuContextualState, manejarClickCanvas, manejarContextMenuCanvas } from './visorEventosClick';
@@ -8,7 +10,7 @@ import {
   manejarWheel, type VisorDragContext,
 } from './visorEventosDrag';
 import { evaluarInteraccionZonaExcluida, hexToRGBA } from './visorGeometriaPure';
-import { leerDatosPaginaVisor, leerZonasExcluidasVisor } from '../../compat/visorLegacyHelpers';
+import { leerDatosPaginaVisor, leerZonasExcluidasVisor } from '../../core/runtime/visorRuntime';
 import { crearDibujarLineaLegacy, dibujarRecuadroExclusion } from './visorZonasRenderer';
 
 export type {
@@ -115,6 +117,6 @@ export function inicializarMotorVisor(): MotorVisorInstancia {
       visorContainer: document.getElementById('visor-container'),
     });
   }
-  registrarPuenteVisorEngine(motor.callbacks);
+  registrarServiciosEngine(motor.callbacks);
   return motor;
 }

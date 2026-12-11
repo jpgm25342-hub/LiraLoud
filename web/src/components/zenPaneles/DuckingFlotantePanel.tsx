@@ -1,4 +1,4 @@
-import { invocarSystemMediaZenLegacy } from '../../compat/zenLegacyHelpers';
+import { invocarSystemMediaZenLegacy } from '../../core/runtime/zenRuntime';
 import { toggleMediaFondoPlayPause } from '../../engines/audio';
 import { sincronizarDuckingNivel } from '../config';
 

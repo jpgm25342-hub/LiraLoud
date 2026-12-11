@@ -1,15 +1,30 @@
 import {
-  actualizarBotonEstrellaUiLegacy, aplicarMascaraParentesisUiLegacy, aplicarRecorteDinamicoUiLegacy,
-  detenerLecturaUiLegacy, dibujarUiLegacy, eelDetenerStreamingBackendUiLegacy,
-  eelGuardarAjustesLecturaUiLegacy, eelGuardarVozDefaultUiLegacy, eelLimpiarPasteleriaUiLegacy,
-  eelObtenerTodasVocesDescargaUiLegacy, eelReaplicarFiltrosSnapshotUiLegacy, hablarTextoUiLegacy,
-  leerDatosPaginaUiLegacy, leerDictSeccionActualUiLegacy, leerEstadoLecturaUiLegacy,
-  leerSynthUiLegacy, leerVozPredeterminadaUiLegacy, obtenerDiccionarioConsolidadoUiLegacy,
-  reproducirSecuenciaUiLegacy, toggleBotonKofiUiLegacy,
-} from '../../compat/uiControlesLegacyHelpers';
+  actualizarBotonEstrellaUiLegacy,
+  aplicarMascaraParentesisUiLegacy,
+  aplicarRecorteDinamicoUiLegacy,
+  detenerLecturaUiLegacy,
+  dibujarUiLegacy,
+  eelDetenerStreamingBackendUiLegacy,
+  eelGuardarAjustesLecturaUiLegacy,
+  eelGuardarVozDefaultUiLegacy,
+  eelLimpiarPasteleriaUiLegacy,
+  eelObtenerTodasVocesDescargaUiLegacy,
+  eelReaplicarFiltrosSnapshotUiLegacy,
+  hablarTextoUiLegacy,
+  leerDatosPaginaUiLegacy,
+  leerDictSeccionActualUiLegacy,
+  leerEstadoLecturaUiLegacy,
+  leerSynthUiLegacy,
+  leerVozPredeterminadaUiLegacy,
+  obtenerDiccionarioConsolidadoUiLegacy,
+  reproducirSecuenciaUiLegacy,
+  toggleBotonKofiUiLegacy,
+} from '../../core/runtime/uiControlesRuntime';
 import {
-  detenerFuentesAudioActivasUiLegacy, prepararLecturaDesdePalabraUiLegacy, sincronizarUiControlesLegacy,
-} from '../../compat/tutorialBridge';
+  detenerFuentesAudioActivasUiRuntime,
+  prepararLecturaDesdePalabraUiRuntime,
+  sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import { $leyendo } from '../../store';
 import type { AjustesLectura, VozDisponible } from '../../types/bridge';
 import { actualizarFiltrosSnapshot } from './filtrosLecturaEngine';
@@ -44,7 +59,7 @@ async function sincronizarVozSeleccionadaLive(): Promise<void> {
   const sel = typeof document !== 'undefined' ? document.getElementById('selector-voz-live') : null;
   if (!(sel instanceof HTMLSelectElement) || sel.selectedIndex < 0) return;
   const voz = sel.value;
-  sincronizarUiControlesLegacy({ vozPredeterminada: voz });
+  sincronizarEstadoEngine({ vozPredeterminada: voz });
   await eelGuardarVozDefaultUiLegacy(voz);
   const inp = document.getElementById('busqueda-voz-live');
   if (inp instanceof HTMLInputElement) inp.value = voz;
@@ -53,7 +68,7 @@ async function sincronizarVozSeleccionadaLive(): Promise<void> {
 function programarReanudacionTrasVozLive(): void {
   const { leyendo, indiceOracion, currentReadingSession } = leerEstadoLecturaUiLegacy();
   if (!leyendo || indiceOracion === -1) return;
-  sincronizarUiControlesLegacy({ currentReadingSession: currentReadingSession + 10 });
+  sincronizarEstadoEngine({ currentReadingSession: currentReadingSession + 10 });
   if (timerReanudacionVoz) clearTimeout(timerReanudacionVoz);
   timerReanudacionVoz = setTimeout(() => {
     timerReanudacionVoz = null;
@@ -64,21 +79,21 @@ function programarReanudacionTrasVozLive(): void {
 
 export async function cambiarVozLive(): Promise<void> {
   detenerLecturaUiLegacy(false);
-  detenerFuentesAudioActivasUiLegacy(false);
+  detenerFuentesAudioActivasUiRuntime(false);
   leerSynthUiLegacy()?.cancel();
   await sincronizarVozSeleccionadaLive();
   await eelLimpiarPasteleriaUiLegacy();
   const nuevas = await eelReaplicarFiltrosSnapshotUiLegacy(obtenerDiccionarioConsolidadoUiLegacy());
   const datos = leerDatosPaginaUiLegacy();
-  if (nuevas && datos) { datos.oraciones = nuevas; sincronizarUiControlesLegacy({ vozActivaSnapshot: leerVozPredeterminadaUiLegacy() }); }
+  if (nuevas && datos) { datos.oraciones = nuevas; sincronizarEstadoEngine({ vozActivaSnapshot: leerVozPredeterminadaUiLegacy() }); }
   programarReanudacionTrasVozLive();
   actualizarBotonEstrellaUiLegacy();
 }
 
 function aplicarValorTipoEnEstado(tipo: string, valor: number, enteroPausa: boolean): void {
-  if (tipo === 'velocidad') sincronizarUiControlesLegacy({ velocidadLectura: valor });
-  else if (tipo === 'tono') sincronizarUiControlesLegacy({ pitchLectura: valor });
-  else if (tipo === 'pausa') sincronizarUiControlesLegacy({ pausaPunto: enteroPausa ? Number.parseInt(String(valor), 10) : valor });
+  if (tipo === 'velocidad') sincronizarEstadoEngine({ velocidadLectura: valor });
+  else if (tipo === 'tono') sincronizarEstadoEngine({ pitchLectura: valor });
+  else if (tipo === 'pausa') sincronizarEstadoEngine({ pausaPunto: enteroPausa ? Number.parseInt(String(valor), 10) : valor });
 }
 
 export function sincronizarSlider(tipo: string): void {
@@ -113,7 +128,7 @@ function capturarPackAjustesLectura(): AjustesLectura {
   const tono = leerNumUI('rng-tono', 1.0, true);
   const pausa = leerNumUI('rng-pausa', 300);
   const volumen = leerNumUI('rng-volumen-master', leerNumUI('num-volumen-master', 100));
-  sincronizarUiControlesLegacy({ velocidadLectura: velocidad, pitchLectura: tono, pausaPunto: pausa, volumenPorcentaje: volumen });
+  sincronizarEstadoEngine({ velocidadLectura: velocidad, pitchLectura: tono, pausaPunto: pausa, volumenPorcentaje: volumen });
   toggleBotonKofiUiLegacy(leerChkUI('chk-kofi', true));
   return {
     velocidad, tono, pausa, volumen, color: leerStrUI('color-resaltado', '#ffff00'), padKaraoke: leerNumUI('rng-pad-karaoke', 2),
@@ -125,13 +140,13 @@ function capturarPackAjustesLectura(): AjustesLectura {
 
 function detenerFuentesYColaLectura(detenerBackend: boolean): void {
   if (detenerBackend) {
-    detenerFuentesAudioActivasUiLegacy(true);
+    detenerFuentesAudioActivasUiRuntime(true);
     eelDetenerStreamingBackendUiLegacy();
     if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
     return;
   }
   detenerLecturaUiLegacy(false);
-  detenerFuentesAudioActivasUiLegacy(false);
+  detenerFuentesAudioActivasUiRuntime(false);
   leerSynthUiLegacy()?.cancel();
 }
 
@@ -145,13 +160,13 @@ async function reaplicarSnapshotAjustes(packAjustes: AjustesLectura): Promise<vo
 
 function reanudarLecturaTrasAjustes(): void {
   const { leyendo, indiceOracion } = leerEstadoLecturaUiLegacy();
-  if (!leyendo || indiceOracion === -1) { sincronizarUiControlesLegacy({ palabraKaraoke: null }); dibujarUiLegacy(); return; }
+  if (!leyendo || indiceOracion === -1) { sincronizarEstadoEngine({ palabraKaraoke: null }); dibujarUiLegacy(); return; }
   if (timerReanudacionFiltros) clearTimeout(timerReanudacionFiltros);
   timerReanudacionFiltros = setTimeout(() => {
     timerReanudacionFiltros = null;
     const est = leerEstadoLecturaUiLegacy();
     if (!est.leyendo) return;
-    sincronizarUiControlesLegacy({ palabraKaraoke: null });
+    sincronizarEstadoEngine({ palabraKaraoke: null });
     dibujarUiLegacy();
     reproducirSecuenciaUiLegacy(est.indiceOracion);
   }, 150);
@@ -162,7 +177,7 @@ export async function aplicarCambiosLectura(): Promise<void> {
     const pack = capturarPackAjustesLectura();
     detenerFuentesYColaLectura(false);
     const { currentReadingSession } = leerEstadoLecturaUiLegacy();
-    sincronizarUiControlesLegacy({ currentReadingSession: currentReadingSession + 10, seguirTextoActivo: Boolean(pack.seguirTexto) });
+    sincronizarEstadoEngine({ currentReadingSession: currentReadingSession + 10, seguirTextoActivo: Boolean(pack.seguirTexto) });
     await eelLimpiarPasteleriaUiLegacy();
     await reaplicarSnapshotAjustes(pack);
     await eelGuardarAjustesLecturaUiLegacy(pack);
@@ -212,24 +227,24 @@ function inyectarYLanzarFragmentoOracion(idx: number, fragmentoTexto: string, vi
   if (orac._textoOriginal === undefined) orac._textoOriginal = orac.texto;
   if (orac._palabrasOriginales === undefined) orac._palabrasOriginales = orac.palabras;
   orac.texto = fragmentoTexto; orac.palabras = visualesFinales;
-  sincronizarUiControlesLegacy({ _oracionRecortadaActivaIdx: idx });
+  sincronizarEstadoEngine({ _oracionRecortadaActivaIdx: idx });
   reproducirSecuenciaUiLegacy(idx);
 }
 
 export function empezarDesdePalabra(palabraObj: PalabraKaraokeVisual): void {
   restaurarOracionesRecortadas();
-  sincronizarUiControlesLegacy({ palabraPausada: null });
+  sincronizarEstadoEngine({ palabraPausada: null });
   const idx = buscarOracionPorGeometria(palabraObj);
   const oracionActiva = idx === -1 ? null : (leerDatosPaginaUiLegacy()?.oraciones?.[idx] ?? null);
   if (idx === -1 || !oracionActiva) return;
   detenerFuentesYColaLectura(true);
   $leyendo.set(true);
-  prepararLecturaDesdePalabraUiLegacy(idx, oracionActiva);
+  prepararLecturaDesdePalabraUiRuntime(idx, oracionActiva);
   const textoEl = typeof document !== 'undefined' ? document.getElementById('texto-lectura') : null;
   if (textoEl) textoEl.textContent = oracionActiva.texto || '';
   dibujarUiLegacy();
   const { visualesFinales, fragmentoTexto } = resolverFragmentoDesdePalabra(oracionActiva, palabraObj);
-  sincronizarUiControlesLegacy({ listaPalabrasActuales: visualesFinales, lastProcessedSID: -1, duracionAudioAcumulada: 0, nextScheduleTime: 0 });
+  sincronizarEstadoEngine({ listaPalabrasActuales: visualesFinales, lastProcessedSID: -1, duracionAudioAcumulada: 0, nextScheduleTime: 0 });
   inyectarYLanzarFragmentoOracion(idx, fragmentoTexto, visualesFinales);
 }
 

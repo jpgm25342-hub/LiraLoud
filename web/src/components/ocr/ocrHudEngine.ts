@@ -1,4 +1,4 @@
-import { leerEstadoOcrLegacy } from '../../compat/buscadorOcrLegacyHelpers';
+import { leerEstadoOcrLegacy } from '../../core/runtime/buscadorOcrRuntime';
 import { MENSAJES_ROTATIVOS_OCR } from './ocrPure';
 
 let timerMensajesOCR: ReturnType<typeof setInterval> | null = null;

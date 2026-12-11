@@ -1,6 +1,6 @@
 import { useStore } from '@nanostores/preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { traducirTextoLegacy } from '../../compat/tutorialBridge';
+import { traducirTextoLegacy } from '../../core/runtime/uiRuntimeOps';
 import { OllamaHardwareBanner } from './OllamaHardwareBanner';
 import { OllamaModelCard } from './OllamaModelCard';
 import {

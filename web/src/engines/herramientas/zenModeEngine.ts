@@ -2,7 +2,7 @@ import {
   apagarMoverSiLimitesZenLegacy, ejecutarAccionWindowZenLegacy,
   invocarCerrarModalZenLegacy, invocarSafeCheckZenLegacy,
   invocarSafeUIZenLegacy, sincronizarIndicadorTeatroZenLegacy,
-} from '../../compat/zenLegacyHelpers';
+} from '../../core/runtime/zenRuntime';
 import { obtenerReglasCierreParaExcepto, resolverIdSelectTraduccionZen } from './zenModePure';
 
 const SLIDERS_ZEN: ReadonlyArray<readonly [string, string]> = [

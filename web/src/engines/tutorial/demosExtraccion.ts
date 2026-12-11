@@ -3,7 +3,7 @@
  * Licensed under the Apache License, Version 2.0
  */
 
-import { asegurarEelTutorialLegacy } from '../../compat/tutorialBridge';
+import { asegurarEelBridgeRecord } from '../../core/webviewBridge';
 import { DEMO_EXTRACCION_POR_IDIOMA, DEMO_TRADUCCION_POR_IDIOMA } from './datos';
 import { cargarTextoDemoEnVisor, crearLienzoPaginaDemoTutorial } from './demosCanvasVisor';
 import { detectarIdiomaTutorialActivo } from './tutorialDatos';
@@ -28,7 +28,7 @@ let origObtenerCapturas: EelTutorial['obtener_capturas_libro'] | null = null;
 let origNotasListar: EelTutorial['notas_listar'] | null = null;
 
 export function activarMocksTutorialExtraccion(): void {
-  const eelObj = asegurarEelTutorialLegacy();
+  const eelObj = asegurarEelBridgeRecord() as EelTutorial | null;
   if (!eelObj) return;
   if (!origObtenerSubrayados && eelObj.obtener_todos_subrayados) origObtenerSubrayados = eelObj.obtener_todos_subrayados;
   if (!origObtenerCapturas && eelObj.obtener_capturas_libro) origObtenerCapturas = eelObj.obtener_capturas_libro;
@@ -362,7 +362,7 @@ export function cargarDemoTraduccion(): void {
   }
   syncTutorialLegacy({ cacheTraduccionesJS: cache });
 
-  const eelObj = asegurarEelTutorialLegacy();
+  const eelObj = asegurarEelBridgeRecord() as EelTutorial | null;
   if (eelObj && typeof eelObj.traducir_texto_backend !== 'function') {
     eelObj.traducir_texto_backend = (_txt: string, orig: string) =>
       Promise.resolve({ texto_traducido: cfg.textoTraducido, origen_detectado: orig });

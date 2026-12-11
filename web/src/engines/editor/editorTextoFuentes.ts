@@ -6,8 +6,9 @@ import {
   listarFuentesEditorEel,
   mostrarToastEditorLegacy,
   notificarBloqueoPrivacidadEditorLegacy,
-} from '../../compat/editorLegacyHelpers';
-import { sincronizarEstadoEditorLegacy } from '../../compat/tutorialBridge';
+  } from '../../core/runtime/editorRuntime';
+import { sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import {
   limpiarNombreFuenteJS,
   normalizarClaveFamiliaJS,
@@ -53,13 +54,13 @@ export async function cargarCatalogoFuentesEditor(forzar = false): Promise<InfoF
   const res = await listarFuentesEditorEel();
   if (res?.success && Array.isArray(res.fuentes)) {
     const lista = res.fuentes.map(normalizarInfoFuente);
-    sincronizarEstadoEditorLegacy({ catalogoFuentesEditor: lista });
+    sincronizarEstadoEngine({ catalogoFuentesEditor: lista });
     return lista;
   }
 
   if (actual.length === 0) {
     const copia = FUENTES_FALLBACK.map((f) => ({ ...f }));
-    sincronizarEstadoEditorLegacy({ catalogoFuentesEditor: copia });
+    sincronizarEstadoEngine({ catalogoFuentesEditor: copia });
     return copia;
   }
   return actual;

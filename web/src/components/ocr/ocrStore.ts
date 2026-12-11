@@ -6,8 +6,8 @@ import {
   eelForzarOcrPaginaActualLegacy, eelObtenerMiniaturaPaginaLegacy, guardarAjustesOcrLegacy,
   guardarEstadoPaginaActualOcrLegacy, leerEstadoOcrLegacy, mostrarToastOcrLegacy,
   obtenerDiccionarioConsolidadoOcrLegacy, obtenerEelOcrLegacy,
-} from '../../compat/buscadorOcrLegacyHelpers';
-import { sincronizarEstadoOcrLegacy } from '../../compat/tutorialBridge';
+} from '../../core/runtime/buscadorOcrRuntime';
+import { sincronizarEstadoOcrLegacy } from '../../core/runtime/uiRuntimeOps';
 import {
   aplicarResultadoForzarOcr, cerrarMenuOCR, guardarPreferenciaOcrRecordada,
   leerRecortePdfOcrDom, poblarSelectoresIdiomaDom, setEstadoBtnForzarOcr,

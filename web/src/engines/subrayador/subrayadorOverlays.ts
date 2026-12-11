@@ -3,7 +3,7 @@ import {
   leerEstadoSubrayadorLegacy,
   obtenerVistaRapidaPaginaEel,
   redibujarCanvasSubrayadoLegacy,
-} from '../../compat/subrayadorLegacyHelpers';
+} from '../../core/runtime/subrayadorRuntime';
 import {
   calcularRectOverlaySubrayado,
   obtenerCursorBorradorSvg,

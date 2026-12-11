@@ -1,10 +1,10 @@
 import {
   esSubtituloAudioDirectoLegacy, leerPaginaActualLegacy, leerPartituraActualLegacy,
   leerSubtituloPalabrasActualesLegacy, leerUltimoIdxSubtituloKaraokeLegacy, liraAlertLegacy,
-} from '../../compat/configLegacyHelpers';
+} from '../../core/runtime/configRuntime';
 import {
   sincronizarSubtituloPalabrasLegacy, sincronizarUltimoIdxSubtituloLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import { guardarAjustesParciales } from '../../store';
 import type { AjustesLectura } from '../../types/bridge';
 import { notificarBloqueoPrivacidad, validarCambioMotorTraduccion } from './configPrivacidadStore';

@@ -1,8 +1,8 @@
 import {
   abrirPopoverFiguraLegacy, cerrarMenuCtxMoverLegacy, desactivarOtrosModosMoverLegacy,
   leerMoverFigurasWin, sincronizarCapaSoloLecturaMoverLegacy, sincronizarCursoresMoverLegacy,
-} from '../../compat/moverFigurasLegacyHelpers';
-import type { ElementoPdfMover, HandleDireccionPdf, RectVisualPdf, SeleccionPendienteMover } from '../../compat/moverFigurasLegacyTypes';
+} from '../../core/runtime/moverFigurasRuntime';
+import type { ElementoPdfMover, HandleDireccionPdf, RectVisualPdf, SeleccionPendienteMover } from '../../core/runtime/moverFigurasTypes';
 import * as acc from './moverElementosAcciones';
 import { calcularDeltaMaximoRect, esAtajoDeshacerMover, esTipoElementoMoverValido, resolverMejorCandidatoSeleccion } from './moverElementosPure';
 import * as st from './moverElementosState';

@@ -2,7 +2,7 @@ import {
   compilarLibroTeatroPaginaLegacy, dibujarPdfLegacy, leerAutoOcrActivoLegacy,
   leerModoMoverElementosLegacy, leerModoSoloLecturaLegacy, leerTutorialActivoLegacy,
   mostrarToastPdfLegacy, obtenerDiccionarioConsolidadoLegacy, toggleModoMoverElementosLegacy,
-} from '../../compat/pdfLegacyHelpers';
+} from '../../core/runtime/pdfRuntime';
 import type { DiccionarioData } from '../../types/bridge';
 import {
   calcularLimitesHInicializados, clonarCortesV, clonarLayoutIA, clonarLimitesH, clonarZonasExcluidas,

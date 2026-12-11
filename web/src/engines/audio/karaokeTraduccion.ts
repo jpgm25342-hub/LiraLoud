@@ -12,8 +12,9 @@ import {
   leerPausaPuntoAudioLegacy,
   leerVelocidadLecturaAudioLegacy,
   mostrarSubtituloTraduccionAudioLegacy,
-} from '../../compat/audioLegacyHelpers';
-import { sincronizarEstadoAudioLegacy } from '../../compat/tutorialBridge';
+  } from '../../core/runtime/audioRuntime';
+import { sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import { calcularLimitesHorno, sanitizarMotorTraduccionPrivacidad } from './karaokePure';
 import type {
   ConfigTraduccionSecuencia,
@@ -55,7 +56,7 @@ function obtenerCachesTraduccion(): {
   const cache = existentes.cache ?? new Map<string, ResultadoTraduccion>();
   const promesas = existentes.promesas ?? new Map<string, Promise<ResultadoTraduccion>>();
   if (!existentes.cache || !existentes.promesas) {
-    sincronizarEstadoAudioLegacy({ cacheTraduccionesJS: cache, promesasTraduccionJS: promesas });
+    sincronizarEstadoEngine({ cacheTraduccionesJS: cache, promesasTraduccionJS: promesas });
   }
   return { cache, promesas };
 }
@@ -133,7 +134,7 @@ export async function reproducirModoSoloTraduccion(
     );
     if (!leerLeyendoAudioLegacy()) return true;
     const textoTraducido = res?.texto_traducido || res?.traducido || textoClean;
-    sincronizarEstadoAudioLegacy({ subtituloEsAudioDirecto: true });
+    sincronizarEstadoEngine({ subtituloEsAudioDirecto: true });
     mostrarSubtituloTraduccionAudioLegacy(
       textoTraducido,
       res?.origen_detectado || tradCfg.origen,
@@ -191,7 +192,7 @@ export function reproducirModoAprendizajeDual(
     tradCfg.destino,
     tradCfg.motor
   );
-  sincronizarEstadoAudioLegacy({ subtituloEsAudioDirecto: false });
+  sincronizarEstadoEngine({ subtituloEsAudioDirecto: false });
 
   void deps.hablarTexto(
     textoParaAudio,
@@ -201,7 +202,7 @@ export function reproducirModoAprendizajeDual(
         const res = await promesaTraduccion;
         const textoTraducido = res?.texto_traducido || res?.traducido || '';
         if (textoTraducido && leerLeyendoAudioLegacy()) {
-          sincronizarEstadoAudioLegacy({ subtituloEsAudioDirecto: true });
+          sincronizarEstadoEngine({ subtituloEsAudioDirecto: true });
           mostrarSubtituloTraduccionAudioLegacy(
             textoTraducido,
             res?.origen_detectado || tradCfg.origen,

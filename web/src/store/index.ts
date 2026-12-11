@@ -14,3 +14,14 @@ export {
   guardarAjustesParciales,
   hidratarAjustesDesdeBackend,
 } from './ajustesSync';
+
+export {
+  deleteRuntimeField,
+  getRuntimeField,
+  initRuntimeDefaults,
+  patchRuntimeState,
+  resetRuntimeStateForTests,
+  setRuntimeExternalMirror,
+  type RuntimeExternalMirror,
+  type RuntimeStateRecord,
+} from './runtimeState';

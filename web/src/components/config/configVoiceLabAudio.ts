@@ -1,7 +1,7 @@
 import {
   cambiarVozLiveLegacy, leerMasterGainLegacy, liraAlertLegacy, obtenerAudioContextCtorLegacy,
-} from '../../compat/configLegacyHelpers';
-import { recargarCatalogoVocesLegacy, solicitarTextoLegacy } from '../../compat/tutorialBridge';
+} from '../../core/runtime/configRuntime';
+import { recargarCatalogoVocesLegacy, solicitarTextoLegacy } from '../../core/runtime/uiRuntimeOps';
 import { EQ_MUESTRA_KOKORO } from './configVoiceLabCatalogo';
 
 export interface EstadoGrabacionVoiceLab {

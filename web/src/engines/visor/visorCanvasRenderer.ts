@@ -1,13 +1,26 @@
 import {
-  aplicarRecorteDinamicoVisorLegacy, aplicarResaltadoBuscadorVisorLegacy,
-  leerArrastreVisor, leerCortesVVisor, leerDatosPaginaVisor, leerEstadoZonasVisor,
-  leerFlagsVisor, leerGuiasTutorialVisor, leerImagenCacheadaVisor, leerLimitesHVisor,
-  leerNivelZoomVisor, leerOracionActivaVisor, leerPalabraHoverVisor, leerPalabraKaraokeVisor,
-  leerProgresoKaraokeVisor, leerZonasExcluidasVisor, limpiarCapaTextoSoloLecturaVisorLegacy,
+  aplicarRecorteDinamicoVisorLegacy,
+  aplicarResaltadoBuscadorVisorLegacy,
+  leerArrastreVisor,
+  leerCortesVVisor,
+  leerDatosPaginaVisor,
+  leerEstadoZonasVisor,
+  leerFlagsVisor,
+  leerGuiasTutorialVisor,
+  leerImagenCacheadaVisor,
+  leerLimitesHVisor,
+  leerNivelZoomVisor,
+  leerOracionActivaVisor,
+  leerPalabraHoverVisor,
+  leerPalabraKaraokeVisor,
+  leerProgresoKaraokeVisor,
+  leerZonasExcluidasVisor,
+  limpiarCapaTextoSoloLecturaVisorLegacy,
   obtenerLimitesVisiblesRecorteVisorLegacy,
-} from '../../compat/visorLegacyHelpers';
-import { sincronizarEstadoVisorLegacy } from '../../compat/tutorialBridge';
-import type { OracionPdf } from '../../compat/visorLegacyTypes';
+  } from '../../core/runtime/visorRuntime';
+import { sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
+import type { OracionPdf } from '../../core/runtime/visorRuntimeTypes';
 import type { PdfBBox } from '../../types/bridge';
 import type { DatosPaginaPdf } from '../pdf/types';
 import type { RectVisibleCanvas } from './types';
@@ -230,7 +243,7 @@ export function crearVisorCanvasRenderer(): VisorCanvasRenderer {
     img.onload = () => {
       if (destruido) return;
       imagenCacheada = img; imagenSrc = srcCarga;
-      sincronizarEstadoVisorLegacy({ imagenCacheadaCanvas: img, imagenCacheadaSrc: srcCarga });
+      sincronizarEstadoEngine({ imagenCacheadaCanvas: img, imagenCacheadaSrc: srcCarga });
       const actuales = leerDatosPaginaVisor();
       if (actuales?.imagen === srcCarga) { renderizarEscenaCanvas(img, actuales); notificarCanvasDibujado(); }
     };

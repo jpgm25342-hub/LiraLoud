@@ -1,8 +1,9 @@
 import {
-  asignarEelLegacy,
-  exponerFuncionEnWindowLegacy,
-  protegerReturnValuesPywebviewLegacy,
-} from '../compat/tutorialBridge';
+  deleteRuntimeField,
+  getRuntimeField,
+  patchRuntimeState,
+} from '../store/runtimeState';
+import { getServicioApp, registrarServiciosApp } from './appServices';
 import type {
   EelCallableResult,
   EelProxyApi,
@@ -10,6 +11,7 @@ import type {
   OpcionesCrearProxyEel,
   PyWebViewApiLike,
 } from './types';
+import type { EelBridge } from '../types/bridge';
 
 const defaultWrappedCallbackMaps = new WeakSet<object>();
 let colaEspera: Array<(api: PyWebViewApiLike) => void> = [];
@@ -163,10 +165,35 @@ function leerPywebviewApi(): PyWebViewApiLike | null {
   return Object.keys(api).length > 0 ? (api as PyWebViewApiLike) : null;
 }
 
+function protegerReturnValuesPywebview(): void {
+  if (typeof window === 'undefined' || !esObjeto(window.pywebview)) return;
+  const pv = window.pywebview as unknown as Record<string, unknown>;
+  if (!esObjeto(pv._returnValuesCallbacks)) return;
+  const envuelto = crearProxyReturnValuesCallbacks(pv._returnValuesCallbacks);
+  if (envuelto !== pv._returnValuesCallbacks) pv._returnValuesCallbacks = envuelto;
+}
+
+function exponerFuncionEnWindowBridge(nombre: string, fn: (...args: unknown[]) => unknown): void {
+  if (typeof window === 'undefined' || !nombre) return;
+  const win = window as unknown as Record<string, unknown>;
+  win[nombre] = fn;
+}
+
+export function getEelBridge(): EelBridge | null {
+  if (typeof window === 'undefined') return null;
+  const eel = (window as unknown as { eel?: EelBridge }).eel;
+  return eel && typeof eel === 'object' ? eel : null;
+}
+
+export function asegurarEelBridgeRecord(): Record<string, unknown> | null {
+  if (typeof window === 'undefined') return null;
+  const win = window as unknown as { eel?: Record<string, unknown> };
+  if (!win.eel || typeof win.eel !== 'object') win.eel = {};
+  return win.eel;
+}
+
 function verificarDisponibilidadApi(): boolean {
-  protegerReturnValuesPywebviewLegacy((actual) =>
-    crearProxyReturnValuesCallbacks(actual) as Record<string, Record<string, unknown>>
-  );
+  protegerReturnValuesPywebview();
   const api = leerPywebviewApi();
   if (!api) return false;
   while (colaEspera.length > 0) {
@@ -197,6 +224,41 @@ export function destruirWebviewBridge(): void {
   puenteLogueado = false;
 }
 
+function crearProxyLiraAppE2E(): Record<string, unknown> {
+  return new Proxy({} as Record<string, unknown>, {
+    get(_target, prop) {
+      if (typeof prop !== 'string') return undefined;
+      if (prop === 'eel') return getEelBridge() ?? undefined;
+      if (prop === 'pywebview') return (window as unknown as { pywebview?: unknown }).pywebview;
+      const val = getRuntimeField(prop);
+      if (val !== undefined) return val;
+      const svc = getServicioApp(prop);
+      if (svc !== undefined) return svc;
+      const exposed = (getEelBridge() as unknown as { _exposed_functions?: Record<string, unknown> } | null)
+        ?._exposed_functions;
+      return exposed && prop in exposed ? exposed[prop] : undefined;
+    },
+    set(_target, prop, value) {
+      if (typeof prop !== 'string') return true;
+      if (typeof value === 'function') registrarServiciosApp({ [prop]: value });
+      else patchRuntimeState({ [prop]: value });
+      return true;
+    },
+    deleteProperty(_target, prop) {
+      if (typeof prop === 'string') deleteRuntimeField(prop);
+      return true;
+    },
+  });
+}
+
+function instalarPuenteE2ESiActivo(): void {
+  if (typeof window === 'undefined') return;
+  const win = window as unknown as { __LIRA_E2E__?: boolean; __liraApp?: Record<string, unknown> };
+  if (win.__LIRA_E2E__ === true && !win.__liraApp) {
+    win.__liraApp = crearProxyLiraAppE2E();
+  }
+}
+
 export function inicializarWebviewBridge(): EelProxyApi | null {
   if (typeof window === 'undefined') return null;
   destruirWebviewBridge();
@@ -212,9 +274,10 @@ export function inicializarWebviewBridge(): EelProxyApi | null {
   window.addEventListener('pywebviewready', readyListener);
   const eelProxy = crearProxyEel({
     obtenerApiAsync,
-    onExpose: exponerFuncionEnWindowLegacy,
+    onExpose: exponerFuncionEnWindowBridge,
   });
-  asignarEelLegacy(eelProxy);
+  (window as unknown as { eel: EelProxyApi }).eel = eelProxy;
+  instalarPuenteE2ESiActivo();
   window.dispatchEvent(new Event('lira:bridge-listo'));
   return eelProxy;
 }

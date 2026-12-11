@@ -2,11 +2,11 @@ import { atom } from 'nanostores';
 import {
   leerEstadoVisorPdfLegacy,
   leerNombreLibroActivoLegacy,
-} from '../../compat/liraAILegacyHelpers';
+} from '../../core/runtime/liraAIRuntime';
 import {
   guardarTodosAjustesLegacy,
   leerRutaNotasPersonalizadaLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import type { ColorSubrayadoIA, ConfigFuentesIA } from './types';
 
 export interface ConfigFuentesCalculada {

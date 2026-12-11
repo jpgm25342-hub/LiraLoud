@@ -1,11 +1,19 @@
 import {
-  dibujarAudioLegacy, eelObtenerPaginaDataSoloLecturaLegacy, eelObtenerVistaRapidaSoloLecturaLegacy,
-  existeFuncionWindowAudioLegacy, leerContextoSoloLecturaLegacy, leerDatosPaginaAudioLegacy,
-  leerModoSoloLecturaAudioLegacy, limpiarResaltadoBusquedaSoloLecturaLegacy, sincronizarCursorVisorSoloLecturaLegacy,
-} from '../../compat/audioLegacyHelpers';
+  dibujarAudioLegacy,
+  eelObtenerPaginaDataSoloLecturaLegacy,
+  eelObtenerVistaRapidaSoloLecturaLegacy,
+  existeFuncionWindowAudioLegacy,
+  leerContextoSoloLecturaLegacy,
+  leerDatosPaginaAudioLegacy,
+  leerModoSoloLecturaAudioLegacy,
+  limpiarResaltadoBusquedaSoloLecturaLegacy,
+  sincronizarCursorVisorSoloLecturaLegacy,
+} from '../../core/runtime/audioRuntime';
 import {
-  invocarFuncionWindowPorNombre, registrarPuenteSoloLecturaRapida, sincronizarSoloLecturaPaginaLegacy,
-} from '../../compat/tutorialBridge';
+  invocarServicioPorNombre,
+  registrarServiciosEngine,
+  sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import { detenerLectura } from './karaokeEngine';
 import {
   calcularGeometriaPalabraSoloLectura, construirDatosPaginaSoloLectura,
@@ -21,7 +29,7 @@ const OVERLAY_CAJA_STYLE =
 function refrescarCursorSubrayadorSiAplica(): void {
   const { flagsEdicion } = leerContextoSoloLecturaLegacy();
   if (flagsEdicion.modoSubrayadorActivo || flagsEdicion.modoBorradorActivo) {
-    invocarFuncionWindowPorNombre('actualizarCursorSubrayador');
+    invocarServicioPorNombre('actualizarCursorSubrayador');
   }
 }
 
@@ -118,25 +126,25 @@ function guardarEstadoPaginaAntesDeSoloLectura(): void {
   if (!datos || datos._esSoloLectura || !existeFuncionWindowAudioLegacy('guardarEstadoPaginaActual')) return;
   const flagPrev = leerModoSoloLecturaAudioLegacy();
   try {
-    sincronizarSoloLecturaPaginaLegacy({ modoSoloLecturaActivo: false });
-    invocarFuncionWindowPorNombre('guardarEstadoPaginaActual');
+    sincronizarEstadoEngine({ modoSoloLecturaActivo: false });
+    invocarServicioPorNombre('guardarEstadoPaginaActual');
   } catch { /* ignorar error al guardar estado previo */ }
-  sincronizarSoloLecturaPaginaLegacy({ modoSoloLecturaActivo: flagPrev });
+  sincronizarEstadoEngine({ modoSoloLecturaActivo: flagPrev });
 }
 
 function prepararTransicionSoloLectura(num: number): { editorEstabaActivo: boolean; moverEstabaActivo: boolean } {
   detenerLectura();
   const ctx = leerContextoSoloLecturaLegacy();
   if (ctx.preservarResaltado && ctx.resaltadoPagina === num) {
-    sincronizarSoloLecturaPaginaLegacy({ _preservarResaltadoEnSalto: false });
+    sincronizarEstadoEngine({ _preservarResaltadoEnSalto: false });
   } else {
     limpiarResaltadoBusquedaSoloLecturaLegacy();
   }
   const editorEstabaActivo = ctx.flagsEdicion.modoEditorTextoActivo;
   const moverEstabaActivo = ctx.flagsEdicion.modoMoverElementosActivo;
-  invocarFuncionWindowPorNombre('cerrarEditorTexto');
+  invocarServicioPorNombre('cerrarEditorTexto');
   document.getElementById('lira-pdf-text-editor-layer')?.replaceChildren();
-  invocarFuncionWindowPorNombre('limpiarCapaMoverElementos');
+  invocarServicioPorNombre('limpiarCapaMoverElementos');
   guardarEstadoPaginaAntesDeSoloLectura();
   return { editorEstabaActivo, moverEstabaActivo };
 }
@@ -145,7 +153,7 @@ function restaurarLayoutMemoriaSoloLectura(clave: string): void {
   const layout = leerContextoSoloLecturaLegacy().memoriaLayout?.[clave] as
     | { cortesV?: unknown[]; limitesH?: Record<string, unknown>; zonasExcluidas?: unknown[] }
     | undefined;
-  sincronizarSoloLecturaPaginaLegacy({
+  sincronizarEstadoEngine({
     cortesV: Array.isArray(layout?.cortesV) ? [...layout.cortesV] : [],
     limitesH: layout?.limitesH ? structuredClone(layout.limitesH) : {},
     zonasExcluidas: Array.isArray(layout?.zonasExcluidas) ? structuredClone(layout.zonasExcluidas) : [],
@@ -187,7 +195,7 @@ function aplicarDatosPaginaSoloLectura(
       escala: datosPag.factor_zoom, canvasWidth: datosPag.ancho_img, canvasHeight: datosPag.alto_img,
     });
   }
-  sincronizarSoloLecturaPaginaLegacy({
+  sincronizarEstadoEngine({
     imagenCacheadaCanvas: img, imagenCacheadaSrc: vista.imagen ?? null, datosPagina: datosPag, totalPaginas,
   });
 }
@@ -197,9 +205,9 @@ function finalizarRenderSoloLectura(canvas: HTMLElement, editorEstabaActivo: boo
   dibujarAudioLegacy();
   sincronizarCapaTextoSoloLectura();
   refrescarCursorSubrayadorSiAplica();
-  if (editorEstabaActivo) invocarFuncionWindowPorNombre('renderizarBloquesEditor');
+  if (editorEstabaActivo) invocarServicioPorNombre('renderizarBloquesEditor');
   if (moverEstabaActivo || leerContextoSoloLecturaLegacy().flagsEdicion.modoMoverElementosActivo) {
-    invocarFuncionWindowPorNombre('cargarYRenderizarElementosMover');
+    invocarServicioPorNombre('cargarYRenderizarElementosMover');
   }
 }
 
@@ -211,7 +219,7 @@ export async function cargarPaginaSoloLecturaRapida(num: number): Promise<boolea
   if (!estaVistaRapidaDisponible()) return false;
   const { editorEstabaActivo, moverEstabaActivo } = prepararTransicionSoloLectura(num);
   const miToken = leerContextoSoloLecturaLegacy().tokenCargaActual + 1;
-  sincronizarSoloLecturaPaginaLegacy({ tokenCargaActual: miToken, paginaActual: num, indiceOracion: -1, palabraHover: null });
+  sincronizarEstadoEngine({ tokenCargaActual: miToken, paginaActual: num, indiceOracion: -1, palabraHover: null });
   const clave = String(num);
   restaurarLayoutMemoriaSoloLectura(clave);
   const inpPag = document.getElementById('input-pagina-actual') as HTMLInputElement | null;
@@ -230,7 +238,7 @@ export async function cargarPaginaSoloLecturaRapida(num: number): Promise<boolea
 }
 
 export function inicializarSoloLecturaRapida(): void {
-  registrarPuenteSoloLecturaRapida({
+  registrarServiciosEngine({
     limpiarCapaTextoSoloLectura, actualizarEstadoInteractivoCapaSoloLectura,
     mostrarOverlayCargaAudio, sincronizarCapaTextoSoloLectura, cargarPaginaSoloLecturaRapida,
   });

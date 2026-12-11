@@ -1,5 +1,5 @@
-import { leerEditorHerramientasWin } from '../../compat/editorHerramientasLegacyHelpers';
-import type { LiraEditorCursoresApi } from '../../compat/editorHerramientasLegacyTypes';
+import { leerEditorHerramientasWin } from '../../core/runtime/editorHerramRuntime';
+import type { LiraEditorCursoresApi } from '../../core/runtime/editorHerramTypes';
 import {
   CLASES_RESIZE,
   estaEnBordeElemento,

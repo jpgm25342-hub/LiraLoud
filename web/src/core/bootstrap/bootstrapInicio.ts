@@ -1,10 +1,10 @@
 import {
   cargarApiKeysJsonEel, cargarAtajosEel, cargarDiccionarioEel,
   cargarDiccionarioTeatroEel, cargarEstadoTutorialEel, guardarDiccionarioEel,
-  invocarLegacyBootstrap, leerEstadoBootstrapLegacy, obtenerVocesDisponiblesEel,
+  invocarServicioBootstrap, leerEstadoBootstrapRuntime, obtenerVocesDisponiblesEel,
   safeCheck, safeUI,
-} from '../../compat/bootstrapLegacyHelpers';
-import { sincronizarEstadoBootstrapLegacy } from '../../compat/tutorialBridge';
+} from '../runtime/bootstrapRuntime';
+import { sincronizarEstadoBootstrapRuntime } from '../runtime/bootstrapRuntime';
 import type { AjustesLectura, DiccionarioTeatroData, VozDisponible } from '../../types/bridge';
 import {
   calcularNuevoTamanoLetra, calcularNuevoZoomRueda, normalizarDiccionarioLegacy,
@@ -18,10 +18,10 @@ function intentarEnlazarVoces(voces: VozDisponible[] | null, intentos: number): 
   if (!voces || voces.length === 0) return false;
   const tieneEdge = voces.some((v) => !v.id.startsWith('Local-'));
   if (!tieneEdge && intentos < 15) return false;
-  sincronizarEstadoBootstrapLegacy({ vocesPython: voces });
+  sincronizarEstadoBootstrapRuntime({ vocesPython: voces });
   try {
-    invocarLegacyBootstrap('llenarTodosLosSelectores');
-    invocarLegacyBootstrap('actualizarListaVocesUI');
+    invocarServicioBootstrap('llenarTodosLosSelectores');
+    invocarServicioBootstrap('actualizarListaVocesUI');
   } catch { /* Ajuste visual menor ignorado */ }
   console.log('✅ Motor de voces enlazado (Edge + Piper).');
   return true;
@@ -32,7 +32,7 @@ export async function forzarCargaPiper(timers: TimerTrackerBootstrap): Promise<v
     let intentos = 0;
     const intentarConexion = async (): Promise<void> => {
       if (timers.estaDestruido()) return resolve();
-      const actuales = leerEstadoBootstrapLegacy().vocesPython;
+      const actuales = leerEstadoBootstrapRuntime().vocesPython;
       if (actuales && actuales.length > 0) return resolve();
       intentos += 1;
       console.log(`📡 Buscando motor Piper (Intento ${intentos}/10)...`);
@@ -52,7 +52,7 @@ export async function forzarCargaPiper(timers: TimerTrackerBootstrap): Promise<v
 export async function cargarEstadoTutorialInicial(): Promise<void> {
   const estTut = await cargarEstadoTutorialEel();
   const completado = Boolean(estTut && estTut.completado === true);
-  sincronizarEstadoBootstrapLegacy({ tutorialCompletado: completado });
+  sincronizarEstadoBootstrapRuntime({ tutorialCompletado: completado });
   if (typeof localStorage !== 'undefined') {
     try { localStorage.setItem('liraloud_tutorial_completado', completado ? 'true' : 'false'); }
     catch { /* storage no disponible */ }
@@ -80,10 +80,10 @@ export async function cargarDatosBaseInicial(logCarga: (msg: string) => void): P
   const { dbTeatro, obraActualTeatro } = resolverTeatroInicial(teatroRaw);
   logCarga('Cargando Atajos (atajos.json)...');
   const misAtajos = await cargarAtajosEel();
-  sincronizarEstadoBootstrapLegacy({
+  sincronizarEstadoBootstrapRuntime({
     dbDiccionario: normalizado, seccionActual, dbTeatro, obraActualTeatro, misAtajos,
   });
-  invocarLegacyBootstrap('aplicarAtajosAlNavegador');
+  invocarServicioBootstrap('aplicarAtajosAlNavegador');
 }
 
 function sincronizarComboPorTexto(id: string, texto: string): void {
@@ -96,7 +96,7 @@ function sincronizarComboPorTexto(id: string, texto: string): void {
 
 function seleccionarVozPredeterminadaLive(): void {
   if (typeof document === 'undefined') return;
-  const voz = leerEstadoBootstrapLegacy().vozPredeterminada;
+  const voz = leerEstadoBootstrapRuntime().vozPredeterminada;
   if (!voz) return;
   const selVoz = document.getElementById('selector-voz-live');
   if (!(selVoz instanceof HTMLSelectElement)) return;
@@ -112,21 +112,21 @@ export function restaurarIdiomaVocesInicial(ajustes: AjustesLectura, timers: Tim
   timers.programarTimeout(() => {
     sincronizarComboPorTexto('filtro-idioma', idiomaGuardado);
     sincronizarComboPorTexto('modal-filtro-idioma', idiomaGuardado);
-    if (typeof leerEstadoBootstrapLegacy().filtrarVocesPorIdiomaLive === 'function') {
-      invocarLegacyBootstrap('filtrarVocesPorIdiomaLive');
+    if (typeof leerEstadoBootstrapRuntime().filtrarVocesPorIdiomaLive === 'function') {
+      invocarServicioBootstrap('filtrarVocesPorIdiomaLive');
       seleccionarVozPredeterminadaLive();
     }
   }, 1300);
 }
 
 async function restaurarProveedoresCloudIA(ajustes: AjustesLectura): Promise<void> {
-  const actual = leerEstadoBootstrapLegacy().configProveedores;
+  const actual = leerEstadoBootstrapRuntime().configProveedores;
   if (!actual) return;
   const apiData = await cargarApiKeysJsonEel();
   const proveedorActivo = apiData?.proveedorActivo || ajustes.ia_proveedor_activo || actual.proveedorActivo;
   const keys = { ...actual.keys, ...(ajustes.ia_cloud_keys ?? {}), ...(apiData?.keys ?? {}) };
   const modelos = { ...actual.modelos, ...(ajustes.ia_cloud_modelos ?? {}), ...(apiData?.modelos ?? {}) };
-  sincronizarEstadoBootstrapLegacy({ configProveedores: { proveedorActivo, keys, modelos } });
+  sincronizarEstadoBootstrapRuntime({ configProveedores: { proveedorActivo, keys, modelos } });
 }
 
 function restaurarFuentesIA(ajustes: AjustesLectura): void {
@@ -147,15 +147,15 @@ function restaurarFuentesIA(ajustes: AjustesLectura): void {
   safeUI('txt-ia-sub-paginas', strIA(ajustes.ia_sub_paginas, ''));
   safeUI('txt-ia-notas-paginas', strIA(ajustes.ia_notas_paginas, ''));
   safeUI('txt-ia-notas-clasif', strIA(ajustes.ia_notas_clasif, ''));
-  invocarLegacyBootstrap('toggleOpcionesSubrayadosUI', fuenteSubs);
-  invocarLegacyBootstrap('toggleOpcionesNotasUI', fuenteNotas);
-  invocarLegacyBootstrap('actualizarEstadoFuentesUI');
+  invocarServicioBootstrap('toggleOpcionesSubrayadosUI', fuenteSubs);
+  invocarServicioBootstrap('toggleOpcionesNotasUI', fuenteNotas);
+  invocarServicioBootstrap('actualizarEstadoFuentesUI');
 }
 
 export async function restaurarBloqueIAInicial(ajustes: AjustesLectura): Promise<void> {
-  const estadoActual = leerEstadoBootstrapLegacy().estadoIA;
+  const estadoActual = leerEstadoBootstrapRuntime().estadoIA;
   if (estadoActual) {
-    sincronizarEstadoBootstrapLegacy({
+    sincronizarEstadoBootstrapRuntime({
       estadoIA: {
         ...estadoActual,
         modeloChatSeleccionado: ajustes.ia_modelo_chat || estadoActual.modeloChatSeleccionado,
@@ -164,57 +164,57 @@ export async function restaurarBloqueIAInicial(ajustes: AjustesLectura): Promise
     });
   }
   await restaurarProveedoresCloudIA(ajustes);
-  invocarLegacyBootstrap('cambiarProveedorIA', ajustes.ia_proveedor_activo || 'ollama');
+  invocarServicioBootstrap('cambiarProveedorIA', ajustes.ia_proveedor_activo || 'ollama');
   const iaLeerBloque = boolIA(ajustes.ia_leer_bloque_clic, true);
   safeCheck('chk-ia-leer-bloque', iaLeerBloque);
   safeCheck('chk-ia-leer-bloque-config', iaLeerBloque);
   const modoSalida = strIA(ajustes.ia_modo_salida, 'trazabilidad');
   safeUI('sel-ia-modo-salida', modoSalida);
   safeUI('sel-ia-modo-salida-config', modoSalida);
-  invocarLegacyBootstrap('cambiarModoSalidaIA', modoSalida);
+  invocarServicioBootstrap('cambiarModoSalidaIA', modoSalida);
   restaurarFuentesIA(ajustes);
 }
 
 export function programarTutorialInicial(timers: TimerTrackerBootstrap): void {
-  if (leerEstadoBootstrapLegacy().tutorialCompletado) return;
+  if (leerEstadoBootstrapRuntime().tutorialCompletado) return;
   timers.programarTimeout(() => {
-    const win = leerEstadoBootstrapLegacy();
+    const win = leerEstadoBootstrapRuntime();
     if (win.tutorialCompletado) return;
     if (typeof win.mostrarSelectorIdiomaInicial === 'function') {
-      invocarLegacyBootstrap('mostrarSelectorIdiomaInicial');
+      invocarServicioBootstrap('mostrarSelectorIdiomaInicial');
     } else {
-      invocarLegacyBootstrap('abrirTutorial', 0, { auto: true });
+      invocarServicioBootstrap('abrirTutorial', 0, { auto: true });
     }
   }, 1200);
 }
 
 function aplicarZoomVisorRueda(deltaY: number): void {
-  const win = leerEstadoBootstrapLegacy();
+  const win = leerEstadoBootstrapRuntime();
   const zoomActual = typeof win.nivelZoomPDF === 'number' ? win.nivelZoomPDF : 1;
   const nuevoZoomPct = calcularNuevoZoomRueda(zoomActual, deltaY);
   if (typeof win.aplicarZoomDinamico === 'function') {
-    invocarLegacyBootstrap('aplicarZoomDinamico', nuevoZoomPct);
+    invocarServicioBootstrap('aplicarZoomDinamico', nuevoZoomPct);
   } else {
     const nuevoZoom = nuevoZoomPct / 100;
-    sincronizarEstadoBootstrapLegacy({ nivelZoomPDF: nuevoZoom });
+    sincronizarEstadoBootstrapRuntime({ nivelZoomPDF: nuevoZoom });
     const canvas = document.getElementById('lienzo-pdf');
     if (canvas && win.datosPagina?.ancho_img && win.datosPagina?.alto_img) {
       canvas.style.width = `${win.datosPagina.ancho_img * nuevoZoom}px`;
       canvas.style.height = `${win.datosPagina.alto_img * nuevoZoom}px`;
     }
   }
-  invocarLegacyBootstrap('sincronizarCapaTextoSoloLectura');
+  invocarServicioBootstrap('sincronizarCapaTextoSoloLectura');
 }
 
 function registrarZoomTextoRueda(signal: AbortSignal): void {
   const boxTexto = document.getElementById('texto-lectura');
   if (!boxTexto) return;
-  boxTexto.style.fontSize = `${leerEstadoBootstrapLegacy().tamanoLetraActual ?? 14}px`;
+  boxTexto.style.fontSize = `${leerEstadoBootstrapRuntime().tamanoLetraActual ?? 14}px`;
   boxTexto.addEventListener('wheel', (e: WheelEvent) => {
     if (!e.ctrlKey) return;
     e.preventDefault();
-    const nuevo = calcularNuevoTamanoLetra(leerEstadoBootstrapLegacy().tamanoLetraActual ?? 14, e.deltaY);
-    sincronizarEstadoBootstrapLegacy({ tamanoLetraActual: nuevo });
+    const nuevo = calcularNuevoTamanoLetra(leerEstadoBootstrapRuntime().tamanoLetraActual ?? 14, e.deltaY);
+    sincronizarEstadoBootstrapRuntime({ tamanoLetraActual: nuevo });
     boxTexto.style.fontSize = `${nuevo}px`;
   }, { passive: false, signal });
 }

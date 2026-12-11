@@ -1,4 +1,4 @@
-import { leerEstadoZonasVisor } from '../../compat/visorLegacyHelpers';
+import { leerEstadoZonasVisor } from '../../core/runtime/visorRuntime';
 
 interface EstiloZonaExclusion {
   fondo: string; rayado: string; rayadoAncho: number;

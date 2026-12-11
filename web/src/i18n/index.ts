@@ -1,8 +1,6 @@
 import { atom } from 'nanostores';
-import {
-  registrarPuenteI18n,
-  sincronizarIdiomaI18nLegacy,
-} from '../compat/tutorialBridge';
+import { invocarServicioApp, registrarServiciosApp } from '../core/appServices';
+import { patchRuntimeState } from '../store/runtimeState';
 import { aplicarTraduccionesDOM } from './i18nDom';
 import { esCodigoIdiomaValido, traducirTextoPure } from './i18nPure';
 import { IDIOMAS_SOPORTADOS, LOCALES_I18N } from './locales';
@@ -21,17 +19,7 @@ export type {
 } from './types';
 export { IDIOMAS_SOPORTADOS, LOCALES_I18N };
 
-interface I18nLegacyHooksView {
-  renderizarAtajos?: () => void;
-  guardarTodosAjustes?: () => void;
-}
-
 export const $idiomaActual = atom<CodigoIdioma>('es');
-
-function getLegacyHooksView(): I18nLegacyHooksView | null {
-  if (typeof window === 'undefined') return null;
-  return window as unknown as I18nLegacyHooksView;
-}
 
 function leerIdiomaGuardadoLocal(): CodigoIdioma {
   try {
@@ -80,10 +68,7 @@ export function applyTranslations(root?: ParentNode): void {
   aplicarTraduccionesDOM(LOCALES_I18N, lang, targetRoot);
 
   if (typeof document !== 'undefined' && targetRoot === document) {
-    const hooks = getLegacyHooksView();
-    if (typeof hooks?.renderizarAtajos === 'function') {
-      hooks.renderizarAtajos();
-    }
+    invocarServicioApp('renderizarAtajos');
     if (typeof window !== 'undefined') {
       window.dispatchEvent(
         new CustomEvent('lira:idioma-cambiado', { detail: { idioma: lang } })
@@ -95,7 +80,7 @@ export function applyTranslations(root?: ParentNode): void {
 export function toggleIdiomaDrop(nuevoIdioma: string): void {
   if (!esCodigoIdiomaValido(nuevoIdioma, LOCALES_I18N)) return;
   $idiomaActual.set(nuevoIdioma);
-  sincronizarIdiomaI18nLegacy(nuevoIdioma);
+  patchRuntimeState({ currentLanguage: nuevoIdioma });
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem('liraloud_idioma_ui', nuevoIdioma);
@@ -104,10 +89,7 @@ export function toggleIdiomaDrop(nuevoIdioma: string): void {
     // Ignorar errores de almacenamiento en contextos restringidos
   }
   applyTranslations();
-  const hooks = getLegacyHooksView();
-  if (typeof hooks?.guardarTodosAjustes === 'function') {
-    hooks.guardarTodosAjustes();
-  }
+  invocarServicioApp('guardarTodosAjustes');
 }
 
 export function toggleIdioma(): void {
@@ -117,11 +99,12 @@ export function toggleIdioma(): void {
 export function inicializarI18n(): void {
   const inicial = leerIdiomaGuardadoLocal();
   $idiomaActual.set(inicial);
-  sincronizarIdiomaI18nLegacy(inicial);
-  registrarPuenteI18n({
+  patchRuntimeState({ LIRA_I18N: LOCALES_I18N, currentLanguage: inicial });
+  registrarServiciosApp({
     LIRA_I18N: LOCALES_I18N,
     currentLanguage: inicial,
     t,
+    liraI18n: t,
     translateDynamicText,
     toggleIdioma,
     toggleIdiomaDrop,

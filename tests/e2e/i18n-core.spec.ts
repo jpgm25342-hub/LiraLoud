@@ -52,7 +52,7 @@ test.describe('LiraLoud v3 — Subcomponente 3.2A: Sistema i18n en TypeScript', 
     }
 
     const apiOk = await page.evaluate(() => {
-      const w = window as unknown as I18nWindowBridge;
+      const w = (window as unknown as { __liraApp: I18nWindowBridge }).__liraApp;
       return {
         tieneT: typeof w.t === 'function',
         tieneLiraI18n: typeof w.liraI18n === 'function',
@@ -79,7 +79,7 @@ test.describe('LiraLoud v3 — Subcomponente 3.2A: Sistema i18n en TypeScript', 
     expect(apiOk.totalDicts).toBe(10);
 
     const eventos = await page.evaluate(() => {
-      const w = window as unknown as I18nWindowBridge;
+      const w = (window as unknown as { __liraApp: I18nWindowBridge }).__liraApp;
       const log: string[] = [];
       window.addEventListener('lira:idioma-cambiado', (ev) => {
         const custom = ev as CustomEvent<{ idioma?: string }>;
@@ -124,7 +124,7 @@ test.describe('LiraLoud v3 — Subcomponente 3.2A: Sistema i18n en TypeScript', 
     expect(eventos.resultados[0].subtitulo).not.toBe(eventos.resultados[3].subtitulo);
 
     const xssCheck = await page.evaluate(() => {
-      const w = window as unknown as I18nWindowBridge;
+      const w = (window as unknown as { __liraApp: I18nWindowBridge }).__liraApp;
       const host = document.createElement('div');
       const target = document.createElement('span');
       target.setAttribute('data-i18n', 'test-xss-key');

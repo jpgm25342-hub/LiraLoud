@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
-import { safeCheck, safeUI } from '../../compat/bootstrapLegacyHelpers';
-import { invocarGuardarAjustesZenLegacy } from '../../compat/zenLegacyHelpers';
+import { safeCheck, safeUI } from '../../core/runtime/bootstrapRuntime';
+import { invocarGuardarAjustesZenLegacy } from '../../core/runtime/zenRuntime';
 import { toggleSidebarIzquierda } from '../../engines/audio';
 import { abrirDiccionario } from '../diccionario';
 import { abrirModalDescarga } from '../exportadorMP3';

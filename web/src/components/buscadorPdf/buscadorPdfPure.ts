@@ -2,7 +2,7 @@ import type {
   CoordsBusquedaPdf,
   RespuestaBusquedaAvanzada,
   ResultadoBusquedaItem,
-} from '../../compat/buscadorOcrLegacyTypes';
+} from '../../core/runtime/buscadorOcrTypes';
 import type { PdfBBox } from '../../types/bridge';
 
 export interface LoteBusquedaNormalizado {

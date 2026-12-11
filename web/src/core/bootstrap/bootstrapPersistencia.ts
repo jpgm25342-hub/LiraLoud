@@ -2,16 +2,16 @@ import {
   gestionarRamFavoritosEel,
   guardarAjustesLecturaEel,
   guardarApiKeysJsonEel,
-  invocarLegacyBootstrap,
+  invocarServicioBootstrap,
   leerDomCheck,
   leerDomCheckAlterno,
   leerDomFloat,
   leerDomInt,
   leerDomValor,
   leerDomValorAlterno,
-  leerEstadoBootstrapLegacy,
-} from '../../compat/bootstrapLegacyHelpers';
-import { sincronizarEstadoBootstrapLegacy } from '../../compat/tutorialBridge';
+  leerEstadoBootstrapRuntime,
+} from '../runtime/bootstrapRuntime';
+import { sincronizarEstadoBootstrapRuntime } from '../runtime/bootstrapRuntime';
 import { $ajustes, $modoPrivacidad } from '../../store';
 import { calcularPrecargaHojasSegura } from './bootstrapPure';
 import type {
@@ -45,7 +45,7 @@ function sincronizarCampoCloudIA(
 }
 
 export function sincronizarYGuardarApiKeysIA(): ContextoApiKeysIA {
-  const cfg = leerEstadoBootstrapLegacy().configProveedores;
+  const cfg = leerEstadoBootstrapRuntime().configProveedores;
   const proveedorActivo = strFallback(cfg?.proveedorActivo, leerDomValor('sel-ia-proveedor', 'ollama'));
   const cloudKeys: Record<string, string> = cfg?.keys ? { ...cfg.keys } : {};
   const cloudModelos: Record<string, string> = cfg?.modelos ? { ...cfg.modelos } : {};
@@ -64,7 +64,7 @@ export function sincronizarYGuardarApiKeysIA(): ContextoApiKeysIA {
 }
 
 function construirAjustesVozYVisor(): Partial<AjustesConfigSalida> {
-  const leg = leerEstadoBootstrapLegacy();
+  const leg = leerEstadoBootstrapRuntime();
   const idiomaEl = typeof document !== 'undefined' ? document.getElementById('busqueda-idioma-live') : null;
   const idioma = idiomaEl instanceof HTMLInputElement ? idiomaEl.value : undefined;
   return {
@@ -94,7 +94,7 @@ function construirAjustesVozYVisor(): Partial<AjustesConfigSalida> {
 }
 
 function construirAjustesHerramientasYPrivacidad(): Partial<AjustesConfigSalida> {
-  const leg = leerEstadoBootstrapLegacy();
+  const leg = leerEstadoBootstrapRuntime();
   const elIdiomaUi =
     typeof document !== 'undefined' ? document.querySelector('input[name="radio-idioma"]:checked') : null;
   const elSidebar = typeof document !== 'undefined' ? document.getElementById('sidebar-izquierda') : null;
@@ -135,7 +135,7 @@ function construirAjustesHerramientasYPrivacidad(): Partial<AjustesConfigSalida>
 }
 
 function construirAjustesVoiceLabYTraduccion(): Partial<AjustesConfigSalida> {
-  const leg = leerEstadoBootstrapLegacy();
+  const leg = leerEstadoBootstrapRuntime();
   return {
     kokoro_blend_voza: leerDomValor('sel-kokoro-blend-voza', 'ef_dora'),
     kokoro_blend_vozb: leerDomValor('sel-kokoro-blend-vozb', 'af_bella'),
@@ -171,7 +171,7 @@ function construirAjustesVoiceLabYTraduccion(): Partial<AjustesConfigSalida> {
 }
 
 function construirAjustesIA(iaCtx: ContextoApiKeysIA): Partial<AjustesConfigSalida> {
-  const leg = leerEstadoBootstrapLegacy();
+  const leg = leerEstadoBootstrapRuntime();
   return {
     ia_modelo_chat: leerDomValor('ia-select-modelo-chat', strFallback(leg.estadoIA?.modeloChatSeleccionado, 'gemma4:12b')),
     ia_modelo_embed: leerDomValor('ia-select-modelo-embed', strFallback(leg.estadoIA?.modeloEmbedSeleccionado, 'nomic-embed-text')),
@@ -220,7 +220,7 @@ export async function recargarRamFavoritosConOverlay(
   timers: TimerTrackerBootstrap
 ): Promise<void> {
   pantallaCtrl.invocarPantallaCarga('Inyectando modelos en RAM...');
-  invocarLegacyBootstrap('cerrarConfiguracion');
+  invocarServicioBootstrap('cerrarConfiguracion');
   try {
     await gestionarRamFavoritosEel(vocesFavoritas);
     await esperarCancelable(3500, timers);
@@ -242,7 +242,7 @@ export async function ejecutarGuardarTodosAjustes(
   pantallaCtrl: PantallaCargaController,
   timers: TimerTrackerBootstrap
 ): Promise<void> {
-  const leg = leerEstadoBootstrapLegacy();
+  const leg = leerEstadoBootstrapRuntime();
   if (!leg.ajustesInicialesCargados) {
     console.log('⏳ [PERSISTENCIA] Ignorado: El sistema aún está arrancando.');
     return;
@@ -252,12 +252,12 @@ export async function ejecutarGuardarTodosAjustes(
     const config = construirConfigAjustesLectura(iaCtx);
     $ajustes.set({ ...$ajustes.get(), ...config });
     $modoPrivacidad.set(Boolean(config.modo_privacidad));
-    sincronizarEstadoBootstrapLegacy({ precargaHojas: config.precarga_hojas });
+    sincronizarEstadoBootstrapRuntime({ precargaHojas: config.precarga_hojas });
 
     console.log('💾 [PERSISTENCIA] Grabando paquete completo:', config);
     await guardarAjustesLecturaEel(config);
 
-    const favs = leerEstadoBootstrapLegacy().vocesFavoritas;
+    const favs = leerEstadoBootstrapRuntime().vocesFavoritas;
     if (config.precargaRAM && Array.isArray(favs) && favs.length > 0 && forceRamReload) {
       await recargarRamFavoritosConOverlay(favs, pantallaCtrl, timers);
     }

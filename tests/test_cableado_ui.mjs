@@ -25,6 +25,16 @@ test('SPA v3: web/js/ y web/componentes/ han sido eliminados del árbol', () => 
     false,
     'El cargador XHR legado componentesLoader.ts no debe existir tras Fase 3.7'
   );
+  assert.equal(
+    fs.existsSync(path.join(WEB_DIR, 'src', 'compat')),
+    false,
+    'El directorio legado web/src/compat/ no debe existir tras Fase 3.7'
+  );
+  assert.equal(
+    fs.existsSync(path.join(WEB_DIR, 'src', 'bootstrapPuentes.ts')),
+    false,
+    'El puente legado bootstrapPuentes.ts no debe existir tras Fase 3.7'
+  );
 });
 
 test('index.html: carga únicamente el bundle SPA existente en disco, sin scripts js/, data-componente ni handlers inline', () => {

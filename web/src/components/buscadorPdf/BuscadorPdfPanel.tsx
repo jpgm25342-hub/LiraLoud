@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { limpiarTextoEmojiBuscadorLegacy, traducirBuscadorLegacy } from '../../compat/buscadorOcrLegacyHelpers';
-import { aplicarTraduccionesLegacy } from '../../compat/configLegacyHelpers';
+import { limpiarTextoEmojiBuscadorLegacy, traducirBuscadorLegacy } from '../../core/runtime/buscadorOcrRuntime';
+import { aplicarTraduccionesLegacy } from '../../core/runtime/configRuntime';
 import {
   $buscadorPdf, abrirBuscadorPDF, actualizarQueryBusqueda, buscarMasResultadosPDF,
   cerrarBuscadorPDF, ejecutarBusquedaPDF, navegarBusquedaPDF, seleccionarCoincidenciaBusqueda,

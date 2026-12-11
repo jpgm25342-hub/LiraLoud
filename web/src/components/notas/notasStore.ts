@@ -2,7 +2,7 @@ import {
   cerrarOtrasFuncionesPrincipalesLegacy,
   leerContextoDocumentoNotasLegacy,
   sincronizarPreferenciasNotasLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import {
   $clasificacionesNotas,
   $editorClasificacion,

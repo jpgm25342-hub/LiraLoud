@@ -2,7 +2,7 @@ import {
   abrirBuscadorHerramientasLegacy, abrirDocumentoDesdeRutaHerramientasLegacy, detenerLecturaHerramientasLegacy,
   guardarEstadoPaginaActualHerramientasLegacy, leerRutaPDFActualLegacy, liraAlertHerramientasLegacy,
   obtenerEelHerramientasLegacy,
-} from '../../compat/herramientasLegacyHelpers';
+} from '../../core/runtime/herramientasRuntime';
 import { obtenerIconoDialogoSVG } from '../../core/dialogos';
 import type { RpcStatusResponse } from '../../types/bridge';
 

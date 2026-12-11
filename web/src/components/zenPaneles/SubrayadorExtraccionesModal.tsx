@@ -1,4 +1,4 @@
-import { ejecutarAccionWindowZenLegacy } from '../../compat/zenLegacyHelpers';
+import { ejecutarAccionWindowZenLegacy } from '../../core/runtime/zenRuntime';
 import { cambiarTabExtraccion } from '../capturaExtraccion';
 
 export function SubrayadorExtraccionesModal() {

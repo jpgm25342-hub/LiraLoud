@@ -78,13 +78,13 @@ async function prepararVisorCanvas(page: Page, overrides: EelMockResponseMap = {
   await page.goto('/', { waitUntil: 'load' });
   await expect(page.locator('#pantalla-carga')).toHaveCount(0, { timeout: 15_000 });
   await page.evaluate(async () => {
-    const w = window as unknown as VisorBridgeWindow;
+    const w = (window as unknown as { __liraApp: VisorBridgeWindow }).__liraApp;
     w._destruirBienvenida?.();
     w.cerrarLanzador?.();
     document.getElementById('lira-bienvenida')?.remove();
     await w.abrirDocumentoDesdeRuta?.('C:/libros/visor_v3.pdf');
   });
-  await expect.poll(() => page.evaluate(() => Boolean((window as unknown as VisorBridgeWindow).datosPagina))).toBe(true);
+  await expect.poll(() => page.evaluate(() => Boolean(((window as unknown as { __liraApp: VisorBridgeWindow }).__liraApp).datosPagina))).toBe(true);
   await expect.poll(() => page.evaluate(() => {
     const c = document.getElementById('lienzo-pdf') as HTMLCanvasElement | null;
     const r = c?.getBoundingClientRect();
@@ -108,7 +108,7 @@ test.describe('LiraLoud v3 — Motor Visor Canvas en TypeScript puro', () => {
 
     const info = await page.evaluate(() => {
       const scripts = Array.from(document.querySelectorAll('script[src]')).map((s) => s.getAttribute('src') || '');
-      const w = window as unknown as VisorBridgeWindow;
+      const w = (window as unknown as { __liraApp: VisorBridgeWindow }).__liraApp;
       return {
         tieneRendererLegacy: scripts.some((s) => s.includes('canvasRenderer.js')),
         tieneZonasLegacy: scripts.some((s) => s.includes('zonasExcluidas.js')),
@@ -138,7 +138,7 @@ test.describe('LiraLoud v3 — Motor Visor Canvas en TypeScript puro', () => {
     await prepararVisorCanvas(page);
 
     await page.evaluate(() => {
-      const w = window as unknown as VisorBridgeWindow;
+      const w = (window as unknown as { __liraApp: VisorBridgeWindow }).__liraApp;
       w.abrirConfiguracionEnTab?.('tab-estilo');
       w.aplicarZoomDinamico?.(125);
       w.dibujar?.();
@@ -169,13 +169,13 @@ test.describe('LiraLoud v3 — Motor Visor Canvas en TypeScript puro', () => {
     await page.mouse.up();
     await page.keyboard.up('Alt');
 
-    await expect.poll(() => page.evaluate(() => (window as unknown as VisorBridgeWindow).zonasExcluidas?.length ?? 0)).toBe(1);
+    await expect.poll(() => page.evaluate(() => ((window as unknown as { __liraApp: VisorBridgeWindow }).__liraApp).zonasExcluidas?.length ?? 0)).toBe(1);
 
     const pMid = await canvasToClient(page, 150, 260);
     await page.mouse.move(pMid.x, pMid.y);
     await page.mouse.click(pMid.x, pMid.y, { button: 'right' });
 
-    await expect.poll(() => page.evaluate(() => (window as unknown as VisorBridgeWindow).zonasExcluidas?.length ?? -1)).toBe(0);
+    await expect.poll(() => page.evaluate(() => ((window as unknown as { __liraApp: VisorBridgeWindow }).__liraApp).zonasExcluidas?.length ?? -1)).toBe(0);
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
   });
@@ -185,7 +185,7 @@ test.describe('LiraLoud v3 — Motor Visor Canvas en TypeScript puro', () => {
     await prepararVisorCanvas(page);
 
     await page.evaluate(() => {
-      const w = window as unknown as VisorBridgeWindow & { __recalcCount?: number };
+      const w = (window as unknown as { __liraApp: VisorBridgeWindow & { __recalcCount?: number } }).__liraApp;
       w.cortesV = [{ x: 300, yMin: 0, yMax: 800 }];
       w.limitesH = { '0': [60, 740], '1': [60, 740] };
       w.__recalcCount = 0;
@@ -204,7 +204,7 @@ test.describe('LiraLoud v3 — Motor Visor Canvas en TypeScript puro', () => {
     await page.mouse.move(hEnd.x, hEnd.y); await page.mouse.up();
 
     await expect.poll(() => page.evaluate(() => {
-      const w = window as unknown as VisorBridgeWindow & { __recalcCount?: number };
+      const w = (window as unknown as { __liraApp: VisorBridgeWindow & { __recalcCount?: number } }).__liraApp;
       return {
         configurada: Boolean(w.memoriaLayout?.['0']?.configuradaManualmente),
         limitesH: Boolean(w.memoriaLayout?.['0']?.limitesHManual),
@@ -220,35 +220,35 @@ test.describe('LiraLoud v3 — Motor Visor Canvas en TypeScript puro', () => {
     await prepararVisorCanvas(page);
 
     await page.evaluate(() => {
-      const w = window as unknown as VisorBridgeWindow & Record<string, unknown>;
+      const w = (window as unknown as { __liraApp: VisorBridgeWindow & Record<string, unknown> }).__liraApp;
       w.__repro = []; w.__empezar = []; w.__dicc = [];
       w.reproducirSecuencia = (idx: number) => { (w.__repro as number[]).push(idx); };
       w.empezarDesdePalabra = (p: unknown) => { (w.__empezar as unknown[]).push(p); };
       w.abrirDiccionarioConPalabra = (txt: string) => { (w.__dicc as string[]).push(txt); };
     });
 
-    await page.evaluate(() => { void (window as unknown as VisorBridgeWindow).abrirDiccionario?.(); });
+    await page.evaluate(() => { void ((window as unknown as { __liraApp: VisorBridgeWindow }).__liraApp).abrirDiccionario?.(); });
     await expect(page.locator('#modal-diccionario')).toBeVisible();
     const pDr = await canvasToClient(page, 190, 135);
     await page.mouse.move(pDr.x, pDr.y); await page.mouse.click(pDr.x, pDr.y);
     await expect(page.locator('#input-sigla')).toHaveValue('Dr.');
-    await page.evaluate(() => (window as unknown as VisorBridgeWindow).cerrarDiccionario?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: VisorBridgeWindow }).__liraApp).cerrarDiccionario?.());
     await expect(page.locator('#modal-diccionario')).toBeHidden();
 
-    await page.evaluate(() => { void (window as unknown as VisorBridgeWindow).abrirTeatro?.(); });
+    await page.evaluate(() => { void ((window as unknown as { __liraApp: VisorBridgeWindow }).__liraApp).abrirTeatro?.(); });
     await expect(page.locator('#modal-teatro')).toBeVisible();
     const pMaria = await canvasToClient(page, 280, 135);
     await page.mouse.move(pMaria.x, pMaria.y); await page.mouse.click(pMaria.x, pMaria.y);
     await expect(page.locator('#input-personaje')).toHaveValue('MARIA:');
-    await page.evaluate(() => (window as unknown as VisorBridgeWindow).cerrarTeatro?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: VisorBridgeWindow }).__liraApp).cerrarTeatro?.());
     await expect(page.locator('#modal-teatro')).toBeHidden();
 
-    const sesionAntes = await page.evaluate(() => (window as unknown as VisorBridgeWindow).currentReadingSession ?? 0);
+    const sesionAntes = await page.evaluate(() => ((window as unknown as { __liraApp: VisorBridgeWindow }).__liraApp).currentReadingSession ?? 0);
     const pHola = await canvasToClient(page, 100, 135);
     await page.mouse.move(pHola.x, pHola.y); await page.mouse.click(pHola.x, pHola.y);
 
     await expect.poll(() => page.evaluate(() => {
-      const w = window as unknown as VisorBridgeWindow & { __repro?: number[] };
+      const w = (window as unknown as { __liraApp: VisorBridgeWindow & { __repro?: number[] } }).__liraApp;
       return { sesion: w.currentReadingSession ?? 0, repro: w.__repro ?? [], leyendo: Boolean(w.leyendo) };
     })).toEqual({ sesion: sesionAntes + 1, repro: [0], leyendo: true });
 
@@ -263,7 +263,7 @@ test.describe('LiraLoud v3 — Motor Visor Canvas en TypeScript puro', () => {
     await page.locator('#opcion-agregar-dicc').click();
 
     await expect.poll(() => page.evaluate(() => {
-      const w = window as unknown as { __empezar?: Array<{ texto: string }>; __dicc?: string[] };
+      const w = (window as unknown as { __liraApp: { __empezar?: Array<{ texto: string }>; __dicc?: string[] } }).__liraApp;
       return { empezar: (w.__empezar ?? []).map((p) => p.texto), dicc: w.__dicc ?? [] };
     })).toEqual({ empezar: ['Hola'], dicc: ['Dr.'] });
     expect(consoleErrors).toEqual([]);

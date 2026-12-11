@@ -1,7 +1,7 @@
 import {
   invocarActualizarFiltrosZenLegacy,
   invocarGuardarAjustesZenLegacy,
-} from '../../compat/zenLegacyHelpers';
+} from '../../core/runtime/zenRuntime';
 
 function sincronizarEtiquetasSensibilidad(valor: string): void {
   const lblMain = document.getElementById('lbl-sensibilidad-main');

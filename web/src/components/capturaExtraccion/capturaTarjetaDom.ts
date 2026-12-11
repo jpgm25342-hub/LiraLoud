@@ -1,5 +1,5 @@
-import { irAPaginaCapturaLegacy, leerCapturaWindow } from '../../compat/capturaLegacyHelpers';
-import type { CapturaExtraccionItem } from '../../compat/capturaLegacyTypes';
+import { irAPaginaCapturaLegacy, leerCapturaWindow } from '../../core/runtime/capturaRuntime';
+import type { CapturaExtraccionItem } from '../../core/runtime/capturaTypes';
 import {
   formatearEtiquetaPaginaCaptura, generarSvgFallbackMiniatura,
   normalizarTituloCaptura, resolverSrcImagenCapturaPure,

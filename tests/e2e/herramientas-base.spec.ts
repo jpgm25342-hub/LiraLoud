@@ -44,7 +44,7 @@ async function prepararAppHerramientas(page: Page): Promise<void> {
   await page.goto('/', { waitUntil: 'load' });
   await expect(page.locator('#pantalla-carga')).toHaveCount(0, { timeout: 15_000 });
   await page.evaluate(() => {
-    const win = window as unknown as HerramientasWindowView;
+    const win = (window as unknown as { __liraApp: HerramientasWindowView }).__liraApp;
     win.abrirDocumentoDesdeRuta = async () => {};
   });
 }
@@ -82,7 +82,7 @@ test.describe('LiraLoud v3 — Herramientas Base, Créditos, WebReader y Atajos'
     await expect(modal).toHaveCSS('display', 'none');
 
     const t0 = Date.now();
-    await page.evaluate(() => { void (window as unknown as HerramientasWindowView).abrirModalCreditos?.(); });
+    await page.evaluate(() => { void ((window as unknown as { __liraApp: HerramientasWindowView }).__liraApp).abrirModalCreditos?.(); });
     await expect(modal).toHaveCSS('display', 'flex');
     expect(Date.now() - t0).toBeLessThan(1000);
 
@@ -96,12 +96,12 @@ test.describe('LiraLoud v3 — Herramientas Base, Créditos, WebReader y Atajos'
     await page.locator('#modal-creditos .modal-creditos-close').click();
     await expect(modal).toHaveCSS('display', 'none');
 
-    await page.evaluate(() => { void (window as unknown as HerramientasWindowView).abrirModalCreditos?.(); });
+    await page.evaluate(() => { void ((window as unknown as { __liraApp: HerramientasWindowView }).__liraApp).abrirModalCreditos?.(); });
     await expect(modal).toHaveCSS('display', 'flex');
     await page.keyboard.press('Escape');
     await expect(modal).toHaveCSS('display', 'none');
 
-    await page.evaluate(() => { void (window as unknown as HerramientasWindowView).abrirModalCreditos?.(); });
+    await page.evaluate(() => { void ((window as unknown as { __liraApp: HerramientasWindowView }).__liraApp).abrirModalCreditos?.(); });
     await expect(modal).toHaveCSS('display', 'flex');
     await modal.click({ position: { x: 4, y: 4 } });
     await expect(modal).toHaveCSS('display', 'none');
@@ -115,27 +115,27 @@ test.describe('LiraLoud v3 — Herramientas Base, Créditos, WebReader y Atajos'
     const { consoleErrors, pageErrors, badResponses } = attachPageMonitors(page);
     await prepararAppHerramientas(page);
 
-    await page.evaluate(() => (window as unknown as HerramientasWindowView).abrirLanzador?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: HerramientasWindowView }).__liraApp).abrirLanzador?.());
     await expect(page.locator('#lira-lanzador-overlay')).toHaveClass(/activo/);
 
-    await page.evaluate(() => (window as unknown as HerramientasWindowView).lanzarAbrirURL?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: HerramientasWindowView }).__liraApp).lanzarAbrirURL?.());
     await expect(page.locator('#lira-url-submodal')).toHaveClass(/activo/);
-    await page.evaluate(() => (window as unknown as HerramientasWindowView).ejecutarImportarURL?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: HerramientasWindowView }).__liraApp).ejecutarImportarURL?.());
     await expect(page.locator('#lira-url-estado')).toHaveClass(/error/);
 
     await page.locator('#lira-url-input').fill('https://example.com/articulo');
-    await page.evaluate(() => (window as unknown as HerramientasWindowView).ejecutarImportarURL?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: HerramientasWindowView }).__liraApp).ejecutarImportarURL?.());
     await expect(page.locator('#lira-lanzador-overlay')).not.toHaveClass(/activo/);
 
-    await page.evaluate(() => (window as unknown as HerramientasWindowView).lanzarAbrirTexto?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: HerramientasWindowView }).__liraApp).lanzarAbrirTexto?.());
     await expect(page.locator('#lira-texto-submodal')).toHaveClass(/activo/);
     await page.locator('#lira-texto-input').fill('Texto de prueba para lectura');
-    await page.evaluate(() => (window as unknown as HerramientasWindowView).ejecutarImportarTexto?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: HerramientasWindowView }).__liraApp).ejecutarImportarTexto?.());
     await expect(page.locator('#lira-lanzador-overlay')).not.toHaveClass(/activo/);
 
-    await page.evaluate(() => (window as unknown as HerramientasWindowView).abrirLanzador?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: HerramientasWindowView }).__liraApp).abrirLanzador?.());
     await expect(page.locator('#lira-lanzador-overlay')).toHaveClass(/activo/);
-    await page.evaluate(() => (window as unknown as HerramientasWindowView).cerrarLanzador?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: HerramientasWindowView }).__liraApp).cerrarLanzador?.());
     await expect(page.locator('#lira-lanzador-overlay')).not.toHaveClass(/activo/);
 
     const calls = await getEelMockCalls(page);
@@ -152,7 +152,7 @@ test.describe('LiraLoud v3 — Herramientas Base, Créditos, WebReader y Atajos'
     await prepararAppHerramientas(page);
 
     await page.evaluate(() => {
-      (window as unknown as HerramientasWindowView).aplicarAtajosAlNavegador?.();
+      ((window as unknown as { __liraApp: HerramientasWindowView }).__liraApp).aplicarAtajosAlNavegador?.();
       (document.activeElement as HTMLElement | null)?.blur?.();
     });
 
@@ -161,14 +161,14 @@ test.describe('LiraLoud v3 — Herramientas Base, Créditos, WebReader y Atajos'
     await page.keyboard.press('Escape');
     await expect(page.locator('#modal-diccionario')).toHaveCSS('display', 'none');
 
-    await page.evaluate(() => (window as unknown as HerramientasWindowView).lanzarAbrirURL?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: HerramientasWindowView }).__liraApp).lanzarAbrirURL?.());
     await page.locator('#lira-url-input').focus();
     await page.keyboard.press('Tab');
     await expect(page.locator('#modal-diccionario')).toHaveCSS('display', 'none');
-    await page.evaluate(() => (window as unknown as HerramientasWindowView).cerrarLanzador?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: HerramientasWindowView }).__liraApp).cerrarLanzador?.());
 
     await page.evaluate(() => {
-      (window as unknown as HerramientasWindowView).textoEditandoActivo = true;
+      ((window as unknown as { __liraApp: HerramientasWindowView }).__liraApp).textoEditandoActivo = true;
       (document.activeElement as HTMLElement | null)?.blur?.();
     });
     await page.keyboard.press('Tab');

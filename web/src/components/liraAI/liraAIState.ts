@@ -2,7 +2,7 @@ import { atom } from 'nanostores';
 import {
   leerPrivacidadLegacyDOM,
   sincronizarObjetosLiraAILegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import {
   $ajustes,
   $ajustesHidratados,

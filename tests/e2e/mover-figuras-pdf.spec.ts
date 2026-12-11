@@ -75,7 +75,7 @@ test.describe('LiraLoud v3 — Mover Elementos y Figuras PDF (3.4E Etapa B)', ()
         'js/navegacion/figurasPdf.js',
         'js/navegacion/figurasPdfDibujo.js',
       ].filter((j) => srcs.some((s) => s.includes(j)));
-      const w = window as unknown as MoverFigurasWin;
+      const w = (window as unknown as { __liraApp: MoverFigurasWin }).__liraApp;
       return {
         legacyPresentes,
         tieneUtils: typeof w.LiraPdfEditorUtils?.proyectarPdfACanvas === 'function',
@@ -96,7 +96,7 @@ test.describe('LiraLoud v3 — Mover Elementos y Figuras PDF (3.4E Etapa B)', ()
 
     // Preparar escena del visor PDF
     await page.evaluate(() => {
-      const w = window as unknown as MoverFigurasWin;
+      const w = (window as unknown as { __liraApp: MoverFigurasWin }).__liraApp;
       w.rutaPDFActual = '/libros/demo.pdf';
       w.paginaActual = 0;
       w.datosPagina = {
@@ -118,7 +118,7 @@ test.describe('LiraLoud v3 — Mover Elementos y Figuras PDF (3.4E Etapa B)', ()
     });
 
     // 1. Flujo Mover Elementos
-    await page.evaluate(() => (window as unknown as MoverFigurasWin).toggleModoMoverElementos?.(true));
+    await page.evaluate(() => ((window as unknown as { __liraApp: MoverFigurasWin }).__liraApp).toggleModoMoverElementos?.(true));
     const cajaMover = page.locator('#lira-mover-elementos-layer .mover-el-box').first();
     await expect(cajaMover).toBeVisible();
 
@@ -148,12 +148,12 @@ test.describe('LiraLoud v3 — Mover Elementos y Figuras PDF (3.4E Etapa B)', ()
     await menu.locator('[data-accion="eliminar"]').click();
     await expect.poll(async () => (await getEelMockCalls(page)).filter((c) => c.method === 'eliminar_elemento_pdf').length).toBe(1);
 
-    await page.evaluate(() => (window as unknown as MoverFigurasWin).toggleModoMoverElementos?.(false));
+    await page.evaluate(() => ((window as unknown as { __liraApp: MoverFigurasWin }).__liraApp).toggleModoMoverElementos?.(false));
     await expect(page.locator('#lira-mover-elementos-layer .mover-el-box')).toHaveCount(0);
 
     // 2. Flujo Figuras PDF
     const tFiguras = Date.now();
-    await page.evaluate(() => (window as unknown as MoverFigurasWin).toggleModoFiguras?.(true));
+    await page.evaluate(() => ((window as unknown as { __liraApp: MoverFigurasWin }).__liraApp).toggleModoFiguras?.(true));
     const toolbarFig = page.locator('#toolbar-figuras-pdf');
     await expect(toolbarFig).toBeVisible();
     expect(Date.now() - tFiguras).toBeLessThan(1000);
@@ -189,7 +189,7 @@ test.describe('LiraLoud v3 — Mover Elementos y Figuras PDF (3.4E Etapa B)', ()
     await expect(page.locator('#popover-estilo-figura')).toBeHidden();
 
     // Desactivar modo figuras limpia toolbar y clase
-    await page.evaluate(() => (window as unknown as MoverFigurasWin).toggleModoFiguras?.(false));
+    await page.evaluate(() => ((window as unknown as { __liraApp: MoverFigurasWin }).__liraApp).toggleModoFiguras?.(false));
     await expect(toolbarFig).toBeHidden();
     await expect(page.locator('#visor-container')).not.toHaveClass(/modo-figuras-activo/);
 

@@ -1,6 +1,6 @@
 import { render, type ComponentChild } from 'preact';
 import { AppModals } from './AppModals';
-import { registrarPuentesUiMigrados } from './bootstrapPuentes';
+import { inicializarModulosApp } from './inicializarModulosApp';
 import { poblarSelectoresIdiomaOCR } from './components/ocr';
 import {
   BarraSuperior,
@@ -46,7 +46,7 @@ inicializarI18n();
 inicializarDialogos();
 
 inicializarMotorAudioKaraoke();
-registrarPuentesUiMigrados();
+inicializarModulosApp();
 inicializarMotorPdf();
 inicializarMotorVisor();
 inicializarMotorEditorTexto();

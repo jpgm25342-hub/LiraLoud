@@ -9,9 +9,10 @@ import {
   leerEstadoSubrayadorLegacy,
   notificarColorSubrayadorCambiadoLegacy,
   notificarTrazoSubrayadoTutorialLegacy,
-} from '../../compat/subrayadorLegacyHelpers';
-import type { PalabraPdf } from '../../compat/visorLegacyTypes';
-import { sincronizarEstadoSubrayadorLegacy } from '../../compat/tutorialBridge';
+  } from '../../core/runtime/subrayadorRuntime';
+import type { PalabraPdf } from '../../core/runtime/visorRuntimeTypes';
+import { sincronizarEstadoEngine,
+} from '../../core/runtime/engineRuntimeOps';
 import { crearControladorOverlaysSubrayado } from './subrayadorOverlays';
 import { crearControladorPanelSubrayado } from './subrayadorPanel';
 import {
@@ -62,7 +63,7 @@ export function crearMotorSubrayador(): SubrayadorEngineAPI {
     const estado = leerEstadoSubrayadorLegacy();
     const actual = esSubrayador ? estado.modoSubrayadorActivo : estado.modoBorradorActivo;
     const nuevoEstado = typeof activo === 'boolean' ? activo : !actual;
-    sincronizarEstadoSubrayadorLegacy(
+    sincronizarEstadoEngine(
       esSubrayador ? { modoSubrayadorActivo: nuevoEstado } : { modoBorradorActivo: nuevoEstado }
     );
     actualizarClasesBotonModo(esSubrayador, nuevoEstado);
@@ -88,7 +89,7 @@ export function crearMotorSubrayador(): SubrayadorEngineAPI {
 
   function setSubrayadoColor(colorHex: string, activar = true): void {
     const colorSeguro = sanitizarColorHexSubrayado(colorHex);
-    sincronizarEstadoSubrayadorLegacy({ colorSubrayadorActual: colorSeguro });
+    sincronizarEstadoEngine({ colorSubrayadorActual: colorSeguro });
 
     if (typeof document !== 'undefined') {
       document.querySelectorAll('.dynamic-ink').forEach((el) => {

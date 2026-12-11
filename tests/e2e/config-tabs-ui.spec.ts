@@ -91,7 +91,7 @@ test.describe('LiraLoud v3 — Pestañas Preact de Configuración Avanzada', () 
     });
 
     await page.evaluate(() => {
-      const win = window as unknown as TestConfigTabsBridge;
+      const win = (window as unknown as { __liraApp: TestConfigTabsBridge }).__liraApp;
       win.__noReloadSentinel = true;
       win.abrirConfiguracionEnTab?.('tab-karaoke');
     });
@@ -135,7 +135,7 @@ test.describe('LiraLoud v3 — Pestañas Preact de Configuración Avanzada', () 
     expect(ultimoReset.tono).toBe(1.0);
 
     const sentinel = await page.evaluate(
-      () => (window as unknown as TestConfigTabsBridge).__noReloadSentinel
+      () => ((window as unknown as { __liraApp: TestConfigTabsBridge }).__liraApp).__noReloadSentinel
     );
     expect(sentinel).toBe(true);
     expect(consoleErrors).toEqual([]);
@@ -149,7 +149,7 @@ test.describe('LiraLoud v3 — Pestañas Preact de Configuración Avanzada', () 
     await prepararAppConfigTabs(page);
 
     await page.evaluate(() => {
-      (window as unknown as TestConfigTabsBridge).abrirConfiguracionEnTab?.('tab-rendimiento');
+      ((window as unknown as { __liraApp: TestConfigTabsBridge }).__liraApp).abrirConfiguracionEnTab?.('tab-rendimiento');
     });
     await expect(page.locator('#tab-rendimiento')).toBeVisible();
 
@@ -164,7 +164,7 @@ test.describe('LiraLoud v3 — Pestañas Preact de Configuración Avanzada', () 
     await expect(page.locator('#sel-traduccion-motor')).toHaveValue('offline');
 
     await page.evaluate(() => {
-      (window as unknown as TestConfigTabsBridge).abrirConfiguracionEnTab?.('tab-idioma');
+      ((window as unknown as { __liraApp: TestConfigTabsBridge }).__liraApp).abrirConfiguracionEnTab?.('tab-idioma');
     });
     await expect(page.locator('#tab-idioma')).toBeVisible();
 
@@ -191,12 +191,12 @@ test.describe('LiraLoud v3 — Pestañas Preact de Configuración Avanzada', () 
     await prepararAppConfigTabs(page);
 
     await page.evaluate(() => {
-      (window as unknown as TestConfigTabsBridge).abrirConfiguracionEnTab?.('tab-atajos');
+      ((window as unknown as { __liraApp: TestConfigTabsBridge }).__liraApp).abrirConfiguracionEnTab?.('tab-atajos');
     });
     await expect(page.locator('#listaAtajos[data-v3-atajos="true"] .atajo-row')).toHaveCount(17);
 
     await page.evaluate(() => {
-      (window as unknown as TestConfigTabsBridge).abrirConfiguracionEnTab?.('tab-estilo');
+      ((window as unknown as { __liraApp: TestConfigTabsBridge }).__liraApp).abrirConfiguracionEnTab?.('tab-estilo');
     });
     await expect(page.locator('#tab-estilo')).toBeVisible();
 

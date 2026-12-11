@@ -5,7 +5,7 @@ import {
   mostrarToastLegacy,
   recargarCatalogoVocesLegacy,
   traducirTextoLegacy,
-} from '../../compat/tutorialBridge';
+} from '../../core/runtime/uiRuntimeOps';
 import {
   $ajustes,
   $ajustesHidratados,

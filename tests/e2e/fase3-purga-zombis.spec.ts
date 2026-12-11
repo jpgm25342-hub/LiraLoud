@@ -69,7 +69,7 @@ test.describe('LiraLoud v3 — Fase 3.1 Purga de scripts zombis en index.html', 
     }
 
     const estadoInicial = await page.evaluate(() => {
-      const w = window as unknown as PurgaWindowBridge;
+      const w = (window as unknown as { __liraApp: PurgaWindowBridge }).__liraApp;
       return {
         privacidad: w.modoPrivacidadEstricta,
         palabrasEsArray: Array.isArray(w.subtituloPalabrasActuales),
@@ -82,7 +82,7 @@ test.describe('LiraLoud v3 — Fase 3.1 Purga de scripts zombis en index.html', 
 
     // Diccionario + menú contextual + cierre por clic dentro de #panel-diccionario
     const tDicc = Date.now();
-    await page.evaluate(() => (window as unknown as PurgaWindowBridge).abrirDiccionario?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: PurgaWindowBridge }).__liraApp).abrirDiccionario?.());
     await expect(page.getByTestId('modal-diccionario')).toBeVisible();
     expect(Date.now() - tDicc).toBeLessThan(1000);
     await page.locator('#lista-secciones .tab-item').first().click({ button: 'right' });
@@ -94,7 +94,7 @@ test.describe('LiraLoud v3 — Fase 3.1 Purga de scripts zombis en index.html', 
 
     // Teatro
     const tTeatro = Date.now();
-    await page.evaluate(() => (window as unknown as PurgaWindowBridge).abrirTeatro?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: PurgaWindowBridge }).__liraApp).abrirTeatro?.());
     await expect(page.getByTestId('modal-teatro')).toBeVisible();
     expect(Date.now() - tTeatro).toBeLessThan(1000);
     await page.locator('#modal-teatro .btn-cerrar-x').click();
@@ -102,7 +102,7 @@ test.describe('LiraLoud v3 — Fase 3.1 Purga de scripts zombis en index.html', 
 
     // Tienda de Voces
     const tTienda = Date.now();
-    await page.evaluate(() => void (window as unknown as PurgaWindowBridge).abrirTiendaVoces?.());
+    await page.evaluate(() => void ((window as unknown as { __liraApp: PurgaWindowBridge }).__liraApp).abrirTiendaVoces?.());
     await expect(page.getByTestId('modal-tienda-voces')).toBeVisible();
     expect(Date.now() - tTienda).toBeLessThan(1000);
     await page.locator('#modal-tienda-voces .btn-cerrar-x').click();
@@ -110,41 +110,41 @@ test.describe('LiraLoud v3 — Fase 3.1 Purga de scripts zombis en index.html', 
 
     // Nota Rápida y Modal Notas
     const tNotaRapida = Date.now();
-    await page.evaluate(() => (window as unknown as PurgaWindowBridge).togglePanelNotaRapida?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: PurgaWindowBridge }).__liraApp).togglePanelNotaRapida?.());
     await expect(page.getByTestId('panel-nota-rapida')).toBeVisible();
     expect(Date.now() - tNotaRapida).toBeLessThan(1000);
-    await page.evaluate(() => (window as unknown as PurgaWindowBridge).togglePanelNotaRapida?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: PurgaWindowBridge }).__liraApp).togglePanelNotaRapida?.());
     await expect(page.getByTestId('panel-nota-rapida')).toBeHidden();
 
     const tNotas = Date.now();
-    await page.evaluate(() => (window as unknown as PurgaWindowBridge).toggleModalNotas?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: PurgaWindowBridge }).__liraApp).toggleModalNotas?.());
     await expect(page.getByTestId('modal-notas')).toBeVisible();
     expect(Date.now() - tNotas).toBeLessThan(1000);
-    await page.evaluate(() => (window as unknown as PurgaWindowBridge).toggleModalNotas?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: PurgaWindowBridge }).__liraApp).toggleModalNotas?.());
     await expect(page.getByTestId('modal-notas')).toBeHidden();
 
     // Configuración (< 1000 ms)
     const tConfig = Date.now();
-    await page.evaluate(() => (window as unknown as PurgaWindowBridge).abrirConfiguracion?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: PurgaWindowBridge }).__liraApp).abrirConfiguracion?.());
     await expect(page.getByTestId('modal-config')).toBeVisible();
     expect(Date.now() - tConfig).toBeLessThan(1000);
     await page.locator('#modalConfig .btn-listo-config').click();
     await expect(page.getByTestId('modal-config')).toBeHidden();
 
     // Ducking + Subtítulos de traducción + Privacidad
-    await page.evaluate(() => (window as unknown as PurgaWindowBridge).sincronizarDuckingNivel?.(45));
+    await page.evaluate(() => ((window as unknown as { __liraApp: PurgaWindowBridge }).__liraApp).sincronizarDuckingNivel?.(45));
     await expect(page.locator('#lbl-ducking-nivel')).toHaveText('45%');
     await expect(page.locator('#lbl-ducking-flotante-nivel')).toHaveText('45%');
 
     await page.evaluate(() =>
-      (window as unknown as PurgaWindowBridge).mostrarSubtituloTraduccion?.('Hola mundo', 'en', 'es')
+      ((window as unknown as { __liraApp: PurgaWindowBridge }).__liraApp).mostrarSubtituloTraduccion?.('Hola mundo', 'en', 'es')
     );
     await expect(page.locator('#subtitulo-traduccion-flotante')).toBeVisible();
-    await page.evaluate(() => (window as unknown as PurgaWindowBridge).cerrarSubtituloTraduccion?.());
+    await page.evaluate(() => ((window as unknown as { __liraApp: PurgaWindowBridge }).__liraApp).cerrarSubtituloTraduccion?.());
     await expect(page.locator('#subtitulo-traduccion-flotante')).toBeHidden();
 
     const privActivada = await page.evaluate(() => {
-      const w = window as unknown as PurgaWindowBridge;
+      const w = (window as unknown as { __liraApp: PurgaWindowBridge }).__liraApp;
       const res = w.toggleModoPrivacidad?.(true);
       return { res, flag: w.modoPrivacidadEstricta };
     });

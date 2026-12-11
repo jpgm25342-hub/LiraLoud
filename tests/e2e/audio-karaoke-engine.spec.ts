@@ -122,14 +122,14 @@ async function prepararAudioKaraoke(page: Page, overrides: EelMockResponseMap = 
   await expect(page.locator('#pantalla-carga')).toHaveCount(0, { timeout: 15_000 });
 
   await page.evaluate(async () => {
-    const w = window as unknown as AudioBridgeWindow;
+    const w = (window as unknown as { __liraApp: AudioBridgeWindow }).__liraApp;
     w._destruirBienvenida?.();
     w.cerrarLanzador?.();
     document.getElementById('lira-bienvenida')?.remove();
     await w.abrirDocumentoDesdeRuta?.('C:/libros/audio_karaoke_v3.pdf');
   });
 
-  await expect.poll(() => page.evaluate(() => Boolean((window as unknown as AudioBridgeWindow).datosPagina))).toBe(true);
+  await expect.poll(() => page.evaluate(() => Boolean(((window as unknown as { __liraApp: AudioBridgeWindow }).__liraApp).datosPagina))).toBe(true);
 }
 
 test.describe('LiraLoud v3 — Motor Audio DSP y Karaoke en TypeScript puro', () => {
@@ -139,7 +139,7 @@ test.describe('LiraLoud v3 — Motor Audio DSP y Karaoke en TypeScript puro', ()
 
     const estado = await page.evaluate(() => {
       const scripts = Array.from(document.querySelectorAll('script[src]')).map((s) => s.getAttribute('src') || '');
-      const w = window as unknown as AudioBridgeWindow;
+      const w = (window as unknown as { __liraApp: AudioBridgeWindow }).__liraApp;
       return {
         tieneDspLegacy: scripts.some((s) => s.includes('dspAudio.js')),
         tieneKaraokeLegacy: scripts.some((s) => s.includes('karaoke.js')),
@@ -177,7 +177,7 @@ test.describe('LiraLoud v3 — Motor Audio DSP y Karaoke en TypeScript puro', ()
     await prepararAudioKaraoke(page);
 
     await page.locator('#btn-play').click();
-    await expect.poll(() => page.evaluate(() => Boolean((window as unknown as AudioBridgeWindow).leyendo))).toBe(true);
+    await expect.poll(() => page.evaluate(() => Boolean(((window as unknown as { __liraApp: AudioBridgeWindow }).__liraApp).leyendo))).toBe(true);
     await expect(page.locator('#btn-play')).toHaveAttribute('title', 'Pausa');
     await expect(page.locator('#btn-play svg path')).toHaveCount(1);
 
@@ -187,31 +187,31 @@ test.describe('LiraLoud v3 — Motor Audio DSP y Karaoke en TypeScript puro', ()
     }).toBe(true);
 
     await page.evaluate(() => {
-      const w = window as unknown as AudioBridgeWindow;
+      const w = (window as unknown as { __liraApp: AudioBridgeWindow }).__liraApp;
       w.ultimoIdxAudio = 1;
     });
     await page.locator('#btn-play').click();
     await expect.poll(() => page.evaluate(() => {
-      const w = window as unknown as AudioBridgeWindow;
+      const w = (window as unknown as { __liraApp: AudioBridgeWindow }).__liraApp;
       return { leyendo: Boolean(w.leyendo), pausada: w.palabraPausada?.texto ?? null };
     })).toEqual({ leyendo: false, pausada: 'oración' });
     await expect(page.locator('#btn-play')).toHaveAttribute('title', 'Leer');
     await expect(page.locator('#btn-play svg path')).toHaveCount(1);
 
     await page.locator('#btn-play').click();
-    await expect.poll(() => page.evaluate(() => Boolean((window as unknown as AudioBridgeWindow).leyendo))).toBe(true);
+    await expect.poll(() => page.evaluate(() => Boolean(((window as unknown as { __liraApp: AudioBridgeWindow }).__liraApp).leyendo))).toBe(true);
 
     await page.locator('#btn-stop').click();
     await expect.poll(() => page.evaluate(() => {
-      const w = window as unknown as AudioBridgeWindow;
+      const w = (window as unknown as { __liraApp: AudioBridgeWindow }).__liraApp;
       return { leyendo: Boolean(w.leyendo), oracion: w.oracionActiva, pausada: w.palabraPausada };
     })).toEqual({ leyendo: false, oracion: null, pausada: null });
 
     await page.evaluate(() => {
-      (window as unknown as AudioBridgeWindow).toggleModoSoloLectura?.(true, true);
+      ((window as unknown as { __liraApp: AudioBridgeWindow }).__liraApp).toggleModoSoloLectura?.(true, true);
     });
     await page.locator('#btn-play').click();
-    const leyendoTrasBloqueo = await page.evaluate(() => Boolean((window as unknown as AudioBridgeWindow).leyendo));
+    const leyendoTrasBloqueo = await page.evaluate(() => Boolean(((window as unknown as { __liraApp: AudioBridgeWindow }).__liraApp).leyendo));
     expect(leyendoTrasBloqueo).toBe(false);
 
     expect(consoleErrors).toEqual([]);
@@ -223,7 +223,7 @@ test.describe('LiraLoud v3 — Motor Audio DSP y Karaoke en TypeScript puro', ()
     await prepararAudioKaraoke(page);
 
     const resultado = await page.evaluate(async () => {
-      const w = window as unknown as AudioBridgeWindow;
+      const w = (window as unknown as { __liraApp: AudioBridgeWindow }).__liraApp;
       w.initAudioContext?.();
       w.currentReadingSession = 10;
       w.lastProcessedSID = -1;
@@ -295,7 +295,7 @@ test.describe('LiraLoud v3 — Motor Audio DSP y Karaoke en TypeScript puro', ()
     });
 
     const trad = await page.evaluate(async () => {
-      const w = window as unknown as AudioBridgeWindow;
+      const w = (window as unknown as { __liraApp: AudioBridgeWindow }).__liraApp;
       const sel = document.getElementById('selector-voz-live') as HTMLSelectElement | null;
       if (sel) {
         sel.innerHTML = '';
