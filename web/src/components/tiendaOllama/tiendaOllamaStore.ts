@@ -82,13 +82,15 @@ async function asegurarAjustesHidratados(): Promise<void> {
   }
 }
 
-async function obtenerHardwareOllamaSeguro(): Promise<HardwareInfoOllama> {
+async function obtenerHardwareOllamaSeguro(
+  fallback: HardwareInfoOllama | null = null
+): Promise<HardwareInfoOllama> {
   const fn = typeof window !== 'undefined' ? window.eel?.obtener_info_hardware_ollama : undefined;
-  if (typeof fn !== 'function') return normalizarHardwareInfo(null);
+  if (typeof fn !== 'function') return fallback ?? normalizarHardwareInfo(null);
   try {
     return normalizarHardwareInfo(await fn()());
   } catch {
-    return normalizarHardwareInfo(null);
+    return fallback ?? normalizarHardwareInfo(null);
   }
 }
 
@@ -100,7 +102,7 @@ async function intentarIniciarOllamaSiInactivo(info: HardwareInfoOllama): Promis
   if (info.ollama_activo || typeof fnInit !== 'function') return { info, noInstaladoMsg: null };
   try {
     const initRes = normalizarIniciarOllama(await fnInit()());
-    if (initRes.exito) return { info: await obtenerHardwareOllamaSeguro(), noInstaladoMsg: null };
+    if (initRes.exito) return { info: await obtenerHardwareOllamaSeguro(info), noInstaladoMsg: null };
     if (initRes.instalado === false) {
       return {
         info,
@@ -168,6 +170,12 @@ export async function cargarCatalogoHF(queryOverride?: string): Promise<void> {
   const requestId = ++catalogoRequestSeq;
   const rawResponse = await consultarModelosHfSeguro($queryHF.get());
   if (requestId !== catalogoRequestSeq) return;
+  if (estaModoPrivacidadActivo()) {
+    $bloqueadoPorPrivacidad.set(true);
+    $modelosHF.set([]);
+    $cargandoCatalogo.set(false);
+    return;
+  }
 
   const res = normalizarCatalogoHF(rawResponse);
   $cargandoCatalogo.set(false);

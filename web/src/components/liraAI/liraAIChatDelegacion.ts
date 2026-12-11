@@ -32,7 +32,9 @@ function despacharAccionDelegadaIA(
     despacharNavegacionFuente(btn);
     return;
   }
-  const servicioMsg = ACCIONES_MSG_IA[accion];
+  const servicioMsg = Object.prototype.hasOwnProperty.call(ACCIONES_MSG_IA, accion)
+    ? ACCIONES_MSG_IA[accion]
+    : undefined;
   if (servicioMsg && btn.dataset.iaMsg) {
     invocarServicioApp(servicioMsg, btn.dataset.iaMsg);
   }

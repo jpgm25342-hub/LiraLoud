@@ -3,7 +3,7 @@
  * Licensed under the Apache License, Version 2.0
  */
 
-import { getRuntimeField, patchRuntimeState } from '../../store/runtimeState';
+import { deleteRuntimeField, getRuntimeField, patchRuntimeState } from '../../store/runtimeState';
 import type { AtajosMapa } from '../../types/bridge';
 import { invocarServicioApp, registrarServiciosApp } from '../appServices';
 import { getEelBridge } from '../webviewBridge';
@@ -162,8 +162,8 @@ export function sincronizarPrivacidadLegacy(activo: boolean): void { patchRuntim
 export function sincronizarMisAtajosLegacy(mapa: AtajosMapa): void { patchRuntimeState({ misAtajos: { ...mapa } }); }
 export function sincronizarPrecargaHojasLegacy(valor: number): void { patchRuntimeState({ precargaHojas: valor }); }
 export function registrarCancelarCapturaAtajoLegacy(fn: (() => void) | null): void {
-  if (fn) registrarServiciosApp({ _cancelarCapturaAtajo: fn });
-  else patchRuntimeState({ _cancelarCapturaAtajo: null });
+  if (fn) patchRuntimeState({ _cancelarCapturaAtajo: fn });
+  else deleteRuntimeField('_cancelarCapturaAtajo');
 }
 export function sincronizarVozPrivacidadLegacy(vozId: string): void {
   patchRuntimeState({ vozIntencionUsuario: vozId, vozPredeterminada: vozId });

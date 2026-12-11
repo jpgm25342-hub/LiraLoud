@@ -17,22 +17,3 @@ export function crearVistaRuntime<T extends object>(): T {
     },
   });
 }
-
-export function detenerGuillotinaAudioRuntime(): void {
-  const timer = getRuntimeField<ReturnType<typeof setInterval> | null>('piperQueueTimer');
-  if (timer) clearInterval(timer);
-  const fuentes = getRuntimeField<Array<{ stop: () => void }>>('activeAudioSources');
-  if (Array.isArray(fuentes)) {
-    for (const src of fuentes) {
-      try { src.stop(); } catch { /* ignorar */ }
-    }
-  }
-  try {
-    const fn = getEelBridge()?.detener_streaming_backend;
-    if (typeof fn === 'function') void fn()();
-  } catch { /* ignorar */ }
-  try {
-    const synth = getRuntimeField<{ cancel?: () => void }>('synth');
-    synth?.cancel?.();
-  } catch { /* ignorar */ }
-}

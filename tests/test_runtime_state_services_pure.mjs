@@ -91,3 +91,37 @@ test('engineRuntimeOps: sincronizarEstadoEngine y prepararGuillotinaFiltrosSnaps
   ops.sincronizarEstadoEngine({ _alphaLayoutIA: 0.5, cortesV: [250] });
   ops.sincronizarEstadoEngine({ _alphaLayoutIA: null });
 });
+
+test('uiRuntimeOps: registrarCancelarCapturaAtajoLegacy registra, limpia y re-registra sin split-brain', async () => {
+  const res = buildSync({
+    stdin: {
+      contents: `
+        export { registrarCancelarCapturaAtajoLegacy } from './web/src/core/runtime/uiRuntimeOps.ts';
+        export { crearVistaRuntime } from './web/src/core/runtime/runtimeProxy.ts';
+      `,
+      resolveDir: ROOT,
+      loader: 'ts',
+    },
+    bundle: true,
+    format: 'esm',
+    platform: 'neutral',
+    write: false,
+    target: 'es2022',
+  });
+  const dataUrl = `data:text/javascript;base64,${Buffer.from(res.outputFiles[0].text, 'utf8').toString('base64')}`;
+  const mod = await import(dataUrl);
+  const vista = mod.crearVistaRuntime();
+
+  let n = 0;
+  const cb1 = () => { n += 1; };
+  const cb2 = () => { n += 10; };
+
+  mod.registrarCancelarCapturaAtajoLegacy(cb1);
+  assert.equal(vista._cancelarCapturaAtajo, cb1);
+  mod.registrarCancelarCapturaAtajoLegacy(null);
+  assert.equal(vista._cancelarCapturaAtajo, undefined);
+  mod.registrarCancelarCapturaAtajoLegacy(cb2);
+  assert.equal(vista._cancelarCapturaAtajo, cb2);
+  vista._cancelarCapturaAtajo();
+  assert.equal(n, 10);
+});

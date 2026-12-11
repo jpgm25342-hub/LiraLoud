@@ -102,7 +102,6 @@ export function inicializarI18n(): void {
   patchRuntimeState({ LIRA_I18N: LOCALES_I18N, currentLanguage: inicial });
   registrarServiciosApp({
     LIRA_I18N: LOCALES_I18N,
-    currentLanguage: inicial,
     t,
     liraI18n: t,
     translateDynamicText,

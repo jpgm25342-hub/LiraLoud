@@ -127,7 +127,7 @@ function construirHtmlFuentesLista(
           <div style="color:#2f3542; font-size:11.5px; line-height:1.4; margin-bottom:6px;">
             ${escaparHTML(f.texto || '')}
           </div>
-          <button type="button" class="ia-btn-ir-fuente" data-ia-action="navegar-fuente" data-ia-pag="${numPag}" data-ia-snip="${escaparAttr(snipKey)}">
+          <button type="button" class="ia-btn-ir-fuente" data-ia-action="navegar-fuente" data-ia-pag="${Number.parseInt(String(numPag), 10) || 1}" data-ia-snip="${escaparAttr(snipKey)}">
             🎯 ${saltarTxt}
           </button>
         </div>

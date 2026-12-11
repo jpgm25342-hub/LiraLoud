@@ -201,6 +201,7 @@ function inicializarLiraAI(): void {
     onEstadoChange: sincronizarEstadoAudioIALegacy,
   });
   liraAI.registrarBridgeEelLiraAIChat();
+  liraAI.asegurarDelegacionClicksChatIA(liraAI.toggleFuentesIA);
   inicializarEventosLecturaAudioIA();
   void liraAI.cargarPromptsPersonalizados();
   void liraAI.sincronizarAjustesInicialesIA();

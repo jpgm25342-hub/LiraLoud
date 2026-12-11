@@ -27,7 +27,7 @@ function sincronizarAtomosReactivos(parcial: RuntimeStateRecord): void {
   if (typeof parcial.paginaActual === 'number') $paginaActual.set(parcial.paginaActual);
   if (typeof parcial.totalPaginas === 'number') $totalPaginas.set(parcial.totalPaginas);
   if (typeof parcial.rutaPDFActual === 'string' || parcial.rutaPDFActual === null) {
-    $rutaPDFActual.set(parcial.rutaPDFActual);
+    $rutaPDFActual.set(parcial.rutaPDFActual || null);
   }
   if (typeof parcial.modoPrivacidadEstricta === 'boolean') {
     $modoPrivacidad.set(parcial.modoPrivacidadEstricta);

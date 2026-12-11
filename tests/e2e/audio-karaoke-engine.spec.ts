@@ -229,7 +229,10 @@ test.describe('LiraLoud v3 — Motor Audio DSP y Karaoke en TypeScript puro', ()
       w.lastProcessedSID = -1;
       w.duracionAudioAcumulada = 0;
 
-      const bytes = new Uint8Array(new Int16Array([200, -200, 400, -400]).buffer);
+      // 4800 muestras a 24 kHz (~200 ms) para evitar que onended dispare antes de leer fuentesActivas
+      const muestras = new Int16Array(4800);
+      for (let i = 0; i < muestras.length; i++) muestras[i] = i % 2 === 0 ? 200 : -200;
+      const bytes = new Uint8Array(muestras.buffer);
       let bin = '';
       for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
       const pcmB64 = btoa(bin);

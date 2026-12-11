@@ -1,4 +1,5 @@
 export { LiraAIModal } from './LiraAIModal';
+export { asegurarDelegacionClicksChatIA } from './liraAIChatDelegacion';
 export {
   $cargandoChatIA,
   $docNombreChatIA,
