@@ -410,6 +410,70 @@ class ExtensionHTTPHandler(BaseHTTPRequestHandler):
         except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
             pass
 
+    def _manejar_get_privacy_status(self):
+        """GET /privacy/status - Verificar modo privacidad"""
+        try:
+            # Verificar si modo privacidad está activo
+            modo_privacidad = False
+            nivel_restricciones = "basico"
+
+            # Podemos leer del estado global si está disponible
+            if hasattr(estado_app, 'modo_privacidad'):
+                modo_privacidad = estado_app.modo_privacidad
+
+            if modo_privacidad:
+                nivel_restricciones = "restringido"
+                mensaje = "Modo privacidad activado - ciertas funciones limitadas"
+            else:
+                mensaje = "Modo normal - todas las funciones disponibles"
+
+            self._responder_json(200, {
+                "ok": True,
+                "modo_privacidad": modo_privacidad,
+                "nivel_restricciones": nivel_restricciones,
+                "mensaje": mensaje
+            })
+        except Exception as e:
+            logger.error(f"Error en /privacy/status: {e}")
+            self._responder_json(500, {"ok": False, "error": str(e)})
+
+    def _manejar_get_contenido_tipo(self):
+        """GET /contenido/tipo?url=http://ejemplo.com - Detectar tipo de contenido"""
+        try:
+            parsed = urllib.parse.urlparse(self.path)
+            query_params = urllib.parse.parse_qs(parsed.query)
+            url = query_params.get('url', [None])[0]
+
+            tipo = "desconocido"
+            es_pdf = False
+            recomendacion = "modo_privacidad"
+
+            if url:
+                # Verificar si es PDF
+                url_lower = url.lower()
+                if url_lower.endswith('.pdf') or '/pdf' in url_lower or url_lower.startswith('blob:'):
+                    tipo = "web_pdf"
+                    es_pdf = True
+                    recomendacion = "importar_app"
+                elif url_lower.startswith('https://') or url_lower.startswith('http://'):
+                    # Verificar headers o content-type simulado
+                    # En un caso real, haríamos una petición HEAD
+                    tipo = "web_normal"
+                    recomendacion = "karaoke_pagina"
+                else:
+                    tipo = "desconocido"
+                    recomendacion = "modo_privacidad"
+
+            self._responder_json(200, {
+                "ok": True,
+                "tipo": tipo,
+                "es_pdf": es_pdf,
+                "recomendacion": recomendacion
+            })
+        except Exception as e:
+            logger.error(f"Error en /contenido/tipo: {e}")
+            self._responder_json(500, {"ok": False, "error": str(e)})
+
     def log_message(self, format, *args):
         # Evitar ruido en la consola
         pass

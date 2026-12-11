@@ -37,10 +37,13 @@ const JS_BUILTINS = new Set([
     'getAttribute', 'removeAttribute', 'dispatchEvent', 'CustomEvent', 'Event'
 ]);
 
-test('index.html: todos los <script src="..."> existen en disco', () => {
+test('index.html: todos los <script src="..."> existen en disco y sin scripts legados js/', () => {
     const indexHtml = fs.readFileSync(path.join(WEB_DIR, 'index.html'), 'utf8');
     const srcs = [...indexHtml.matchAll(/<script\s+[^>]*src=["']([^"']+)["']/gi)].map(m => m[1]);
-    assert.ok(srcs.length >= 20, `Se esperaban >=20 scripts en index.html, hallados ${srcs.length}`);
+    assert.ok(srcs.length >= 1, `Se esperaba al menos el bundle SPA en index.html, hallados ${srcs.length}`);
+    assert.ok(srcs.some((s) => s.includes('v3-main.js')), 'index.html debe cargar dist/assets/v3-main.js');
+    const legados = srcs.filter((s) => s.startsWith('js/'));
+    assert.deepEqual(legados, [], `index.html no debe cargar scripts legados en js/: ${legados.join(', ')}`);
 
     const faltantes = [];
     for (const s of srcs) {

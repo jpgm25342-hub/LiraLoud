@@ -139,12 +139,12 @@ test('Área 3 (exclusividad herramientas): activar subrayador desactiva borrador
     assert.equal(env.window.modoSubrayadorActivo, false);
 });
 
-test('Área 1 (componentes.js): index.html declara fragmentos data-componente existentes en disco', () => {
+test('Área 1 (componentes.js): index.html ya no declara data-componente huérfanos y cualquier fragmento declarado existe en disco', () => {
     const indexHtml = fs.readFileSync(path.join(REPO_ROOT, 'web/index.html'), 'utf-8');
     const matches = [...indexHtml.matchAll(/data-componente="([^"]+)"/g)].map(m => m[1]);
-    assert.ok(matches.length > 0, 'Se esperaban fragmentos data-componente en web/index.html');
     for (const rel of matches) {
         const ruta = path.join(REPO_ROOT, 'web', rel);
         assert.equal(fs.existsSync(ruta), true, `Falta componente HTML referenciado: ${rel}`);
     }
+    assert.equal(matches.length, 0, `Tras Fase 3.6 no deben quedar data-componente en web/index.html: ${matches.join(', ')}`);
 });

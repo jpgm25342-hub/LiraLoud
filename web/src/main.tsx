@@ -9,6 +9,7 @@ import {
   PantallaBienvenida,
   PantallaCarga,
 } from './components/shell';
+import { TourGuia } from './components/tutorial';
 import {
   cargarComponentesHTML,
   inicializarEstadoCore,
@@ -24,6 +25,7 @@ import {
 } from './engines/herramientas';
 import { inicializarMotorPdf } from './engines/pdf';
 import { inicializarMotorSubrayador } from './engines/subrayador';
+import { inicializarMotorTutorial } from './engines/tutorial';
 import { inicializarMotorVisor } from './engines/visor';
 import { applyTranslations, inicializarI18n } from './i18n';
 
@@ -35,6 +37,7 @@ function montarEnSlot(idSlot: string, vista: ComponentChild): void {
 // Orden crítico: la pantalla de carga se monta primero; el bootstrap la retira al terminar.
 montarEnSlot('v3-slot-pantalla-carga', <PantallaCarga />);
 montarEnSlot('v3-slot-dialogo', <DialogoOverlay />);
+montarEnSlot('v3-slot-tour-guia', <TourGuia />);
 montarEnSlot('v3-slot-barra-superior', <BarraSuperior />);
 montarEnSlot('v3-slot-bienvenida', <PantallaBienvenida />);
 montarEnSlot('v3-slot-cuerpo-principal', <CuerpoPrincipal />);
@@ -59,4 +62,5 @@ inicializarMotorSubrayador();
 poblarSelectoresIdiomaOCR();
 inicializarZenModeListeners();
 applyTranslations();
+inicializarMotorTutorial();
 inicializarBootstrap();

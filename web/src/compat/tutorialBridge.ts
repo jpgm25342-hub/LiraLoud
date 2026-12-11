@@ -23,6 +23,7 @@ import type { CapturaEstadoLegacyParcial, CapturaExtraccionBridgeCallbacks, Capt
 import type { CuadroTextoEstadoLegacyParcial, EditorHerramientasBridgeCallbacks, EditorHerramientasLegacyWindowView } from './editorHerramientasLegacyTypes';
 import type { MoverFigurasBridgeCallbacks, MoverFigurasEstadoLegacyParcial, MoverFigurasLegacyWindowView } from './moverFigurasLegacyTypes';
 import type { ZenLegacyWindowView, ZenModeBridgeCallbacks } from './zenLegacyTypes';
+import type { TutorialBridgeCallbacks, TutorialEstadoLegacyParcial, TutorialHostWindowView } from '../engines/tutorial/types';
 import type {
   DialogosBridgeCallbacks, LegacyConfigProveedoresSync, LegacyEstadoIASync, LegacyWindowExtensions,
   PuenteConfigBaseCallbacks, PuenteConfigEstiloDuckingTradCallbacks, PuenteConfigTabsCallbacks,
@@ -473,9 +474,22 @@ export function registrarPuenteMoverFiguras(cb: MoverFigurasBridgeCallbacks): vo
 export function registrarPuenteZenMode(cb: ZenModeBridgeCallbacks): void {
   const win = typeof window === 'undefined' ? null : (window as unknown as ZenLegacyWindowView);
   if (!win) return;
-  Object.assign(win, {
-    toggleZenVoz: cb.toggleZenVoz,
-    toggleZenMenu: cb.toggleZenMenu,
-  });
+  Object.assign(win, { toggleZenVoz: cb.toggleZenVoz, toggleZenMenu: cb.toggleZenMenu });
   Object.assign(win, cb);
+}
+export function registrarPuenteTutorial(cb: TutorialBridgeCallbacks): void {
+  const win = typeof window === 'undefined' ? null : (window as unknown as Record<string, unknown>);
+  if (!win) return;
+  Object.assign(win, cb);
+}
+export function sincronizarEstadoTutorialLegacy(parcial: TutorialEstadoLegacyParcial): void {
+  const win = typeof window === 'undefined' ? null : (window as unknown as Record<string, unknown>);
+  if (!win) return;
+  for (const [k, v] of Object.entries(parcial)) { if (v !== undefined) win[k] = v; }
+}
+export function asegurarEelTutorialLegacy(): NonNullable<TutorialHostWindowView['eel']> | null {
+  if (typeof window === 'undefined') return null;
+  const win = window as unknown as TutorialHostWindowView;
+  if (!win.eel) win.eel = {};
+  return win.eel;
 }
