@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { buildSync } from 'esbuild';
 
@@ -28,27 +26,25 @@ function cargarModuloTS(relPath) {
 const purePromise = cargarModuloTS('web/src/core/dialogos/dialogosPure.ts');
 const dataPromise = cargarModuloTS('web/src/core/dialogos/iconosSvgData.ts');
 
-test('paridad de claves CUERPOS_SVG y mapa de iconos contra web/js/core/dialogos.js', async () => {
+test('integridad del catálogo CUERPOS_SVG, ALIAS_CLAVES y construirMapaIconosDialogoSVG', async () => {
   const pure = await purePromise;
   const data = await dataPromise;
 
-  const ctx = { window: {}, document: { getElementById: () => null } };
-  vm.createContext(ctx);
-  vm.runInContext(
-    fs.readFileSync(path.join(ROOT, 'web/js/core/dialogos.js'), 'utf8'),
-    ctx
-  );
-
   const mapaV3 = pure.construirMapaIconosDialogoSVG();
-  const mapaLegacy = ctx.window.ICONOS_DIALOGO_SVG;
+  const clavesCanonicas = Object.keys(data.CUERPOS_SVG);
+  assert.ok(clavesCanonicas.length >= 20, `Se esperaban >=20 iconos canónicos, hallados ${clavesCanonicas.length}`);
 
-  assert.deepEqual(Object.keys(mapaV3).sort(), Object.keys(mapaLegacy).sort());
-  for (const clave of Object.keys(data.CUERPOS_SVG)) {
+  for (const clave of clavesCanonicas) {
+    assert.ok(mapaV3[clave], `Falta icono canónico "${clave}" en construirMapaIconosDialogoSVG`);
     assert.strictEqual(
       pure.obtenerIconoDialogoSVG(clave),
-      ctx.window.obtenerIconoDialogoSVG(clave),
-      `SVG distinto para clave canonica "${clave}"`
+      mapaV3[clave],
+      `SVG inconsistente para clave canónica "${clave}"`
     );
+    assert.match(mapaV3[clave], /^<svg class="lira-svg-icon" /);
+  }
+  for (const [alias, destino] of Object.entries(data.ALIAS_CLAVES)) {
+    assert.ok(data.CUERPOS_SVG[destino], `Alias "${alias}" apunta a clave inexistente "${destino}"`);
   }
 });
 

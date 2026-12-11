@@ -1,4 +1,3 @@
-export { cargarComponentesHTML, esRutaComponenteLocalSegura } from './componentesLoader';
 export {
   ALIASES_IDIOMAS,
   IDIOMAS_VOCES,

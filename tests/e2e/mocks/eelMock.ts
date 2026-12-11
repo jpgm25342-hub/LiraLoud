@@ -265,7 +265,7 @@ export function createMockEel(overrides: EelMockResponseMap = {}): {
 
 /**
  * Inyecta el mock determinista antes de que cargue la página en Playwright.
- * Al poblar `window.pywebview.api`, el puente real `web/js/core/webview_bridge.js`
+ * Al poblar `window.pywebview.api`, el puente real `web/src/core/webviewBridge.ts`
  * se enlaza de inmediato (<1ms) y enruta todas las llamadas `window.eel.*` al mock.
  */
 export async function installEelMock(

@@ -9,8 +9,8 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo === LiraLoud - Bateria de Pruebas Unitarias Frontend (node --test) ===
-node --test tests\js\webview_bridge_bootstrap.test.mjs tests\js\editor_texto.test.mjs tests\js\subrayador.test.mjs tests\js\filtros_karaoke_teatro.test.mjs tests\js\arranque_visor_edicion.test.mjs tests\js\audio_karaoke_relojeria.test.mjs tests\js\traduccion_voces_buscador_notas.test.mjs tests\js\ia_ollama_zen_privacidad_i18n_tutorial.test.mjs tests\js\navegacion_herramientas.test.mjs tests\js\voces_traduccion_dialogos.test.mjs tests\js\zen_tutorial_tokens.test.mjs
+echo === LiraLoud v3 SPA - Bateria de Pruebas Unitarias Frontend (node --test) ===
+node --test tests\test_atajos_webreader_pure.mjs tests\test_audio_karaoke_pure.mjs tests\test_bootstrap_pure.mjs tests\test_buscador_pdf_pure.mjs tests\test_cableado_ui.mjs tests\test_captura_extraccion_pure.mjs tests\test_core_bridge_estado_pure.mjs tests\test_creditos_pure.mjs tests\test_dialogos_pure.mjs tests\test_editor_herramientas_pure.mjs tests\test_editor_texto_pure.mjs tests\test_exportador_mp3_pure.mjs tests\test_filtros_sololectura_pure.mjs tests\test_i18n_pure.mjs tests\test_mover_figuras_pure.mjs tests\test_ocr_pure.mjs tests\test_pdf_layout_pure.mjs tests\test_subrayador_pure.mjs tests\test_tutorial_pure.mjs tests\test_ui_controles_pure.mjs tests\test_visor_canvas_pure.mjs tests\test_voces_combos_pure.mjs tests\test_zen_mode_pure.mjs
 set "EC=%errorlevel%"
 if "%~1"=="" pause
 exit /b %EC%

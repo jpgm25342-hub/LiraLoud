@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { buildSync } from 'esbuild';
 
@@ -45,25 +44,46 @@ function cargarLocalesIndex() {
 const purePromise = cargarI18nPure();
 const localesPromise = cargarLocalesIndex();
 
-test('paridad 1:1 exacta de los 10 diccionarios locales/*.json contra web/js/i18n/*.js', async () => {
+test('integridad de los 10 diccionarios locales/*.json y cobertura completa de LiraAI + Modo Teatro', async () => {
   const localesMod = await localesPromise;
   assert.deepEqual([...localesMod.IDIOMAS_SOPORTADOS], IDIOMAS);
 
-  for (const lang of IDIOMAS) {
-    const jsPath = path.join(ROOT, 'web', 'js', 'i18n', `${lang}.js`);
-    const jsonPath = path.join(ROOT, 'web', 'src', 'i18n', 'locales', `${lang}.json`);
-    const ctx = { window: { LIRA_I18N: {} } };
-    vm.createContext(ctx);
-    vm.runInContext(fs.readFileSync(jsPath, 'utf8'), ctx);
+  const clavesRequeridasIaTeatro = [
+    'lbl-ia-saludo-1',
+    'lbl-ia-saludo-2',
+    'ttl-teatro-activo-aviso',
+    'msg-teatro-activo-aviso',
+    'btn-apagar-teatro',
+    'btn-entendido',
+    'lbl-ia-res-resumen',
+    'lbl-ia-res-conclusiones',
+    'lbl-ia-res-conceptos',
+    'lbl-ia-res-flashcards',
+    'msg-ia-generando-analisis',
+    'msg-ia-analizando-respuesta',
+    'msg-ia-indexando-doc',
+    'btn-ia-ver-fuentes',
+    'lbl-ia-relevancia',
+    'btn-ia-saltar-fuente',
+    'prompt-ia-chip-trata',
+    'prompt-ia-chip-puntos',
+    'prompt-ia-chip-metodo',
+  ];
 
-    const legacyDict = ctx.window.LIRA_I18N[lang];
+  const clavesEs = Object.keys(localesMod.LOCALES_I18N.es);
+  assert.ok(clavesEs.length >= 200, `Se esperaban >=200 claves en es.json, halladas ${clavesEs.length}`);
+
+  for (const lang of IDIOMAS) {
+    const jsonPath = path.join(ROOT, 'web', 'src', 'i18n', 'locales', `${lang}.json`);
     const jsonDict = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
     const bundledDict = localesMod.LOCALES_I18N[lang];
 
-    assert.deepEqual(Object.keys(jsonDict), Object.keys(legacyDict), `Claves distintas en ${lang}.json`);
-    for (const key of Object.keys(legacyDict)) {
-      assert.strictEqual(jsonDict[key], legacyDict[key], `Valor distinto en ${lang}.json[${key}]`);
-      assert.strictEqual(bundledDict[key], legacyDict[key], `Valor distinto en LOCALES_I18N.${lang}[${key}]`);
+    assert.deepEqual(Object.keys(bundledDict), Object.keys(jsonDict), `Claves distintas entre JSON y LOCALES_I18N.${lang}`);
+    for (const k of clavesRequeridasIaTeatro) {
+      assert.ok(
+        typeof bundledDict[k] === 'string' && bundledDict[k].trim().length > 0,
+        `Falta o está vacía la clave requerida "${k}" en ${lang}.json`
+      );
     }
   }
 });

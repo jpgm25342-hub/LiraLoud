@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { buildSync } from 'esbuild';
 
@@ -26,7 +24,6 @@ function cargarModuloTS(relPath) {
 }
 
 const bridgePromise = cargarModuloTS('web/src/core/webviewBridge.ts');
-const loaderPromise = cargarModuloTS('web/src/core/componentesLoader.ts');
 const catalogosPromise = cargarModuloTS('web/src/core/estadoCatalogos.ts');
 const estadoPromise = cargarModuloTS('web/src/core/estadoCore.ts');
 
@@ -168,41 +165,16 @@ test('crearProxyReturnValuesCallbacks protege callbacks obsoletos o mapas inexis
   assert.doesNotThrow(() => proxy.fnNueva.cb_fantasma());
 });
 
-test('esRutaComponenteLocalSegura valida rutas locales y rechaza esquemas, // y ..', async () => {
-  const { esRutaComponenteLocalSegura } = await loaderPromise;
-  assert.equal(esRutaComponenteLocalSegura('componentes/modales/lanzador.html'), true);
-  assert.equal(esRutaComponenteLocalSegura('./componentes/layout/barra.html'), true);
-
-  assert.equal(esRutaComponenteLocalSegura(''), false);
-  assert.equal(esRutaComponenteLocalSegura('   '), false);
-  assert.equal(esRutaComponenteLocalSegura('http://localhost/a.html'), false);
-  assert.equal(esRutaComponenteLocalSegura('https://evil.test/a.html'), false);
-  assert.equal(esRutaComponenteLocalSegura('javascript:alert(1)'), false);
-  assert.equal(esRutaComponenteLocalSegura('data:text/html,<p>x</p>'), false);
-  assert.equal(esRutaComponenteLocalSegura('//evil.test/a.html'), false);
-  assert.equal(esRutaComponenteLocalSegura('../secret.html'), false);
-  assert.equal(esRutaComponenteLocalSegura('componentes/../secret.html'), false);
-});
-
-test('estadoCatalogos mantiene paridad exacta con web/js/core/estado.js', async () => {
+test('estadoCatalogos expone catálogos de idiomas, aliases, atajos y obtenerNombreIdioma', async () => {
   const catalogos = await catalogosPromise;
 
-  const ctx = {
-    window: {},
-    document: { getElementById: () => ({ getContext: () => null }) },
-  };
-  ctx.window = ctx;
-  vm.createContext(ctx);
-  vm.runInContext(
-    `${fs.readFileSync(path.join(ROOT, 'web/js/core/estado.js'), 'utf8')}\nwindow.__lex = { MAPA_IDIOMAS, nombresAcciones };`,
-    ctx
-  );
-
-  const clonar = (v) => JSON.parse(JSON.stringify(v));
-  assert.deepEqual(clonar(catalogos.IDIOMAS_VOCES), clonar(ctx.window.IDIOMAS_VOCES));
-  assert.deepEqual(clonar(catalogos.ALIASES_IDIOMAS), clonar(ctx.window.ALIASES_IDIOMAS));
-  assert.deepEqual(clonar(catalogos.MAPA_IDIOMAS), clonar(ctx.window.__lex.MAPA_IDIOMAS));
-  assert.deepEqual(clonar(catalogos.nombresAcciones), clonar(ctx.window.__lex.nombresAcciones));
+  assert.ok(Array.isArray(catalogos.IDIOMAS_VOCES) && catalogos.IDIOMAS_VOCES.length >= 10);
+  assert.ok(catalogos.IDIOMAS_VOCES.some(([cod]) => cod === 'es'));
+  assert.ok(catalogos.IDIOMAS_VOCES.some(([cod]) => cod === 'en'));
+  assert.ok(Object.keys(catalogos.ALIASES_IDIOMAS).length >= 10);
+  assert.equal(catalogos.MAPA_IDIOMAS.es, 'Español');
+  assert.equal(catalogos.MAPA_IDIOMAS.en, 'English');
+  assert.ok(catalogos.nombresAcciones && Object.keys(catalogos.nombresAcciones).length >= 5);
 
   assert.equal(catalogos.obtenerNombreIdioma('es-MX'), 'Español');
   assert.equal(catalogos.obtenerNombreIdioma('en'), 'English');

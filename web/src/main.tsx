@@ -11,7 +11,6 @@ import {
 } from './components/shell';
 import { TourGuia } from './components/tutorial';
 import {
-  cargarComponentesHTML,
   inicializarEstadoCore,
   inicializarWebviewBridge,
 } from './core';
@@ -42,7 +41,6 @@ montarEnSlot('v3-slot-barra-superior', <BarraSuperior />);
 montarEnSlot('v3-slot-bienvenida', <PantallaBienvenida />);
 montarEnSlot('v3-slot-cuerpo-principal', <CuerpoPrincipal />);
 inicializarWebviewBridge();
-cargarComponentesHTML();
 inicializarEstadoCore();
 inicializarI18n();
 inicializarDialogos();

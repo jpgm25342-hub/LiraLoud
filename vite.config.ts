@@ -11,14 +11,12 @@ const WEB_ROOT = path.resolve(__dirname, 'web');
 const DIST_DIR = path.resolve(__dirname, 'web', 'dist');
 
 /**
- * Copia los recursos legados de `web/` (scripts clásicos, fragmentos HTML de `componentes/`,
- * assets y archivos raíz) hacia `web/dist/` para que la app híbrida funcione durante
- * la migración incremental hacia v3 sin romper ninguna pantalla existente.
+ * Copia los recursos estáticos vigentes de `web/` (assets, docs, ícono y créditos)
+ * hacia `web/dist/` para que el build SPA funcione tanto en Vite preview como en pywebview,
+ * sin copiar carpetas legadas (`js/` ni `componentes/`).
  */
-function copyLegacyWebAssetsPlugin(): Plugin {
+function copySpaStaticAssetsPlugin(): Plugin {
   const entriesToCopy = [
-    'js',
-    'componentes',
     'assets',
     'docs',
     'LiraLoud.ico',
@@ -26,7 +24,7 @@ function copyLegacyWebAssetsPlugin(): Plugin {
   ];
 
   return {
-    name: 'liraloud-copy-legacy-web-assets',
+    name: 'liraloud-copy-spa-static-assets',
     apply: 'build',
     closeBundle() {
       for (const entry of entriesToCopy) {
@@ -62,7 +60,7 @@ function resolveV3EntryHtmlPlugin(): Plugin {
 export default defineConfig({
   root: WEB_ROOT,
   base: './',
-  plugins: [resolveV3EntryHtmlPlugin(), preact(), copyLegacyWebAssetsPlugin()],
+  plugins: [resolveV3EntryHtmlPlugin(), preact(), copySpaStaticAssetsPlugin()],
   build: {
     outDir: DIST_DIR,
     emptyOutDir: true,
