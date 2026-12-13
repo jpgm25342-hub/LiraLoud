@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import os
 import time
-from typing import Callable
+from contextlib import contextmanager
+from typing import Callable, Iterator
 
 from backend.audio.tts.adapters.audio_utils import (
     compute_pcm_duration_s,
@@ -24,9 +25,46 @@ _KITTEN_REPOS: dict[str, str] = {
     "kitten-tts-2-mini": "KittenML/kitten-tts-2-mini",
 }
 _DEFAULT_VOICES: dict[str, str] = {
-    "kitten-tts-2-pico": "Paul",
+    "kitten-tts-2-pico": "Sofia",
     "kitten-tts-2-mini": "Javier",
 }
+
+
+@contextmanager
+def _onnx_threads_scope(threads: int) -> Iterator[None]:
+    """Enforce ONNX Runtime intra/inter thread counts while KittenTTS loads its sessions."""
+    import onnxruntime as ort  # type: ignore
+
+    os.environ["OMP_NUM_THREADS"] = str(threads)
+    orig_cls = getattr(ort, "InferenceSession", None)
+    orig_fn = getattr(orig_cls, "__init__", None) if isinstance(orig_cls, type) else None
+    if orig_cls is None or not callable(orig_fn):
+        yield
+        return
+
+    def _patched_init(self, path_or_bytes, sess_options=None, *args, **kwargs):
+        opts = sess_options if sess_options is not None else ort.SessionOptions()
+        opts.intra_op_num_threads = threads
+        opts.inter_op_num_threads = 1
+        return orig_fn(self, path_or_bytes, opts, *args, **kwargs)
+
+    try:
+        orig_cls.__init__ = _patched_init  # type: ignore[method-assign]
+        yield
+    finally:
+        orig_cls.__init__ = orig_fn  # type: ignore[method-assign]
+
+
+def _resolve_voice_for_language(model: object, requested_voice: str, lang: str) -> str:
+    avail = getattr(model, "available_voices", None)
+    if not isinstance(avail, dict):
+        return requested_voice
+    lang_voices = avail.get(lang)
+    if not isinstance(lang_voices, (list, tuple)) or not lang_voices:
+        return requested_voice
+    if requested_voice in lang_voices:
+        return requested_voice
+    return str(lang_voices[0])
 
 
 def _is_mod_available(name: str, check_fn: ModuleCheckFn) -> bool:
@@ -63,10 +101,11 @@ class KittenAdapter:
                 return False, f"Missing dependency: {mod_name}"
         return True, "ok"
 
-    def _load_model(self, repo_id: str, threads: int) -> object:
+    def _load_model(self, source: str, threads: int) -> object:
         from kittenml import KittenTTS  # type: ignore
 
-        return KittenTTS(repo_id, threads=threads)
+        with _onnx_threads_scope(threads):
+            return KittenTTS(source)
 
     def _resolve_source(self, repo_id: str, voice_id: str) -> str:
         safe_id = voice_id.replace(":", "__").replace("/", "_")
@@ -89,8 +128,9 @@ class KittenAdapter:
             raise ValueError(f"Unsupported Kitten model: {request.model_id}")
 
         source = self._resolve_source(repo_id, request.voice_id)
-        default_voice = _DEFAULT_VOICES.get(request.model_id, "Paul")
-        voice_name = parse_prefixed_voice(request.voice_id, default_voice)
+        lang = request.language or "es"
+        default_voice = _DEFAULT_VOICES.get(request.model_id, "Sofia")
+        requested_voice = parse_prefixed_voice(request.voice_id, default_voice)
         pool_key = f"{request.model_id}:{source}"
         est_mb = get_model_spec(request.model_id).ram_estimate_mb
 
@@ -101,12 +141,13 @@ class KittenAdapter:
             lambda t: self._load_model(source, t),
         )
 
+        voice_name = _resolve_voice_for_language(model, requested_voice, lang)
         t0 = time.perf_counter()
         speed = float(request.speed or 1.0)
         audio = model.generate(  # type: ignore
             request.text,
             voice=voice_name,
-            language=request.language or "es",
+            language=lang,
             speed=speed,
         )
         inf_s = max(0.001, time.perf_counter() - t0)
