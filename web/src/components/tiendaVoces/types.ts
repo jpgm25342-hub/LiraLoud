@@ -4,6 +4,23 @@ export type EstadoEliminacionVoz = 'eliminando' | 'eliminada';
 
 export type NivelCompatibilidadTTS = 'optimal' | 'cable_recommended' | 'not_recommended';
 
+export interface OpcionFiltroMotorTienda {
+  valor: string;
+  etiqueta: string;
+}
+
+export const OPCIONES_FILTRO_MOTOR_TIENDA: ReadonlyArray<OpcionFiltroMotorTienda> = [
+  { valor: 'todos', etiqueta: 'Todos los motores' },
+  { valor: 'piper', etiqueta: 'Piper (ONNX)' },
+  { valor: 'kokoro', etiqueta: 'Kokoro-82M' },
+  { valor: 'pocket', etiqueta: 'Pocket (Clonación)' },
+  { valor: 'kitten-pico', etiqueta: 'Kitten 2 Pico' },
+  { valor: 'kitten-mini', etiqueta: 'Kitten 2 Mini' },
+  { valor: 'supertonic', etiqueta: 'Supertonic 3' },
+  { valor: 'coqui', etiqueta: 'Coqui VITS' },
+  { valor: 'mms', etiqueta: 'MMS-TTS' },
+];
+
 export interface CompatibilidadVozItem {
   nivel: NivelCompatibilidadTTS;
   viable: boolean;
@@ -62,6 +79,14 @@ export const CATALOGO_TIENDA_FALLBACK: ReadonlyArray<VozTiendaItem> = [
   { id: 'en_US-lessac-medium', motor: 'piper', nombre: 'Lessac (EE.UU. - Media)', idioma: 'en_US', peso: '~63 MB', instalada: false },
   { id: 'en_US-amy-medium', motor: 'piper', nombre: 'Amy (EE.UU. - Media)', idioma: 'en_US', peso: '~63 MB', instalada: false },
   { id: 'en_GB-alba-medium', motor: 'piper', nombre: 'Alba (Reino Unido - Media)', idioma: 'en_GB', peso: '~63 MB', instalada: false },
+  // Extended local engines fallback representations
+  { id: 'kokoro:ef_dora', motor: 'kokoro', nombre: 'Kokoro Dora (España)', idioma: 'es_ES', peso: '~82 MB', instalada: false },
+  { id: 'pocket:pocket_base', motor: 'pocket', nombre: 'Pocket TTS (Clonador base)', idioma: 'es_ES, en_US', peso: '~100 MB', instalada: false },
+  { id: 'kitten-pico:Paul', motor: 'kitten-pico', nombre: 'Kitten 2 Pico (Multilingüe ultra-rápido)', idioma: 'es_ES, en_US', peso: '~25 MB', instalada: false },
+  { id: 'kitten-mini:Javier', motor: 'kitten-mini', nombre: 'Kitten 2 Mini (Alta fidelidad ES/EN)', idioma: 'es_ES, en_US', peso: '~40 MB', instalada: false },
+  { id: 'supertonic:M1', motor: 'supertonic', nombre: 'Supertonic 3 (Español Neutro)', idioma: 'es_ES, en_US', peso: '~60 MB', instalada: false },
+  { id: 'coqui:es_css10', motor: 'coqui', nombre: 'Coqui VITS CSS10 (Español clásico)', idioma: 'es_ES', peso: '~150 MB', instalada: false },
+  { id: 'mms:spa', motor: 'mms', nombre: 'MMS-TTS Español (Meta 4000+)', idioma: 'es_ES', peso: '~140 MB', instalada: false },
 ];
 
 import { normalizarCompatibilidadVoz } from './compatibilidadHelpers';
@@ -129,25 +154,43 @@ export function normalizarResultadoDescarga(raw: unknown): ResultadoDescargaVoz 
   };
 }
 
-function coincideBusquedaVoz(voz: VozTiendaItem, q: string): boolean {
-  if (!q) return true;
+export function normalizarTextoBusqueda(txt: string): string {
+  return String(txt || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+function coincideBusquedaVoz(voz: VozTiendaItem, qNorm: string): boolean {
+  if (!qNorm) return true;
+  const nomNorm = normalizarTextoBusqueda(voz.nombre);
+  const idNorm = normalizarTextoBusqueda(voz.id);
+  const langNorm = normalizarTextoBusqueda(voz.idioma);
+  const motNorm = normalizarTextoBusqueda(voz.motor);
+
   return (
-    voz.nombre.toLowerCase().includes(q) ||
-    voz.idioma.toLowerCase().includes(q) ||
-    voz.id.toLowerCase().includes(q)
+    nomNorm.includes(qNorm) ||
+    idNorm.includes(qNorm) ||
+    langNorm.includes(qNorm) ||
+    motNorm.includes(qNorm)
   );
 }
 
 export function filtrarListaVoces(
   catalogo: ReadonlyArray<VozTiendaItem>,
   tab: TabTiendaVoces,
-  query: string
+  query: string,
+  motorFiltro = 'todos'
 ): VozTiendaItem[] {
-  const q = query.trim().toLowerCase();
+  const qNorm = normalizarTextoBusqueda(query.trim());
+  const motLower = (motorFiltro || 'todos').toLowerCase();
   const mostrarInstaladas = tab === 'descargadas';
-  return catalogo.filter(
-    (v) => v.instalada === mostrarInstaladas && coincideBusquedaVoz(v, q)
-  );
+
+  return catalogo.filter((v) => {
+    if (v.instalada !== mostrarInstaladas) return false;
+    if (motLower !== 'todos' && v.motor.toLowerCase() !== motLower) return false;
+    return coincideBusquedaVoz(v, qNorm);
+  });
 }
 
 export function construirMensajeErrorDescarga(

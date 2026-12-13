@@ -25,7 +25,7 @@ function cargarModuloPure(relPath) {
 
 const vocesPurePromise = cargarModuloPure('web/src/engines/audio/vocesPure.ts');
 
-test('esVozOnlineRestringida detecta voces online, natural y no locales', async () => {
+test('esVozOnlineRestringida detecta voces online, natural y no locales, pero no motores extendidos', async () => {
   const { esVozOnlineRestringida } = await vocesPurePromise;
 
   assert.equal(esVozOnlineRestringida('es-MX-DaliaNeural'), true);
@@ -34,6 +34,16 @@ test('esVozOnlineRestringida detecta voces online, natural y no locales', async 
   assert.equal(esVozOnlineRestringida('kokoro_af_heart'), false);
   assert.equal(esVozOnlineRestringida('local-custom.onnx'), false);
   assert.equal(esVozOnlineRestringida('Local-voice-online'), true);
+
+  // Extended local engines: kokoro:, pocket:, kitten-pico:, kitten-mini:, supertonic:, coqui:, mms:, onecore:
+  assert.equal(esVozOnlineRestringida('kokoro:af_bella'), false);
+  assert.equal(esVozOnlineRestringida('pocket:clone1'), false);
+  assert.equal(esVozOnlineRestringida('kitten-pico:Paul'), false);
+  assert.equal(esVozOnlineRestringida('kitten-mini:Javier'), false);
+  assert.equal(esVozOnlineRestringida('supertonic:M1'), false);
+  assert.equal(esVozOnlineRestringida('coqui:es_css10'), false);
+  assert.equal(esVozOnlineRestringida('mms:spa'), false);
+  assert.equal(esVozOnlineRestringida('onecore:es_ES_Helena'), false);
 });
 
 test('clasificarVozPython clasifica voces nube y piper con y sin privacidad', async () => {
@@ -56,6 +66,81 @@ test('clasificarVozPython clasifica voces nube y piper con y sin privacidad', as
     origen: 'piper',
   });
   assert.equal(clasificarVozPython(piper, 'en', 'en', false), null);
+});
+
+test('clasificarVozPython maneja motores locales extendidos con y sin privacidad', async () => {
+  const { clasificarVozPython } = await vocesPurePromise;
+
+  const pico = { id: 'kitten-pico:Paul', nombre: 'Paul (Kitten Pico)', tipo: 'local' };
+  const mini = { id: 'kitten-mini:Javier', nombre: 'Javier (Kitten Mini)', tipo: 'local' };
+  const supertonic = { id: 'supertonic:M1', nombre: 'M1 (Supertonic)', tipo: 'local' };
+  const coqui = { id: 'coqui:es_css10', nombre: 'CSS10 (Coqui)', tipo: 'local' };
+  const mmsSpa = { id: 'mms:spa', nombre: 'MMS Español', tipo: 'local' };
+  const mmsEng = { id: 'mms:eng', nombre: 'MMS Inglés', tipo: 'local' };
+  const pocket = { id: 'pocket:clone1', nombre: 'Clon 1 (Pocket)', tipo: 'local' };
+
+  // En modo normal (langFilter='es') deben ser aceptados y preservar id exacto (sin 'Local-')
+  assert.deepEqual(clasificarVozPython(pico, 'es', 'es', false), {
+    id: 'kitten-pico:Paul',
+    nombre: 'Paul (Kitten Pico)',
+    origen: 'piper',
+  });
+  assert.deepEqual(clasificarVozPython(mini, 'es', 'es', false), {
+    id: 'kitten-mini:Javier',
+    nombre: 'Javier (Kitten Mini)',
+    origen: 'piper',
+  });
+  assert.deepEqual(clasificarVozPython(supertonic, 'es', 'es', false), {
+    id: 'supertonic:M1',
+    nombre: 'M1 (Supertonic)',
+    origen: 'piper',
+  });
+  assert.deepEqual(clasificarVozPython(coqui, 'es', 'es', false), {
+    id: 'coqui:es_css10',
+    nombre: 'CSS10 (Coqui)',
+    origen: 'piper',
+  });
+  assert.deepEqual(clasificarVozPython(mmsSpa, 'es', 'es', false), {
+    id: 'mms:spa',
+    nombre: 'MMS Español',
+    origen: 'piper',
+  });
+  assert.deepEqual(clasificarVozPython(pocket, 'es', 'es', false), {
+    id: 'pocket:clone1',
+    nombre: 'Clon 1 (Pocket)',
+    origen: 'piper',
+  });
+
+  // mms:eng NO debe coincidir con langFilter='es'
+  assert.equal(clasificarVozPython(mmsEng, 'es', 'es', false), null);
+  // pero sí debe coincidir con langFilter='en'
+  assert.deepEqual(clasificarVozPython(mmsEng, 'en', 'en', false), {
+    id: 'mms:eng',
+    nombre: 'MMS Inglés',
+    origen: 'piper',
+  });
+
+  // En MODO PRIVACIDAD ESTRICTA (modoPrivacidadActivo=true): TODOS los locales extendidos deben mantenerse
+  assert.deepEqual(clasificarVozPython(pico, 'es', 'es', true), {
+    id: 'kitten-pico:Paul',
+    nombre: 'Paul (Kitten Pico)',
+    origen: 'piper',
+  });
+  assert.deepEqual(clasificarVozPython(supertonic, 'es', 'es', true), {
+    id: 'supertonic:M1',
+    nombre: 'M1 (Supertonic)',
+    origen: 'piper',
+  });
+  assert.deepEqual(clasificarVozPython(coqui, 'es', 'es', true), {
+    id: 'coqui:es_css10',
+    nombre: 'CSS10 (Coqui)',
+    origen: 'piper',
+  });
+  assert.deepEqual(clasificarVozPython(mmsSpa, 'es', 'es', true), {
+    id: 'mms:spa',
+    nombre: 'MMS Español',
+    origen: 'piper',
+  });
 });
 
 test('clasificarVozSistema filtra Online/Natural en modo privacidad y respeta idioma', async () => {
@@ -105,7 +190,7 @@ test('recolectarVocesDisponiblesPure combina Python y sistema respetando privaci
   );
 });
 
-test('vozCoincideConIdioma normaliza prefijos edge- y local-', async () => {
+test('vozCoincideConIdioma normaliza prefijos edge- y local- y motores extendidos', async () => {
   const { vozCoincideConIdioma } = await vocesPurePromise;
 
   assert.equal(vozCoincideConIdioma('es-MX-DaliaNeural', 'es'), true);
@@ -113,6 +198,33 @@ test('vozCoincideConIdioma normaliza prefijos edge- y local-', async () => {
   assert.equal(vozCoincideConIdioma('edge-ja-JP-NanamiNeural', 'ja'), true);
   assert.equal(vozCoincideConIdioma('en-US-JennyNeural', 'es'), false);
   assert.equal(vozCoincideConIdioma('', 'es'), false);
+
+  // Multilingües: supertonic, pocket, kitten-pico
+  assert.equal(vozCoincideConIdioma('supertonic:M1', 'es'), true);
+  assert.equal(vozCoincideConIdioma('supertonic:M1', 'en'), true);
+  assert.equal(vozCoincideConIdioma('supertonic:M1', 'fr'), true);
+  assert.equal(vozCoincideConIdioma('pocket:voice1', 'es'), true);
+  assert.equal(vozCoincideConIdioma('kitten-pico:Paul', 'es'), true);
+
+  // kitten-mini: soporta es y en
+  assert.equal(vozCoincideConIdioma('kitten-mini:Javier', 'es'), true);
+  assert.equal(vozCoincideConIdioma('kitten-mini:Javier', 'en'), true);
+  assert.equal(vozCoincideConIdioma('kitten-mini:Javier', 'fr'), false);
+
+  // coqui:es_*
+  assert.equal(vozCoincideConIdioma('coqui:es_css10', 'es'), true);
+  assert.equal(vozCoincideConIdioma('coqui:es_css10', 'en'), false);
+
+  // mms:spa -> es, mms:eng -> en
+  assert.equal(vozCoincideConIdioma('mms:spa', 'es'), true);
+  assert.equal(vozCoincideConIdioma('mms:spa', 'en'), false);
+  assert.equal(vozCoincideConIdioma('mms:eng', 'en'), true);
+
+  // kokoro prefijos por idioma
+  assert.equal(vozCoincideConIdioma('kokoro:ef_dora', 'es'), true);
+  assert.equal(vozCoincideConIdioma('kokoro:em_alex', 'es'), true);
+  assert.equal(vozCoincideConIdioma('kokoro:af_bella', 'en'), true);
+  assert.equal(vozCoincideConIdioma('kokoro:af_bella', 'es'), false);
 });
 
 test('resolverCodigoIdiomaLive mapea alias multilingües y usa fallback', async () => {

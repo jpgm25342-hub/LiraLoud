@@ -108,3 +108,56 @@ test('compatibilidadHelpers: resolverModeloDesdeVozId mapea correctamente prefij
   assert.equal(m.resolverModeloDesdeVozId('Microsoft Server Speech Translation Color Speech (es-ES, AlvaroNeural)'), 'edge-tts');
   assert.equal(m.resolverModeloDesdeVozId('es-ES-AlvaroNeural'), 'edge-tts');
 });
+
+const tiendaTypesPromise = cargarModuloTS('web/src/components/tiendaVoces/types.ts');
+
+test('tiendaVoces: filtrarListaVoces filtra por motorFiltro, busca por motor y normaliza acentos', async () => {
+  const { filtrarListaVoces, CATALOGO_TIENDA_FALLBACK } = await tiendaTypesPromise;
+
+  const catalogoMock = [
+    { id: 'es_ES-davefx-medium', motor: 'piper', nombre: 'DaveFX (España)', idioma: 'es_ES', peso: '63 MB', instalada: false },
+    { id: 'kitten-pico:Paul', motor: 'kitten-pico', nombre: 'Paul Pico', idioma: 'es_ES, en_US', peso: '25 MB', instalada: false },
+    { id: 'kitten-mini:Javier', motor: 'kitten-mini', nombre: 'Javier Mini', idioma: 'es_ES, en_US', peso: '40 MB', instalada: false },
+    { id: 'supertonic:M1', motor: 'supertonic', nombre: 'M1 Supertonic', idioma: 'es_ES, en_US', peso: '60 MB', instalada: false },
+    { id: 'coqui:es_css10', motor: 'coqui', nombre: 'CSS10 Español', idioma: 'es_ES', peso: '150 MB', instalada: false },
+    { id: 'mms:spa', motor: 'mms', nombre: 'MMS Español', idioma: 'es_ES', peso: '140 MB', instalada: false },
+    { id: 'pocket:clone1', motor: 'pocket', nombre: 'Clon 1', idioma: 'es_ES', peso: '100 MB', instalada: true },
+  ];
+
+  // 1. Filtrar por motor específico
+  const picoList = filtrarListaVoces(catalogoMock, 'buscar', '', 'kitten-pico');
+  assert.equal(picoList.length, 1);
+  assert.equal(picoList[0].id, 'kitten-pico:Paul');
+
+  const supertonicList = filtrarListaVoces(catalogoMock, 'buscar', '', 'supertonic');
+  assert.equal(supertonicList.length, 1);
+  assert.equal(supertonicList[0].id, 'supertonic:M1');
+
+  const coquiList = filtrarListaVoces(catalogoMock, 'buscar', '', 'coqui');
+  assert.equal(coquiList.length, 1);
+  assert.equal(coquiList[0].id, 'coqui:es_css10');
+
+  const mmsList = filtrarListaVoces(catalogoMock, 'buscar', '', 'mms');
+  assert.equal(mmsList.length, 1);
+  assert.equal(mmsList[0].id, 'mms:spa');
+
+  // 2. Todos los motores
+  const todosList = filtrarListaVoces(catalogoMock, 'buscar', '', 'todos');
+  assert.equal(todosList.length, 6);
+
+  // 3. Búsqueda por voz.motor
+  const busqMotor = filtrarListaVoces(catalogoMock, 'buscar', 'supertonic', 'todos');
+  assert.equal(busqMotor.length, 1);
+  assert.equal(busqMotor[0].id, 'supertonic:M1');
+
+  // 4. Búsqueda con y sin acentos ("espanol" vs "Español")
+  const busqSinAcento = filtrarListaVoces(catalogoMock, 'buscar', 'espanol', 'todos');
+  assert.ok(busqSinAcento.some((v) => v.id === 'coqui:es_css10'));
+  assert.ok(busqSinAcento.some((v) => v.id === 'mms:spa'));
+
+  // 5. CATALOGO_TIENDA_FALLBACK incluye las 8 familias de motores
+  const motoresEnFallback = new Set(CATALOGO_TIENDA_FALLBACK.map((v) => v.motor));
+  for (const m of ['piper', 'kokoro', 'pocket', 'kitten-pico', 'kitten-mini', 'supertonic', 'coqui', 'mms']) {
+    assert.ok(motoresEnFallback.has(m), `Falta motor ${m} en CATALOGO_TIENDA_FALLBACK`);
+  }
+});

@@ -29,6 +29,7 @@ import {
 export const $tiendaVocesAbierta = atom<boolean>(false);
 export const $tabTiendaVoces = atom<TabTiendaVoces>('buscar');
 export const $busquedaTiendaVoces = atom<string>('');
+export const $filtroMotorTiendaVoces = atom<string>('todos');
 export const $catalogoTiendaVoces = atom<VozTiendaItem[]>([...CATALOGO_TIENDA_FALLBACK]);
 export const $bloqueadoPrivacidadVoces = atom<boolean>(false);
 export const $panelTokenHFAbierto = atom<boolean>(false);
@@ -94,6 +95,10 @@ export function cambiarTabTiendaVoces(tab: TabTiendaVoces): void {
 
 export function actualizarBusquedaTiendaVoces(query: string): void {
   $busquedaTiendaVoces.set(query);
+}
+
+export function actualizarFiltroMotorTiendaVoces(motor: string): void {
+  $filtroMotorTiendaVoces.set(motor || 'todos');
 }
 
 export function togglePanelTokenHF(): void {

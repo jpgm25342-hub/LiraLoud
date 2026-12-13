@@ -1,4 +1,10 @@
-export interface VozPythonItem { id?: string; nombre?: string; tipo?: string; local?: boolean; }
+export interface VozPythonItem {
+  id?: string;
+  nombre?: string;
+  tipo?: string;
+  local?: boolean;
+  idiomas?: readonly string[];
+}
 export interface VozSistemaItem { name?: string; lang?: string; }
 export interface VozDisponible { id: string; nombre: string; origen: 'nube' | 'piper' | 'navegador'; }
 export interface OpcionesPoblarVocesSimples { piperColor?: string; piperWeight?: string; inputBusquedaId?: string | null; }
@@ -23,13 +29,36 @@ export const MAPA_IDIOMAS_LIVE_ALIAS: Readonly<Record<string, string>> = {
   'bengalí': 'bn', bengali: 'bn', 'বাংলা': 'bn',
 };
 
-export function esVozOnlineRestringida(vozId: string): boolean {
+export const PREFIJOS_VOZ_LOCAL: readonly string[] = [
+  'local-', 'kokoro:', 'pocket:', 'kitten-pico:', 'kitten-mini:', 'supertonic:', 'coqui:', 'mms:', 'onecore:'
+];
+
+export function esVozLocalExtendida(vozId: string): boolean {
   const vLower = String(vozId || '').toLowerCase();
   return (
-    vLower.includes('online') ||
-    vLower.includes('natural') ||
-    (!vLower.startsWith('local-') && !vLower.endsWith('.onnx') && !vLower.includes('kokoro'))
+    vLower.startsWith('kokoro:') ||
+    vLower.startsWith('pocket:') ||
+    vLower.startsWith('kitten-pico:') ||
+    vLower.startsWith('kitten-mini:') ||
+    vLower.startsWith('supertonic:') ||
+    vLower.startsWith('coqui:') ||
+    vLower.startsWith('mms:') ||
+    vLower.startsWith('onecore:')
   );
+}
+
+export function esVozOnlineRestringida(vozId: string): boolean {
+  const vLower = String(vozId || '').toLowerCase();
+  if (vLower.includes('online') || vLower.includes('natural')) {
+    return true;
+  }
+  if (vLower.startsWith('local-') || vLower.endsWith('.onnx') || vLower.includes('kokoro')) {
+    return false;
+  }
+  if (esVozLocalExtendida(vLower)) {
+    return false;
+  }
+  return true;
 }
 
 function clasificarVozNube(
@@ -51,6 +80,32 @@ function clasificarVozPiper(id: string, nombre: string, langFilter: string): Voz
     : null;
 }
 
+function clasificarVozLocalExtendida(
+  v: VozPythonItem,
+  id: string,
+  nombre: string,
+  langFilter: string,
+  langLower: string
+): VozDisponible | null {
+  if (!langFilter) return { id, nombre, origen: 'piper' };
+  const arr = v.idiomas ?? [];
+  const enArray = arr.some((i) => i === '*' || i.toLowerCase().startsWith(langLower));
+  if (enArray || vozCoincideConIdioma(id, langLower)) {
+    return { id, nombre, origen: 'piper' };
+  }
+  return null;
+}
+
+function esIdentificadorVozLocal(v: VozPythonItem, idLower: string): boolean {
+  return (
+    v.tipo === 'local' ||
+    v.local === true ||
+    idLower.startsWith('local-') ||
+    idLower.endsWith('.onnx') ||
+    esVozLocalExtendida(idLower)
+  );
+}
+
 export function clasificarVozPython(
   v: VozPythonItem,
   langFilter: string,
@@ -59,9 +114,14 @@ export function clasificarVozPython(
 ): VozDisponible | null {
   const id = v.id ?? '';
   const nombre = v.nombre ?? id;
-  const esNube = v.tipo === 'nube' || (!id.startsWith('Local-') && !id.endsWith('.onnx'));
-  if (esNube) {
+  const idLower = id.toLowerCase();
+  const esLocal = esIdentificadorVozLocal(v, idLower);
+
+  if (!esLocal || v.tipo === 'nube') {
     return modoPrivacidadActivo ? null : clasificarVozNube(id, nombre, langFilter, langLower);
+  }
+  if (esVozLocalExtendida(idLower)) {
+    return clasificarVozLocalExtendida(v, id, nombre, langFilter, langLower);
   }
   return clasificarVozPiper(id, nombre, langFilter);
 }
@@ -104,9 +164,53 @@ export function recolectarVocesDisponiblesPure(
   return todasLasVoces;
 }
 
+const MAPA_KOKORO_LANG: Readonly<Record<string, string>> = {
+  ef: 'es', em: 'es', af: 'en', am: 'en', bf: 'en', bm: 'en',
+  ff: 'fr', 'if': 'it', im: 'it', pf: 'pt', pm: 'pt',
+  jf: 'ja', jm: 'ja', zf: 'zh', zm: 'zh', hf: 'hi', hm: 'hi',
+};
+
+const MAPA_MMS_LANG: Readonly<Record<string, string>> = {
+  spa: 'es', eng: 'en', fra: 'fr', deu: 'de', por: 'pt', ita: 'it', rus: 'ru',
+};
+
+function coincideKokoroIdioma(sub: string, langIso: string): boolean {
+  const pref = sub.slice(0, 2);
+  return MAPA_KOKORO_LANG[pref] === langIso;
+}
+
+function coincideMotorSingular(vLower: string, langIso: string): boolean {
+  if (vLower.startsWith('coqui:')) {
+    const resto = vLower.slice(6);
+    return resto.startsWith(`${langIso}_`) || resto.startsWith(`${langIso}-`);
+  }
+  if (vLower.startsWith('mms:')) {
+    const iso3 = vLower.slice(4).split(/[_:-]/)[0];
+    return MAPA_MMS_LANG[iso3] === langIso || iso3 === langIso;
+  }
+  if (vLower.startsWith('kokoro:')) {
+    return coincideKokoroIdioma(vLower.slice(7), langIso);
+  }
+  return false;
+}
+
+function coincideMotorExtPorId(vLower: string, langIso: string): boolean {
+  if (vLower.startsWith('supertonic:') || vLower.startsWith('pocket:') || vLower.startsWith('kitten-pico:')) {
+    return true;
+  }
+  if (vLower.startsWith('kitten-mini:')) {
+    return langIso === 'es' || langIso === 'en';
+  }
+  return coincideMotorSingular(vLower, langIso);
+}
+
 export function vozCoincideConIdioma(vozId: string, langIso: string): boolean {
   if (!vozId || !langIso) return false;
-  const norm = vozId.toLowerCase().replace(/^(edge-|local-)/, '');
+  const vLower = vozId.toLowerCase();
+  if (coincideMotorExtPorId(vLower, langIso)) {
+    return true;
+  }
+  const norm = vLower.replace(/^(edge-|local-)/, '');
   return norm.startsWith(`${langIso}-`) || norm.startsWith(`${langIso}_`);
 }
 

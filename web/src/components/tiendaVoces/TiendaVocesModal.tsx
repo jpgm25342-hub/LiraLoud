@@ -10,11 +10,13 @@ import {
   $catalogoTiendaVoces,
   $descargasVocesEstado,
   $eliminandoVocesEstado,
+  $filtroMotorTiendaVoces,
   $tabTiendaVoces,
   $tiendaVocesAbierta,
   $tokenHFEstado,
   abrirRepoHFTienda,
   actualizarBusquedaTiendaVoces,
+  actualizarFiltroMotorTiendaVoces,
   cambiarTabTiendaVoces,
   cancelarDescargaTiendaUI,
   cerrarTiendaVoces,
@@ -24,7 +26,11 @@ import {
   togglePanelTokenHF,
   togglePausaDescargaTienda,
 } from './tiendaVocesStore';
-import { filtrarListaVoces, type TabTiendaVoces } from './types';
+import {
+  filtrarListaVoces,
+  OPCIONES_FILTRO_MOTOR_TIENDA,
+  type TabTiendaVoces,
+} from './types';
 
 function useDialogFocusAndEscape(abierta: boolean): void {
   const prevAbiertaRef = useRef<boolean>(false);
@@ -77,11 +83,12 @@ function TiendaVocesLista({ textos }: { textos: TiendaVocesCardTextos }) {
   const bloqueado = useStore($bloqueadoPrivacidadVoces);
   const tab = useStore($tabTiendaVoces);
   const query = useStore($busquedaTiendaVoces);
+  const motorFiltro = useStore($filtroMotorTiendaVoces);
   const catalogo = useStore($catalogoTiendaVoces);
   const descargas = useStore($descargasVocesEstado);
   const eliminaciones = useStore($eliminandoVocesEstado);
 
-  const filtradas = filtrarListaVoces(catalogo, tab, query);
+  const filtradas = filtrarListaVoces(catalogo, tab, query, motorFiltro);
 
   if (bloqueado && tab === 'buscar') {
     return (
@@ -126,6 +133,7 @@ export function TiendaVocesModal() {
   const abierta = useStore($tiendaVocesAbierta);
   const tab = useStore($tabTiendaVoces);
   const query = useStore($busquedaTiendaVoces);
+  const filtroMotor = useStore($filtroMotorTiendaVoces);
   const catalogo = useStore($catalogoTiendaVoces);
   const tokenEstado = useStore($tokenHFEstado);
 
@@ -243,11 +251,12 @@ export function TiendaVocesModal() {
         </div>
 
         <div className="modal-body">
-          <div style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
+          <div style="display:flex; gap:8px; margin-bottom:8px; align-items:center; flex-wrap:wrap;">
             <input
               type="text"
               id="buscar-voz-tienda"
               className="tienda-input-buscar"
+              style="flex:1 1 200px; min-width:160px;"
               value={query}
               placeholder={traducirTextoLegacy(
                 'ph-buscar-voz-tienda',
@@ -258,6 +267,22 @@ export function TiendaVocesModal() {
                 actualizarBusquedaTiendaVoces(e.currentTarget.value)
               }
             />
+            <select
+              id="filtro-motor-tienda"
+              className="tienda-select-motor"
+              aria-label="Filtrar por motor"
+              value={filtroMotor}
+              onChange={(e) =>
+                actualizarFiltroMotorTiendaVoces(e.currentTarget.value)
+              }
+              style="padding:6px 10px; border-radius:6px; border:1px solid rgba(148,163,184,0.3); background:var(--bg-panel, #1e293b); color:inherit; font-size:13px;"
+            >
+              {OPCIONES_FILTRO_MOTOR_TIENDA.map((opc) => (
+                <option key={opc.valor} value={opc.valor}>
+                  {opc.etiqueta}
+                </option>
+              ))}
+            </select>
             <button
               type="button"
               id="btn-token-hf-tienda"
