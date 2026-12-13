@@ -120,19 +120,33 @@ class VitsAdapter:
             rtfx=rtfx,
         )
 
+    def _resolve_supertonic_dir(self, voice_name: str) -> str:
+        safe_voice = f"supertonic__{voice_name}"
+        cand = os.path.join(self._supertonic_dir, safe_voice)
+        if os.path.isfile(os.path.join(cand, "onnx", "tts.json")):
+            return cand
+        if os.path.isdir(self._supertonic_dir):
+            for sub in os.listdir(self._supertonic_dir):
+                sub_path = os.path.join(self._supertonic_dir, sub)
+                if os.path.isdir(sub_path) and os.path.isfile(os.path.join(sub_path, "onnx", "tts.json")):
+                    return sub_path
+        return self._supertonic_dir
+
     def _synth_supertonic(self, req: SynthRequest, threads: int) -> tuple[Any, int]:
-        os.environ["SUPERTONIC_CACHE_DIR"] = self._supertonic_dir
+        voice_name = parse_prefixed_voice(req.voice_id, "M1")
+        target_dir = self._resolve_supertonic_dir(voice_name)
+        has_onnx = os.path.isfile(os.path.join(target_dir, "onnx", "tts.json"))
+        os.environ["SUPERTONIC_CACHE_DIR"] = target_dir
         os.environ["SUPERTONIC_INTRA_OP_THREADS"] = str(threads)
         os.environ["SUPERTONIC_INTER_OP_THREADS"] = "1"
 
-        cache_key = ("supertonic-3", threads)
+        cache_key = ("supertonic-3", threads, target_dir)
         if cache_key not in self._models:
             from supertonic import TTS as SupertonicTTS  # type: ignore
 
-            self._models[cache_key] = SupertonicTTS(auto_download=True)
+            self._models[cache_key] = SupertonicTTS(auto_download=not has_onnx)
 
         model = self._models[cache_key]
-        voice_name = parse_prefixed_voice(req.voice_id, "M1")
         style = model.get_voice_style(voice_name=voice_name)
         speed = float(req.speed or 1.0)
         lang = req.language or "es"
@@ -193,16 +207,26 @@ class VitsAdapter:
         samples = getattr(audio, "samples", audio)
         return samples, int(audio.sample_rate)
 
+    def _resolve_mms_transformers_source(self, iso3: str) -> tuple[str, bool]:
+        cand1 = os.path.join(self._mms_dir, f"mms__{iso3}")
+        if os.path.isdir(cand1) and os.path.isfile(os.path.join(cand1, "config.json")):
+            return cand1, True
+        cand2 = os.path.join(self._mms_dir, f"vits-mms-{iso3}")
+        if os.path.isdir(cand2) and os.path.isfile(os.path.join(cand2, "config.json")):
+            return cand2, True
+        return f"facebook/mms-tts-{iso3}", False
+
     def _synth_mms_torch(self, req: SynthRequest, threads: int, iso3: str) -> tuple[Any, int]:
         import torch  # type: ignore
         from transformers import AutoTokenizer, VitsModel  # type: ignore
 
         torch.set_num_threads(threads)
-        cache_key = ("torch_mms", iso3)
+        source, is_local = self._resolve_mms_transformers_source(iso3)
+        cache_key = ("torch_mms", iso3, source)
         if cache_key not in self._models:
-            hub_repo = f"facebook/mms-tts-{iso3}"
-            tok = AutoTokenizer.from_pretrained(hub_repo)
-            model = VitsModel.from_pretrained(hub_repo)
+            kw = {"local_files_only": True} if is_local else {}
+            tok = AutoTokenizer.from_pretrained(source, **kw)
+            model = VitsModel.from_pretrained(source, **kw)
             self._models[cache_key] = (tok, model)
 
         tok, model = self._models[cache_key]

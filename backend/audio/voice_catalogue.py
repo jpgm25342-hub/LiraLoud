@@ -355,28 +355,8 @@ def _normalizar_nombres_piper(directorio_piper):
                 pass
 
 
-def _obtener_catalogo_motores_extra():
-    """Obtiene de forma segura las entradas de Kokoro, Pocket y los 5 motores extendidos."""
-    entradas = []
-    try:
-        entradas.extend(_obtener_catalogo_kokoro())
-    except Exception:
-        pass
-    try:
-        entradas.extend(_obtener_catalogo_pocket())
-    except Exception:
-        pass
-    try:
-        from backend.audio.tts.catalog_extended import obtener_catalogo_motores_extendidos
-
-        entradas.extend(obtener_catalogo_motores_extendidos())
-    except Exception:
-        pass
-    return entradas
-
-
 def obtener_catalogo_tienda(directorio_piper):
-    """Devuelve el catálogo completo visible en la Tienda: Piper + Kokoro + Pocket + Motores Extendidos."""
+    """Devuelve el catálogo de modelos descargables para la Tienda: Piper + Motores Extendidos."""
     global _CACHE_PIPER_HF
     _CACHE_PIPER_HF = None
     _normalizar_nombres_piper(directorio_piper)
@@ -386,7 +366,13 @@ def obtener_catalogo_tienda(directorio_piper):
         ruta = os.path.join(directorio_piper, v["archivo"])
         item["instalada"] = os.path.exists(ruta)
         resultado.append(item)
-    resultado.extend(_obtener_catalogo_motores_extra())
+
+    try:
+        from backend.audio.tts.catalog_extended import obtener_catalogo_motores_extendidos
+
+        resultado.extend(obtener_catalogo_motores_extendidos())
+    except Exception:
+        pass
     return resultado
 
 

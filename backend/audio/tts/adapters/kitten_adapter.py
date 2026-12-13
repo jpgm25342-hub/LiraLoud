@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import time
 from typing import Callable
 
@@ -47,10 +48,12 @@ class KittenAdapter:
         ram_manager: RamBudgetManager | None = None,
         synth_runner: RunnerFn | None = None,
         module_checker: ModuleCheckFn | None = None,
+        kitten_dir: str = "kitten_models",
     ) -> None:
         self._pool = OnnxSessionPool(ram_manager=ram_manager)
         self._runner = synth_runner
         self._check_module = module_checker or is_module_installed
+        self._kitten_dir = kitten_dir
 
     def is_available(self, model_id: str = "") -> tuple[bool, str]:
         if self._runner is not None:
@@ -65,6 +68,13 @@ class KittenAdapter:
 
         return KittenTTS(repo_id, threads=threads)
 
+    def _resolve_source(self, repo_id: str, voice_id: str) -> str:
+        safe_id = voice_id.replace(":", "__").replace("/", "_")
+        cand_local = os.path.join(self._kitten_dir, safe_id)
+        if os.path.isdir(cand_local) and os.path.isfile(os.path.join(cand_local, "config.json")):
+            return cand_local
+        return repo_id
+
     def synthesize(self, request: SynthRequest, threads: int) -> SynthResult:
         safe_threads = max(1, int(threads))
         if self._runner is not None:
@@ -78,16 +88,17 @@ class KittenAdapter:
         if not repo_id:
             raise ValueError(f"Unsupported Kitten model: {request.model_id}")
 
+        source = self._resolve_source(repo_id, request.voice_id)
         default_voice = _DEFAULT_VOICES.get(request.model_id, "Paul")
         voice_name = parse_prefixed_voice(request.voice_id, default_voice)
-        pool_key = f"{request.model_id}:{repo_id}"
+        pool_key = f"{request.model_id}:{source}"
         est_mb = get_model_spec(request.model_id).ram_estimate_mb
 
         model = self._pool.get_or_create(
             pool_key,
             safe_threads,
             est_mb,
-            lambda t: self._load_model(repo_id, t),
+            lambda t: self._load_model(source, t),
         )
 
         t0 = time.perf_counter()

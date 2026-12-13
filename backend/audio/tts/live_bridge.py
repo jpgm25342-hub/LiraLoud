@@ -178,6 +178,7 @@ class LiveTTSBridge:
         self,
         hardware: HardwareSnapshot | None = None,
         cache_path: str = "hardware_tts_cache.json",
+        registry: EngineRegistry | None = None,
     ) -> None:
         self.lock = threading.RLock()
         self.hardware = hardware or detect_hardware_snapshot()
@@ -185,7 +186,7 @@ class LiveTTSBridge:
         self.calibration_cache = CalibrationCache(cache_path)
         self.compute_budget = ComputeBudget()
         self.circuit_breaker = CircuitBreaker()
-        self.registry = EngineRegistry()
+        self.registry = registry or self._build_default_registry()
 
         self.router = HybridRouter(
             registry=self.registry,
@@ -195,6 +196,11 @@ class LiveTTSBridge:
             circuit_breaker=self.circuit_breaker,
             calibration_cache=self.calibration_cache,
         )
+
+    def _build_default_registry(self) -> EngineRegistry:
+        from backend.audio.tts import create_default_registry
+
+        return create_default_registry(ram_total_gb=self.hardware.ram_total_gb)
 
     def _maybe_refresh_power_state(self) -> None:
         """Poll battery status every ~30 seconds and notify router on AC/Battery shift."""
@@ -242,6 +248,38 @@ class LiveTTSBridge:
         with self.compute_budget.synthesis_slot(model_id, hw):
             yield model_id, threads
 
+    def _log_msg(self, msg: str) -> None:
+        try:
+            print(msg)
+        except Exception:
+            try:
+                safe = msg.encode("ascii", errors="replace").decode("ascii")
+                print(safe)
+            except Exception:
+                pass
+
+    def _synthesize_via_adapter(
+        self,
+        adapter: Any,
+        req: SynthRequest,
+        model_id: str,
+        voz_id: str,
+    ) -> dict[str, Any]:
+        band = self.router.get_band(model_id, self.hardware)
+        t0 = time.perf_counter()
+        threads = band.current_threads
+        try:
+            res = adapter.synthesize(req, threads=threads)
+            self.circuit_breaker.record_success(model_id)
+            inf_s = max(0.001, time.perf_counter() - t0)
+            rtfx = getattr(res, "rtfx", 0.0) or ((res.duration_s / inf_s) if inf_s > 0 else 0.0)
+            self._log_msg(f"⚡ [TTS] {model_id} | {voz_id} | {threads}h | {res.duration_s:.2f}s | {rtfx:.2f}x")
+            return {"pcm": res.pcm, "texto": res.text, "sr": res.sample_rate}
+        except Exception as exc:
+            self.circuit_breaker.record_failure(model_id, exc)
+            self._log_msg(f"🔥 [TTS] Error en {model_id} ({voz_id}): {exc}")
+            return {"pcm": b"", "texto": "", "sr": 24000, "warning": str(exc)}
+
     def synthesize_extended_voice(
         self,
         texto: str,
@@ -250,8 +288,15 @@ class LiveTTSBridge:
         privacy_strict: bool = False,
         language: str = "es",
     ) -> dict[str, Any]:
-        """Synthesize extended voice through HybridRouter keeping legacy return contract."""
-        model_id = _resolve_extended_model_id(voz_id)
+        """Synthesize extended voice through registered adapter with circuit breaker and budget."""
+        model_id = self.registry.resolve_model_id(voz_id)
+        adapter = self.registry.get_adapter_for_model(model_id)
+        ok, reason = adapter.is_available(model_id)
+        if not ok:
+            self._log_msg(f"⚠️ [TTS] Motor '{model_id}' ({voz_id}) no disponible: {reason}")
+            self.circuit_breaker.record_failure(model_id, ModuleNotFoundError(reason))
+            return {"pcm": b"", "texto": "", "sr": 24000, "warning": reason}
+
         req = SynthRequest(
             text=texto,
             voice_id=voz_id,
@@ -260,12 +305,7 @@ class LiveTTSBridge:
             language=language,
             privacy_strict=privacy_strict,
         )
-        res = self.router.synthesize(req)
-        return {
-            "pcm": res.pcm,
-            "texto": res.text,
-            "sr": res.sample_rate,
-        }
+        return self._synthesize_via_adapter(adapter, req, model_id, voz_id)
 
     def record_paragraph_metrics(
         self,

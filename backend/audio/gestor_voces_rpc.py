@@ -121,10 +121,17 @@ def obtener_voces_disponibles():
 
 @eel.expose
 def obtener_todas_las_voces_descarga(voces_sistema_cliente=None):
-    """Mezcla las voces locales de Kokoro y Piper con las que el navegador detectó dinámicamente."""
+    """Mezcla las voces locales de Kokoro, Piper y motores extendidos con las detectadas por navegador."""
     print("📥 [PY] Sincronizando catálogo con el navegador...")
     lista_final = []
     lista_final.extend(obtener_voces_kokoro())
+
+    try:
+        from backend.audio.tts.catalog_extended import escanear_voces_extendidas_instaladas
+
+        lista_final.extend(escanear_voces_extendidas_instaladas())
+    except Exception:
+        pass
 
     if voces_sistema_cliente:
         for v in voces_sistema_cliente:
