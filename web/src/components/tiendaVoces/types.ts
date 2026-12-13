@@ -12,8 +12,6 @@ export interface OpcionFiltroMotorTienda {
 export const OPCIONES_FILTRO_MOTOR_TIENDA: ReadonlyArray<OpcionFiltroMotorTienda> = [
   { valor: 'todos', etiqueta: 'Todos los motores' },
   { valor: 'piper', etiqueta: 'Piper (ONNX)' },
-  { valor: 'kokoro', etiqueta: 'Kokoro-82M' },
-  { valor: 'pocket', etiqueta: 'Pocket (Clonación)' },
   { valor: 'kitten-pico', etiqueta: 'Kitten 2 Pico' },
   { valor: 'kitten-mini', etiqueta: 'Kitten 2 Mini' },
   { valor: 'supertonic', etiqueta: 'Supertonic 3' },
@@ -79,9 +77,7 @@ export const CATALOGO_TIENDA_FALLBACK: ReadonlyArray<VozTiendaItem> = [
   { id: 'en_US-lessac-medium', motor: 'piper', nombre: 'Lessac (EE.UU. - Media)', idioma: 'en_US', peso: '~63 MB', instalada: false },
   { id: 'en_US-amy-medium', motor: 'piper', nombre: 'Amy (EE.UU. - Media)', idioma: 'en_US', peso: '~63 MB', instalada: false },
   { id: 'en_GB-alba-medium', motor: 'piper', nombre: 'Alba (Reino Unido - Media)', idioma: 'en_GB', peso: '~63 MB', instalada: false },
-  // Extended local engines fallback representations
-  { id: 'kokoro:ef_dora', motor: 'kokoro', nombre: 'Kokoro Dora (España)', idioma: 'es_ES', peso: '~82 MB', instalada: false },
-  { id: 'pocket:pocket_base', motor: 'pocket', nombre: 'Pocket TTS (Clonador base)', idioma: 'es_ES, en_US', peso: '~100 MB', instalada: false },
+  // Extended local engines fallback representations (Store downloadable packages only: S13)
   { id: 'kitten-pico:Paul', motor: 'kitten-pico', nombre: 'Kitten 2 Pico (Multilingüe ultra-rápido)', idioma: 'es_ES, en_US', peso: '~25 MB', instalada: false },
   { id: 'kitten-mini:Javier', motor: 'kitten-mini', nombre: 'Kitten 2 Mini (Alta fidelidad ES/EN)', idioma: 'es_ES, en_US', peso: '~40 MB', instalada: false },
   { id: 'supertonic:M1', motor: 'supertonic', nombre: 'Supertonic 3 (Español Neutro)', idioma: 'es_ES, en_US', peso: '~60 MB', instalada: false },
