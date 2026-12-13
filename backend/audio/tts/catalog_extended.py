@@ -20,24 +20,25 @@ _DEFAULT_BASE_DIRS = {
     "mms": DIRECTORIO_MMS,
 }
 
-def _spec(vid, mot, nom, lang, peso, arch, rep_id, rurl, dkey, **extra):
+def _spec(vid, mot, nom, lang, peso, arch, rep_id, rurl, dkey, idiomas=("es",), **extra):
     d = {
         "id": vid, "motor": mot, "nombre": nom, "idioma": lang,
         "peso": peso, "archivo": arch, "gated": False,
         "repo_id": rep_id, "repo_url": rurl, "dir_key": dkey,
+        "idiomas": idiomas,
     }
     d.update(extra)
     return d
 
 
 CATALOGO_EXTENDIDO_SPECS: list[dict[str, Any]] = [
-    _spec("kitten-pico:Paul", "kitten-pico", "Kitten 2 Pico — Paul (Ultra-ligero)", "Español / Inglés", "~35 MB", "kitten-pico", "KittenML/kitten-tts-2-pico", "https://huggingface.co/KittenML/kitten-tts-2-pico", "kitten"),
-    _spec("kitten-mini:Javier", "kitten-mini", "Kitten 2 Mini — Javier (Español)", "Español", "~120 MB", "kitten-mini", "KittenML/kitten-tts-2-mini", "https://huggingface.co/KittenML/kitten-tts-2-mini", "kitten"),
-    _spec("supertonic:M1", "supertonic", "Supertonic 3 — M1", "Multilingüe (31 idiomas)", "~260 MB", "supertonic-3", "Supertone/supertonic-3", "https://huggingface.co/Supertone/supertonic-3", "supertonic", revision="724fb5abbf5502583fb520898d45929e62f02c0b"),
-    _spec("supertonic:F1", "supertonic", "Supertonic 3 — F1", "Multilingüe (31 idiomas)", "~260 MB", "supertonic-3", "Supertone/supertonic-3", "https://huggingface.co/Supertone/supertonic-3", "supertonic", revision="724fb5abbf5502583fb520898d45929e62f02c0b"),
-    _spec("coqui:es_css10", "coqui", "Coqui VITS — Español CSS10", "Español", "~110 MB", "coqui-es-css10", "", "https://github.com/coqui-ai/TTS", "coqui", model_name="tts_models/es/css10/vits", url_modelo="https://github.com/coqui-ai/TTS/releases/download/v0.8.0_models/tts_models--es--css10--vits.zip"),
-    _spec("mms:spa", "mms", "MMS-TTS — Español", "Español", "~145 MB", "mms-spa", "facebook/mms-tts", "https://huggingface.co/facebook/mms-tts", "mms"),
-    _spec("mms:eng", "mms", "MMS-TTS — Inglés", "Inglés", "~145 MB", "mms-eng", "facebook/mms-tts", "https://huggingface.co/facebook/mms-tts", "mms"),
+    _spec("kitten-pico:Paul", "kitten-pico", "Kitten 2 Pico — Paul (Ultra-ligero)", "es_ES / en_US (Español / Inglés)", "~35 MB", "kitten-pico", "KittenML/kitten-tts-2-pico", "https://huggingface.co/KittenML/kitten-tts-2-pico", "kitten", idiomas=("es", "en")),
+    _spec("kitten-mini:Javier", "kitten-mini", "Kitten 2 Mini — Javier (Español)", "es_ES (Español)", "~120 MB", "kitten-mini", "KittenML/kitten-tts-2-mini", "https://huggingface.co/KittenML/kitten-tts-2-mini", "kitten", idiomas=("es",)),
+    _spec("supertonic:M1", "supertonic", "Supertonic 3 — M1", "es_ES / en_US / Multilingüe (31 idiomas)", "~260 MB", "supertonic-3", "Supertone/supertonic-3", "https://huggingface.co/Supertone/supertonic-3", "supertonic", revision="724fb5abbf5502583fb520898d45929e62f02c0b", idiomas=("*", "es", "en", "fr", "de", "it", "pt", "ja", "ko", "zh")),
+    _spec("supertonic:F1", "supertonic", "Supertonic 3 — F1", "es_ES / en_US / Multilingüe (31 idiomas)", "~260 MB", "supertonic-3", "Supertone/supertonic-3", "https://huggingface.co/Supertone/supertonic-3", "supertonic", revision="724fb5abbf5502583fb520898d45929e62f02c0b", idiomas=("*", "es", "en", "fr", "de", "it", "pt", "ja", "ko", "zh")),
+    _spec("coqui:es_css10", "coqui", "Coqui VITS — Español CSS10", "es_ES (Español)", "~110 MB", "coqui-es-css10", "", "https://github.com/coqui-ai/TTS", "coqui", model_name="tts_models/es/css10/vits", url_modelo="https://github.com/coqui-ai/TTS/releases/download/v0.8.0_models/tts_models--es--css10--vits.zip", idiomas=("es",)),
+    _spec("mms:spa", "mms", "MMS-TTS — Español", "es_ES (Español)", "~145 MB", "mms-spa", "facebook/mms-tts", "https://huggingface.co/facebook/mms-tts", "mms", idiomas=("es",)),
+    _spec("mms:eng", "mms", "MMS-TTS — Inglés", "en_US (Inglés)", "~145 MB", "mms-eng", "facebook/mms-tts", "https://huggingface.co/facebook/mms-tts", "mms", idiomas=("en",)),
 ]
 
 
@@ -70,6 +71,7 @@ def obtener_catalogo_motores_extendidos(base_dirs: dict[str, str] | None = None)
     resultado = []
     for spec in CATALOGO_EXTENDIDO_SPECS:
         item = dict(spec)
+        item["idiomas"] = list(spec.get("idiomas", ()))
         item["instalada"] = _is_entry_installed(spec, base_dirs)
         resultado.append(item)
     return resultado
@@ -84,6 +86,7 @@ def escanear_voces_extendidas_instaladas(base_dirs: dict[str, str] | None = None
                 "id": item["id"],
                 "nombre": f"💻 {item['nombre']} (Local)",
                 "tipo": "local",
+                "idiomas": list(item.get("idiomas", ())),
             })
     return instaladas
 
