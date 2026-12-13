@@ -800,6 +800,14 @@ test.describe('LiraLoud Karaoke Mirror Extension - E2E in Chromium', () => {
           velocidad: 1.2,
           idioma_ui: 'es',
           seguir_texto: true,
+          filtros: {
+            omitirUrls: true,
+            omitirParen: true,
+            omitirCorch: false,
+            omitirLlaves: true,
+            omitirSuperindices: true,
+            omitirSubindices: false,
+          },
           voces: [
             {
               id: 'piper:es_ES-davefx-medium',
@@ -883,7 +891,7 @@ test.describe('LiraLoud Karaoke Mirror Extension - E2E in Chromium', () => {
                 payload?: Record<string, unknown>;
               };
               if (m.tipo === 'MIRROR_GET_STATE') {
-                if (callback) callback({ ...mockMirrorState });
+                if (callback) callback({ ok: true, state: JSON.parse(JSON.stringify(mockMirrorState)) });
               } else if (m.tipo === 'MIRROR_UPDATE_PREFS') {
                 if (m.patch) {
                   if (typeof m.patch.voz_id === 'string') {
@@ -1228,6 +1236,7 @@ test.describe('LiraLoud Karaoke Mirror Extension - E2E in Chromium', () => {
       const langFilterOptions = await langFilter.locator('option').allTextContents();
       expect(langFilterOptions.some((t) => t.includes('Todos'))).toBe(true);
       expect(langFilterOptions.some((t) => t.includes('Español'))).toBe(true);
+      expect(langFilterOptions.some((t) => t.includes('English'))).toBe(true);
       expect(langFilterOptions.some((t) => t === 'ES' || t === 'es-ES')).toBe(false);
 
       const voiceSelect = host.locator('select[data-ll-field="voice"]');
@@ -1237,15 +1246,15 @@ test.describe('LiraLoud Karaoke Mirror Extension - E2E in Chromium', () => {
       expect(voiceOptions.some((t) => t.includes('Álvaro Nube [Nube]'))).toBe(true);
       expect(voiceOptions.some((t) => t.includes('Amy English [Local]'))).toBe(true);
 
-      // Test language filter: selecting 'Inglés' displays only English voices, Spanish disappears
-      await langFilter.selectOption('Inglés');
+      // Test language filter: selecting 'en' displays only English voices, Spanish disappears
+      await langFilter.selectOption('en');
       const filteredEnOptions = await voiceSelect.locator('option').allTextContents();
       expect(filteredEnOptions.some((t) => t.includes('Amy English'))).toBe(true);
       expect(filteredEnOptions.some((t) => t.includes('Dave Local'))).toBe(false);
       expect(filteredEnOptions.some((t) => t.includes('Álvaro Nube'))).toBe(false);
 
-      // Selecting 'Español' displays only Spanish voices with ⭐ favorite at index 0
-      await langFilter.selectOption('Español');
+      // Selecting 'es' displays only Spanish voices with ⭐ favorite at index 0
+      await langFilter.selectOption('es');
       const filteredEsOptions = await voiceSelect.locator('option').allTextContents();
       expect(filteredEsOptions.some((t) => t.includes('Amy English'))).toBe(false);
       expect(filteredEsOptions[0]).toContain('⭐ Dave Local');
@@ -1334,6 +1343,12 @@ test.describe('LiraLoud Karaoke Mirror Extension - E2E in Chromium', () => {
       await expect(morePopover.locator('[data-ll-tab-pane="filters"]')).not.toHaveClass(/ll-hidden/);
       await expect(morePopover.locator('[data-ll-tab-pane="dict"]')).toHaveClass(/ll-hidden/);
       await expect(morePopover.locator('[data-ll-tab-pane="theater"]')).toHaveClass(/ll-hidden/);
+
+      // Verify that initial filtros from MIRROR_GET_STATE are rendered BEFORE clicking any filter!
+      const omitirParenCheckbox = morePopover.locator('input[data-ll-filter="omitirParen"]');
+      const omitirSubindicesCheckbox = morePopover.locator('input[data-ll-filter="omitirSubindices"]');
+      await expect(omitirParenCheckbox).toBeChecked();
+      await expect(omitirSubindicesCheckbox).not.toBeChecked();
 
       // Toggling a reading filter sends MIRROR_UPDATE_PREFS with { filtros: { omitirParen: ... } }
       const parenFilterSwitch = morePopover.locator(

@@ -32,6 +32,11 @@ test-results/
 piper_voices/
 kokoro_models/
 pocket_models/
+benchmarks tts diferentes equipos/
+coqui_models/
+kitten_models/
+mms_models/
+supertonic_models/
 layout_models/
 cache_layout/
 ffmpeg/
@@ -79,10 +84,13 @@ prueba editor de pdf/
 prueba editor pdf 2.0/
 ejecucion de test/
 estructura del texto/
+tests/e2e/extension_karaoke.spec.ts
 subir github/
 liraloud-extension/
 tests_ocr/
 videopresentacion/
+odd/
+recursos/
 
 # --- Scripts locales y tests sueltos en raíz ---
 download.md
