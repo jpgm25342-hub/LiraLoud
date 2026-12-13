@@ -117,3 +117,7 @@ backend_lines.txt
 lines.txt
 pattern_search.txt
 15)
+# Archivos locales y basura de Windows/agentes
+desktop.ini
+recursos/fuentes/
+.pi/
