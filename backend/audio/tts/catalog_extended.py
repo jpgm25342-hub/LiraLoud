@@ -177,6 +177,13 @@ def _ejecutar_descarga_y_marcado(
     return {"ok": True, "id": voz_id}
 
 
+def _buscar_spec(motor: str, voz_id: str) -> dict[str, Any] | None:
+    """Resolve an extended catalog spec strictly by exact voice ID before motor fallback."""
+    if voz_id:
+        return next((s for s in CATALOGO_EXTENDIDO_SPECS if s["id"] == voz_id), None)
+    return next((s for s in CATALOGO_EXTENDIDO_SPECS if s["motor"] == motor), None)
+
+
 def descargar_motor_extendido(
     motor: str,
     voz_id: str,
@@ -189,7 +196,7 @@ def descargar_motor_extendido(
     if getattr(estado_app, "modo_privacidad_estricta", False):
         return {"ok": False, "error": "Modo 100% Offline activo: descargas bloqueadas."}
 
-    spec = next((s for s in CATALOGO_EXTENDIDO_SPECS if s["id"] == voz_id or s["motor"] == motor), None)
+    spec = _buscar_spec(motor, voz_id)
     if not spec:
         return {"ok": False, "error": f"Motor/Voz extendida '{voz_id}' no encontrada en catálogo."}
 
@@ -219,7 +226,7 @@ def eliminar_motor_extendido(
     base_dirs: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Elimina los archivos y marcas de un motor extendido."""
-    spec = next((s for s in CATALOGO_EXTENDIDO_SPECS if s["id"] == voz_id or s["motor"] == motor), None)
+    spec = _buscar_spec(motor, voz_id)
     if not spec:
         return {"ok": False, "error": f"Motor '{motor}' no reconocido para desinstalación."}
 
