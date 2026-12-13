@@ -199,16 +199,25 @@ def _construir_timestamps_streaming(datos, texto_hilo, dict_activo, dur_total):
     return meta_palabras
 
 
-def _obtener_o_cocinar_audio_cacheado(texto_limpio, voz_a_usar, vel_hilo):
+def _construir_clave_pasteleria(texto, voz, vel_key, lang_iso):
+    """Genera clave única para pastelería incluyendo idioma si difiere de español."""
+    norm = normalizar_texto(texto)
+    if lang_iso and lang_iso != "es":
+        return f"{norm}|{voz}|{vel_key}|{lang_iso}"
+    return f"{norm}|{voz}|{vel_key}"
+
+
+def _obtener_o_cocinar_audio_cacheado(texto_limpio, voz_a_usar, vel_hilo, idioma_filtro=""):
     """Recupera audio PCM de la caché de pastelería o lo sintetiza y recorta silencios."""
     vel_key = round(float(vel_hilo or 1.0), 2)
-    t_id = f"{normalizar_texto(texto_limpio)}|{voz_a_usar}|{vel_key}"
+    lang_iso = (idioma_filtro or "").strip().lower()[:2]
+    t_id = _construir_clave_pasteleria(texto_limpio, voz_a_usar, vel_key, lang_iso)
     epoch_inicio = estado_app.pasteleria_epoch
 
     if t_id in estado_app.pasteleria_dict:
         return estado_app.pasteleria_dict.get(t_id)
 
-    datos = cocinar_ahora_pro(texto_limpio, voz_a_usar, vel_hilo)
+    datos = cocinar_ahora_pro(texto_limpio, voz_a_usar, vel_hilo, idioma=lang_iso or "es")
     tiene_pcm = bool(datos and "pcm" in datos and len(datos["pcm"]) > 0)
     if tiene_pcm:
         datos["pcm"] = _recortar_silencio_pcm(datos["pcm"], datos.get("sr", 24000))
@@ -234,7 +243,7 @@ def run_local_logic_v21(thread_id, texto_hilo, voz_hilo, vel_hilo, teatro_on, ob
             return
 
         # 4. MOTOR DE RENDERIZADO (Caché Híbrida Blindada por Velocidad y Época)
-        datos = _obtener_o_cocinar_audio_cacheado(texto_limpio, voz_a_usar, vel_hilo)
+        datos = _obtener_o_cocinar_audio_cacheado(texto_limpio, voz_a_usar, vel_hilo, idioma_filtro=idioma_filtro)
 
         # 5. CÁLCULO DE DURACIÓN Y SINCRONÍA
         sr = datos.get("sr", 24000)

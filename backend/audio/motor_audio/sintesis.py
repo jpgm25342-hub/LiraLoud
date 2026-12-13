@@ -327,16 +327,23 @@ def _sintetizar_onecore(texto, voz_id, vel, safe_async_run_fn):
     return safe_async_run_fn(generar_win_pcm())
 
 
-def _ejecutar_sintesis_local(texto, voz_id, vel, es_prioridad_max, p, hilos_presupuesto, hooks):
+def _es_voz_onecore_valida(voz_id):
+    """Verifica si la voz pertenece a Microsoft OneCore nativo."""
+    return voz_id.startswith("Microsoft") and any(nombre in voz_id for nombre in _obtener_onecore()[1])
+
+
+def _ejecutar_sintesis_local(texto, voz_id, vel, es_prioridad_max, p, hilos_presupuesto, hooks, idioma="es"):
     """Ejecuta el motor local correspondiente respetando el presupuesto de hilos y serialización."""
     if is_extended_voice(voz_id):
         bridge = get_live_tts_bridge()
         privacy_strict = getattr(estado_app, "modo_privacidad_estricta", False)
+        lang_iso = (idioma or "es").strip().lower()[:2] or "es"
         return bridge.synthesize_extended_voice(
             texto=texto,
             voz_id=voz_id,
             vel=vel,
             privacy_strict=privacy_strict,
+            language=lang_iso,
         )
 
     _es_voz_pocket, _pocket_engine, _es_voz_kokoro, _kokoro_engine, _safe_async_run, _get_edge_tts = hooks
@@ -354,13 +361,13 @@ def _ejecutar_sintesis_local(texto, voz_id, vel, es_prioridad_max, p, hilos_pres
     if voz_id.startswith("Local-"):
         return _sintetizar_piper(texto, voz_id, vel, es_prioridad_max, p, hilos_presupuesto)
 
-    if voz_id.startswith("Microsoft") and any(nombre in voz_id for nombre in _obtener_onecore()[1]):
+    if _es_voz_onecore_valida(voz_id):
         return _sintetizar_onecore(texto, voz_id, vel, _safe_async_run)
 
     return _sintetizar_edge(texto, voz_id, vel, _safe_async_run, _get_edge_tts)
 
 
-def cocinar_ahora_pro(texto, voz_id, vel, es_prioridad_max=False):
+def cocinar_ahora_pro(texto, voz_id, vel, es_prioridad_max=False, idioma="es"):
     p = psutil.Process(os.getpid()) if (TIENE_PSUTIL and sys.platform == "win32") else None
 
     hooks = (
@@ -375,7 +382,9 @@ def cocinar_ahora_pro(texto, voz_id, vel, es_prioridad_max=False):
     bridge = get_live_tts_bridge()
     t_inicio = time.perf_counter()
     with bridge.synthesis_slot_for_voice(voz_id, es_prioridad_max) as (_, hilos_presupuesto):
-        res = _ejecutar_sintesis_local(texto, voz_id, vel, es_prioridad_max, p, hilos_presupuesto, hooks)
+        res = _ejecutar_sintesis_local(
+            texto, voz_id, vel, es_prioridad_max, p, hilos_presupuesto, hooks, idioma=idioma
+        )
 
     dur_inf = max(0.001, time.perf_counter() - t_inicio)
     if res and res.get("pcm"):
