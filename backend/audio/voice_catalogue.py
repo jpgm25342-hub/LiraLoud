@@ -152,12 +152,14 @@ def _inferir_idioma_y_archivo_piper(onnx_rel, repo_short):
 
 def _seleccionar_archivos_piper_repo(siblings):
     """Encuentra el par (onnx_rel, json_rel) principal en los siblings de un repo Piper, o (None, None)."""
-    onnx_files = [s.get("rfilename", "") for s in siblings if s.get("rfilename", "").endswith(".onnx")]
-    json_files = [
-        s.get("rfilename", "")
-        for s in siblings
-        if s.get("rfilename", "").endswith(".onnx.json") or s.get("rfilename", "") == "config.json"
-    ]
+    onnx_files = []
+    json_files = []
+    for s in siblings:
+        rfile = s.get("rfilename", "")
+        if rfile.endswith(".onnx"):
+            onnx_files.append(rfile)
+        elif rfile.endswith(".onnx.json") or rfile == "config.json":
+            json_files.append(rfile)
     if not onnx_files or not json_files:
         return None, None
     onnx_rel = onnx_files[0]
@@ -165,12 +167,16 @@ def _seleccionar_archivos_piper_repo(siblings):
     return onnx_rel, json_rel
 
 
+def _es_repo_piper_ignorable(repo_id, vistos):
+    if not repo_id or repo_id in vistos or repo_id == "rhasspy/piper-voices":
+        return True
+    return "checkpoint" in repo_id.lower()
+
+
 def _construir_voz_comunidad_piper(m, vistos):
     """Valida un modelo HF comunitario de Piper y construye su ficha de catálogo, o None si no aplica."""
     repo_id = m.get("id") or m.get("modelId")
-    if not repo_id or repo_id in vistos or repo_id == "rhasspy/piper-voices":
-        return None
-    if "checkpoint" in repo_id.lower():
+    if _es_repo_piper_ignorable(repo_id, vistos):
         return None
     onnx_rel, json_rel = _seleccionar_archivos_piper_repo(m.get("siblings") or [])
     if not onnx_rel:
@@ -216,6 +222,52 @@ def _buscar_repos_comunidad_piper():
     return voces_comunidad
 
 
+def _extraer_onnx_json_piper(files):
+    onnx_rel = None
+    json_rel = None
+    size_bytes = 0
+    for fpath, fmeta in files.items():
+        if fpath.endswith(".onnx"):
+            onnx_rel = fpath
+            size_bytes = fmeta.get("size_bytes", 0)
+        elif fpath.endswith(".onnx.json"):
+            json_rel = fpath
+    return onnx_rel, json_rel, size_bytes
+
+
+def _formatear_item_piper_oficial(key, info, onnx_rel, json_rel, size_bytes, dl_oficial):
+    lang_info = info.get("language", {})
+    lang_code = lang_info.get("code", "es_ES")
+    lang_name = lang_info.get("name_native") or lang_info.get("name_english") or lang_code
+    name_clean = info.get("name", key).capitalize()
+    quality = info.get("quality", "medium")
+    peso_mb = f"~{max(1, round(size_bytes / (1024 * 1024)))} MB" if size_bytes else "~60 MB"
+    archivo = os.path.basename(onnx_rel)
+    return {
+        "id": key,
+        "motor": "piper",
+        "nombre": f"{name_clean} ({lang_name} - {quality})",
+        "idioma": lang_code,
+        "peso": peso_mb,
+        "descargas": dl_oficial,
+        "archivo": archivo,
+        "url_modelo": PIPER_HF_BASE + onnx_rel + "?download=true",
+        "url_config": (PIPER_HF_BASE + json_rel + "?download=true") if json_rel else "",
+    }
+
+
+def _procesar_dict_piper_hf(data):
+    voces = []
+    dl_oficial = _obtener_descargas_repo("rhasspy/piper-voices")
+    for key, info in data.items():
+        files = info.get("files", {})
+        onnx_rel, json_rel, size_bytes = _extraer_onnx_json_piper(files)
+        if not onnx_rel:
+            continue
+        voces.append(_formatear_item_piper_oficial(key, info, onnx_rel, json_rel, size_bytes, dl_oficial))
+    return voces
+
+
 def _cargar_piper_desde_hf():
     """Obtiene el índice completo de voces de Piper desde Hugging Face (con caché en RAM)."""
     global _CACHE_PIPER_HF
@@ -225,39 +277,7 @@ def _cargar_piper_desde_hf():
         req = urllib.request.Request(PIPER_VOICES_JSON_URL, headers={"User-Agent": "LiraLoud/2.0"})
         with urllib.request.urlopen(req, timeout=10) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-        voces = []
-        dl_oficial = _obtener_descargas_repo("rhasspy/piper-voices")
-        for key, info in data.items():
-            files = info.get("files", {})
-            onnx_rel = None
-            json_rel = None
-            size_bytes = 0
-            for fpath, fmeta in files.items():
-                if fpath.endswith(".onnx"):
-                    onnx_rel = fpath
-                    size_bytes = fmeta.get("size_bytes", 0)
-                elif fpath.endswith(".onnx.json"):
-                    json_rel = fpath
-            if not onnx_rel:
-                continue
-            lang_info = info.get("language", {})
-            lang_code = lang_info.get("code", "es_ES")
-            lang_name = lang_info.get("name_native") or lang_info.get("name_english") or lang_code
-            name_clean = info.get("name", key).capitalize()
-            quality = info.get("quality", "medium")
-            peso_mb = f"~{max(1, round(size_bytes / (1024 * 1024)))} MB" if size_bytes else "~60 MB"
-            archivo = os.path.basename(onnx_rel)
-            voces.append({
-                "id": key,
-                "motor": "piper",
-                "nombre": f"{name_clean} ({lang_name} - {quality})",
-                "idioma": lang_code,
-                "peso": peso_mb,
-                "descargas": dl_oficial,
-                "archivo": archivo,
-                "url_modelo": PIPER_HF_BASE + onnx_rel + "?download=true",
-                "url_config": (PIPER_HF_BASE + json_rel + "?download=true") if json_rel else "",
-            })
+        voces = _procesar_dict_piper_hf(data)
         if voces:
             voces.extend(_buscar_repos_comunidad_piper())
             _CACHE_PIPER_HF = voces
@@ -335,8 +355,28 @@ def _normalizar_nombres_piper(directorio_piper):
                 pass
 
 
+def _obtener_catalogo_motores_extra():
+    """Obtiene de forma segura las entradas de Kokoro, Pocket y los 5 motores extendidos."""
+    entradas = []
+    try:
+        entradas.extend(_obtener_catalogo_kokoro())
+    except Exception:
+        pass
+    try:
+        entradas.extend(_obtener_catalogo_pocket())
+    except Exception:
+        pass
+    try:
+        from backend.audio.tts.catalog_extended import obtener_catalogo_motores_extendidos
+
+        entradas.extend(obtener_catalogo_motores_extendidos())
+    except Exception:
+        pass
+    return entradas
+
+
 def obtener_catalogo_tienda(directorio_piper):
-    """Devuelve el catálogo completo de voces de Piper indicando cuáles están instaladas."""
+    """Devuelve el catálogo completo visible en la Tienda: Piper + Kokoro + Pocket + Motores Extendidos."""
     global _CACHE_PIPER_HF
     _CACHE_PIPER_HF = None
     _normalizar_nombres_piper(directorio_piper)
@@ -346,6 +386,7 @@ def obtener_catalogo_tienda(directorio_piper):
         ruta = os.path.join(directorio_piper, v["archivo"])
         item["instalada"] = os.path.exists(ruta)
         resultado.append(item)
+    resultado.extend(_obtener_catalogo_motores_extra())
     return resultado
 
 

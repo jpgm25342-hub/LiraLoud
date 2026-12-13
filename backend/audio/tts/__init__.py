@@ -17,6 +17,17 @@ from backend.audio.tts.benchmark_validator import (
     load_benchmark_report,
     validate_benchmark_file,
 )
+from backend.audio.tts.catalog_extended import (
+    CATALOGO_EXTENDIDO_SPECS,
+    DIRECTORIO_COQUI,
+    DIRECTORIO_KITTEN,
+    DIRECTORIO_MMS,
+    DIRECTORIO_SUPERTONIC,
+    descargar_motor_extendido,
+    eliminar_motor_extendido,
+    escanear_voces_extendidas_instaladas,
+    obtener_catalogo_motores_extendidos,
+)
 from backend.audio.tts.circuit_breaker import CircuitBreaker
 from backend.audio.tts.compute_budget import ComputeBudget, RamBudgetManager
 from backend.audio.tts.contracts import (
@@ -157,4 +168,13 @@ __all__ = [
     "reset_live_tts_bridge",
     "resolve_piper_model_id",
     "validate_benchmark_file",
+    "CATALOGO_EXTENDIDO_SPECS",
+    "DIRECTORIO_COQUI",
+    "DIRECTORIO_KITTEN",
+    "DIRECTORIO_MMS",
+    "DIRECTORIO_SUPERTONIC",
+    "descargar_motor_extendido",
+    "eliminar_motor_extendido",
+    "escanear_voces_extendidas_instaladas",
+    "obtener_catalogo_motores_extendidos",
 ]

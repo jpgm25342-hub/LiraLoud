@@ -42,6 +42,12 @@ os.makedirs(DIRECTORIO_PIPER, exist_ok=True)
 @eel.expose
 def escanear_voces_piper():
     voces_locales = obtener_voces_kokoro() + obtener_voces_pocket()
+    try:
+        from backend.audio.tts.catalog_extended import escanear_voces_extendidas_instaladas
+
+        voces_locales.extend(escanear_voces_extendidas_instaladas())
+    except Exception:
+        pass
     if not os.path.exists(DIRECTORIO_PIPER):
         return voces_locales
     for archivo in os.listdir(DIRECTORIO_PIPER):

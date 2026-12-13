@@ -98,6 +98,18 @@ def cancelar_descarga_voz(voz_id):
     return True
 
 
+def _verificar_cancelacion_o_pausa(estado):
+    """Comprueba si la descarga fue cancelada o está en pausa."""
+    if not estado:
+        return
+    if estado.get("cancelada"):
+        raise RuntimeError("__CANCELADA__")
+    while estado.get("pausada") and not estado.get("cancelada"):
+        time.sleep(0.1)
+    if estado.get("cancelada"):
+        raise RuntimeError("__CANCELADA__")
+
+
 def _descargar_archivo(url, destino, callback_progreso=None, voz_id=""):
     os.makedirs(os.path.dirname(destino), exist_ok=True)
     estado = _ESTADO_DESCARGAS.get(voz_id) if voz_id else None
@@ -112,13 +124,7 @@ def _descargar_archivo(url, destino, callback_progreso=None, voz_id=""):
         tmp_destino = destino + ".tmp"
         with open(tmp_destino, "wb") as f:
             while True:
-                if estado:
-                    if estado.get("cancelada"):
-                        raise RuntimeError("__CANCELADA__")
-                    while estado.get("pausada") and not estado.get("cancelada"):
-                        time.sleep(0.1)
-                    if estado.get("cancelada"):
-                        raise RuntimeError("__CANCELADA__")
+                _verificar_cancelacion_o_pausa(estado)
                 bloque = resp.read(65536)
                 if not bloque:
                     break
@@ -145,6 +151,15 @@ def _formatear_error_descarga(exc):
     return {"ok": False, "error": str(exc)}
 
 
+def _limpiar_archivos_temporales(paths):
+    for p in paths:
+        if os.path.exists(p):
+            try:
+                os.remove(p)
+            except OSError:
+                pass
+
+
 def _descargar_voz_piper(voz_id, directorio_piper, callback_progreso=None):
     """Descarga el modelo ONNX y su archivo .json de configuración para una voz Piper."""
     catalogo = _cargar_piper_desde_hf()
@@ -162,12 +177,7 @@ def _descargar_voz_piper(voz_id, directorio_piper, callback_progreso=None):
             callback_progreso(voz_id, 100)
         return {"ok": True, "id": voz_id}
     except Exception as e:
-        for p in (destino_modelo + ".tmp", destino_config + ".tmp"):
-            if os.path.exists(p):
-                try:
-                    os.remove(p)
-                except OSError:
-                    pass
+        _limpiar_archivos_temporales((destino_modelo + ".tmp", destino_config + ".tmp"))
         return _formatear_error_descarga(e)
 
 
@@ -200,7 +210,29 @@ def _descargar_voz_kokoro(voz_id, callback_progreso=None):
         return _formatear_error_descarga(e)
 
 
+def _descargar_voz_pocket(voz_id, callback_progreso):
+    try:
+        catalogo_p = _obtener_catalogo_pocket()
+        voz_p = next((v for v in catalogo_p if v["id"] == voz_id), None)
+        if not voz_p:
+            return {"ok": False, "error": "Modelo Pocket no encontrado."}
+        if callback_progreso:
+            callback_progreso(voz_id, 25)
+        pocket_engine_global._obtener_modelo(voz_p["lang_key"])
+        os.makedirs(DIRECTORIO_POCKET, exist_ok=True)
+        with open(os.path.join(DIRECTORIO_POCKET, f".ready_{voz_p['lang_key']}"), "w", encoding="utf-8") as f:
+            f.write("ok")
+        if callback_progreso:
+            callback_progreso(voz_id, 100)
+        return {"ok": True, "id": voz_id}
+    except Exception as e:
+        return _formatear_error_descarga(e)
+
+
 def _descargar_voz_hf_impl(motor, voz_id, directorio_piper, callback_progreso=None):
+    if getattr(estado_app, "modo_privacidad_estricta", False):
+        return {"ok": False, "error": "Modo 100% Offline activo: descargas bloqueadas."}
+
     if motor == "piper":
         return _descargar_voz_piper(voz_id, directorio_piper, callback_progreso)
 
@@ -208,57 +240,71 @@ def _descargar_voz_hf_impl(motor, voz_id, directorio_piper, callback_progreso=No
         return _descargar_voz_kokoro(voz_id, callback_progreso)
 
     if motor == "pocket":
-        try:
-            catalogo_p = _obtener_catalogo_pocket()
-            voz_p = next((v for v in catalogo_p if v["id"] == voz_id), None)
-            if not voz_p:
-                return {"ok": False, "error": "Modelo Pocket no encontrado."}
-            if callback_progreso:
-                callback_progreso(voz_id, 25)
-            pocket_engine_global._obtener_modelo(voz_p["lang_key"])
-            os.makedirs(DIRECTORIO_POCKET, exist_ok=True)
-            with open(os.path.join(DIRECTORIO_POCKET, f".ready_{voz_p['lang_key']}"), "w", encoding="utf-8") as f:
-                f.write("ok")
-            if callback_progreso:
-                callback_progreso(voz_id, 100)
-            return {"ok": True, "id": voz_id}
-        except Exception as e:
-            return _formatear_error_descarga(e)
+        return _descargar_voz_pocket(voz_id, callback_progreso)
+
+    if motor in ("kitten-pico", "kitten-mini", "supertonic", "coqui", "mms"):
+        from backend.audio.tts.catalog_extended import descargar_motor_extendido
+
+        tok = obtener_hf_token()
+        return descargar_motor_extendido(
+            motor=motor,
+            voz_id=voz_id,
+            callback_progreso=callback_progreso,
+            token_hf=tok,
+        )
 
     return {"ok": False, "error": f"Motor '{motor}' no reconocido."}
+
+
+def _eliminar_voz_piper(voz_id, directorio_piper):
+    catalogo = _cargar_piper_desde_hf()
+    voz = next((v for v in catalogo if v["id"] == voz_id), None)
+    archivo = voz["archivo"] if voz else f"{voz_id}.onnx"
+    eliminado = False
+    for path in (
+        os.path.join(directorio_piper, archivo),
+        os.path.join(directorio_piper, archivo + ".json"),
+    ):
+        if os.path.exists(path):
+            os.remove(path)
+            eliminado = True
+    return {"ok": eliminado}
+
+
+def _eliminar_voz_kokoro(voz_id):
+    ruta_bin = os.path.join(DIRECTORIO_KOKORO, "voices", f"{voz_id}.bin")
+    if os.path.exists(ruta_bin):
+        os.remove(ruta_bin)
+        return {"ok": True}
+    return {"ok": False, "error": "El archivo de voz Kokoro no existe en disco."}
+
+
+def _eliminar_voz_pocket(voz_id):
+    catalogo_p = _obtener_catalogo_pocket()
+    voz_p = next((v for v in catalogo_p if v["id"] == voz_id), None)
+    if voz_p:
+        marker = os.path.join(DIRECTORIO_POCKET, f".ready_{voz_p['lang_key']}")
+        if os.path.exists(marker):
+            os.remove(marker)
+        pocket_engine_global._models.pop(voz_p["lang_key"], None)
+        return {"ok": True}
+    return {"ok": False, "error": "Voz Pocket no encontrada."}
 
 
 def eliminar_voz_local(motor, voz_id, directorio_piper):
     """Elimina los archivos locales de una voz descargada."""
     if motor == "piper":
-        catalogo = _cargar_piper_desde_hf()
-        voz = next((v for v in catalogo if v["id"] == voz_id), None)
-        archivo = voz["archivo"] if voz else f"{voz_id}.onnx"
-        eliminado = False
-        for path in (
-            os.path.join(directorio_piper, archivo),
-            os.path.join(directorio_piper, archivo + ".json"),
-        ):
-            if os.path.exists(path):
-                os.remove(path)
-                eliminado = True
-        return {"ok": eliminado}
+        return _eliminar_voz_piper(voz_id, directorio_piper)
 
     if motor == "kokoro":
-        ruta_bin = os.path.join(DIRECTORIO_KOKORO, "voices", f"{voz_id}.bin")
-        if os.path.exists(ruta_bin):
-            os.remove(ruta_bin)
-            return {"ok": True}
-        return {"ok": False, "error": "El archivo de voz Kokoro no existe en disco."}
+        return _eliminar_voz_kokoro(voz_id)
 
     if motor == "pocket":
-        catalogo_p = _obtener_catalogo_pocket()
-        voz_p = next((v for v in catalogo_p if v["id"] == voz_id), None)
-        if voz_p:
-            marker = os.path.join(DIRECTORIO_POCKET, f".ready_{voz_p['lang_key']}")
-            if os.path.exists(marker):
-                os.remove(marker)
-            pocket_engine_global._models.pop(voz_p["lang_key"], None)
-            return {"ok": True}
+        return _eliminar_voz_pocket(voz_id)
+
+    if motor in ("kitten-pico", "kitten-mini", "supertonic", "coqui", "mms"):
+        from backend.audio.tts.catalog_extended import eliminar_motor_extendido
+
+        return eliminar_motor_extendido(motor, voz_id)
 
     return {"ok": False, "error": f"Motor '{motor}' no soportado."}
