@@ -94,8 +94,6 @@ def recommend_model_threads(model_id: str, hw: HardwareSnapshot) -> tuple[int, i
 
     max_safe = _compute_effective_cap(spec, hw)
     raw_elbow = max(1, int(round(hw.physical_cores * spec.base_physical_ratio)))
-    if hw.on_battery and spec.scaling_class is ScalingClass.FLAT:
-        raw_elbow = 1
     recommended = max(spec.min_threads, min(raw_elbow, max_safe))
     return recommended, max_safe
 

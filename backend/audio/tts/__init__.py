@@ -13,6 +13,10 @@ from backend.audio.tts.adapters import (
     PocketAdapter,
     VitsAdapter,
 )
+from backend.audio.tts.benchmark_validator import (
+    load_benchmark_report,
+    validate_benchmark_file,
+)
 from backend.audio.tts.circuit_breaker import CircuitBreaker
 from backend.audio.tts.compute_budget import ComputeBudget, RamBudgetManager
 from backend.audio.tts.contracts import (
@@ -140,7 +144,9 @@ __all__ = [
     "evaluate_model_compatibility",
     "get_model_spec",
     "list_local_models",
+    "load_benchmark_report",
     "next_threads_for_next_paragraph",
     "recommend_model_threads",
     "resolve_piper_model_id",
+    "validate_benchmark_file",
 ]
