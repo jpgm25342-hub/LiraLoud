@@ -2,6 +2,27 @@ export type TabTiendaVoces = 'buscar' | 'descargadas';
 
 export type EstadoEliminacionVoz = 'eliminando' | 'eliminada';
 
+export type NivelCompatibilidadTTS = 'optimal' | 'cable_recommended' | 'not_recommended';
+
+export interface CompatibilidadVozItem {
+  nivel: NivelCompatibilidadTTS;
+  viable: boolean;
+  hilosRecomendados: number;
+  hilosMaximos: number;
+  avisos: string[];
+  soportaClonacion?: boolean;
+}
+
+export interface CompatibilidadTTSPayload {
+  tier: number;
+  power_mode: string;
+  on_battery: boolean;
+  physical_cores: number;
+  logical_threads: number;
+  ram_total_gb: number;
+  models: Record<string, CompatibilidadVozItem>;
+}
+
 export interface VozTiendaItem {
   id: string;
   motor: string;
@@ -12,6 +33,7 @@ export interface VozTiendaItem {
   descargas?: number;
   gated?: boolean;
   repo_url?: string;
+  compatibilidad?: CompatibilidadVozItem;
 }
 
 export interface EstadoDescargaVoz {
@@ -42,6 +64,8 @@ export const CATALOGO_TIENDA_FALLBACK: ReadonlyArray<VozTiendaItem> = [
   { id: 'en_GB-alba-medium', motor: 'piper', nombre: 'Alba (Reino Unido - Media)', idioma: 'en_GB', peso: '~63 MB', instalada: false },
 ];
 
+import { normalizarCompatibilidadVoz } from './compatibilidadHelpers';
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
@@ -58,6 +82,7 @@ export function normalizarVozItem(raw: unknown): VozTiendaItem | null {
 
   const descargas = typeof raw.descargas === 'number' ? raw.descargas : undefined;
   const repoUrl = typeof raw.repo_url === 'string' ? raw.repo_url : undefined;
+  const compatibilidad = normalizarCompatibilidadVoz(raw.compatibilidad);
 
   return {
     id,
@@ -69,6 +94,7 @@ export function normalizarVozItem(raw: unknown): VozTiendaItem | null {
     descargas,
     gated: Boolean(raw.gated),
     repo_url: repoUrl,
+    compatibilidad,
   };
 }
 

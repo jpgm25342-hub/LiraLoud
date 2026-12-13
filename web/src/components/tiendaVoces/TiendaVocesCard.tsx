@@ -1,3 +1,4 @@
+import { obtenerMetaBadgeCompatibilidad } from './compatibilidadHelpers';
 import type {
   EstadoDescargaVoz,
   EstadoEliminacionVoz,
@@ -181,6 +182,9 @@ export function TiendaVocesCard({
   const enDescarga = Boolean(descarga) && !voz.instalada;
   const pct = descarga?.pct ?? 0;
   const esGated = Boolean(voz.gated) && !voz.instalada;
+  const compatMeta = voz.compatibilidad
+    ? obtenerMetaBadgeCompatibilidad(voz.compatibilidad)
+    : null;
 
   return (
     <div
@@ -189,26 +193,38 @@ export function TiendaVocesCard({
       style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid #e2e8f0; border-radius:8px; gap:10px; background:#fff;"
     >
       <div style="flex:1; min-width:0;">
-        <div style="font-weight:600; font-size:14px; color:#1e293b;">
-          {voz.nombre}
-          {esGated ? (
-            <span className="badge-tienda-gated" title={textos.permiso}>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                style="width:12px; height:12px; flex-shrink:0;"
-                aria-hidden="true"
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-weight:600; font-size:14px; color:#1e293b;">
+          <span>{voz.nombre}</span>
+          <div className="tienda-voces-badge-container" style="display:inline-flex; align-items:center; gap:4px;">
+            {compatMeta && voz.compatibilidad ? (
+              <span
+                className={`tienda-voces-badge tienda-voces-compat ${compatMeta.claseTono}`}
+                title={compatMeta.titulo}
+                data-compat-nivel={voz.compatibilidad.nivel}
+                style="font-size:11px; font-weight:500; padding:1px 6px; border-radius:4px; border:1px solid currentColor;"
               >
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
-              <span>{textos.permiso}</span>
-            </span>
-          ) : null}
+                {compatMeta.etiqueta}
+              </span>
+            ) : null}
+            {esGated ? (
+              <span className="badge-tienda-gated" title={textos.permiso}>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style="width:12px; height:12px; flex-shrink:0;"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                <span>{textos.permiso}</span>
+              </span>
+            ) : null}
+          </div>
         </div>
         <div style="font-size:12px; color:#64748b;">
           {voz.idioma} · <b>{voz.peso}</b>

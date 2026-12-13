@@ -18,6 +18,7 @@ import {
   normalizarCatalogoVoces,
   normalizarResultadoDescarga,
   normalizarTokenHF,
+  normalizarVozItem,
   type EstadoDescargaVoz,
   type EstadoEliminacionVoz,
   type TabTiendaVoces,
@@ -312,3 +313,6 @@ export async function eliminarVozTiendaUI(
   }
   deleteMapEntry($eliminandoVocesEstado, vozId);
 }
+
+export { normalizarVozItem };
+

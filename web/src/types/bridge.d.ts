@@ -39,6 +39,27 @@ export interface VozDisponible {
   [key: string]: unknown;
 }
 
+export type NivelCompatibilidadTTS = 'optimal' | 'cable_recommended' | 'not_recommended';
+
+export interface CompatibilidadVozItem {
+  nivel: NivelCompatibilidadTTS;
+  viable: boolean;
+  hilosRecomendados: number;
+  hilosMaximos: number;
+  avisos: string[];
+  soportaClonacion?: boolean;
+}
+
+export interface CompatibilidadTTSPayload {
+  tier: number;
+  power_mode: string;
+  on_battery: boolean;
+  physical_cores: number;
+  logical_threads: number;
+  ram_total_gb: number;
+  models: Record<string, CompatibilidadVozItem>;
+}
+
 export interface TerminoDiccionario {
   val: string;
   on: boolean;
@@ -736,6 +757,8 @@ export type EelRpcBridge = {
     Parameters<EelRpcSignatures[K]>,
     ReturnType<EelRpcSignatures[K]>
   >;
+} & {
+  obtener_compatibilidad_tts?: () => () => Promise<CompatibilidadTTSPayload>;
 };
 
 export type PyWebViewApi = {
