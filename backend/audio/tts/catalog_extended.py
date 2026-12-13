@@ -32,7 +32,18 @@ def _spec(vid, mot, nom, lang, peso, arch, rep_id, rurl, dkey, idiomas=("es",), 
 
 
 CATALOGO_EXTENDIDO_SPECS: list[dict[str, Any]] = [
-    _spec("coqui:es_css10", "coqui", "Coqui VITS — Español CSS10", "es_ES (Español)", "~110 MB", "coqui-es-css10", "", "https://github.com/coqui-ai/TTS", "coqui", model_name="tts_models/es/css10/vits", url_modelo="https://github.com/coqui-ai/TTS/releases/download/v0.8.0_models/tts_models--es--css10--vits.zip", idiomas=("es",)),
+    _spec("coqui:es_css10", "coqui", "Coqui VITS — Español CSS10", "es_ES (Español)", "~110 MB", "coqui-es-css10", "csukuangfj/vits-coqui-es-css10", "https://huggingface.co/csukuangfj/vits-coqui-es-css10", "coqui", idiomas=("es",)),
+    _spec("coqui:en_ljspeech", "coqui", "Coqui VITS — Inglés LJSpeech", "en_US (Inglés)", "~110 MB", "coqui-en-ljspeech", "csukuangfj/vits-coqui-en-ljspeech", "https://huggingface.co/csukuangfj/vits-coqui-en-ljspeech", "coqui", idiomas=("en",)),
+    _spec("coqui:fr_css10", "coqui", "Coqui VITS — Francés CSS10", "fr_FR (Francés)", "~110 MB", "coqui-fr-css10", "csukuangfj/vits-coqui-fr-css10", "https://huggingface.co/csukuangfj/vits-coqui-fr-css10", "coqui", idiomas=("fr",)),
+    _spec("coqui:de_css10", "coqui", "Coqui VITS — Alemán CSS10", "de_DE (Alemán)", "~110 MB", "coqui-de-css10", "csukuangfj/vits-coqui-de-css10", "https://huggingface.co/csukuangfj/vits-coqui-de-css10", "coqui", idiomas=("de",)),
+    _spec("coqui:pt_cv", "coqui", "Coqui VITS — Portugués CV", "pt_PT (Portugués)", "~110 MB", "coqui-pt-cv", "csukuangfj/vits-coqui-pt-cv", "https://huggingface.co/csukuangfj/vits-coqui-pt-cv", "coqui", idiomas=("pt",)),
+    _spec("coqui:nl_css10", "coqui", "Coqui VITS — Neerlandés CSS10", "nl_NL (Neerlandés)", "~110 MB", "coqui-nl-css10", "csukuangfj/vits-coqui-nl-css10", "https://huggingface.co/csukuangfj/vits-coqui-nl-css10", "coqui", idiomas=("nl",)),
+    _spec("coqui:pl_mai", "coqui", "Coqui VITS — Polaco MAI", "pl_PL (Polaco)", "~110 MB", "coqui-pl-mai", "csukuangfj/vits-coqui-pl-mai_female", "https://huggingface.co/csukuangfj/vits-coqui-pl-mai_female", "coqui", idiomas=("pl",)),
+    _spec("coqui:uk_mai", "coqui", "Coqui VITS — Ucraniano MAI", "uk_UA (Ucraniano)", "~110 MB", "coqui-uk-mai", "csukuangfj/vits-coqui-uk-mai", "https://huggingface.co/csukuangfj/vits-coqui-uk-mai", "coqui", idiomas=("uk",)),
+    _spec("coqui:bn_female", "coqui", "Coqui VITS — Bengalí Femenina", "bn_BD (Bengalí)", "~110 MB", "coqui-bn-female", "csukuangfj/vits-coqui-bn-custom_female", "https://huggingface.co/csukuangfj/vits-coqui-bn-custom_female", "coqui", idiomas=("bn",)),
+    _spec("coqui:bn_male", "coqui", "Coqui VITS — Bengalí Masculina", "bn_BD (Bengalí)", "~110 MB", "coqui-bn-male", "csukuangfj/vits-coqui-bn-custom_male", "https://huggingface.co/csukuangfj/vits-coqui-bn-custom_male", "coqui", idiomas=("bn",)),
+    _spec("coqui:ro_cv", "coqui", "Coqui VITS — Rumano CV", "ro_RO (Rumano)", "~110 MB", "coqui-ro-cv", "csukuangfj/vits-coqui-ro-cv", "https://huggingface.co/csukuangfj/vits-coqui-ro-cv", "coqui", idiomas=("ro",)),
+    _spec("coqui:sv_cv", "coqui", "Coqui VITS — Sueco CV", "sv_SE (Sueco)", "~110 MB", "coqui-sv-cv", "csukuangfj/vits-coqui-sv-cv", "https://huggingface.co/csukuangfj/vits-coqui-sv-cv", "coqui", idiomas=("sv",)),
     _spec("mms:spa", "mms", "MMS-TTS — Español", "es_ES (Español)", "~145 MB", "mms-spa", "facebook/mms-tts", "https://huggingface.co/facebook/mms-tts", "mms", idiomas=("es",)),
     _spec("mms:eng", "mms", "MMS-TTS — Inglés", "en_US (Inglés)", "~145 MB", "mms-eng", "facebook/mms-tts", "https://huggingface.co/facebook/mms-tts", "mms", idiomas=("en",)),
     _spec("mms:fra", "mms", "MMS-TTS — Francés", "fr_FR (Francés)", "~145 MB", "mms-fra", "facebook/mms-tts", "https://huggingface.co/facebook/mms-tts", "mms", idiomas=("fr",)),
@@ -126,9 +137,12 @@ def _dispatch_extended_download(spec: dict[str, Any], target_dir: str, token_hf:
             ignore_patterns=["pytorch_model.bin"],
         )
     elif motor == "coqui":
-        from TTS.api import TTS  # type: ignore
-
-        TTS(model_name=spec.get("model_name", "tts_models/es/css10/vits"), gpu=False)
+        _download_snapshot(
+            spec["repo_id"],
+            target_dir,
+            token=token_hf,
+            ignore_patterns=["*.sh", "*.py"],
+        )
 
 
 def _es_descarga_cancelada(exc: Exception, estado: dict[str, Any] | None) -> bool:

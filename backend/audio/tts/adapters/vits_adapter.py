@@ -57,17 +57,21 @@ class VitsAdapter:
         module_checker: ModuleCheckFn | None = None,
         supertonic_dir: str = "supertonic_models",
         mms_dir: str = "",
+        coqui_dir: str = "coqui_models",
     ) -> None:
         self._runner = synth_runner
         self._check_module = module_checker or is_module_installed
         self._supertonic_dir = supertonic_dir
         self._mms_dir = mms_dir
+        self._coqui_dir = coqui_dir
         self._models: dict[Any, Any] = {}
 
     def is_available(self, model_id: str = "") -> tuple[bool, str]:
         if self._runner is not None:
             return True, "ok"
         if model_id == "coqui-vits":
+            if _is_mod_available("sherpa_onnx", self._check_module):
+                return True, "ok"
             return self._check_available(("six", "torch", "TTS"))
         if model_id == "supertonic-3":
             return self._check_available(("supertonic", "onnxruntime"))
@@ -154,7 +158,47 @@ class VitsAdapter:
         sr = int(getattr(model, "sample_rate", 44100))
         return wav, sr
 
+    def _synth_coqui_sherpa(self, req: SynthRequest, threads: int, local_dir: str) -> tuple[Any, int]:
+        cache_key = ("coqui_sherpa", local_dir, threads)
+        if cache_key not in self._models:
+            import sherpa_onnx  # type: ignore
+
+            model_p = os.path.join(local_dir, "model.onnx")
+            tokens_p = os.path.join(local_dir, "tokens.txt")
+            espeak_dir = os.path.join(local_dir, "espeak-ng-data")
+            data_dir = espeak_dir if os.path.isdir(espeak_dir) else ""
+
+            cfg = sherpa_onnx.OfflineTtsConfig(
+                model=sherpa_onnx.OfflineTtsModelConfig(
+                    vits=sherpa_onnx.OfflineTtsVitsModelConfig(
+                        model=model_p,
+                        lexicon="",
+                        tokens=tokens_p,
+                        data_dir=data_dir,
+                    ),
+                    num_threads=threads,
+                ),
+                max_num_sentences=1,
+            )
+            self._models[cache_key] = sherpa_onnx.OfflineTts(cfg)
+
+        tts = self._models[cache_key]
+        speed = float(req.speed or 1.0)
+        audio = tts.generate(req.text, sid=0, speed=speed)
+        samples = getattr(audio, "samples", audio)
+        return samples, int(audio.sample_rate)
+
     def _synth_coqui(self, req: SynthRequest, threads: int) -> tuple[Any, int]:
+        safe_id = req.voice_id.replace(":", "__").replace("/", "_")
+        local_dir = os.path.join(self._coqui_dir, safe_id)
+        has_onnx = os.path.isfile(os.path.join(local_dir, "model.onnx"))
+        has_tokens = os.path.isfile(os.path.join(local_dir, "tokens.txt"))
+        has_sherpa = _is_mod_available("sherpa_onnx", self._check_module)
+
+        if has_sherpa and has_onnx and has_tokens:
+            return self._synth_coqui_sherpa(req, threads, local_dir)
+
+        # Legacy fallback to TTS.api.TTS
         import torch  # type: ignore
 
         torch.set_num_threads(threads)
