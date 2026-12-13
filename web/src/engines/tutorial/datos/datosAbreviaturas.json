@@ -1,0 +1,122 @@
+{
+  "es": {
+    "tituloDoc": "DOCUMENTO DE SIGLAS Y ABREVIATURAS - LIRALOUD",
+    "subtituloDoc": "Cooperación Internacional para la Salud y la Paz",
+    "texto": "La OMS y la ONU son organizaciones internacionales que cooperan por la salud y la paz mundial.",
+    "siglaEjemplo": "ONU",
+    "significadoEjemplo": "Organización de las Naciones Unidas",
+    "siglaExtra": "OMS",
+    "significadoExtra": "Organización Mundial de la Salud",
+    "textoExpandido": "La Organización Mundial de la Salud y la Organización de las Naciones Unidas son organizaciones internacionales que cooperan por la salud y la paz mundial."
+  },
+  "en": {
+    "tituloDoc": "ABBREVIATIONS & ACRONYMS DEMO - LIRALOUD",
+    "subtituloDoc": "International Cooperation for Health and Peace",
+    "texto": "The WHO and the UN are international organizations that cooperate for global health and peace.",
+    "siglaEjemplo": "UN",
+    "significadoEjemplo": "United Nations",
+    "siglaExtra": "WHO",
+    "significadoExtra": "World Health Organization",
+    "textoExpandido": "The World Health Organization and the United Nations are international organizations that cooperate for global health and peace."
+  },
+  "fr": {
+    "tituloDoc": "DOCUMENT D'ABRÉVIATIONS ET SIGLES - LIRALOUD",
+    "subtituloDoc": "Coopération Internationale pour la Santé et la Paix",
+    "texto": "L'OMS et l'ONU sont des organisations internationales qui coopèrent pour la santé et la paix mondiale.",
+    "siglaEjemplo": "ONU",
+    "significadoEjemplo": "Organisation des Nations Unies",
+    "siglaExtra": "OMS",
+    "significadoExtra": "Organisation Mondiale de la Santé",
+    "textoExpandido": "L'Organisation Mondiale de la Santé et l'Organisation des Nations Unies sont des organisations internationales qui coopèrent pour la santé et la paix mondiale."
+  },
+  "de": {
+    "tituloDoc": "ABKÜRZUNGEN UND AKRONYME DEMO - LIRALOUD",
+    "subtituloDoc": "Internationale Zusammenarbeit für Gesundheit und Frieden",
+    "texto": "Die WHO und die UNO sind internationale Organisationen, die für weltweite Gesundheit und Frieden zusammenarbeiten.",
+    "siglaEjemplo": "UNO",
+    "significadoEjemplo": "Vereinten Nationen",
+    "siglaExtra": "WHO",
+    "significadoExtra": "Weltgesundheitsorganisation",
+    "textoExpandido": "Die Weltgesundheitsorganisation und die Vereinten Nationen sind internationale Organisationen, die für weltweite Gesundheit und Frieden zusammenarbeiten."
+  },
+  "pt": {
+    "tituloDoc": "DOCUMENTO DE SIGLAS E ABREVIATURAS - LIRALOUD",
+    "subtituloDoc": "Cooperação Internacional para a Saúde e a Paz",
+    "texto": "A OMS e a ONU são organizações internacionais que cooperam pela saúde e pela paz mundial.",
+    "siglaEjemplo": "ONU",
+    "significadoEjemplo": "Organização das Nações Unidas",
+    "siglaExtra": "OMS",
+    "significadoExtra": "Organização Mundial da Saúde",
+    "textoExpandido": "A Organização Mundial da Saúde e a Organização das Nações Unidas são organizações internacionais que cooperam pela saúde e pela paz mundial."
+  },
+  "it": {
+    "tituloDoc": "DOCUMENTO DI SIGLE E ABBREVIAZIONI - LIRALOUD",
+    "subtituloDoc": "Cooperazione Internazionale per la Salute e la Pace",
+    "texto": "L'OMS e l'ONU sono organizzazioni internazionali che cooperano per la salute e la pace mondiale.",
+    "siglaEjemplo": "ONU",
+    "significadoEjemplo": "Organizzazione delle Nazioni Unite",
+    "siglaExtra": "OMS",
+    "significadoExtra": "Organizzazione Mondiale della Sanità",
+    "textoExpandido": "L'Organizzazione Mondiale della Sanità e l'Organizzazione delle Nazioni Unite sono organizzazioni internazionali che cooperano per la salute e la pace mondiale."
+  },
+  "ru": {
+    "tituloDoc": "ДЕМОНСТРАЦИЯ АББРЕВИАТУР - LIRALOUD",
+    "subtituloDoc": "Международное сотрудничество ради здоровья и мира",
+    "texto": "ВОЗ и ООН — международные организации, сотрудничающие ради здоровья и мира во всем мире.",
+    "siglaEjemplo": "ООН",
+    "significadoEjemplo": "Организация Объединенных Наций",
+    "siglaExtra": "ВОЗ",
+    "significadoExtra": "Всемирная организация здравоохранения",
+    "textoExpandido": "Всемирная организация здравоохранения и Организация Объединенных Наций — международные организации, сотрудничающие ради здоровья и мира во всем мире."
+  },
+  "zh": {
+    "tituloDoc": "缩写词与简称演示 - LIRALOUD",
+    "subtituloDoc": "促进健康与和平的国际合作",
+    "texto": "世卫组织 和 联合国 是致力于全球健康与和平的国际组织。",
+    "siglaEjemplo": "联合国",
+    "significadoEjemplo": "联合国组织",
+    "siglaExtra": "世卫组织",
+    "significadoExtra": "世界卫生组织",
+    "textoExpandido": "世界卫生组织 和 联合国组织 是致力于全球健康与和平的国际组织。"
+  },
+  "ja": {
+    "tituloDoc": "略語と頭字語のデモ - LIRALOUD",
+    "subtituloDoc": "健康と平和のための国際協力",
+    "texto": "WHO と 国連 は世界の健康と平和のために協力する国際機関です。",
+    "siglaEjemplo": "国連",
+    "significadoEjemplo": "国際連合",
+    "siglaExtra": "WHO",
+    "significadoExtra": "世界保健機関",
+    "textoExpandido": "世界保健機関 と 国際連合 は世界の健康と平和のために協力する国際機関です。"
+  },
+  "ar": {
+    "tituloDoc": "مستند الاختصارات والرموز - LIRALOUD",
+    "subtituloDoc": "التعاون الدولي من أجل الصحة والسلام",
+    "texto": "تُعدّ WHO و UN منظمتين دوليتين تتعاونان من أجل الصحة والسلام العالميين.",
+    "siglaEjemplo": "UN",
+    "significadoEjemplo": "الأمم المتحدة",
+    "siglaExtra": "WHO",
+    "significadoExtra": "منظمة الصحة العالمية",
+    "textoExpandido": "تُعدّ منظمة الصحة العالمية والأمم المتحدة منظمتين دوليتين تتعاونان من أجل الصحة والسلام العالميين."
+  },
+  "hi": {
+    "tituloDoc": "संक्षिप्ताक्षर और संक्षेप दस्तावेज़ - LIRALOUD",
+    "subtituloDoc": "स्वास्थ्य और शांति के लिए अंतरराष्ट्रीय सहयोग",
+    "texto": "WHO और UN अंतरराष्ट्रीय संगठन हैं जो विश्व स्वास्थ्य और शांति के लिए सहयोग करते हैं।",
+    "siglaEjemplo": "UN",
+    "significadoEjemplo": "संयुक्त राष्ट्र",
+    "siglaExtra": "WHO",
+    "significadoExtra": "विश्व स्वास्थ्य संगठन",
+    "textoExpandido": "विश्व स्वास्थ्य संगठन और संयुक्त राष्ट्र अंतरराष्ट्रीय संगठन हैं जो विश्व स्वास्थ्य और शांति के लिए सहयोग करते हैं।"
+  },
+  "bn": {
+    "tituloDoc": "সংক্ষিপ্ত রূপ ও আদ্যক্ষর নথি - LIRALOUD",
+    "subtituloDoc": "স্বাস্থ্য ও শান্তির জন্য আন্তর্জাতিক সহযোগিতা",
+    "texto": "WHO এবং UN হলো আন্তর্জাতিক সংস্থা যারা বিশ্ব স্বাস্থ্য ও শান্তির জন্য একসাথে কাজ করে।",
+    "siglaEjemplo": "UN",
+    "significadoEjemplo": "জাতিসংঘ",
+    "siglaExtra": "WHO",
+    "significadoExtra": "বিশ্ব স্বাস্থ্য সংস্থা",
+    "textoExpandido": "বিশ্ব স্বাস্থ্য সংস্থা এবং জাতিসংঘ হলো আন্তর্জাতিক সংস্থা যারা বিশ্ব স্বাস্থ্য ও শান্তির জন্য একসাথে কাজ করে।"
+  }
+}

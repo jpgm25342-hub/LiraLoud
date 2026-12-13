@@ -1,0 +1,123 @@
+{
+  "es": {
+    "tituloDoc": "DOCUMENTO DE PRUEBA Y CALIBRACIÓN - LIRALOUD",
+    "subtituloDoc": "LiraLoud • Lector y Asistente de Lectura Inteligente",
+    "texto": "¡Bienvenido a LiraLoud! Este es tu documento interactivo de calibración. Haz clic en cualquier palabra para iniciar la lectura sincronizada con karaoke.",
+    "palabraInicio": "¡Bienvenido",
+    "badgeInicio": "🖱️ Clic izquierdo para leer",
+    "palabraSalto": "interactivo",
+    "badgeSalto": "🖱️ Clic derecho en 'interactivo'",
+    "instruccionSalto": "Ahora, para empezar la lectura desde una palabra en específico en vez de hacerlo desde el inicio del párrafo, da <b>clic derecho</b> sobre la palabra y luego pulsa en <b>'Leer'</b>.",
+    "saltoExito": "✨ <b>¡Excelente! Has aprendido a leer desde un punto fijo.</b> Observa cómo continúa la lectura desde esa palabra."
+  },
+  "en": {
+    "tituloDoc": "TEST AND CALIBRATION DOCUMENT - LIRALOUD",
+    "subtituloDoc": "LiraLoud • Intelligent Reading Assistant & TTS Reader",
+    "texto": "Welcome to LiraLoud! This is your interactive calibration document. Click on any word to start synchronized reading with karaoke.",
+    "palabraInicio": "Welcome",
+    "badgeInicio": "🖱️ Left-click to read",
+    "palabraSalto": "interactive",
+    "badgeSalto": "🖱️ Right-click on 'interactive'",
+    "instruccionSalto": "👉 <b>Step 3.2 (Fixed point):</b> <b>Right-click</b> on the word <b>'interactive'</b> indicated by the mouse to open the context menu. Then click on <b>'Read'</b> (highlighted in blue) to learn how to read from a fixed point.",
+    "saltoExito": "✨ <b>Excellent! You learned to read from a fixed point.</b> Watch how reading continues from that word."
+  },
+  "fr": {
+    "tituloDoc": "DOCUMENT D'ESSAI ET DE CALIBRATION - LIRALOUD",
+    "subtituloDoc": "LiraLoud • Assistant de lecture intelligent et synthèse vocale",
+    "texto": "Bienvenue sur LiraLoud ! Ceci est votre document interactif de calibration. Cliquez sur n'importe quel mot pour lancer la lecture synchronisée avec karaoké.",
+    "palabraInicio": "Bienvenue",
+    "badgeInicio": "🖱️ Clic gauche pour lire",
+    "palabraSalto": "interactif",
+    "badgeSalto": "🖱️ Clic droit sur 'interactif'",
+    "instruccionSalto": "👉 <b>Étape 3.2 (Point fixe) :</b> Faites un <b>clic droit</b> sur le mot <b>'interactif'</b> pour ouvrir le menu, puis cliquez sur <b>'Lire'</b> (encadré en bleu) pour apprendre à lire à partir d'un point fixe.",
+    "saltoExito": "✨ <b>Exactement ! Vous avez appris à lire à partir d'un point fixe.</b>"
+  },
+  "de": {
+    "tituloDoc": "TEST- UND KALIBRIERUNGSDOKUMENT - LIRALOUD",
+    "subtituloDoc": "LiraLoud • Intelligenter Leseassistent und Vorleser",
+    "texto": "Willkommen bei LiraLoud! Dies ist Ihr interaktives Kalibrierungsdokument. Klicken Sie auf ein beliebiges Wort, um das synchrone Lesen mit Karaoke zu starten.",
+    "palabraInicio": "Willkommen",
+    "badgeInicio": "🖱️ Linksklick zum Lesen",
+    "palabraSalto": "interaktives",
+    "badgeSalto": "🖱️ Rechtsklick auf 'interaktives'",
+    "instruccionSalto": "👉 <b>Schritt 3.2 (Fester Punkt):</b> <b>Rechtsklick</b> auf das Wort <b>'interaktives'</b> für das Kontextmenü, dann auf <b>'Lesen'</b> (blau umrandet) klicken, um ab einem festen Punkt zu lesen.",
+    "saltoExito": "✨ <b>Genau! Sie haben gelernt, ab einem festen Punkt zu lesen.</b>"
+  },
+  "pt": {
+    "tituloDoc": "DOCUMENTO DE TESTE E CALIBRAÇÃO - LIRALOUD",
+    "subtituloDoc": "LiraLoud • Assistente de Leitura Inteligente",
+    "texto": "Bem-vindo ao LiraLoud! Este é o seu documento interativo de calibração. Clique em qualquer palavra para iniciar a leitura sincronizada com karaokê.",
+    "palabraInicio": "Bem-vindo",
+    "badgeInicio": "🖱️ Clique com o botão esquerdo para ler",
+    "palabraSalto": "interativo",
+    "badgeSalto": "🖱️ Clique com o botão direito em 'interativo'",
+    "instruccionSalto": "👉 <b>Passo 3.2 (Ponto fixo):</b> Clique com o <b>botão direito</b> na palavra <b>'interativo'</b> para abrir o menu contextual e selecione <b>'Ler'</b> (destacado em azul) para aprender a ler a partir de um ponto fixo.",
+    "saltoExito": "✨ <b>Exato! Você aprendeu a ler a partir de um ponto fixo.</b>"
+  },
+  "it": {
+    "tituloDoc": "DOCUMENTO DI PROVA E CALIBRAZIONE - LIRALOUD",
+    "subtituloDoc": "LiraLoud • Assistente di lettura intelligente",
+    "texto": "Benvenuto su LiraLoud! Questo è il tuo documento interattivo di calibrazione. Fai clic su qualsiasi parola per avviare la lettura sincronizada con karaoke.",
+    "palabraInicio": "Benvenuto",
+    "badgeInicio": "🖱️ Clic sinistro per leggere",
+    "palabraSalto": "interattivo",
+    "badgeSalto": "🖱️ Clic destro su 'interattivo'",
+    "instruccionSalto": "👉 <b>Passo 3.2 (Punto fisso):</b> Fai <b>clic destro</b> sulla parola <b>'interattivo'</b> per aprire il menu, poi premi su <b>'Leggi'</b> (evidenziato in blu) per imparare a leggere da un punto fisso.",
+    "saltoExito": "✨ <b>Esatto! Hai imparato a leggere da un punto fisso.</b>"
+  },
+  "zh": {
+    "tituloDoc": "测试与校准文档 - LIRALOUD",
+    "subtituloDoc": "LiraLoud • 智能阅读器与朗读助手",
+    "texto": "欢迎使用 LiraLoud！这是您的交互式校准文档。点击任意词语即可开始同步卡拉OK式朗读。",
+    "palabraInicio": "欢迎",
+    "badgeInicio": "🖱️ 左键点击开始朗读",
+    "palabraSalto": "交互式",
+    "badgeSalto": "🖱️ 右键点击“交互式”",
+    "instruccionSalto": "现在，若要从特定词语开始朗读，而不是从段落开头开始，请在该词语上<b>右键点击</b>，然后点击<b>“朗读”</b>。",
+    "saltoExito": "✨ <b>太棒了！您已学会从指定位置开始朗读。</b>请观察朗读如何从该词语继续。"
+  },
+  "ru": {
+    "tituloDoc": "ТЕСТОВЫЙ И КАЛИБРОВОЧНЫЙ ДОКУМЕНТ - LIRALOUD",
+    "subtituloDoc": "LiraLoud • Умный ридер и ассистент для чтения",
+    "texto": "Добро пожаловать в LiraLoud! Это ваш интерактивный калибровочный документ. Нажмите на любое слово, чтобы начать синхронизированное чтение с караоке-подсветкой.",
+    "palabraInicio": "Добро",
+    "badgeInicio": "🖱️ Левый клик для чтения",
+    "palabraSalto": "интерактивный",
+    "badgeSalto": "🖱️ Правый клик по «интерактивный»",
+    "instruccionSalto": "Теперь, чтобы начать чтение с конкретного слова, а не с начала абзаца, нажмите <b>правой кнопкой мыши</b> по слову и выберите <b>«Читать»</b>.",
+    "saltoExito": "✨ <b>Отлично! Вы научились запускать чтение с выбранной точки.</b> Посмотрите, как чтение продолжается прямо с этого слова."
+  },
+  "ar": {
+    "tituloDoc": "مستند الاختبار والمعايرة - LIRALOUD",
+    "subtituloDoc": "LiraLoud • قارئ ومساعد قراءة ذكي",
+    "texto": "مرحبًا بك في LiraLoud! هذا هو مستند المعايرة التفاعلي الخاص بك. انقر على أي كلمة لبدء القراءة المتزامنة مع الكاريوكي.",
+    "palabraInicio": "مرحبًا",
+    "badgeInicio": "🖱️ انقر بزر الماوس الأيسر للقراءة",
+    "palabraSalto": "التفاعلي",
+    "badgeSalto": "🖱️ انقر بزر الماوس الأيمن على 'التفاعلي'",
+    "instruccionSalto": "الآن، لبدء القراءة من كلمة محددة بدلًا من بداية الفقرة، انقر <b>بزر الماوس الأيمن</b> على الكلمة ثم اضغط على <b>'قراءة'</b>.",
+    "saltoExito": "✨ <b>ممتاز! لقد تعلّمت القراءة من نقطة محددة.</b> لاحظ كيف تستمر القراءة من تلك الكلمة."
+  },
+  "hi": {
+    "tituloDoc": "परीक्षण और कैलिब्रेशन दस्तावेज़ - LIRALOUD",
+    "subtituloDoc": "LiraLoud • स्मार्ट रीडर और पठन सहायक",
+    "texto": "LiraLoud में आपका स्वागत है! यह आपका इंटरैक्टिव कैलिब्रेशन दस्तावेज़ है। कराओके के साथ सिंक्रनाइज़्ड पठन शुरू करने के लिए किसी भी शब्द पर क्लिक करें।",
+    "palabraInicio": "स्वागत",
+    "badgeInicio": "🖱️ पढ़ने के लिए बायाँ क्लिक करें",
+    "palabraSalto": "इंटरैक्टिव",
+    "badgeSalto": "🖱️ 'इंटरैक्टिव' पर दायाँ क्लिक करें",
+    "instruccionSalto": "अब, पैराग्राफ की शुरुआत के बजाय किसी विशिष्ट शब्द से पढ़ना शुरू करने के लिए शब्द पर <b>दायाँ क्लिक</b> करें और फिर <b>'पढ़ें'</b> पर क्लिक करें।",
+    "saltoExito": "✨ <b>शानदार! आपने किसी निश्चित बिंदु से पढ़ना सीख लिया है।</b> देखें कि पठन उसी शब्द से कैसे जारी रहता है।"
+  },
+  "bn": {
+    "tituloDoc": "পরীক্ষা ও ক্যালিব্রেশন নথি - LIRALOUD",
+    "subtituloDoc": "LiraLoud • বুদ্ধিমান রিডার এবং পঠন সহায়ক",
+    "texto": "LiraLoud-এ স্বাগতম! এটি আপনার ইন্টারেক্টিভ ক্যালিব্রেশন নথি। কারাওকে সিঙ্ক্রোনাইজড পড়া শুরু করতে যেকোনো শব্দে ক্লিক করুন।",
+    "palabraInicio": "স্বাগতম!",
+    "badgeInicio": "🖱️ পড়তে বাম ক্লিক করুন",
+    "palabraSalto": "ইন্টারেক্টিভ",
+    "badgeSalto": "🖱️ 'ইন্টারেক্টিভ'-এ ডান ক্লিক করুন",
+    "instruccionSalto": "এখন, অনুচ্ছেদের শুরু থেকে না পড়ে কোনো নির্দিষ্ট শব্দ থেকে পড়া শুরু করতে, শব্দটির ওপর <b>ডান ক্লিক</b> করুন এবং তারপর <b>'পড়ুন'</b>-এ চাপুন।",
+    "saltoExito": "✨ <b>দারুণ! আপনি নির্দিষ্ট কোনো বিন্দু থেকে পড়তে শিখেছেন।</b> দেখুন কীভাবে সেই শব্দ থেকে পড়া চলতে থাকে।"
+  }
+}

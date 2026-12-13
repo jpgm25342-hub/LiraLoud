@@ -22,6 +22,7 @@ from backend.audio.motor_audio.comun import (
     _obtener_onecore,
     _aplicar_fade_pcm,
 )
+from backend.audio.tts.live_bridge import get_live_tts_bridge, is_extended_voice
 
 
 @contextmanager
@@ -142,24 +143,34 @@ def _sintetizar_pocket(texto, voz_id, vel, es_prioridad_max, p, pocket_engine):
         )
 
 
-def _sintetizar_kokoro(texto, voz_id, vel, es_prioridad_max, p, kokoro_engine, es_voz_kokoro_fn):
-    """Sintetiza con Kokoro-82M gestionando fallback chino (respetando privacidad estricta), hilos y prioridad."""
+def _resolver_fallback_kokoro_zh(voz_id, kokoro_engine):
+    """Mapea a XiaoxiaoNeural si es voz china y el engine local carece de G2P misaki."""
     v_low = (voz_id or "").lower()
-    if ("-zh-" in v_low or v_low.startswith("local-zh-")) and not getattr(estado_app, "modo_privacidad_estricta", False):
-        # kokoro_engine usa piper.espeakbridge (sin G2P chino de misaki); evitar que espeak lea "símbolo chino"
+    es_zh = ("-zh-" in v_low or v_low.startswith("local-zh-"))
+    if es_zh and not getattr(estado_app, "modo_privacidad_estricta", False):
         if not getattr(kokoro_engine, "tiene_g2p_zh", False):
-            print("⚠️ [KOKORO ZH] G2P chino nativo no disponible en kokoro_engine; fallback automático a zh-CN-XiaoxiaoNeural.")
-            voz_id = "zh-CN-XiaoxiaoNeural"
+            print("⚠️ [KOKORO ZH] G2P chino nativo no disponible; fallback a zh-CN-XiaoxiaoNeural.")
+            return "zh-CN-XiaoxiaoNeural"
+    return voz_id
 
+
+def _calcular_hilos_kokoro(es_prioridad_max, hilos_presupuesto):
+    """Calcula hilos para Kokoro usando el presupuesto adaptativo o la heurística de núcleos."""
+    if hilos_presupuesto is not None and hilos_presupuesto > 0:
+        return hilos_presupuesto
+    hilos_so = os.cpu_count() or 4
+    if es_prioridad_max:
+        return max(4, min(8, hilos_so // 2)) if hilos_so > 4 else max(1, hilos_so)
+    return max(2, min(6, hilos_so // 2)) if hilos_so > 2 else 1
+
+
+def _sintetizar_kokoro(texto, voz_id, vel, es_prioridad_max, p, kokoro_engine, es_voz_kokoro_fn, hilos_presupuesto=None):
+    """Sintetiza con Kokoro-82M gestionando fallback chino (respetando privacidad estricta), hilos y prioridad."""
+    voz_id = _resolver_fallback_kokoro_zh(voz_id, kokoro_engine)
     if not es_voz_kokoro_fn(voz_id):
         return None, voz_id
 
-    hilos_so = os.cpu_count() or 4
-    if es_prioridad_max:
-        hilos_kokoro = max(4, min(8, hilos_so // 2)) if hilos_so > 4 else max(1, hilos_so)
-    else:
-        hilos_kokoro = max(2, min(6, hilos_so // 2)) if hilos_so > 2 else 1
-
+    hilos_kokoro = _calcular_hilos_kokoro(es_prioridad_max, hilos_presupuesto)
     prio = psutil.ABOVE_NORMAL_PRIORITY_CLASS if (p and es_prioridad_max) else None
     with _con_prioridad_proceso(p, prio):
         res = kokoro_engine.sintetizar(
@@ -214,54 +225,63 @@ def _calcular_perfil_hilos_piper(es_prioridad_max, es_carga_nueva):
     return hilos_so, min(8, max(4, hilos_so // 2)), "Entusiasta/Ryzen"
 
 
-def _sintetizar_piper(texto, voz_id, vel, es_prioridad_max, p):
+def _recolectar_lru_piper_ram(path_onnx):
+    """Libera la voz Piper más antigua en RAM si se supera el límite."""
+    LIMITE_VOCES_RAM = 3
+    estado_app.voces_uso_tiempo[path_onnx] = time.time()
+    if len(estado_app.voces_cargadas) < LIMITE_VOCES_RAM:
+        return
+    voces_ordenadas = sorted(estado_app.voces_uso_tiempo.items(), key=lambda x: x[1])
+    for v_path, _ in voces_ordenadas:
+        if v_path != path_onnx and v_path in estado_app.voces_cargadas:
+            print(f"🧹 [GC] Liberando memoria RAM: {os.path.basename(v_path)}")
+            del estado_app.voces_cargadas[v_path]
+            del estado_app.voces_uso_tiempo[v_path]
+            gc.collect()
+            break
+
+
+def _asegurar_sesion_piper(path_onnx, nombre, hilos_nitro, es_carga_nueva):
+    """Carga o recrea la sesión ONNX de Piper sólo cuando cambian los hilos o es carga fría."""
+    voice_entry = estado_app.voces_cargadas.get(path_onnx)
+    necesita_recrear = es_carga_nueva or (
+        voice_entry and getattr(voice_entry, "_hilos_activos", None) != hilos_nitro
+    )
+    if not necesita_recrear:
+        return
+    sess_opts = ort.SessionOptions()
+    sess_opts.intra_op_num_threads = hilos_nitro
+    sess_opts.inter_op_num_threads = 1
+    if es_carga_nueva:
+        estado_app.voces_cargadas[path_onnx] = PiperVoice.load(path_onnx, use_cuda=False)
+    estado_app.voces_cargadas[path_onnx].session = ort.InferenceSession(path_onnx, sess_opts)
+    estado_app.voces_cargadas[path_onnx]._hilos_activos = hilos_nitro
+
+
+def _sintetizar_piper(texto, voz_id, vel, es_prioridad_max, p, hilos_presupuesto=None):
     """Sintetiza audio local con Piper ONNX gestionando caché LRU en RAM, hilos y prioridad."""
     t_inicio = time.perf_counter()
     nombre = voz_id.replace("Local-", "")
     path_onnx = os.path.join(DIRECTORIO_PIPER, nombre)
     es_carga_nueva = path_onnx not in estado_app.voces_cargadas
 
-    # Tarea 2: Recolector de basura LRU (Liberar modelos viejos)
-    LIMITE_VOCES_RAM = 3
-    estado_app.voces_uso_tiempo[path_onnx] = time.time()
+    if es_carga_nueva:
+        _recolectar_lru_piper_ram(path_onnx)
 
-    if es_carga_nueva and len(estado_app.voces_cargadas) >= LIMITE_VOCES_RAM:
-        # Encontrar la voz más antigua que NO sea la que estamos cargando ahora
-        voces_ordenadas = sorted(estado_app.voces_uso_tiempo.items(), key=lambda x: x[1])
-        for v_path, _ in voces_ordenadas:
-            if v_path != path_onnx and v_path in estado_app.voces_cargadas:
-                print(f"🧹 [GC] Liberando memoria RAM: {os.path.basename(v_path)}")
-                del estado_app.voces_cargadas[v_path]
-                del estado_app.voces_uso_tiempo[v_path]
-                gc.collect()
-                break
-
-    # 🧠 DETECCIÓN DE HARDWARE CON "UMBRAL DE TOSTADORA"
-    hilos_so, hilos_nitro, perfil = _calcular_perfil_hilos_piper(es_prioridad_max, es_carga_nueva)
-    print(f"📡 [NITRO] Perfil: {perfil} | {hilos_so} CPUs -> Usando {hilos_nitro} hilos.")
+    if hilos_presupuesto is not None and hilos_presupuesto > 0:
+        hilos_nitro = hilos_presupuesto
+    else:
+        _, hilos_nitro, _ = _calcular_perfil_hilos_piper(es_prioridad_max, es_carga_nueva)
 
     prio_piper = (
         (psutil.HIGH_PRIORITY_CLASS if es_carga_nueva else psutil.ABOVE_NORMAL_PRIORITY_CLASS)
         if p else None
     )
     with _con_prioridad_proceso(p, prio_piper):
-        if es_carga_nueva:
-            print(f"🔥 [NITRO ON] Carga fría: {nombre} | Hilos: {hilos_nitro}")
-
-            sess_opts = ort.SessionOptions()
-            sess_opts.intra_op_num_threads = hilos_nitro
-            sess_opts.inter_op_num_threads = 1
-
-            estado_app.voces_cargadas[path_onnx] = PiperVoice.load(path_onnx, use_cuda=False)
-            estado_app.voces_cargadas[path_onnx].session = ort.InferenceSession(path_onnx, sess_opts)
-
+        _asegurar_sesion_piper(path_onnx, nombre, hilos_nitro, es_carga_nueva)
         voice = estado_app.voces_cargadas[path_onnx]
         input_feed = _construir_input_feed_piper(voice, texto, vel)
-
         audio_output = voice.session.run(None, input_feed)[0]
-
-        ms_proceso = round((time.perf_counter() - t_inicio) * 1000, 2)
-        print(f"[LOG] Piper: {nombre} | {len(texto)} chars | {ms_proceso}ms")
 
         pcm_raw = (audio_output.squeeze() * 32767).clip(-32768, 32767).astype(np.int16).tobytes()
         return {
@@ -307,46 +327,74 @@ def _sintetizar_onecore(texto, voz_id, vel, safe_async_run_fn):
     return safe_async_run_fn(generar_win_pcm())
 
 
-def cocinar_ahora_pro(texto, voz_id, vel, es_prioridad_max=False):
-    p = psutil.Process(os.getpid()) if (TIENE_PSUTIL and sys.platform == "win32") else None
+def _es_voz_onecore_valida(voz_id):
+    """Verifica si la voz pertenece a Microsoft OneCore nativo."""
+    return voz_id.startswith("Microsoft") and any(nombre in voz_id for nombre in _obtener_onecore()[1])
 
-    _es_voz_pocket = _pkg_attr("es_voz_pocket", es_voz_pocket)
-    _es_voz_kokoro = _pkg_attr("es_voz_kokoro", es_voz_kokoro)
-    _pocket_engine = _pkg_attr("pocket_engine_global", pocket_engine_global)
-    _kokoro_engine = _pkg_attr("kokoro_engine_global", kokoro_engine_global)
-    _safe_async_run = _pkg_attr("safe_async_run", safe_async_run)
-    _get_edge_tts = _pkg_attr("_obtener_edge_tts", _obtener_edge_tts)
 
-    # ==========================================
-    # 🧬 CAMINO P0: MOTOR CLONACIÓN ZERO-SHOT (POCKET TTS / KYUTAI)
-    # ==========================================
+def _ejecutar_sintesis_local(texto, voz_id, vel, es_prioridad_max, p, hilos_presupuesto, hooks, idioma="es"):
+    """Ejecuta el motor local correspondiente respetando el presupuesto de hilos y serialización."""
+    if is_extended_voice(voz_id):
+        bridge = get_live_tts_bridge()
+        privacy_strict = getattr(estado_app, "modo_privacidad_estricta", False)
+        lang_iso = (idioma or "es").strip().lower()[:2] or "es"
+        return bridge.synthesize_extended_voice(
+            texto=texto,
+            voz_id=voz_id,
+            vel=vel,
+            privacy_strict=privacy_strict,
+            language=lang_iso,
+        )
+
+    _es_voz_pocket, _pocket_engine, _es_voz_kokoro, _kokoro_engine, _safe_async_run, _get_edge_tts = hooks
+
     if _es_voz_pocket(voz_id):
         return _sintetizar_pocket(texto, voz_id, vel, es_prioridad_max, p, _pocket_engine)
 
-    # ==========================================
-    # 🧠 CAMINO A0: MOTOR NEURONAL KOKORO-82M (TIMESTAMPS NATIVOS)
-    # ==========================================
     if _es_voz_kokoro(voz_id):
-        res_kokoro, voz_id = _sintetizar_kokoro(
-            texto, voz_id, vel, es_prioridad_max, p, _kokoro_engine, _es_voz_kokoro
+        res_kokoro, _ = _sintetizar_kokoro(
+            texto, voz_id, vel, es_prioridad_max, p, _kokoro_engine, _es_voz_kokoro, hilos_presupuesto
         )
         if res_kokoro is not None:
             return res_kokoro
 
-    # ==========================================
-    # 🏰 CAMINO A: MOTOR LOCAL (PIPER / NITRO)
-    # ==========================================
     if voz_id.startswith("Local-"):
-        return _sintetizar_piper(texto, voz_id, vel, es_prioridad_max, p)
+        return _sintetizar_piper(texto, voz_id, vel, es_prioridad_max, p, hilos_presupuesto)
 
-    # ==========================================
-    # 🪟 MODO 3: MOTOR ONECORE (VOCES MODERNAS DE WINDOWS)
-    # ==========================================
-    elif voz_id.startswith("Microsoft") and any(nombre in voz_id for nombre in _obtener_onecore()[1]):
+    if _es_voz_onecore_valida(voz_id):
         return _sintetizar_onecore(texto, voz_id, vel, _safe_async_run)
 
-    # ===========================================
-    # ☁️ MODO 2: MOTOR NUBE (EDGE TTS - RESOLUTOR DINÁMICO)
-    # ==========================================
-    else:
-        return _sintetizar_edge(texto, voz_id, vel, _safe_async_run, _get_edge_tts)
+    return _sintetizar_edge(texto, voz_id, vel, _safe_async_run, _get_edge_tts)
+
+
+def cocinar_ahora_pro(texto, voz_id, vel, es_prioridad_max=False, idioma="es"):
+    p = psutil.Process(os.getpid()) if (TIENE_PSUTIL and sys.platform == "win32") else None
+
+    hooks = (
+        _pkg_attr("es_voz_pocket", es_voz_pocket),
+        _pkg_attr("pocket_engine_global", pocket_engine_global),
+        _pkg_attr("es_voz_kokoro", es_voz_kokoro),
+        _pkg_attr("kokoro_engine_global", kokoro_engine_global),
+        _pkg_attr("safe_async_run", safe_async_run),
+        _pkg_attr("_obtener_edge_tts", _obtener_edge_tts),
+    )
+
+    bridge = get_live_tts_bridge()
+    t_inicio = time.perf_counter()
+    with bridge.synthesis_slot_for_voice(voz_id, es_prioridad_max) as (_, hilos_presupuesto):
+        res = _ejecutar_sintesis_local(
+            texto, voz_id, vel, es_prioridad_max, p, hilos_presupuesto, hooks, idioma=idioma
+        )
+
+    dur_inf = max(0.001, time.perf_counter() - t_inicio)
+    if res and res.get("pcm"):
+        buffer_ahead = bridge.estimate_buffer_ahead_s(getattr(estado_app, "pasteleria_dict", {}))
+        bridge.record_paragraph_metrics(
+            voz_id=voz_id,
+            pcm_bytes=res["pcm"],
+            sample_rate=res.get("sr", 22050),
+            inference_s=dur_inf,
+            buffer_ahead_s=buffer_ahead,
+        )
+
+    return res

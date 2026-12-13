@@ -1,0 +1,75 @@
+﻿========================================================================
+             LIRALOUD 2.0 — TERMOS E CONDIÇÕES DE USO
+========================================================================
+
+Por favor, leia atentamente estes Termos e Condições antes de instalar
+ou utilizar o LiraLoud. Ao marcar "Aceito o contrato", instalar ou
+executar o aplicativo, você concorda com os termos descritos abaixo.
+
+1. NATUREZA DO PROJETO (DESENVOLVIMENTO INDEPENDENTE)
+------------------------------------------------------------------------
+O LiraLoud é um projeto de software independente e de código aberto
+desenvolvido e mantido por uma única pessoa (José Pablo González Macías),
+com apoio de ferramentas de engenharia assistida por IA.
+
+Por se tratar de um projeto independente em evolução contínua, o software
+pode conter erros técnicos ("bugs"), comportamentos inesperados ou
+incompatibilidades com determinados arquivos. Não há obrigação de suporte
+técnico garantido nem de atualizações periódicas.
+
+2. LICENÇA E DIREITOS AUTORAIS
+------------------------------------------------------------------------
+Copyright (C) 2026 José Pablo González Macías.
+
+- O LiraLoud é distribuído sob os termos da Licença Pública Geral GNU
+  versão 3 (GNU GPL v3). O texto completo encontra-se no arquivo
+  "LICENSE" incluído na instalação.
+- Os direitos morais de autoria sobre o código-fonte original pertencem
+  ao seu criador conforme a legislação aplicável.
+- O LiraLoud integra bibliotecas, motores e modelos de terceiros sob
+  suas respectivas licenças de código aberto (detalhadas em "CREDITS.txt").
+
+3. ISENÇÃO DE GARANTIAS E LIMITAÇÃO DE RESPONSABILIDADE
+------------------------------------------------------------------------
+O LiraLoud é fornecido estritamente "NO ESTADO EM QUE SE ENCONTRA"
+("AS IS"), sem garantias de qualquer tipo, expressas ou implícitas.
+
+Na extensão máxima permitida por lei, o autor não será responsável por
+danos diretos, indiretos, incidentais, especiais ou consequentes
+decorrentes do uso ou impossibilidade de uso do software, incluindo perda
+de dados ou corrupção de arquivos.
+
+4. USO RESPONSÁVEL DE RECURSOS ESPECÍFICOS
+------------------------------------------------------------------------
+Ao utilizar as ferramentas do LiraLoud, o usuário assume responsabilidade
+integral e exclusiva sobre seu uso:
+
+a) Clonagem de voz (Pocket TTS e modelos locais):
+   Deve ser usada apenas com amostras da própria voz ou de terceiros com
+   autorização expressa e comprovável.
+
+b) OCR, tradução e assistente de IA:
+   RapidOCR, tradução e assistente de IA (local ou na nuvem) são
+   ferramentas de apoio sujeitas a imprecisões ou "alucinações". Sempre
+   verifique informações relevantes no documento original.
+
+c) Edição de PDF e exportação de áudio (MP3):
+   Recomenda-se manter cópias de segurança antes de editar documentos
+   importantes. O usuário é o único responsável pelos direitos legais
+   sobre os documentos utilizados.
+
+5. PRIVACIDADE E SERVIÇOS OPCIONAIS DE TERCEIROS
+------------------------------------------------------------------------
+O LiraLoud foi projetado para funcionar principalmente de forma local e
+inclui modo de privacidade offline. Serviços externos opcionais (como
+Edge-TTS, Hugging Face ou provedores de IA com chave API pessoal) estão
+sujeitos aos termos de seus respectivos provedores.
+
+6. ACEITAÇÃO E MODIFICAÇÕES
+------------------------------------------------------------------------
+O uso contínuo do LiraLoud implica a aceitação destes termos. O autor
+poderá atualizar este documento em versões futuras do software.
+
+========================================================================
+             Copyright (C) 2026 José Pablo González Macías
+========================================================================

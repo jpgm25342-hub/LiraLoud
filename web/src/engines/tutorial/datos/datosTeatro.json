@@ -1,0 +1,123 @@
+{
+  "es": {
+    "tituloDoc": "GUIÓN TEATRAL Y DIÁLOGOS - LIRALOUD",
+    "subtituloDoc": "Escena 1: Lectura Multi-Voz con Cásting de Personajes",
+    "actorPreRegistrado": "Narrador:",
+    "actorEjemploSinDosPuntos": "Alejandro",
+    "actorEjemplo": "Alejandro:",
+    "lineas": [
+      "Narrador: La biblioteca estaba en silencio cuando se abrió la puerta.",
+      "Alejandro: ¡Al fin encontré el manuscrito que estábamos buscando!"
+    ]
+  },
+  "en": {
+    "tituloDoc": "THEATER SCRIPT & DIALOGUE DEMO - LIRALOUD",
+    "subtituloDoc": "Scene 1: Multi-Voice Reading with Character Casting",
+    "actorPreRegistrado": "Narrator:",
+    "actorEjemploSinDosPuntos": "Elena",
+    "actorEjemplo": "Elena:",
+    "lineas": [
+      "Narrator: The library was completely silent when the door opened.",
+      "Elena: I finally found the ancient manuscript we were looking for!"
+    ]
+  },
+  "fr": {
+    "tituloDoc": "SCÉNARIO THÉÂTRAL ET DIALOGUES - LIRALOUD",
+    "subtituloDoc": "Scène 1 : Lecture Multi-Voix avec Distribution des Rôles",
+    "actorPreRegistrado": "Narrateur:",
+    "actorEjemploSinDosPuntos": "Elena",
+    "actorEjemplo": "Elena:",
+    "lineas": [
+      "Narrateur: La bibliothèque était silencieuse quand la porte s'ouvrit.",
+      "Elena: J'ai enfin trouvé le manuscrit que nous cherchions !"
+    ]
+  },
+  "de": {
+    "tituloDoc": "THEATERSKRIPT UND DIALOGE - LIRALOUD",
+    "subtituloDoc": "Szene 1: Mehrstimmiges Lesen mit Rollenverteilung",
+    "actorPreRegistrado": "Erzähler:",
+    "actorEjemploSinDosPuntos": "Elena",
+    "actorEjemplo": "Elena:",
+    "lineas": [
+      "Erzähler: Die Bibliothek war völlig still, als sich die Tür öffnete.",
+      "Elena: Endlich habe ich das Manuskript gefunden, das wir gesucht haben!"
+    ]
+  },
+  "pt": {
+    "tituloDoc": "ROTEIRO TEATRAL E DIÁLOGOS - LIRALOUD",
+    "subtituloDoc": "Cena 1: Leitura Multi-Voz com Elenco de Personagens",
+    "actorPreRegistrado": "Narrador:",
+    "actorEjemploSinDosPuntos": "Elena",
+    "actorEjemplo": "Elena:",
+    "lineas": [
+      "Narrador: A biblioteca estava em silêncio quando a porta se abriu.",
+      "Elena: Finalmente encontrei o manuscrito que estávamos procurando!"
+    ]
+  },
+  "it": {
+    "tituloDoc": "COPIONE TEATRALE E DIALOGHI - LIRALOUD",
+    "subtituloDoc": "Scena 1: Lettura Multi-Voce con Casting dei Personaggi",
+    "actorPreRegistrado": "Narratore:",
+    "actorEjemploSinDosPuntos": "Elena",
+    "actorEjemplo": "Elena:",
+    "lineas": [
+      "Narratore: La biblioteca era in silenzio quando si aprì la porta.",
+      "Elena: Finalmente ho trovato il manoscritto che stavamo cercando!"
+    ]
+  },
+  "zh": {
+    "tituloDoc": "戏剧剧本与对话 - LIRALOUD",
+    "subtituloDoc": "第 1 幕：角色配音多语音朗读",
+    "actorPreRegistrado": "旁白：",
+    "actorEjemploSinDosPuntos": "亚历山大",
+    "actorEjemplo": "亚历山大：",
+    "lineas": [
+      "旁白：当门打开时，图书馆里一片寂静。",
+      "亚历山大：我终于找到我们一直在寻找的手稿了！"
+    ]
+  },
+  "ru": {
+    "tituloDoc": "ТЕАТРАЛЬНЫЙ СЦЕНАРИЙ И ДИАЛОГИ - LIRALOUD",
+    "subtituloDoc": "Сцена 1: Многоголосое чтение с распределением ролей",
+    "actorPreRegistrado": "Рассказчик:",
+    "actorEjemploSinDosPuntos": "Александр",
+    "actorEjemplo": "Александр:",
+    "lineas": [
+      "Рассказчик: В библиотеке царила тишина, когда открылась дверь.",
+      "Александр: Наконец-то я нашёл рукопись, которую мы искали!"
+    ]
+  },
+  "ar": {
+    "tituloDoc": "نص مسرحي وحوارات - LIRALOUD",
+    "subtituloDoc": "المشهد 1: قراءة متعددة الأصوات مع توزيع أدوار الشخصيات",
+    "actorPreRegistrado": "الراوي:",
+    "actorEjemploSinDosPuntos": "أليخاندرو",
+    "actorEjemplo": "أليخاندرو:",
+    "lineas": [
+      "الراوي: كانت المكتبة غارقة في الصمت عندما فُتح الباب.",
+      "أليخاندرو: لقد وجدتُ أخيرًا المخطوطة التي كنا نبحث عنها!"
+    ]
+  },
+  "hi": {
+    "tituloDoc": "नाट्य स्क्रिप्ट और संवाद - LIRALOUD",
+    "subtituloDoc": "दृश्य 1: पात्र कास्टिंग के साथ बहु-आवाज़ पठन",
+    "actorPreRegistrado": "कथावाचक:",
+    "actorEjemploSinDosPuntos": "अलेक्ज़ेंडर",
+    "actorEjemplo": "अलेक्ज़ेंडर:",
+    "lineas": [
+      "कथावाचक: जब दरवाज़ा खुला तो पुस्तकालय में सन्नाटा छाया हुआ था।",
+      "अलेक्ज़ेंडर: आखिरकार मुझे वह पांडुलिपि मिल गई जिसकी हम तलाश कर रहे थे!"
+    ]
+  },
+  "bn": {
+    "tituloDoc": "নাটকের পাণ্ডুলিপি ও সংলাপ - LIRALOUD",
+    "subtituloDoc": "দৃশ্য ১: চরিত্রের কাস্টিংসহ মাল্টি-ভয়েস পঠন",
+    "actorPreRegistrado": "বর্ণনাকারী:",
+    "actorEjemploSinDosPuntos": "আলেকজান্ডার",
+    "actorEjemplo": "আলেকজান্ডার:",
+    "lineas": [
+      "বর্ণনাকারী: দরজা খোলার সময় গ্রন্থাগারটি নীরব ছিল।",
+      "আলেকজান্ডার: অবশেষে আমি সেই পাণ্ডুলিপিটি খুঁজে পেয়েছি যা আমরা খুঁজছিলাম!"
+    ]
+  }
+}

@@ -16,30 +16,35 @@ from backend.audio.motor_audio.comun import (
     _recortar_silencio_pcm,
 )
 from backend.audio.motor_audio.sintesis import cocinar_ahora_pro
+from backend.audio.tts.hardware_profiler import (
+    classify_hardware_tier,
+    detect_hardware_snapshot,
+)
+from backend.audio.tts.contracts import HardwareTier
+
+
+def _guardar_resultado_horno(res, t_id, epoch_tarea):
+    """Recorta silencios y guarda el resultado si la época de pastelería sigue vigente."""
+    tiene_pcm = bool(res and res.get("pcm"))
+    if not tiene_pcm:
+        return
+    res["pcm"] = _recortar_silencio_pcm(res["pcm"], res.get("sr", 24000))
+    if epoch_tarea == estado_app.pasteleria_epoch and len(res["pcm"]) > 0:
+        estado_app.pasteleria_dict[t_id] = res
 
 
 def _procesar_tarea_horno(tarea):
     """Sintetiza en segundo plano una tarea de la cola del horno y guarda el resultado en pastelería."""
-    if len(tarea) == 4:
-        texto_recibido, voz, vel, epoch_tarea = tarea
-    else:
-        texto_recibido, voz, vel = tarea
-        epoch_tarea = estado_app.pasteleria_epoch
+    texto_recibido, voz, vel = tarea[:3]
+    epoch_tarea = tarea[3] if len(tarea) == 4 else estado_app.pasteleria_epoch
 
-    # Generamos ID único (Texto + Voz + Velocidad) para que no se mezclen audios de distinta velocidad o motor
     vel_key = round(float(vel or 1.0), 2)
     t_id = f"{normalizar_texto(texto_recibido)}|{voz}|{vel_key}"
 
     if epoch_tarea == estado_app.pasteleria_epoch and t_id not in estado_app.pasteleria_dict:
         try:
-            # Llama a la cocina híbrida (Kokoro, Piper o Edge)
             res = cocinar_ahora_pro(texto_recibido, voz, vel)
-            tiene_pcm = bool(res and "pcm" in res and len(res["pcm"]) > 0)
-            if tiene_pcm:
-                res["pcm"] = _recortar_silencio_pcm(res["pcm"], res.get("sr", 24000))
-                # Solo guardamos si no hubo un limpiar_pasteleria() (Snapshot) mientras se cocinaba
-                if epoch_tarea == estado_app.pasteleria_epoch and len(res["pcm"]) > 0:
-                    estado_app.pasteleria_dict[t_id] = res
+            _guardar_resultado_horno(res, t_id, epoch_tarea)
         except Exception as e:
             print(f"🔥 Error en el proceso: {e}")
 
@@ -69,10 +74,12 @@ def worker_reproductor():
 
 
 def iniciar_fuerza_laboral():
-    # Asignación dinámica de workers según núcleos para evitar contención de CPU y micro-tirones en UI
-    hilos_so = os.cpu_count() or 4
-    num_workers_horno = 1 if hilos_so <= 4 else (2 if hilos_so <= 12 else 3)
-    print(f"🔥 [SISTEMA] Iniciando {num_workers_horno} workers de horno para {hilos_so} hilos de CPU detectados.")
+    # Asignación dinámica de workers según hardware tier: 1 worker en Tiers 0-1, 2 workers en Tiers 2-3
+    # ComputeBudget serializa sesiones pesadas automáticamente sin contención de CPU
+    hw = detect_hardware_snapshot()
+    tier = classify_hardware_tier(hw)
+    num_workers_horno = 1 if tier in (HardwareTier.TIER_0_LEGACY, HardwareTier.TIER_1_ENTRY) else 2
+    print(f"🔥 [SISTEMA] Iniciando {num_workers_horno} workers de horno (Tier: {tier.name}, {hw.logical_threads}T).")
     for _ in range(num_workers_horno):
         threading.Thread(target=worker_horno, daemon=True).start()
     threading.Thread(target=worker_reproductor, daemon=True).start()
@@ -192,16 +199,25 @@ def _construir_timestamps_streaming(datos, texto_hilo, dict_activo, dur_total):
     return meta_palabras
 
 
-def _obtener_o_cocinar_audio_cacheado(texto_limpio, voz_a_usar, vel_hilo):
+def _construir_clave_pasteleria(texto, voz, vel_key, lang_iso):
+    """Genera clave única para pastelería incluyendo idioma si difiere de español."""
+    norm = normalizar_texto(texto)
+    if lang_iso and lang_iso != "es":
+        return f"{norm}|{voz}|{vel_key}|{lang_iso}"
+    return f"{norm}|{voz}|{vel_key}"
+
+
+def _obtener_o_cocinar_audio_cacheado(texto_limpio, voz_a_usar, vel_hilo, idioma_filtro=""):
     """Recupera audio PCM de la caché de pastelería o lo sintetiza y recorta silencios."""
     vel_key = round(float(vel_hilo or 1.0), 2)
-    t_id = f"{normalizar_texto(texto_limpio)}|{voz_a_usar}|{vel_key}"
+    lang_iso = (idioma_filtro or "").strip().lower()[:2]
+    t_id = _construir_clave_pasteleria(texto_limpio, voz_a_usar, vel_key, lang_iso)
     epoch_inicio = estado_app.pasteleria_epoch
 
     if t_id in estado_app.pasteleria_dict:
         return estado_app.pasteleria_dict.get(t_id)
 
-    datos = cocinar_ahora_pro(texto_limpio, voz_a_usar, vel_hilo)
+    datos = cocinar_ahora_pro(texto_limpio, voz_a_usar, vel_hilo, idioma=lang_iso or "es")
     tiene_pcm = bool(datos and "pcm" in datos and len(datos["pcm"]) > 0)
     if tiene_pcm:
         datos["pcm"] = _recortar_silencio_pcm(datos["pcm"], datos.get("sr", 24000))
@@ -227,7 +243,7 @@ def run_local_logic_v21(thread_id, texto_hilo, voz_hilo, vel_hilo, teatro_on, ob
             return
 
         # 4. MOTOR DE RENDERIZADO (Caché Híbrida Blindada por Velocidad y Época)
-        datos = _obtener_o_cocinar_audio_cacheado(texto_limpio, voz_a_usar, vel_hilo)
+        datos = _obtener_o_cocinar_audio_cacheado(texto_limpio, voz_a_usar, vel_hilo, idioma_filtro=idioma_filtro)
 
         # 5. CÁLCULO DE DURACIÓN Y SINCRONÍA
         sr = datos.get("sr", 24000)
@@ -274,15 +290,18 @@ def iniciar_streaming_hibrido(texto, voz_id, velocidad_float, session_id,
     estado_app.cola_de_trabajo.put((estado_app.stream_counter, texto, voz_id, velocidad_float, teatro_activo_ui, obra_activa_ui, idioma_filtro))
 
 
+def _coincide_o_limpia_texto(texto_sig):
+    """Normaliza texto_sig garantizando string limpio para el horno."""
+    if isinstance(texto_sig, list):
+        return " ".join([str(p.get('texto', p)) if isinstance(p, dict) else str(p) for p in texto_sig])
+    if not isinstance(texto_sig, str):
+        return str(texto_sig) if texto_sig is not None else ""
+    return texto_sig
+
+
 @eel.expose
 def prender_horno_para_siguiente(texto_sig, voz_id, vel_float, idioma_filtro=""):
-    # 🛡️ ESCUDO DE TIPO (Igual que en aplicar_reemplazos)
-    if isinstance(texto_sig, list):
-        texto_sig = " ".join([str(p.get('texto', p)) if isinstance(p, dict) else str(p) for p in texto_sig])
-
-    if not isinstance(texto_sig, str):
-        texto_sig = str(texto_sig) if texto_sig is not None else ""
-
+    texto_sig = _coincide_o_limpia_texto(texto_sig)
     if not texto_sig:
         return
 

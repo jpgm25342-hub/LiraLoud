@@ -1,0 +1,1 @@
+export { TourGuia } from './TourGuia';

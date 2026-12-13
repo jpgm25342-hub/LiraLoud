@@ -49,294 +49,36 @@
     <!-- ========================================== -->
     <!-- PANTALLA DE CARGA Y ESTADO INICIAL -->
     <!-- ========================================== -->
-    <div id="pantalla-carga" class="overlay-bloqueante"
-        style="display: flex; flex-direction: column; background-color: #2c3e50; z-index: 2147483647 !important; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;">
-        <div class="spinner-carga"></div>
-        <h2 data-i18n="carga-titulo" style="color: white; font-weight: bold; margin-top: 25px; letter-spacing: 1px;">Sincronizando LiraLoud...
-        </h2>
-
-
-        <div
-            style="margin-top: 20px; background: rgba(0,0,0,0.4); padding: 10px 15px; border-radius: 4px; border-left: 3px solid #f39c12; width: 320px;">
-            <p id="txt-paso-carga" data-i18n="carga-init-dom" style="color: #f1c40f; font-size: 12px; margin: 0; font-family: monospace;">
-                Inicializando DOM...</p>
-        </div>
-    </div>
+    <div id="v3-slot-pantalla-carga" style="display: contents;"></div>
 
     <!-- ========================================== -->
     <!-- PANTALLA DE BIENVENIDA (LIRA LANZADOR INICIAL) -->
     <!-- ========================================== -->
-    <div data-componente="componentes/layout/pantalla-bienvenida.html"></div>
+    <div id="v3-slot-bienvenida" style="display: contents;"></div>
 
     <!-- ========================================== -->
     <!-- BARRA SUPERIOR (CONTROLES GLOBALES) -->
     <!-- ========================================== -->
-    <div data-componente="componentes/layout/barra-superior.html"></div>
+    <div id="v3-slot-barra-superior" style="display: contents;"></div>
 
     <!-- ========================================== -->
     <!-- CONTENEDOR CUERPO PRINCIPAL (SIDEBAR + VISOR) -->
     <!-- ========================================== -->
-    <div data-componente="componentes/layout/cuerpo-principal.html"></div>
-
-        <!-- ========================================== -->
-        <!-- MENÚ CONTEXTUAL -->
-        <!-- ========================================== -->
-        <div data-componente="componentes/herramientas/menus-contextuales.html"></div>
-
-        <!-- ========================================== -->
-        <!-- MODAL: DICCIONARIO Y ABREVIATURAS -->
-        <!-- ========================================== -->
-        <div data-componente="componentes/modales/diccionario.html"></div>
+    <div id="v3-slot-cuerpo-principal" style="display: contents;"></div>
 
 
 
-        <!-- ========================================== -->
-        <!-- MODAL: MODO TEATRO -->
-        <!-- ========================================== -->
-        <div data-componente="componentes/modales/teatro.html"></div>
+    <!-- ========================================== -->
+    <!-- TOUR INTERACTIVO Y SPOTLIGHT GUI (PREACT)  -->
+    <!-- ========================================== -->
+    <div id="v3-slot-tour-guia" style="display: contents;"></div>
 
-        <!-- ========================================== -->
-        <!-- MODAL: GESTOR DE EXTRACCIÓN (SUBRAYADOS) -->
-        <!-- ========================================== -->
-        <div data-componente="componentes/herramientas/subrayador.html"></div>
+    <!-- ===== LIRA DIALOG: Reemplaza alert() y confirm() del sistema ===== -->
+    <div id="v3-slot-dialogo" style="display: contents;"></div>
 
-        <!-- ========================================== -->
-        <!-- MODAL: ASIGNAR NOMBRE A CAPTURA VISUAL     -->
-        <!-- ========================================== -->
-        <div data-componente="componentes/herramientas/captura-guardar.html"></div>
-
-        <!-- ========================================== -->
-        <!-- MODAL: VISOR LIGHTBOX PARA AMPLIAR CAPTURA -->
-        <!-- ========================================== -->
-        <div data-componente="componentes/herramientas/captura-ver.html"></div>
-
-        <!-- ========================================== -->
-        <!-- MODAL: ASISTENTE DE IA (LiraAI / RAG) -->
-        <!-- ========================================== -->
-        <div data-componente="componentes/modales/lira-ai.html"></div>
-
-        <!-- ========================================== -->
-        <!-- MODAL: DECISIÓN DE PROCESAMIENTO OCR -->
-        <!-- ========================================== -->
-        <div data-componente="componentes/herramientas/ocr-decision.html"></div>
-
-        <!-- ========================================== -->
-        <!-- MODAL: SELECCIÓN DE RANGO OCR CON VISTAS PREVIAS -->
-        <!-- ========================================== -->
-        <div data-componente="componentes/herramientas/ocr-rango.html"></div>
-
-        <!-- ========================================== -->
-        <!-- MODAL: PROGRESO DE OCR EN LOTE -->
-        <!-- ========================================== -->
-        <div data-componente="componentes/herramientas/ocr-progreso.html"></div>
-
-        <!-- ========================================== -->
-        <!-- MODAL: DESCARGA MP3 -->
-        <!-- ========================================== -->
-        <div data-componente="componentes/modales/descarga-mp3.html"></div>
-
-        <!-- ========================================== -->
-        <!-- MODAL: CONFIGURACIÓN AVANZADA -->
-        <!-- ========================================== -->
-        <div data-componente="componentes/modales/configuracion-avanzada.html"></div>
-        <div data-componente="componentes/modales/creditos.html"></div>
-
-
-
-        <!-- ========================================== -->
-        <!-- PANEL: BÚSQUEDA EN PDF -->
-        <!-- ========================================== -->
-        <div data-componente="componentes/herramientas/buscador.html"></div>
-
-        <!-- ========================================================================== -->
-        <!-- TOUR INTERACTIVO Y SPOTLIGHT GUI (ONBOARDING)                              -->
-        <!-- ========================================================================== -->
-        <div data-componente="componentes/herramientas/tour-guia.html"></div>
-        <div id="tour-card" class="tour-card" style="display: none;" onclick="event.stopPropagation()">
-            <div class="tour-card-header">
-                <span id="tour-step-badge" class="tour-step-badge" data-i18n="tut-progreso">Paso 1 de 8</span>
-                <div style="display:flex; align-items:center; gap:6px;">
-                    <button id="btn-tour-repeat" class="tour-btn-skip" onclick="repetirAudioTutorial()" title="Repetir audio del paso" data-i18n-title="tour-btn-repetir-title" style="display:inline-flex; align-items:center; gap:4px;">
-                        <svg class="lira-svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <polyline points="1 4 1 10 7 10"></polyline>
-                            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-                        </svg>
-                        <span data-i18n="tour-btn-repetir">Repetir</span>
-                    </button>
-                    <button id="btn-tour-audio-toggle" class="tour-btn-skip" onclick="toggleAudioTutorial()" title="Voz del tutorial" data-i18n-title="tour-btn-voz-title" style="display:inline-flex; align-items:center; gap:4px;">
-                        <svg class="lira-svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                        </svg>
-                        <span id="tour-btn-voz-texto" data-i18n="tour-btn-voz">Voz</span>
-                    </button>
-                    <button id="btn-tour-skip" class="tour-btn-skip" onclick="saltarTutorial()" title="Saltar guía" data-i18n-title="btn-saltar-tutorial" style="display:inline-flex; align-items:center; gap:4px;">
-                        <svg class="lira-svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
-                        <span data-i18n="btn-saltar-tutorial">Saltar Guía</span>
-                    </button>
-                </div>
-            </div>
-            <h3 id="tour-card-title" class="tour-card-title" style="display:flex; align-items:center; gap:8px;">
-                <svg class="lira-svg-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 3l1.91 5.09L19 10l-5.09 1.91L12 17l-1.91-5.09L5 10l5.09-1.91L12 3z"></path>
-                </svg>
-                <span id="tour-card-title-texto" data-i18n="tour-paso1-titulo">Bienvenido a LiraLoud</span>
-            </h3>
-            <div id="tour-card-body" class="tour-card-body">
-                <!-- Contenido dinámico del paso -->
-            </div>
-            <div class="tour-card-footer">
-                <button id="btn-tour-prev" class="tour-btn tour-btn-secondary" onclick="retrocederPasoTutorial()">
-                    <svg class="lira-svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polyline points="15 18 9 12 15 6"></polyline>
-                    </svg>
-                    <span data-i18n="btn-tut-anterior">Anterior</span>
-                </button>
-                <div style="flex:1;"></div>
-                <button id="btn-tour-next" class="tour-btn tour-btn-primary" onclick="avanzarPasoTutorial()">
-                    <span id="btn-tour-next-texto" data-i18n="btn-tut-siguiente">Siguiente</span>
-                    <svg class="lira-svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polyline points="9 18 15 12 9 6"></polyline>
-                    </svg>
-                </button>
-            </div>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- SCRIPTS JS ENLAZADOS -->
-        <!-- ========================================== -->
-        <!-- Mini Reproductor Flotante del Sistema -->
-        <div data-componente="componentes/herramientas/ducking.html"></div>
-
-        <!-- PANELES DEL MODO MINIMALISTA -->
-        <div data-componente="componentes/minimalista/panel-voz.html"></div>
-
-        <div data-componente="componentes/modales/tienda-voces.html"></div>
-
-        <div data-componente="componentes/modales/tienda-ollama.html"></div>
-
-        <div data-componente="componentes/minimalista/panel-menu.html"></div>
-
-        <!-- ===== LIRA DIALOG: Reemplaza alert() y confirm() del sistema ===== -->
-        <div id="lira-dialog-overlay" role="dialog" aria-modal="true" aria-labelledby="lira-dialog-msg"></div>
-
-        <!-- ===== LIRA LANZADOR: Modal Estado Activo ===== -->
-        <div data-componente="componentes/modales/lanzador.html"></div>
-        <!-- ===== FIN LIRA LANZADOR ===== -->
-
-        <!-- ===== MENÚ DE FORMATO PARA CUADRO DE TEXTO ===== -->
-        <div data-componente="componentes/herramientas/toolbar-formato.html"></div>
-
-        <!-- ========================================================================== -->
-        <!-- 1. PANEL FLOTANTE COMPACTO: CREAR NOTA RÁPIDA (SIN TAPAR EL VISOR)         -->
-        <!-- ========================================================================== -->
-        <div data-componente="componentes/herramientas/nota-rapida.html"></div>
-
-        <!-- ========================================================================== -->
-        <!-- 2. MODAL GENERAL: GESTOR DE TODAS LAS NOTAS (3 COLUMNAS COMPLETO)         -->
-        <!-- ========================================================================== -->
-        <div data-componente="componentes/modales/notas.html"></div>
-
-        <script src="js/core/webview_bridge.js"></script>
-    <script src="js/i18n/es.js"></script>
-    <script src="js/i18n/en.js"></script>
-    <script src="js/i18n/fr.js"></script>
-    <script src="js/i18n/de.js"></script>
-    <script src="js/i18n/zh.js"></script>
-    <script src="js/i18n/pt.js"></script>
-    <script src="js/i18n/ru.js"></script>
-    <script src="js/i18n/ar.js"></script>
-    <script src="js/i18n/hi.js"></script>
-    <script src="js/i18n/bn.js"></script>
-    <script src="js/core/i18n.js"></script>
-    <script src="js/core/componentes.js"></script>
-    <script src="js/core/estado.js"></script>
-        <script src="js/core/init.js"></script>
-        <script src="js/navegacion/soloLecturaRapida.js"></script>
-        <script src="js/navegacion/pdfManager.js"></script>
-    <script src="js/navegacion/pdfCargaPagina.js"></script>
-    <script src="js/navegacion/pdfLayoutCortes.js"></script>
-    <script src="js/modulos/ocrManager.js"></script>
-        <script src="js/graficos/karaoke.js"></script>
-        <script src="js/core/dialogos.js"></script>
-    <script src="js/modulos/ui.js"></script>
-    <script src="js/modulos/creditosModal.js"></script>
-    <script src="js/visor/canvasRenderer.js"></script>
-    <script src="js/visor/zonasExcluidas.js"></script>
-    <script src="js/visor/canvasEventos.js"></script>
-    <script src="js/modulos/diccionario.js"></script>
-    <script src="js/modulos/tiendaVoces.js"></script>
-        <script src="js/zen-mode.js"></script>
-        <script src="js/audio/gestorVoces.js?v=kokoro_lab"></script>
-    <script src="js/audio/voiceLab.js"></script>
-        <script src="js/navegacion/atajos.js"></script>
-        <script src="js/modulos/privacidad.js"></script>
-    <script src="js/motorAudio/dspAudio.js"></script>
-    <script src="js/motorAudio/filtrosLectura.js"></script>
-    <script src="js/modulos/combosLive.js"></script>
-    <script src="js/motorAudio/bootstrapAjustesUI.js"></script>
-    <script src="js/motorAudio/bootstrapInicio.js"></script>
-    <script src="js/motorAudio/bootstrap.js"></script>
-    <script src="js/modulos/ducking.js"></script>
-    <script src="js/modulos/traduccionUI.js"></script>
-    <script src="js/modulos/exportadorMP3.js"></script>
-    <script src="js/modulos/teatro.js"></script>
-        <script src="js/navegacion/buscadorPDF.js"></script>
-        <script src="js/ia/liraAIProveedores.js"></script>
-        <script src="js/ia/liraAI.js"></script>
-        <script src="js/ia/liraAIFuentes.js"></script>
-        <script src="js/ia/liraAIChat.js"></script>
-        <script src="js/ia/liraAIAudio.js"></script>
-    <script src="js/ia/tiendaOllama.js"></script>
-        <script src="js/navegacion/subrayador.js"></script>
-        <script src="js/modulos/pdfEditorCursores.js"></script>
-        <script src="js/navegacion/editorTexto.js"></script>
-        <script src="js/navegacion/editorTextoFuentes.js"></script>
-        <script src="js/navegacion/editorTextoPopup.js"></script>
-        <script src="js/navegacion/cuadroTexto.js"></script>
-        <script src="js/navegacion/pdfEditorUtils.js"></script>
-        <script src="js/navegacion/menuContextualElementos.js"></script>
-        <script src="js/navegacion/moverElementos.js"></script>
-    <script src="js/navegacion/moverElementosAcciones.js"></script>
-        <script src="js/navegacion/figurasPdf.js"></script>
-        <script src="js/navegacion/figurasPdfDibujo.js"></script>
-        <script src="js/navegacion/capturaExtraccion.js"></script>
-        <script src="js/navegacion/webReader.js"></script>
-        <script src="js/modulos/notas.js"></script>
-    <script src="js/modulos/notasEditor.js"></script>
-    <script src="js/modulos/notasDictado.js"></script>
-        <script src="js/tutorial/tutorial_datos_lectura.js"></script>
-        <script src="js/tutorial/tutorial_datos_ia_trad.js"></script>
-        <script src="js/tutorial/tutorial_datos_extraccion.js"></script>
-        <script src="js/tutorial/tutorial_datos_extraccion_ext.js"></script>
-        <script src="js/tutorial/tutorial_datos.js"></script>
-        <script src="js/tutorial/tutorial_audio.js"></script>
-        <script src="js/tutorial/tutorial_demos.js"></script>
-        <script src="js/tutorial/tutorial_demos_extraccion.js"></script>
-        <script src="js/tutorial/pasos_lectura_inicio.js"></script>
-        <script src="js/tutorial/pasos_lectura_reproduccion.js"></script>
-        <script src="js/tutorial/pasos_lectura_limites.js"></script>
-        <script src="js/tutorial/pasos_lectura_diccionario.js"></script>
-        <script src="js/tutorial/pasos_lectura_diccionario_ext.js"></script>
-        <script src="js/tutorial/pasos_lectura_teatro.js"></script>
-        <script src="js/tutorial/pasos_lectura.js"></script>
-        <script src="js/tutorial/pasos_herr_ia_trad.js"></script>
-        <script src="js/tutorial/pasos_herr_edicion.js"></script>
-        <script src="js/tutorial/pasos_herr_extraccion.js"></script>
-        <script src="js/tutorial/pasos_herr_notas.js"></script>
-        <script src="js/tutorial/pasos_herr_cuaderno.js"></script>
-        <script src="js/tutorial/pasos_herr_ocr_config.js"></script>
-        <script src="js/tutorial/pasos_herramientas.js"></script>
-        <script src="js/tutorial/tutorial_motor.js"></script>
-        <script src="js/tutorial/tutorial_motor_hints.js"></script>
-        <script src="js/tutorial/tutorial_motor_inicio.js"></script>
-        <script src="js/tutorial/tutorial_motor_navegacion.js"></script>
-
-
-    
+    <!-- Punto de montaje reservado para migración incremental v3 (Preact + TS) -->
+    <div id="v3-spa-root" data-testid="v3-spa-root"></div>
+    <script type="module" src="dist/assets/v3-main.js"></script>
 </body>
 
 </html>

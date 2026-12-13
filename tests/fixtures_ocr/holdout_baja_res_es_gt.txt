@@ -1,0 +1,8 @@
+La lectura en voz alta requiere una segmentación precisa de cada oración
+incluso cuando el documento proviene de una captura de pantalla rápida.
+Si la resolución es moderada y existe compresión JPEG, el detector debe
+conservar todas las líneas sin omitir renglones ni alterar el orden vertical.
+Además, los signos de puntuación españoles como ¿qué? y ¡excelente!
+deben mantenerse íntegros para que la entonación sintética sea natural.
+Las siglas técnicas como PDF, OCR y TTS forman parte habitual del texto.
+Una calibración equilibrada evita sobreajustar a un único caso concreto.
