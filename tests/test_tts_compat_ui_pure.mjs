@@ -156,27 +156,26 @@ test('tiendaVoces: filtrarListaVoces filtra por motorFiltro, busca por motor y n
   assert.ok(busqSinAcento.some((v) => v.id === 'mms:spa'));
 
   // 5. CATALOGO_TIENDA_FALLBACK y OPCIONES_FILTRO_MOTOR_TIENDA:
-  // Principio S13: modelos integrados multilingües (kokoro, pocket) no van en la Tienda.
-  // La tienda lista exclusivamente paquetes descargables (piper, kitten-pico, kitten-mini, supertonic, coqui, mms).
+  // Principio S15: Tienda exclusivamente monolingüe (piper, mms, coqui).
+  // Modelos multilingües integrados (kokoro, pocket, kitten-pico, kitten-mini, supertonic) van en el selector directo.
   const { OPCIONES_FILTRO_MOTOR_TIENDA } = await tiendaTypesPromise;
   const motoresFiltro = OPCIONES_FILTRO_MOTOR_TIENDA.map((o) => o.valor);
   assert.deepEqual(motoresFiltro, [
     'todos',
     'piper',
-    'kitten-pico',
-    'kitten-mini',
-    'supertonic',
-    'coqui',
     'mms',
+    'coqui',
   ]);
-  assert.ok(!motoresFiltro.includes('kokoro'), 'kokoro no debe estar en filtros de la tienda');
-  assert.ok(!motoresFiltro.includes('pocket'), 'pocket no debe estar en filtros de la tienda');
+  for (const excluido of ['kokoro', 'pocket', 'kitten-pico', 'kitten-mini', 'supertonic']) {
+    assert.ok(!motoresFiltro.includes(excluido), `${excluido} no debe estar en filtros de la tienda`);
+  }
 
   const motoresEnFallback = new Set(CATALOGO_TIENDA_FALLBACK.map((v) => v.motor));
-  for (const m of ['piper', 'kitten-pico', 'kitten-mini', 'supertonic', 'coqui', 'mms']) {
+  for (const m of ['piper', 'mms', 'coqui']) {
     assert.ok(motoresEnFallback.has(m), `Falta motor descargable ${m} en CATALOGO_TIENDA_FALLBACK`);
   }
-  assert.ok(!motoresEnFallback.has('kokoro'), 'kokoro no debe estar en CATALOGO_TIENDA_FALLBACK');
-  assert.ok(!motoresEnFallback.has('pocket'), 'pocket no debe estar en CATALOGO_TIENDA_FALLBACK');
+  for (const excluido of ['kokoro', 'pocket', 'kitten-pico', 'kitten-mini', 'supertonic']) {
+    assert.ok(!motoresEnFallback.has(excluido), `${excluido} no debe estar en CATALOGO_TIENDA_FALLBACK`);
+  }
 });
 
