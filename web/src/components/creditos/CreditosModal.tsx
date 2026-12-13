@@ -33,7 +33,7 @@ function CuerpoCreditos({ estado, bloques }: { estado: EstadoCargaCreditos; bloq
   if (estado === 'error') {
     return (
       <p className="creditos-p">
-        No se pudo cargar CREDITS.txt dentro de la ventana. Usa el botón &quot;Abrir CREDITS.txt&quot; abajo.
+        No se pudo cargar CREDITS.txt dentro de la ventana. Usa el botón "Abrir CREDITS.txt" abajo.
       </p>
     );
   }

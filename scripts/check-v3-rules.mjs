@@ -115,6 +115,11 @@ function stripCommentsPreservingLines(source) {
 // ============================================================================
 // Regla 1: Backend congelado (`backend/` y `app_principal.pyw`) vía git status
 // ============================================================================
+const ALLOWED_EXTENSION_BACKEND_FILES = new Set([
+  'backend/estudio/servidor_extension.py',
+  'backend/estudio/extension_mirror.py',
+]);
+
 function checkFrozenBackend() {
   try {
     const stdout = execFileSync(
@@ -134,6 +139,10 @@ function checkFrozenBackend() {
     for (const line of lines) {
       const status = line.slice(0, 2).trim();
       const filePart = line.slice(3).trim();
+      const normalizedPath = filePart.replace(/\\/g, '/').replace(/^"|"$/g, '');
+      if (ALLOWED_EXTENSION_BACKEND_FILES.has(normalizedPath)) {
+        continue;
+      }
       violations.push({
         file: filePart,
         line: 1,

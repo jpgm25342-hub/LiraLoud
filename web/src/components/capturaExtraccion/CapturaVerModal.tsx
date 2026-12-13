@@ -88,7 +88,7 @@ export function CapturaVerModal() {
                 <span className="captura-copiado-texto">{t('cap-btn-copiado', '¡Copiado!')}</span>
               )}
             </button>
-            <button type="button" className="modal-captura-close" onClick={cerrarModalVerCaptura} title="Cerrar" data-i18n-title="btn-cerrar" aria-label="Cerrar">&times;</button>
+            <button type="button" className="modal-captura-close" onClick={cerrarModalVerCaptura} title="Cerrar" data-i18n-title="btn-cerrar" aria-label="Cerrar">×</button>
           </div>
         </div>
         <div className="modal-ver-captura-body">

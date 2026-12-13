@@ -82,7 +82,7 @@ export function ExportadorMP3Modal() {
             <span id="exportador-mp3-titulo-lbl" data-i18n="lbl-exportar-audio">Exportar y Guardar Estudio</span>
           </h3>
           <button type="button" className="btn-cerrar-x" onClick={() => void cerrarModalDescarga()} title="Cerrar" data-i18n-title="btn-cerrar" style="background:transparent; border:none; font-size:20px; line-height:1; cursor:pointer; color:#7f8c8d; padding:2px 6px; border-radius:6px;">
-            &times;
+            ×
           </button>
         </div>
         <div className="tabs-descarga-header" style="display:flex; gap:8px; margin-bottom:15px; border-bottom:1px solid #dfe6e9; padding-bottom:8px;">

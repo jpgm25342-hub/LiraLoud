@@ -146,3 +146,26 @@ test('interpolarTextoI18n y traducirTextoPure interpolan {param} y manejan fallb
     LOCALES_I18N.en['tour-paso3-sub2-instruccion'].replace('{palabra}', 'LiraLoud')
   );
 });
+
+const CLAVES_HTML_PERMITIDAS = new Set([]);
+const ENTIDAD_HTML_RE = /&(?:[a-zA-Z][a-zA-Z0-9]+|#\d+|#x[0-9a-fA-F]+);/g;
+
+test('locales/*.json: ninguna traducción contiene entidades HTML literales escapadas', () => {
+  const hallazgos = [];
+  for (const lang of IDIOMAS) {
+    const jsonPath = path.join(ROOT, 'web', 'src', 'i18n', 'locales', `${lang}.json`);
+    const dict = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+    for (const [clave, valor] of Object.entries(dict)) {
+      if (typeof valor !== 'string' || CLAVES_HTML_PERMITIDAS.has(clave)) continue;
+      const matches = valor.match(ENTIDAD_HTML_RE);
+      if (matches) {
+        hallazgos.push(`${lang}.json[${clave}]: ${matches.join(', ')}`);
+      }
+    }
+  }
+  assert.deepEqual(
+    hallazgos,
+    [],
+    `Se encontraron entidades HTML literales en locales/*.json:\n  - ${hallazgos.join('\n  - ')}`
+  );
+});

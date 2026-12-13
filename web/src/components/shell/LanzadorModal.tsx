@@ -10,14 +10,14 @@ export function LanzadorModal() {
       <div className="lanzador-modal-inner">
         <div className="lanzador-modal-header">
           <span className="lanzador-modal-titulo" data-i18n="lanzador-modal-titulo"> ¿Qué quieres abrir?</span>
-          <button type="button" className="lanzador-btn-cerrar" onClick={() => cerrarLanzador()} title="Cerrar" data-i18n-title="btn-cerrar">&times;</button>
+          <button type="button" className="lanzador-btn-cerrar" onClick={() => cerrarLanzador()} title="Cerrar" data-i18n-title="btn-cerrar">×</button>
         </div>
         <div id="lanzador-vista-grid">
           <div className="lanzador-grid">
             <div className="lanzador-card" id="modal-lanzador-card-pdf" onClick={() => { void lanzarAbrirPDF(); }}>
               <div className="lanzador-card-icono"><IconoCardPdf size={28} /></div>
               <div className="lanzador-card-titulo" data-i18n="bienvenida-card-pdf-titulo">Abrir Archivo</div>
-              <div className="lanzador-card-sub" data-i18n="lanzador-card-pdf-sub">.pdf &middot; .epub &middot; .docx &middot; img</div>
+              <div className="lanzador-card-sub" data-i18n="lanzador-card-pdf-sub">.pdf · .epub · .docx · img</div>
             </div>
             <div className="lanzador-card" onClick={() => lanzarAbrirURL()}>
               <div className="lanzador-card-icono"><IconoCardUrl size={28} /></div>
@@ -39,7 +39,7 @@ export function LanzadorModal() {
         <div id="lira-url-submodal">
           <div className="lanzador-sub-header">
             <button type="button" className="lanzador-sub-back" onClick={() => mostrarVistaGrid()} data-i18n="lanzador-btn-volver">
-              &larr; Volver
+              ← Volver
             </button>
             <span style={{ fontSize: '13px', fontWeight: 700, color: '#3d2d6b' }} data-i18n="bienvenida-card-url-titulo">
               Pegar URL
@@ -61,7 +61,7 @@ export function LanzadorModal() {
         <div id="lira-texto-submodal">
           <div className="lanzador-sub-header">
             <button type="button" className="lanzador-sub-back" onClick={() => mostrarVistaGrid()} data-i18n="lanzador-btn-volver">
-              &larr; Volver
+              ← Volver
             </button>
             <span style={{ fontSize: '13px', fontWeight: 700, color: '#3d2d6b' }} data-i18n="bienvenida-card-txt-titulo">
               {' '}Texto libre

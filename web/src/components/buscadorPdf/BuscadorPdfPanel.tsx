@@ -107,7 +107,7 @@ export function BuscadorPdfPanel() {
           <button type="button" className="buscador-nav-btn" onClick={() => navegarBusquedaPDF(1)} title="Siguiente coincidencia" data-i18n-title="buscador-sig">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
           </button>
-          <button type="button" className="buscador-close-btn" onClick={cerrarBuscadorPDF} title="Cerrar" data-i18n-title="btn-cerrar" aria-label="Cerrar">&times;</button>
+          <button type="button" className="buscador-close-btn" onClick={cerrarBuscadorPDF} title="Cerrar" data-i18n-title="btn-cerrar" aria-label="Cerrar">×</button>
         </div>
       </div>
       <div className="buscador-body">

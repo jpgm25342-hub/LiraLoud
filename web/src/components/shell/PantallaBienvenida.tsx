@@ -36,7 +36,7 @@ export function PantallaBienvenida() {
         <div className="lanzador-card" onClick={() => { void lanzarAbrirPDF(); }}>
           <div className="lanzador-card-icono"><IconoCardPdf size={36} /></div>
           <div className="lanzador-card-titulo" data-i18n="bienvenida-card-pdf-titulo">Abrir Archivo</div>
-          <div className="lanzador-card-sub" data-i18n="bienvenida-card-pdf-sub">.pdf &middot; .epub &middot; .docx &middot; imágenes</div>
+          <div className="lanzador-card-sub" data-i18n="bienvenida-card-pdf-sub">.pdf · .epub · .docx · imágenes</div>
         </div>
         <div className="lanzador-card" onClick={() => lanzarAbrirURL()}>
           <div className="lanzador-card-icono"><IconoCardUrl size={36} /></div>

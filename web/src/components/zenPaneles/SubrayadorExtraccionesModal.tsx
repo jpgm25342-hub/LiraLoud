@@ -21,7 +21,7 @@ export function SubrayadorExtraccionesModal() {
           </div>
           <div className="header-ia-acciones">
             <button type="button" className="btn-cerrar-ia" onClick={() => ejecutarAccionWindowZenLegacy('cerrarPanelSubrayados')} title="Cerrar Gestor" data-i18n-title="ext-cerrar" aria-label="Cerrar">
-              &times;
+              ×
             </button>
           </div>
         </div>

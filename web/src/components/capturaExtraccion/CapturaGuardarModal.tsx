@@ -58,7 +58,7 @@ export function CapturaGuardarModal() {
           </div>
           <div className="modal-captura-header-actions">
             <span id="lbl-captura-pagina" className="modal-captura-badge">{etiquetaPag}</span>
-            <button type="button" className="modal-captura-close" onClick={cerrarModalGuardarCaptura} title="Cerrar" data-i18n-title="btn-cerrar" aria-label="Cerrar">&times;</button>
+            <button type="button" className="modal-captura-close" onClick={cerrarModalGuardarCaptura} title="Cerrar" data-i18n-title="btn-cerrar" aria-label="Cerrar">×</button>
           </div>
         </div>
         <div className="modal-captura-body">

@@ -22,6 +22,17 @@ import requests
 from backend.core.estado_global import estado_app
 from backend.core.webview_bridge import eel, puente_webview
 from backend.core.logger_config import logger
+from backend.estudio.extension_mirror import (
+    AUDIO_STORE,
+    actualizar_preferencias_espejo,
+    mutar_diccionario_global,
+    mutar_teatro_global,
+    obtener_diccionario_global,
+    obtener_estado_espejo,
+    obtener_modo_privacidad,
+    obtener_teatro_global,
+    sintetizar_segmento_karaoke,
+)
 
 BASE_DIR = estado_app.base_dir
 TEMP_DIR = os.path.join(BASE_DIR, "temp_converted")
@@ -310,11 +321,36 @@ class ExtensionHTTPHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path in ("/ping", "/", "/estado"):
-            resp = json.dumps({"ok": True, "app": "LiraLoud", "version": "2.0"})
-            self._responder_json(200, json.loads(resp))
+            self._responder_json(200, {"ok": True, "app": "LiraLoud", "version": "2.0"})
+        elif parsed.path == "/extension/estado":
+            try:
+                self._responder_json(200, obtener_estado_espejo())
+            except Exception as e:
+                logger.error(f"❌ [EXTENSIÓN] Error en GET /extension/estado: {e}")
+                self._responder_json(500, {"ok": False, "codigo": "BACKEND_OFFLINE", "error": str(e)})
+        elif parsed.path == "/extension/diccionario":
+            try:
+                self._responder_json(200, obtener_diccionario_global())
+            except Exception as e:
+                logger.error(f"❌ [EXTENSIÓN] Error en GET /extension/diccionario: {e}")
+                self._responder_json(500, {"ok": False, "codigo": "BACKEND_OFFLINE", "error": str(e)})
+        elif parsed.path == "/extension/teatro":
+            try:
+                self._responder_json(200, obtener_teatro_global())
+            except Exception as e:
+                logger.error(f"❌ [EXTENSIÓN] Error en GET /extension/teatro: {e}")
+                self._responder_json(500, {"ok": False, "codigo": "BACKEND_OFFLINE", "error": str(e)})
+        elif parsed.path.startswith("/extension/karaoke/audio/"):
+            token = parsed.path.split("/extension/karaoke/audio/", 1)[1].strip("/")
+            self._manejar_get_audio_karaoke(token)
+        elif parsed.path == "/privacy/status":
+            self._manejar_get_privacy_status()
+        elif parsed.path == "/contenido/tipo":
+            self._manejar_get_contenido_tipo()
         else:
             try:
                 self.send_response(404)
+                self._aplicar_cors()
                 self.end_headers()
             except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
                 pass
@@ -389,13 +425,91 @@ class ExtensionHTTPHandler(BaseHTTPRequestHandler):
             logger.error(f"❌ [EXTENSIÓN] Excepción en manejador POST: {e}", exc_info=True)
             self._responder_json(500, {"ok": False, "error": str(e)})
 
+    def _leer_json_body(self, max_bytes=2 * 1024 * 1024):
+        try:
+            content_len = int(self.headers.get("Content-Length", 0))
+        except (TypeError, ValueError):
+            return None, "Content-Length inválido."
+        if content_len < 0 or content_len > max_bytes:
+            return None, "Tamaño de cuerpo no permitido."
+        cuerpo = self.rfile.read(content_len).decode("utf-8") if content_len > 0 else "{}"
+        try:
+            return json.loads(cuerpo or "{}"), None
+        except json.JSONDecodeError:
+            return None, "JSON malformado."
+
+    def _base_url_local(self):
+        host_header = self.headers.get("Host")
+        if host_header:
+            return f"http://{host_header}"
+        puerto = getattr(self.server, "server_port", PUERTO_EXTENSION)
+        return f"http://127.0.0.1:{puerto}"
+
+    def _manejar_get_audio_karaoke(self, token):
+        encontrado = AUDIO_STORE.obtener(token)
+        if encontrado is None:
+            self._responder_json(404, {"ok": False, "error": "Clip de audio no encontrado o expirado."})
+            return
+        wav_bytes, mime_type = encontrado
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", mime_type)
+            self.send_header("Content-Length", str(len(wav_bytes)))
+            self.send_header("Cache-Control", "no-store")
+            self._aplicar_cors()
+            self.end_headers()
+            self.wfile.write(wav_bytes)
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            pass
+
+    def _manejar_post_preferencias(self):
+        datos, err = self._leer_json_body(max_bytes=64 * 1024)
+        if err:
+            self._responder_json(400, {"ok": False, "codigo": "INVALID_PAYLOAD", "error": err})
+            return
+        codigo, resp = actualizar_preferencias_espejo(datos)
+        self._responder_json(codigo, resp)
+
+    def _manejar_post_sintetizar_karaoke(self):
+        datos, err = self._leer_json_body(max_bytes=512 * 1024)
+        if err:
+            self._responder_json(400, {"ok": False, "codigo": "INVALID_PAYLOAD", "error": err})
+            return
+        codigo, resp = sintetizar_segmento_karaoke(datos, self._base_url_local(), AUDIO_STORE)
+        self._responder_json(codigo, resp)
+
+    def _manejar_post_diccionario(self):
+        datos, err = self._leer_json_body(max_bytes=256 * 1024)
+        if err:
+            self._responder_json(400, {"ok": False, "codigo": "INVALID_PAYLOAD", "error": err})
+            return
+        codigo, resp = mutar_diccionario_global(datos)
+        self._responder_json(codigo, resp)
+
+    def _manejar_post_teatro(self):
+        datos, err = self._leer_json_body(max_bytes=256 * 1024)
+        if err:
+            self._responder_json(400, {"ok": False, "codigo": "INVALID_PAYLOAD", "error": err})
+            return
+        codigo, resp = mutar_teatro_global(datos)
+        self._responder_json(codigo, resp)
+
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/abrir":
             self._manejar_post_abrir()
+        elif parsed.path == "/extension/preferencias":
+            self._manejar_post_preferencias()
+        elif parsed.path == "/extension/diccionario":
+            self._manejar_post_diccionario()
+        elif parsed.path == "/extension/teatro":
+            self._manejar_post_teatro()
+        elif parsed.path == "/extension/karaoke/sintetizar":
+            self._manejar_post_sintetizar_karaoke()
         else:
             try:
                 self.send_response(404)
+                self._aplicar_cors()
                 self.end_headers()
             except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
                 pass
@@ -413,18 +527,12 @@ class ExtensionHTTPHandler(BaseHTTPRequestHandler):
     def _manejar_get_privacy_status(self):
         """GET /privacy/status - Verificar modo privacidad"""
         try:
-            # Verificar si modo privacidad está activo
-            modo_privacidad = False
-            nivel_restricciones = "basico"
-
-            # Podemos leer del estado global si está disponible
-            if hasattr(estado_app, 'modo_privacidad'):
-                modo_privacidad = estado_app.modo_privacidad
-
+            modo_privacidad = obtener_modo_privacidad()
             if modo_privacidad:
                 nivel_restricciones = "restringido"
-                mensaje = "Modo privacidad activado - ciertas funciones limitadas"
+                mensaje = "Modo privacidad activado - voces en la nube bloqueadas"
             else:
+                nivel_restricciones = "basico"
                 mensaje = "Modo normal - todas las funciones disponibles"
 
             self._responder_json(200, {
