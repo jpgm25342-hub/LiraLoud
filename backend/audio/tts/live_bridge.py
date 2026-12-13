@@ -23,6 +23,7 @@ from backend.audio.tts.contracts import (
     HardwareTier,
     HybridPolicy,
     ModelCompatibility,
+    SynthRequest,
 )
 from backend.audio.tts.hardware_profiler import (
     CalibrationCache,
@@ -45,6 +46,30 @@ _GLOBAL_BRIDGE: LiveTTSBridge | None = None
 BATTERY_CHECK_INTERVAL_S = 30.0
 
 
+_EXTENDED_PREFIX_MAP: dict[str, str] = {
+    "kitten-pico:": "kitten-tts-2-pico",
+    "kitten-mini:": "kitten-tts-2-mini",
+    "supertonic:": "supertonic-3",
+    "coqui:": "coqui-vits",
+    "mms:": "mms-tts",
+}
+
+
+def is_extended_voice(voz_id: str) -> bool:
+    """Check if voice ID belongs to the 5 new local engines."""
+    vid = (voz_id or "").strip()
+    return any(vid.startswith(pref) for pref in _EXTENDED_PREFIX_MAP)
+
+
+def _resolve_extended_model_id(voz_id: str) -> str:
+    """Find canonical model_id from voice prefix."""
+    vid = (voz_id or "").strip()
+    for pref, mid in _EXTENDED_PREFIX_MAP.items():
+        if vid.startswith(pref):
+            return mid
+    return "piper-medium"
+
+
 _KOKORO_PREFIXES = (
     "af_", "am_", "bf_", "bm_", "zf_", "zm_", "ef_", "em_",
     "ff_", "hf_", "if_", "jf_", "pf_",
@@ -59,18 +84,21 @@ _STATIC_MODELS = {
     "piper_medium": "piper-medium",
     "piper-high": "piper-high",
     "piper_high": "piper-high",
-    "kitten": "kitten-pico",
-    "kitten-pico": "kitten-pico",
-    "kitten_pico": "kitten-pico",
+    "kitten": "kitten-tts-2-pico",
+    "kitten-pico": "kitten-tts-2-pico",
+    "kitten_pico": "kitten-tts-2-pico",
+    "kitten-mini": "kitten-tts-2-mini",
+    "kitten_mini": "kitten-tts-2-mini",
     "vits": "coqui-vits",
     "coqui": "coqui-vits",
     "coqui-vits": "coqui-vits",
     "coqui_vits": "coqui-vits",
-    "mms": "coqui-vits",
-    "supertonic": "supertonic-2",
-    "supertonic-tts": "supertonic-2",
-    "supertonic_2": "supertonic-2",
-    "supertonic-2": "supertonic-2",
+    "mms": "mms-tts",
+    "mms-tts": "mms-tts",
+    "supertonic": "supertonic-3",
+    "supertonic-tts": "supertonic-3",
+    "supertonic_3": "supertonic-3",
+    "supertonic-3": "supertonic-3",
 }
 
 
@@ -92,13 +120,35 @@ def _detectar_motor_especial(cand: str, vid: str) -> str | None:
     return None
 
 
+def _detectar_extended_si_aplica(cand: str, vid: str) -> str | None:
+    """Detecta si cand o vid corresponden a una voz extendida."""
+    if is_extended_voice(vid):
+        return _resolve_extended_model_id(vid)
+    if is_extended_voice(cand):
+        return _resolve_extended_model_id(cand)
+    return None
+
+
+def _detectar_piper_si_aplica(cand: str, vid: str) -> str | None:
+    """Detecta si cand o vid corresponden a un modelo Piper."""
+    if cand.startswith("local-") or vid.startswith("local-"):
+        return resolve_piper_model_id(vid or cand)
+    return None
+
+
 def _map_legacy_engine_to_model_id(motor_or_id: str, voice_id: str = "") -> str:
     """Map legacy voice engine name or ID to canonical model_id in MODEL_CATALOG."""
     cand = (motor_or_id or "").strip().lower()
     vid = (voice_id or "").strip().lower()
 
-    if cand.startswith("local-") or vid.startswith("local-"):
-        return resolve_piper_model_id(voice_id or motor_or_id)
+    ext = _detectar_extended_si_aplica(cand, vid)
+    if ext is not None:
+        return ext
+
+    pip = _detectar_piper_si_aplica(cand, vid)
+    if pip is not None:
+        return pip
+
     mapped = _STATIC_MODELS.get(cand)
     if mapped:
         return mapped
@@ -191,6 +241,31 @@ class LiveTTSBridge:
         model_id, threads, hw = self.resolve_threads_for_voice(voz_id, es_prioridad_max)
         with self.compute_budget.synthesis_slot(model_id, hw):
             yield model_id, threads
+
+    def synthesize_extended_voice(
+        self,
+        texto: str,
+        voz_id: str,
+        vel: float = 1.0,
+        privacy_strict: bool = False,
+        language: str = "es",
+    ) -> dict[str, Any]:
+        """Synthesize extended voice through HybridRouter keeping legacy return contract."""
+        model_id = _resolve_extended_model_id(voz_id)
+        req = SynthRequest(
+            text=texto,
+            voice_id=voz_id,
+            model_id=model_id,
+            speed=float(vel or 1.0),
+            language=language,
+            privacy_strict=privacy_strict,
+        )
+        res = self.router.synthesize(req)
+        return {
+            "pcm": res.pcm,
+            "texto": res.text,
+            "sr": res.sample_rate,
+        }
 
     def record_paragraph_metrics(
         self,

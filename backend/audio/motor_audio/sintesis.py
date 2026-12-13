@@ -22,7 +22,7 @@ from backend.audio.motor_audio.comun import (
     _obtener_onecore,
     _aplicar_fade_pcm,
 )
-from backend.audio.tts.live_bridge import get_live_tts_bridge
+from backend.audio.tts.live_bridge import get_live_tts_bridge, is_extended_voice
 
 
 @contextmanager
@@ -329,6 +329,16 @@ def _sintetizar_onecore(texto, voz_id, vel, safe_async_run_fn):
 
 def _ejecutar_sintesis_local(texto, voz_id, vel, es_prioridad_max, p, hilos_presupuesto, hooks):
     """Ejecuta el motor local correspondiente respetando el presupuesto de hilos y serialización."""
+    if is_extended_voice(voz_id):
+        bridge = get_live_tts_bridge()
+        privacy_strict = getattr(estado_app, "modo_privacidad_estricta", False)
+        return bridge.synthesize_extended_voice(
+            texto=texto,
+            voz_id=voz_id,
+            vel=vel,
+            privacy_strict=privacy_strict,
+        )
+
     _es_voz_pocket, _pocket_engine, _es_voz_kokoro, _kokoro_engine, _safe_async_run, _get_edge_tts = hooks
 
     if _es_voz_pocket(voz_id):

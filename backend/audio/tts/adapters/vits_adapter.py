@@ -2,19 +2,49 @@
 
 from __future__ import annotations
 
-from typing import Callable
+import os
+import time
+from typing import Any, Callable
 
+from backend.audio.tts.adapters.audio_utils import (
+    compute_pcm_duration_s,
+    float_audio_to_pcm16,
+    parse_prefixed_voice,
+)
 from backend.audio.tts.adapters.base_onnx import is_module_installed
 from backend.audio.tts.contracts import SynthRequest, SynthResult
 
 RunnerFn = Callable[[SynthRequest, int], SynthResult]
 ModuleCheckFn = Callable[[str], bool]
 
-_MODEL_REQUIRED_MODULES: dict[str, tuple[str, ...]] = {
-    "coqui-vits": ("six", "torch"),
-    "mms-tts": ("torch",),
-    "supertonic-3": ("onnxruntime",),
+_ISO_MAP = {
+    "es": "spa",
+    "en": "eng",
+    "fr": "fra",
+    "de": "deu",
+    "pt": "por",
+    "it": "ita",
+    "ru": "rus",
+    "ar": "ara",
+    "hi": "hin",
+    "tr": "tur",
+    "vi": "vie",
 }
+
+
+def _resolve_iso3(lang: str) -> str:
+    cleaned = (lang or "spa").strip().lower()
+    return _ISO_MAP.get(cleaned, cleaned)
+
+
+def _is_mod_available(name: str, check_fn: ModuleCheckFn) -> bool:
+    try:
+        return check_fn(name)
+    except ValueError:
+        import sys
+        return name in sys.modules
+    except Exception:
+        return False
 
 
 class VitsAdapter:
@@ -25,17 +55,34 @@ class VitsAdapter:
         self,
         synth_runner: RunnerFn | None = None,
         module_checker: ModuleCheckFn | None = None,
+        supertonic_dir: str = "supertonic_models",
+        mms_dir: str = "",
     ) -> None:
         self._runner = synth_runner
         self._check_module = module_checker or is_module_installed
+        self._supertonic_dir = supertonic_dir
+        self._mms_dir = mms_dir
+        self._models: dict[Any, Any] = {}
 
     def is_available(self, model_id: str = "") -> tuple[bool, str]:
         if self._runner is not None:
             return True, "ok"
-        required = _MODEL_REQUIRED_MODULES.get(model_id, ())
-        for mod_name in required:
-            if not self._check_module(mod_name):
-                return False, f"Missing dependency: {mod_name}"
+        if model_id == "coqui-vits":
+            return self._check_available(("six", "torch", "TTS"))
+        if model_id == "supertonic-3":
+            return self._check_available(("supertonic", "onnxruntime"))
+        if model_id == "mms-tts":
+            if _is_mod_available("sherpa_onnx", self._check_module):
+                return True, "ok"
+            if _is_mod_available("transformers", self._check_module) and _is_mod_available("torch", self._check_module):
+                return True, "ok"
+            return False, "Missing dependency: sherpa_onnx or (transformers and torch)"
+        return True, "ok"
+
+    def _check_available(self, mods: tuple[str, ...]) -> tuple[bool, str]:
+        for mod in mods:
+            if not _is_mod_available(mod, self._check_module):
+                return False, f"Missing dependency: {mod}"
         return True, "ok"
 
     def synthesize(self, request: SynthRequest, threads: int) -> SynthResult:
@@ -45,9 +92,128 @@ class VitsAdapter:
         ok, reason = self.is_available(request.model_id)
         if not ok:
             raise ModuleNotFoundError(reason)
-        raise RuntimeError(
-            f"VITS runtime runner not configured for model '{request.model_id}'."
+
+        t0 = time.perf_counter()
+        if request.model_id == "supertonic-3":
+            audio, sr = self._synth_supertonic(request, safe_threads)
+        elif request.model_id == "coqui-vits":
+            audio, sr = self._synth_coqui(request, safe_threads)
+        elif request.model_id == "mms-tts":
+            audio, sr = self._synth_mms(request, safe_threads)
+        else:
+            raise ValueError(f"Unknown VITS model: {request.model_id}")
+
+        inf_s = max(0.001, time.perf_counter() - t0)
+        pcm_bytes = float_audio_to_pcm16(audio)
+        dur_s = compute_pcm_duration_s(pcm_bytes, sr)
+        rtfx = (dur_s / inf_s) if inf_s > 0 else 0.0
+
+        return SynthResult(
+            pcm=pcm_bytes,
+            sample_rate=sr,
+            text=request.text,
+            model_id=request.model_id,
+            engine_id=self.engine_id,
+            threads_used=safe_threads,
+            duration_s=dur_s,
+            inference_s=inf_s,
+            rtfx=rtfx,
         )
 
+    def _synth_supertonic(self, req: SynthRequest, threads: int) -> tuple[Any, int]:
+        os.environ["SUPERTONIC_CACHE_DIR"] = self._supertonic_dir
+        os.environ["SUPERTONIC_INTRA_OP_THREADS"] = str(threads)
+        os.environ["SUPERTONIC_INTER_OP_THREADS"] = "1"
+
+        cache_key = ("supertonic-3", threads)
+        if cache_key not in self._models:
+            from supertonic import TTS as SupertonicTTS  # type: ignore
+
+            self._models[cache_key] = SupertonicTTS(auto_download=True)
+
+        model = self._models[cache_key]
+        voice_name = parse_prefixed_voice(req.voice_id, "M1")
+        style = model.get_voice_style(voice_name=voice_name)
+        speed = float(req.speed or 1.0)
+        lang = req.language or "es"
+        wav, _ = model.synthesize(req.text, voice_style=style, lang=lang, speed=speed, total_steps=8)
+        sr = int(getattr(model, "sample_rate", 44100))
+        return wav, sr
+
+    def _synth_coqui(self, req: SynthRequest, threads: int) -> tuple[Any, int]:
+        import torch  # type: ignore
+
+        torch.set_num_threads(threads)
+        model_name = "tts_models/es/css10/vits"
+        cache_key = ("coqui-vits", model_name)
+        if cache_key not in self._models:
+            from TTS.api import TTS as CoquiTTS  # type: ignore
+
+            self._models[cache_key] = CoquiTTS(model_name=model_name, gpu=False)
+
+        model = self._models[cache_key]
+        wav = model.tts(req.text)
+        return wav, 22050
+
+    def _synth_mms(self, req: SynthRequest, threads: int) -> tuple[Any, int]:
+        iso3 = _resolve_iso3(req.language)
+        local_dir = os.path.join(self._mms_dir, f"vits-mms-{iso3}") if self._mms_dir else f"vits-mms-{iso3}"
+        onnx_model = os.path.join(local_dir, "model.onnx")
+        tokens_file = os.path.join(local_dir, "tokens.txt")
+
+        has_sherpa = _is_mod_available("sherpa_onnx", self._check_module)
+        has_local = os.path.exists(onnx_model) and os.path.exists(tokens_file)
+
+        if has_sherpa and has_local:
+            return self._synth_mms_sherpa(req, threads, onnx_model, tokens_file, iso3)
+        return self._synth_mms_torch(req, threads, iso3)
+
+    def _synth_mms_sherpa(self, req: SynthRequest, threads: int, model_p: str, tokens_p: str, iso3: str) -> tuple[Any, int]:
+        cache_key = ("sherpa", iso3, threads)
+        if cache_key not in self._models:
+            import sherpa_onnx  # type: ignore
+
+            cfg = sherpa_onnx.OfflineTtsConfig(
+                model=sherpa_onnx.OfflineTtsModelConfig(
+                    vits=sherpa_onnx.OfflineTtsVitsModelConfig(
+                        model=model_p,
+                        lexicon="",
+                        tokens=tokens_p,
+                        data_dir="",
+                    ),
+                    num_threads=threads,
+                ),
+                max_num_sentences=1,
+            )
+            self._models[cache_key] = sherpa_onnx.OfflineTts(cfg)
+
+        tts = self._models[cache_key]
+        speed = float(req.speed or 1.0)
+        audio = tts.generate(req.text, sid=0, speed=speed)
+        samples = getattr(audio, "samples", audio)
+        return samples, int(audio.sample_rate)
+
+    def _synth_mms_torch(self, req: SynthRequest, threads: int, iso3: str) -> tuple[Any, int]:
+        import torch  # type: ignore
+        from transformers import AutoTokenizer, VitsModel  # type: ignore
+
+        torch.set_num_threads(threads)
+        cache_key = ("torch_mms", iso3)
+        if cache_key not in self._models:
+            hub_repo = f"facebook/mms-tts-{iso3}"
+            tok = AutoTokenizer.from_pretrained(hub_repo)
+            model = VitsModel.from_pretrained(hub_repo)
+            self._models[cache_key] = (tok, model)
+
+        tok, model = self._models[cache_key]
+        inputs = tok(req.text, return_tensors="pt")
+        with torch.no_grad():
+            output = model(**inputs).waveform
+        sr = int(getattr(model.config, "sampling_rate", 16000))
+        return output, sr
+
     def unload(self, model_id: str | None = None) -> None:
-        pass
+        if model_id is None:
+            self._models.clear()
+        else:
+            self._models = {k: v for k, v in self._models.items() if k[0] != model_id}
