@@ -44,6 +44,11 @@ from backend.audio.tts.hardware_profiler import (
     recommend_model_threads,
 )
 from backend.audio.tts.hybrid_router import HybridRouter
+from backend.audio.tts.live_bridge import (
+    LiveTTSBridge,
+    get_live_tts_bridge,
+    reset_live_tts_bridge,
+)
 from backend.audio.tts.model_catalog import (
     MODEL_CATALOG,
     PIPER_ADAPTER_ID,
@@ -117,6 +122,7 @@ __all__ = [
     "HybridRouter",
     "KittenAdapter",
     "KokoroAdapter",
+    "LiveTTSBridge",
     "MODEL_CATALOG",
     "ModelCompatibility",
     "ModelSpec",
@@ -142,11 +148,13 @@ __all__ = [
     "detect_hardware_snapshot",
     "detect_sawtooth_cliffs",
     "evaluate_model_compatibility",
+    "get_live_tts_bridge",
     "get_model_spec",
     "list_local_models",
     "load_benchmark_report",
     "next_threads_for_next_paragraph",
     "recommend_model_threads",
+    "reset_live_tts_bridge",
     "resolve_piper_model_id",
     "validate_benchmark_file",
 ]

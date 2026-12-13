@@ -30,6 +30,7 @@ from backend.audio.voice_catalogue import (
     descargar_voz_hf as _descargar_voz_hf,
     eliminar_voz_local as _eliminar_voz_local,
 )
+from backend.audio.tts.live_bridge import get_live_tts_bridge
 
 DIRECTORIO_PIPER = estado_app.directorio_piper
 os.makedirs(DIRECTORIO_PIPER, exist_ok=True)
@@ -141,22 +142,40 @@ def obtener_todas_las_voces_descarga(voces_sistema_cliente=None):
     return lista_final
 
 
-@eel.expose
-def gestionar_ram_favoritos(favoritos_ids):
-    """Mantiene en RAM solo las voces Piper/Kokoro que son favoritas."""
+def _clasificar_rutas_favoritas(favoritos_ids):
+    """Separa favoritos en flag de Kokoro y lista de rutas ONNX locales."""
     rutas_favoritas = []
-    tiene_kokoro_fav = False
+    tiene_kokoro = False
     for vid in favoritos_ids:
         if es_voz_kokoro(vid):
-            tiene_kokoro_fav = True
-        elif es_voz_pocket(vid):
-            # Pocket TTS gestiona su propio estado/clones en pocket_models/
-            continue
+            tiene_kokoro = True
         elif vid.startswith("Local-"):
             nombre = vid.replace("Local-", "")
             ruta_candidata = os.path.join(DIRECTORIO_PIPER, nombre)
             if nombre.endswith(".onnx") and os.path.isfile(ruta_candidata):
                 rutas_favoritas.append(ruta_candidata)
+    return tiene_kokoro, rutas_favoritas
+
+
+def _precargar_modelo_piper_favorito(ruta_onnx):
+    """Carga una sesión Piper ONNX en RAM para una voz favorita."""
+    nombre_modelo = os.path.basename(ruta_onnx)
+    eel.actualizar_log_carga(f"Cargando modelo: {nombre_modelo}")
+    try:
+        sess_opts = ort.SessionOptions()
+        sess_opts.intra_op_num_threads = 2
+        voice = PiperVoice.load(ruta_onnx, use_cuda=False)
+        voice.session = ort.InferenceSession(ruta_onnx, sess_opts)
+        estado_app.voces_cargadas[ruta_onnx] = voice
+    except Exception as e:
+        eel.actualizar_log_carga(f"Error en: {nombre_modelo}")
+        print(f"❌ Error precargando {ruta_onnx}: {e}")
+
+
+@eel.expose
+def gestionar_ram_favoritos(favoritos_ids):
+    """Mantiene en RAM solo las voces Piper/Kokoro que son favoritas."""
+    tiene_kokoro_fav, rutas_favoritas = _clasificar_rutas_favoritas(favoritos_ids)
 
     if tiene_kokoro_fav:
         try:
@@ -175,17 +194,7 @@ def gestionar_ram_favoritos(favoritos_ids):
 
     for ruta_onnx in rutas_favoritas:
         if ruta_onnx not in estado_app.voces_cargadas:
-            nombre_modelo = os.path.basename(ruta_onnx)
-            eel.actualizar_log_carga(f"Cargando modelo: {nombre_modelo}")
-            try:
-                sess_opts = ort.SessionOptions()
-                sess_opts.intra_op_num_threads = 2
-                voice = PiperVoice.load(ruta_onnx, use_cuda=False)
-                voice.session = ort.InferenceSession(ruta_onnx, sess_opts)
-                estado_app.voces_cargadas[ruta_onnx] = voice
-            except Exception as e:
-                eel.actualizar_log_carga(f"Error en: {nombre_modelo}")
-                print(f"❌ Error precargando {ruta_onnx}: {e}")
+            _precargar_modelo_piper_favorito(ruta_onnx)
 
     eel.actualizar_log_carga("¡Todos los modelos listos!")
     gc.collect()
@@ -196,8 +205,21 @@ def gestionar_ram_favoritos(favoritos_ids):
 # 2. TIENDA DE VOCES (HUGGING FACE)
 # ==========================================
 @eel.expose
+def obtener_compatibilidad_tts():
+    """Retorna información de hardware y compatibilidad de modelos TTS para la UI."""
+    return get_live_tts_bridge().build_compatibility_payload()
+
+
+@eel.expose
 def obtener_catalogo_tienda_voces():
-    return _obtener_catalogo_tienda(DIRECTORIO_PIPER)
+    catalogo = _obtener_catalogo_tienda(DIRECTORIO_PIPER)
+    bridge = get_live_tts_bridge()
+    for item in catalogo:
+        if isinstance(item, dict):
+            item["compatibilidad"] = bridge.build_voice_compatibility(
+                item.get("motor", ""), item.get("id", "")
+            )
+    return catalogo
 
 
 @eel.expose
