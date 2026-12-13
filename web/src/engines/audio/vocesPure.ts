@@ -29,6 +29,24 @@ export const MAPA_IDIOMAS_LIVE_ALIAS: Readonly<Record<string, string>> = {
   'bengalí': 'bn', bengali: 'bn', 'বাংলা': 'bn',
 };
 
+export const IDIOMAS_KITTEN_PICO: ReadonlySet<string> = new Set([
+  'de', 'en', 'es', 'fr', 'hi', 'it', 'pt', 'ru'
+]);
+
+export const IDIOMAS_KITTEN_MINI: ReadonlySet<string> = new Set([
+  'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'it', 'ja', 'ko', 'nl', 'pt', 'ru', 'sv', 'sw', 'tr'
+]);
+
+export const IDIOMAS_SUPERTONIC: ReadonlySet<string> = new Set([
+  'ar', 'bg', 'cs', 'da', 'de', 'el', 'en', 'es', 'et', 'fi', 'fr', 'hi', 'hr', 'hu',
+  'id', 'it', 'ja', 'ko', 'lt', 'lv', 'nl', 'pl', 'pt', 'ro', 'ru', 'sk', 'sl', 'sv',
+  'tr', 'uk', 'vi'
+]);
+
+export const IDIOMAS_POCKET: ReadonlySet<string> = new Set([
+  'de', 'en', 'es', 'fr', 'it', 'pt'
+]);
+
 export const PREFIJOS_VOZ_LOCAL: readonly string[] = [
   'local-', 'kokoro:', 'pocket:', 'kitten-pico:', 'kitten-mini:', 'supertonic:', 'coqui:', 'mms:', 'onecore:'
 ];
@@ -88,12 +106,15 @@ function clasificarVozLocalExtendida(
   langLower: string
 ): VozDisponible | null {
   if (!langFilter) return { id, nombre, origen: 'piper' };
-  const arr = v.idiomas ?? [];
-  const enArray = arr.some((i) => i === '*' || i.toLowerCase().startsWith(langLower));
-  if (enArray || vozCoincideConIdioma(id, langLower)) {
-    return { id, nombre, origen: 'piper' };
+  const arr = v.idiomas;
+  if (Array.isArray(arr) && arr.length > 0) {
+    const coincide = arr.some((i) => {
+      const code = String(i).toLowerCase().split(/[-_]/)[0];
+      return code === langLower;
+    });
+    return coincide ? { id, nombre, origen: 'piper' } : null;
   }
-  return null;
+  return vozCoincideConIdioma(id, langLower) ? { id, nombre, origen: 'piper' } : null;
 }
 
 function esIdentificadorVozLocal(v: VozPythonItem, idLower: string): boolean {
@@ -179,39 +200,38 @@ function coincideKokoroIdioma(sub: string, langIso: string): boolean {
   return MAPA_KOKORO_LANG[pref] === langIso;
 }
 
-function coincideMotorSingular(vLower: string, langIso: string): boolean {
+function coincideMotorMultilingue(vLower: string, iso: string): boolean {
+  if (vLower.startsWith('supertonic:')) return IDIOMAS_SUPERTONIC.has(iso);
+  if (vLower.startsWith('kitten-pico:')) return IDIOMAS_KITTEN_PICO.has(iso);
+  if (vLower.startsWith('kitten-mini:')) return IDIOMAS_KITTEN_MINI.has(iso);
+  if (vLower.startsWith('pocket:')) return IDIOMAS_POCKET.has(iso);
+  return false;
+}
+
+function coincideMotorSingular(vLower: string, iso: string): boolean {
   if (vLower.startsWith('coqui:')) {
     const resto = vLower.slice(6);
-    return resto.startsWith(`${langIso}_`) || resto.startsWith(`${langIso}-`);
+    return resto.startsWith(`${iso}_`) || resto.startsWith(`${iso}-`);
   }
   if (vLower.startsWith('mms:')) {
     const iso3 = vLower.slice(4).split(/[_:-]/)[0];
-    return MAPA_MMS_LANG[iso3] === langIso || iso3 === langIso;
+    return MAPA_MMS_LANG[iso3] === iso || iso3 === iso;
   }
   if (vLower.startsWith('kokoro:')) {
-    return coincideKokoroIdioma(vLower.slice(7), langIso);
+    return coincideKokoroIdioma(vLower.slice(7), iso);
   }
   return false;
 }
 
-function coincideMotorExtPorId(vLower: string, langIso: string): boolean {
-  if (vLower.startsWith('supertonic:') || vLower.startsWith('pocket:') || vLower.startsWith('kitten-pico:')) {
-    return true;
-  }
-  if (vLower.startsWith('kitten-mini:')) {
-    return langIso === 'es' || langIso === 'en';
-  }
-  return coincideMotorSingular(vLower, langIso);
-}
-
 export function vozCoincideConIdioma(vozId: string, langIso: string): boolean {
   if (!vozId || !langIso) return false;
+  const iso = langIso.toLowerCase().split(/[-_]/)[0];
   const vLower = vozId.toLowerCase();
-  if (coincideMotorExtPorId(vLower, langIso)) {
+  if (coincideMotorMultilingue(vLower, iso) || coincideMotorSingular(vLower, iso)) {
     return true;
   }
   const norm = vLower.replace(/^(edge-|local-)/, '');
-  return norm.startsWith(`${langIso}-`) || norm.startsWith(`${langIso}_`);
+  return norm.startsWith(`${iso}-`) || norm.startsWith(`${iso}_`);
 }
 
 export function resolverCodigoIdiomaLive(inputStr: string, selectFallback = ''): string {

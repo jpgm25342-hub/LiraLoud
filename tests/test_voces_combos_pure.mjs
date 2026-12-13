@@ -206,10 +206,11 @@ test('vozCoincideConIdioma normaliza prefijos edge- y local- y motores extendido
   assert.equal(vozCoincideConIdioma('pocket:voice1', 'es'), true);
   assert.equal(vozCoincideConIdioma('kitten-pico:Paul', 'es'), true);
 
-  // kitten-mini: soporta es y en
+  // kitten-mini: soporta 16 idiomas exactos (incluye es, en, fr; rechaza zh, ar)
   assert.equal(vozCoincideConIdioma('kitten-mini:Javier', 'es'), true);
   assert.equal(vozCoincideConIdioma('kitten-mini:Javier', 'en'), true);
-  assert.equal(vozCoincideConIdioma('kitten-mini:Javier', 'fr'), false);
+  assert.equal(vozCoincideConIdioma('kitten-mini:Javier', 'fr'), true);
+  assert.equal(vozCoincideConIdioma('kitten-mini:Javier', 'zh'), false);
 
   // coqui:es_*
   assert.equal(vozCoincideConIdioma('coqui:es_css10', 'es'), true);
@@ -237,6 +238,69 @@ test('resolverCodigoIdiomaLive mapea alias multilingües y usa fallback', async 
   assert.equal(resolverCodigoIdiomaLive('한국어', 'es'), 'ko');
   assert.equal(resolverCodigoIdiomaLive('desconocido', 'pt'), 'pt');
   assert.equal(resolverCodigoIdiomaLive('fr', ''), 'fr');
+});
+
+test('vozCoincideConIdioma valida conjuntos exactos de idiomas reales para motores extendidos', async () => {
+  const { vozCoincideConIdioma } = await vocesPurePromise;
+
+  // supertonic: 31 exact languages (includes es, en, ja, ko, ar, ru, vi; rejects zh, bn)
+  for (const lang of ['es', 'en', 'ja', 'ko', 'ar', 'ru', 'vi']) {
+    assert.equal(vozCoincideConIdioma('supertonic:M1', lang), true, `supertonic debe soportar ${lang}`);
+  }
+  assert.equal(vozCoincideConIdioma('supertonic:M1', 'zh'), false, 'supertonic NO debe soportar zh');
+  assert.equal(vozCoincideConIdioma('supertonic:M1', 'bn'), false, 'supertonic NO debe soportar bn');
+
+  // kitten-pico: 8 exact languages (de, en, es, fr, hi, it, pt, ru; rejects ja, ko, zh, ar, bn)
+  for (const lang of ['es', 'en', 'de', 'fr', 'hi', 'it', 'pt', 'ru']) {
+    assert.equal(vozCoincideConIdioma('kitten-pico:Paul', lang), true, `kitten-pico debe soportar ${lang}`);
+  }
+  for (const lang of ['ja', 'ko', 'zh', 'ar', 'bn']) {
+    assert.equal(vozCoincideConIdioma('kitten-pico:Paul', lang), false, `kitten-pico NO debe soportar ${lang}`);
+  }
+
+  // kitten-mini: 16 exact languages (includes es, en, ja, ko, tr, sw; rejects zh, ar, bn)
+  for (const lang of ['es', 'en', 'ja', 'ko', 'tr', 'sw']) {
+    assert.equal(vozCoincideConIdioma('kitten-mini:Javier', lang), true, `kitten-mini debe soportar ${lang}`);
+  }
+  for (const lang of ['zh', 'ar', 'bn']) {
+    assert.equal(vozCoincideConIdioma('kitten-mini:Javier', lang), false, `kitten-mini NO debe soportar ${lang}`);
+  }
+
+  // pocket: 6 exact languages (de, en, es, fr, it, pt; rejects ja, zh, ru)
+  for (const lang of ['es', 'en', 'fr', 'de', 'it', 'pt']) {
+    assert.equal(vozCoincideConIdioma('pocket:narrador', lang), true, `pocket debe soportar ${lang}`);
+  }
+  for (const lang of ['ja', 'zh', 'ru']) {
+    assert.equal(vozCoincideConIdioma('pocket:narrador', lang), false, `pocket NO debe soportar ${lang}`);
+  }
+});
+
+test('clasificarVozPython con v.idiomas respeta el array exacto sin filtraciones', async () => {
+  const { clasificarVozPython } = await vocesPurePromise;
+
+  // Voz con v.idiomas explícito no soportando 'ja' ni 'zh'
+  const picoLimitado = {
+    id: 'kitten-pico:Paul',
+    nombre: 'Paul (Kitten Pico)',
+    tipo: 'local',
+    idiomas: ['de', 'en', 'es', 'fr', 'hi', 'it', 'pt', 'ru'],
+  };
+
+  assert.ok(clasificarVozPython(picoLimitado, 'es', 'es', false));
+  assert.ok(clasificarVozPython(picoLimitado, 'de', 'de', false));
+  assert.equal(clasificarVozPython(picoLimitado, 'ja', 'ja', false), null);
+  assert.equal(clasificarVozPython(picoLimitado, 'zh', 'zh', false), null);
+
+  // Voz Supertonic con v.idiomas explícito que rechaza zh y bn
+  const supertonicVoz = {
+    id: 'supertonic:M1',
+    nombre: 'M1 (Supertonic)',
+    tipo: 'local',
+    idiomas: ['ar', 'bg', 'cs', 'da', 'de', 'el', 'en', 'es', 'et', 'fi', 'fr', 'hi', 'hr', 'hu', 'id', 'it', 'ja', 'ko', 'lt', 'lv', 'nl', 'pl', 'pt', 'ro', 'ru', 'sk', 'sl', 'sv', 'tr', 'uk', 'vi'],
+  };
+  assert.ok(clasificarVozPython(supertonicVoz, 'ko', 'ko', false));
+  assert.equal(clasificarVozPython(supertonicVoz, 'zh', 'zh', false), null);
+  assert.equal(clasificarVozPython(supertonicVoz, 'bn', 'bn', false), null);
 });
 
 test('coincideOpcionCombo valida texto, valor exacto y aliases según flags', async () => {
