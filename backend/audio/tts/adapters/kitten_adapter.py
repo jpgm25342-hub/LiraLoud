@@ -107,7 +107,12 @@ class KittenAdapter:
         with _onnx_threads_scope(threads):
             return KittenTTS(source)
 
-    def _resolve_source(self, repo_id: str, voice_id: str) -> str:
+    def _resolve_source(self, model_id: str, repo_id: str, voice_id: str) -> str:
+        from backend.audio.tts.multilingual_engines import resolver_dir_local_kitten
+
+        local_dir = resolver_dir_local_kitten(model_id, kitten_dir=self._kitten_dir)
+        if local_dir:
+            return local_dir
         safe_id = voice_id.replace(":", "__").replace("/", "_")
         cand_local = os.path.join(self._kitten_dir, safe_id)
         if os.path.isdir(cand_local) and os.path.isfile(os.path.join(cand_local, "config.json")):
@@ -127,7 +132,7 @@ class KittenAdapter:
         if not repo_id:
             raise ValueError(f"Unsupported Kitten model: {request.model_id}")
 
-        source = self._resolve_source(repo_id, request.voice_id)
+        source = self._resolve_source(request.model_id, repo_id, request.voice_id)
         lang = request.language or "es"
         default_voice = _DEFAULT_VOICES.get(request.model_id, "Sofia")
         requested_voice = parse_prefixed_voice(request.voice_id, default_voice)

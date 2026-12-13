@@ -43,6 +43,12 @@ os.makedirs(DIRECTORIO_PIPER, exist_ok=True)
 def escanear_voces_piper():
     voces_locales = obtener_voces_kokoro() + obtener_voces_pocket()
     try:
+        from backend.audio.tts.multilingual_engines import obtener_voces_multilingues_integradas
+
+        voces_locales.extend(obtener_voces_multilingues_integradas())
+    except Exception:
+        pass
+    try:
         from backend.audio.tts.catalog_extended import escanear_voces_extendidas_instaladas
 
         voces_locales.extend(escanear_voces_extendidas_instaladas())
@@ -125,6 +131,14 @@ def obtener_todas_las_voces_descarga(voces_sistema_cliente=None):
     print("📥 [PY] Sincronizando catálogo con el navegador...")
     lista_final = []
     lista_final.extend(obtener_voces_kokoro())
+    lista_final.extend(obtener_voces_pocket())
+
+    try:
+        from backend.audio.tts.multilingual_engines import obtener_voces_multilingues_integradas
+
+        lista_final.extend(obtener_voces_multilingues_integradas())
+    except Exception:
+        pass
 
     try:
         from backend.audio.tts.catalog_extended import escanear_voces_extendidas_instaladas
@@ -297,6 +311,20 @@ def abrir_url_hf_tienda(url):
 @eel.expose
 def eliminar_voz_tienda(motor, voz_id):
     res = _eliminar_voz_local(motor, voz_id, DIRECTORIO_PIPER)
+    if res.get("ok"):
+        try:
+            escanear_voces_piper()
+        except Exception:
+            pass
+    return res
+
+
+@eel.expose
+def desinstalar_motor_multilingue(motor_id):
+    """Desinstala los pesos locales de un motor multilingüe (Kitten Pico, Kitten Mini, Supertonic)."""
+    from backend.audio.tts.multilingual_engines import desinstalar_motor_multilingue as _desinstalar
+
+    res = _desinstalar(motor_id)
     if res.get("ok"):
         try:
             escanear_voces_piper()

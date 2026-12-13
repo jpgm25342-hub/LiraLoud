@@ -121,15 +121,15 @@ class VitsAdapter:
         )
 
     def _resolve_supertonic_dir(self, voice_name: str) -> str:
+        from backend.audio.tts.multilingual_engines import resolver_dir_local_supertonic
+
+        local_dir = resolver_dir_local_supertonic(supertonic_dir=self._supertonic_dir)
+        if local_dir:
+            return local_dir
         safe_voice = f"supertonic__{voice_name}"
         cand = os.path.join(self._supertonic_dir, safe_voice)
         if os.path.isfile(os.path.join(cand, "onnx", "tts.json")):
             return cand
-        if os.path.isdir(self._supertonic_dir):
-            for sub in os.listdir(self._supertonic_dir):
-                sub_path = os.path.join(self._supertonic_dir, sub)
-                if os.path.isdir(sub_path) and os.path.isfile(os.path.join(sub_path, "onnx", "tts.json")):
-                    return sub_path
         return self._supertonic_dir
 
     def _synth_supertonic(self, req: SynthRequest, threads: int) -> tuple[Any, int]:

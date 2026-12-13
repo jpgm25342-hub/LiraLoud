@@ -28,6 +28,17 @@ from backend.audio.tts.catalog_extended import (
     escanear_voces_extendidas_instaladas,
     obtener_catalogo_motores_extendidos,
 )
+from backend.audio.tts.multilingual_engines import (
+    IDIOMAS_SUPERTONIC_3,
+    KITTEN_MINI_VOICES_BY_LANG,
+    KITTEN_PICO_VOICES_BY_LANG,
+    SUPERTONIC_STYLES,
+    asegurar_modelo_multilingue,
+    desinstalar_motor_multilingue,
+    obtener_voces_multilingues_integradas,
+    resolver_dir_local_kitten,
+    resolver_dir_local_supertonic,
+)
 from backend.audio.tts.circuit_breaker import CircuitBreaker
 from backend.audio.tts.compute_budget import ComputeBudget, RamBudgetManager
 from backend.audio.tts.contracts import (
@@ -177,4 +188,13 @@ __all__ = [
     "eliminar_motor_extendido",
     "escanear_voces_extendidas_instaladas",
     "obtener_catalogo_motores_extendidos",
+    "KITTEN_PICO_VOICES_BY_LANG",
+    "KITTEN_MINI_VOICES_BY_LANG",
+    "SUPERTONIC_STYLES",
+    "IDIOMAS_SUPERTONIC_3",
+    "resolver_dir_local_kitten",
+    "resolver_dir_local_supertonic",
+    "asegurar_modelo_multilingue",
+    "obtener_voces_multilingues_integradas",
+    "desinstalar_motor_multilingue",
 ]

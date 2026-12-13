@@ -32,13 +32,13 @@ def _spec(vid, mot, nom, lang, peso, arch, rep_id, rurl, dkey, idiomas=("es",), 
 
 
 CATALOGO_EXTENDIDO_SPECS: list[dict[str, Any]] = [
-    _spec("kitten-pico:Paul", "kitten-pico", "Kitten 2 Pico — Paul (Ultra-ligero)", "es_ES / en_US / Multilingüe (8 idiomas)", "~35 MB", "kitten-pico", "KittenML/kitten-tts-2-pico", "https://huggingface.co/KittenML/kitten-tts-2-pico", "kitten", idiomas=("de", "en", "es", "fr", "hi", "it", "pt", "ru")),
-    _spec("kitten-mini:Javier", "kitten-mini", "Kitten 2 Mini — Javier (Español)", "es_ES / en_US / Multilingüe (16 idiomas)", "~120 MB", "kitten-mini", "KittenML/kitten-tts-2-mini", "https://huggingface.co/KittenML/kitten-tts-2-mini", "kitten", idiomas=("da", "de", "en", "es", "fi", "fr", "hi", "it", "ja", "ko", "nl", "pt", "ru", "sv", "sw", "tr")),
-    _spec("supertonic:M1", "supertonic", "Supertonic 3 — M1", "es_ES / en_US / Multilingüe (31 idiomas)", "~260 MB", "supertonic-3", "Supertone/supertonic-3", "https://huggingface.co/Supertone/supertonic-3", "supertonic", revision="724fb5abbf5502583fb520898d45929e62f02c0b", idiomas=("ar", "bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "hi", "hr", "hu", "id", "it", "ja", "ko", "lt", "lv", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sv", "tr", "uk", "vi")),
-    _spec("supertonic:F1", "supertonic", "Supertonic 3 — F1", "es_ES / en_US / Multilingüe (31 idiomas)", "~260 MB", "supertonic-3", "Supertone/supertonic-3", "https://huggingface.co/Supertone/supertonic-3", "supertonic", revision="724fb5abbf5502583fb520898d45929e62f02c0b", idiomas=("ar", "bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "hi", "hr", "hu", "id", "it", "ja", "ko", "lt", "lv", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sv", "tr", "uk", "vi")),
     _spec("coqui:es_css10", "coqui", "Coqui VITS — Español CSS10", "es_ES (Español)", "~110 MB", "coqui-es-css10", "", "https://github.com/coqui-ai/TTS", "coqui", model_name="tts_models/es/css10/vits", url_modelo="https://github.com/coqui-ai/TTS/releases/download/v0.8.0_models/tts_models--es--css10--vits.zip", idiomas=("es",)),
     _spec("mms:spa", "mms", "MMS-TTS — Español", "es_ES (Español)", "~145 MB", "mms-spa", "facebook/mms-tts", "https://huggingface.co/facebook/mms-tts", "mms", idiomas=("es",)),
     _spec("mms:eng", "mms", "MMS-TTS — Inglés", "en_US (Inglés)", "~145 MB", "mms-eng", "facebook/mms-tts", "https://huggingface.co/facebook/mms-tts", "mms", idiomas=("en",)),
+    _spec("mms:fra", "mms", "MMS-TTS — Francés", "fr_FR (Francés)", "~145 MB", "mms-fra", "facebook/mms-tts", "https://huggingface.co/facebook/mms-tts", "mms", idiomas=("fr",)),
+    _spec("mms:deu", "mms", "MMS-TTS — Alemán", "de_DE (Alemán)", "~145 MB", "mms-deu", "facebook/mms-tts", "https://huggingface.co/facebook/mms-tts", "mms", idiomas=("de",)),
+    _spec("mms:por", "mms", "MMS-TTS — Portugués", "pt_PT (Portugués)", "~145 MB", "mms-por", "facebook/mms-tts", "https://huggingface.co/facebook/mms-tts", "mms", idiomas=("pt",)),
+    _spec("mms:ita", "mms", "MMS-TTS — Italiano", "it_IT (Italiano)", "~145 MB", "mms-ita", "facebook/mms-tts", "https://huggingface.co/facebook/mms-tts", "mms", idiomas=("it",)),
 ]
 
 
@@ -91,7 +91,13 @@ def escanear_voces_extendidas_instaladas(base_dirs: dict[str, str] | None = None
     return instaladas
 
 
-def _download_snapshot(repo_id: str, local_dir: str, token: str = "", revision: str | None = None) -> None:
+def _download_snapshot(
+    repo_id: str,
+    local_dir: str,
+    token: str = "",
+    revision: str | None = None,
+    ignore_patterns: list[str] | None = None,
+) -> None:
     from huggingface_hub import snapshot_download
 
     kwargs: dict[str, Any] = {"repo_id": repo_id, "local_dir": local_dir}
@@ -99,19 +105,26 @@ def _download_snapshot(repo_id: str, local_dir: str, token: str = "", revision: 
         kwargs["token"] = token
     if revision:
         kwargs["revision"] = revision
+    if ignore_patterns:
+        kwargs["ignore_patterns"] = ignore_patterns
     snapshot_download(**kwargs)
 
 
 def _dispatch_extended_download(spec: dict[str, Any], target_dir: str, token_hf: str) -> None:
     motor = spec["motor"]
     if motor in ("kitten-pico", "kitten-mini"):
-        _download_snapshot(spec["repo_id"], target_dir, token=token_hf)
+        _download_snapshot(spec["repo_id"], target_dir, token=token_hf, ignore_patterns=["*.safetensors", "*.png"])
     elif motor == "supertonic":
         rev = spec.get("revision", "724fb5abbf5502583fb520898d45929e62f02c0b")
-        _download_snapshot(spec["repo_id"], target_dir, token=token_hf, revision=rev)
+        _download_snapshot(spec["repo_id"], target_dir, token=token_hf, revision=rev, ignore_patterns=["*.png"])
     elif motor == "mms":
         iso3 = spec["id"].split(":")[-1]
-        _download_snapshot(f"facebook/mms-tts-{iso3}", target_dir, token=token_hf)
+        _download_snapshot(
+            f"facebook/mms-tts-{iso3}",
+            target_dir,
+            token=token_hf,
+            ignore_patterns=["pytorch_model.bin"],
+        )
     elif motor == "coqui":
         from TTS.api import TTS  # type: ignore
 
