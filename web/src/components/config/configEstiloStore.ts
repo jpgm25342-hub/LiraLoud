@@ -78,11 +78,18 @@ function programarRecargaTrasRecorte(): void {
   }, 400);
 }
 
+export function aplicarTemaUI(tema: string): void {
+  if (typeof document === 'undefined') return;
+  const nombreLimpio = tema.trim() || 'cafe';
+  document.documentElement.dataset.theme = nombreLimpio;
+}
+
 export function toggleDarkMode(forzarActivo: boolean | null = null, guardar = true): boolean {
   let activo = Boolean(forzarActivo);
   if (typeof document !== 'undefined') {
     activo = forzarActivo !== null ? Boolean(forzarActivo) : !document.body.classList.contains('ui-dark-mode');
     document.body.classList.toggle('ui-dark-mode', activo);
+    aplicarTemaUI(activo ? 'oscuro' : 'cafe');
     const canvas = document.getElementById('lienzo-pdf');
     if (canvas) canvas.classList.toggle('canvas-dark-mode', activo);
     setCheckVal('btn-tema-config', activo);
