@@ -13,11 +13,11 @@
     max-height: 84vh;
     display: flex;
     flex-direction: column;
-    background: #fbf7f1;
-    color: #3a2d24;
-    border: 1px solid #e3d5c5;
-    border-radius: 16px;
-    box-shadow: 0 24px 60px rgba(32, 22, 16, 0.32);
+    background: var(--ui-card);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-lg, 16px);
+    box-shadow: var(--ui-shadow-modal);
     overflow: hidden;
 }
 
@@ -26,8 +26,8 @@
     align-items: center;
     justify-content: space-between;
     padding: 14px 18px;
-    background: #f3eadf;
-    border-bottom: 1px solid #e3d5c5;
+    background: var(--ui-elevated);
+    border-bottom: 1px solid var(--ui-divider);
 }
 
 .modal-creditos-title-wrap {
@@ -40,8 +40,8 @@
     width: 34px;
     height: 34px;
     border-radius: 10px;
-    background: #7c563c;
-    color: #fffaf3;
+    background: var(--ui-accent-warm);
+    color: var(--ui-control-ink);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -52,12 +52,12 @@
     margin: 0;
     font-size: 15px;
     font-weight: 700;
-    color: #2f231b;
+    color: var(--ui-ink);
 }
 
 .modal-creditos-sub {
     font-size: 11.5px;
-    color: #7c6758;
+    color: var(--ui-ink-muted);
 }
 
 .modal-creditos-close {
@@ -66,14 +66,14 @@
     border: none;
     border-radius: 8px;
     background: transparent;
-    color: #6b584b;
+    color: var(--ui-ink-muted);
     font-size: 15px;
     cursor: pointer;
 }
 
 .modal-creditos-close:hover {
-    background: rgba(124, 86, 60, 0.12);
-    color: #2f231b;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
 }
 
 .modal-creditos-body {
@@ -82,12 +82,14 @@
     padding: 16px 22px;
     font-size: 12.8px;
     line-height: 1.55;
+    background: var(--ui-card);
+    color: var(--ui-ink);
 }
 
 .modal-creditos-loading {
     text-align: center;
     padding: 36px 0;
-    color: #7c6758;
+    color: var(--ui-ink-muted);
 }
 
 .creditos-banner {
@@ -95,9 +97,9 @@
     font-weight: 700;
     font-size: 12.5px;
     letter-spacing: 0.04em;
-    color: #7c563c;
-    background: rgba(124, 86, 60, 0.08);
-    border-radius: 8px;
+    color: var(--ui-accent-warm);
+    background: var(--ui-accent-warm-tint);
+    border-radius: var(--ui-radius-md, 8px);
     padding: 7px 10px;
     margin: 6px 0 12px;
 }
@@ -107,22 +109,22 @@
     padding-bottom: 4px;
     font-size: 13px;
     font-weight: 800;
-    color: #5c3d28;
-    border-bottom: 1px solid #e3d5c5;
+    color: var(--ui-ink);
+    border-bottom: 1px solid var(--ui-divider);
 }
 
 .creditos-h5 {
     margin: 12px 0 6px;
     font-size: 12px;
     font-weight: 700;
-    color: #7c563c;
+    color: var(--ui-accent-warm);
     text-transform: uppercase;
     letter-spacing: 0.03em;
 }
 
 .creditos-p {
     margin: 0 0 8px;
-    color: #3f3128;
+    color: var(--ui-ink);
 }
 
 .creditos-item {
@@ -130,31 +132,31 @@
     padding-left: 12px;
     position: relative;
     font-weight: 600;
-    color: #2f231b;
+    color: var(--ui-ink);
 }
 
 .creditos-item::before {
     content: "•";
     position: absolute;
     left: 0;
-    color: #8c6244;
+    color: var(--ui-accent-warm);
 }
 
 .creditos-subitem {
     margin: 0 0 3px 16px;
     font-size: 11.8px;
-    color: #6b584b;
+    color: var(--ui-ink-muted);
     word-break: break-word;
 }
 
 .creditos-link {
-    color: #8c5a37;
+    color: var(--ui-accent-warm);
     text-decoration: underline;
     text-underline-offset: 2px;
 }
 
 .creditos-link:hover {
-    color: #5c381f;
+    color: var(--ui-ink);
 }
 
 .modal-creditos-footer {
@@ -162,68 +164,69 @@
     align-items: center;
     justify-content: space-between;
     padding: 12px 18px;
-    background: #f3eadf;
-    border-top: 1px solid #e3d5c5;
+    background: var(--ui-elevated);
+    border-top: 1px solid var(--ui-divider);
 }
 
 .modal-creditos-btn-sec {
     background: transparent;
-    border: 1px solid #cbb8a3;
-    color: #5c4637;
+    border: 1px solid var(--ui-divider);
+    color: var(--ui-ink);
     padding: 7px 12px;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-md, 8px);
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
 }
 
 .modal-creditos-btn-sec:hover {
-    background: rgba(124, 86, 60, 0.1);
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
 }
 
 body.ui-dark-mode .modal-creditos-card {
-    background: #141920;
-    color: #e2e8f0;
-    border-color: #2d3748;
+    background: var(--ui-card);
+    color: var(--ui-ink);
+    border-color: var(--ui-divider);
 }
 
 body.ui-dark-mode .modal-creditos-header,
 body.ui-dark-mode .modal-creditos-footer {
-    background: #1b222c;
-    border-color: #2d3748;
+    background: var(--ui-elevated);
+    border-color: var(--ui-divider);
 }
 
 body.ui-dark-mode .modal-creditos-title,
 body.ui-dark-mode .creditos-item {
-    color: #f8fafc;
+    color: var(--ui-ink);
 }
 
 body.ui-dark-mode .modal-creditos-sub,
 body.ui-dark-mode .creditos-subitem,
 body.ui-dark-mode .modal-creditos-close {
-    color: #94a3b8;
+    color: var(--ui-ink-muted);
 }
 
 body.ui-dark-mode .creditos-p {
-    color: #cbd5e1;
+    color: var(--ui-ink);
 }
 
 body.ui-dark-mode .creditos-h4 {
-    color: #e5c3a6;
-    border-bottom-color: #2d3748;
+    color: var(--ui-ink);
+    border-bottom-color: var(--ui-divider);
 }
 
 body.ui-dark-mode .creditos-h5,
 body.ui-dark-mode .creditos-banner,
 body.ui-dark-mode .creditos-link {
-    color: #d9a982;
+    color: var(--ui-accent-warm);
 }
 
 body.ui-dark-mode .creditos-banner {
-    background: rgba(217, 169, 130, 0.1);
+    background: var(--ui-accent-warm-tint);
 }
 
 body.ui-dark-mode .modal-creditos-btn-sec {
-    border-color: #334155;
-    color: #cbd5e1;
+    border-color: var(--ui-divider);
+    color: var(--ui-ink);
 }

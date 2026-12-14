@@ -182,113 +182,116 @@ body.ui-dark-mode #tienda-ollama-lista button:hover {
 }
 
 .tienda-hw-alerta .lira-inline-svg {
-    color: #d97706;
+    color: var(--ui-accent-warm);
 }
 
 body.ui-dark-mode .tienda-hw-alerta .lira-inline-svg {
-    color: #f59e0b;
+    color: var(--ui-ink);
 }
 
 #modal-tienda-ollama .btn-cerrar-x,
 #modal-tienda-voces .btn-cerrar-x {
-    color: #334155;
-    background: rgba(0, 0, 0, 0.06);
+    color: var(--ui-ink-muted);
+    background: transparent;
 }
 
 body.ui-dark-mode #modal-tienda-ollama .btn-cerrar-x,
 body.ui-dark-mode #modal-tienda-voces .btn-cerrar-x {
-    color: #adbac7 !important;
-    background: rgba(255, 255, 255, 0.08);
+    color: var(--ui-ink-muted) !important;
+    background: transparent !important;
 }
 
 #modal-tienda-ollama .modal-content,
 #modal-tienda-voces .modal-content {
-    border-radius: 14px;
-    border-top: 4px solid #7d54c4;
+    border-radius: var(--ui-radius-lg, 14px);
+    border: 1px solid var(--ui-divider);
+    background: var(--ui-panel);
+    box-shadow: var(--ui-shadow-modal);
 }
 
 body.ui-dark-mode #modal-tienda-ollama .modal-content,
 body.ui-dark-mode #modal-tienda-voces .modal-content {
-    border-top-color: #58a6ff !important;
+    border-color: var(--ui-divider) !important;
+    background: var(--ui-panel) !important;
 }
 
 .tienda-ollama-hw {
     padding: 8px 10px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-sm, 6px);
     font-size: 12px;
     margin-bottom: 10px;
-    color: #1e293b;
+    color: var(--ui-ink);
 }
 
 .tienda-input-buscar {
     flex: 1;
     padding: 8px 10px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    background: #ffffff;
-    color: #1e293b;
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-sm, 6px);
+    background: var(--ui-input-bg);
+    color: var(--ui-ink);
     font-size: 13px;
 }
 
 .tienda-input-token {
     flex: 1;
     padding: 6px 9px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    background: #ffffff;
-    color: #1e293b;
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-sm, 6px);
+    background: var(--ui-input-bg);
+    color: var(--ui-ink);
     font-size: 12px;
 }
 
 .tienda-input-buscar:focus,
 .tienda-input-token:focus {
     outline: none;
-    border-color: #7d54c4;
-    box-shadow: 0 0 0 3px rgba(125, 84, 196, 0.18);
+    border-color: var(--ui-control-bg);
+    box-shadow: var(--ui-focus-ring);
 }
 
 body.ui-dark-mode .tienda-input-buscar,
 body.ui-dark-mode .tienda-input-token {
-    background: #0d1117 !important;
-    border-color: #30363d !important;
-    color: #f0f6fc !important;
+    background: var(--ui-input-bg) !important;
+    border-color: var(--ui-divider) !important;
+    color: var(--ui-ink) !important;
 }
 
 body.ui-dark-mode .tienda-input-buscar:focus,
 body.ui-dark-mode .tienda-input-token:focus {
-    border-color: #58a6ff !important;
-    box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.22);
+    border-color: var(--ui-accent-warm) !important;
+    box-shadow: var(--ui-focus-ring) !important;
 }
 
 .aviso-token-hf-activo {
     margin-bottom: 8px;
     padding: 6px 10px;
-    background: #dcfce7;
-    border: 1px solid #86efac;
-    border-radius: 6px;
+    background: var(--ui-accent-warm-tint);
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-sm, 6px);
     font-size: 12px;
-    color: #166534;
+    color: var(--ui-accent-warm);
     font-weight: 600;
     align-items: center;
     gap: 6px;
 }
 
 body.ui-dark-mode .aviso-token-hf-activo {
-    background: rgba(34, 197, 94, 0.14) !important;
-    border-color: rgba(74, 222, 128, 0.35) !important;
-    color: #86efac !important;
+    background: var(--ui-accent-warm-tint) !important;
+    border-color: var(--ui-divider) !important;
+    color: var(--ui-ink) !important;
 }
 
 .ayuda-tienda-voces {
     margin-bottom: 10px;
     padding: 10px 12px;
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    border-radius: 6px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-sm, 6px);
     font-size: 12px;
-    color: #1e3a8a;
+    color: var(--ui-ink);
     line-height: 1.5;
     max-height: 190px;
     overflow-y: auto;

@@ -160,7 +160,7 @@ export function OllamaHardwareBanner() {
 
       <div
         id="tienda-ollama-recom-panel"
-        style={`display:${recomPanelAbierto ? 'block' : 'none'}; margin-bottom:10px; padding:12px 14px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; font-size:12px; line-height:1.5; color:#1e293b;`}
+        style={`display:${recomPanelAbierto ? 'block' : 'none'}; margin-bottom:10px; padding:12px 14px; border-radius:var(--ui-radius-md, 8px); border:1px solid var(--ui-divider); background:var(--ui-card); font-size:12px; line-height:1.5; color:var(--ui-ink);`}
       >
         {recomPanelAbierto ? (
           <>

@@ -70,18 +70,18 @@
 
 /* ESTILOS INTERNOS DE MODAL CONFIGURACIÓN */
 .modal-content {
-    background: #fdf6e3;
+    background: var(--ui-panel);
     width: fit-content;
     max-width: 90vw;
-    border-radius: 8px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    border-radius: var(--ui-radius-md, 8px);
+    box-shadow: var(--ui-shadow-modal);
     overflow: hidden;
 }
 
 .modal-header {
-    background: #fdf6e3;
+    background: var(--ui-panel);
     padding: 15px 20px;
-    border-bottom: 2px solid #e0dacc;
+    border-bottom: 1px solid var(--ui-divider);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -99,11 +99,11 @@
 
 .modal-footer {
     padding: 15px;
-    background: #e9e0cdcc;
+    background: var(--ui-elevated);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-top: 1px solid #d3cec2;
+    border-top: 1px solid var(--ui-divider);
 }
 
 /* ==========================================================================
@@ -111,32 +111,32 @@
    ========================================================================== */
 #modalConfig .modal-footer .btn-principal,
 #modalConfig .btn-listo-config {
-    background: #5c5a56;
-    color: #ffffff;
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
     border: none;
     transition: background-color 0.2s ease, transform 0.12s ease;
 }
 
 #modalConfig .modal-footer .btn-principal:hover,
 #modalConfig .btn-listo-config:hover {
-    background: #484848;
+    background: var(--ui-control-hover-bg);
 }
 
 body:not(.ui-dark-mode) #modalConfig .grupo-calibracion {
-    border: 2px solid #5c5a56;
-    background: #f3ebda;
+    border: 1px solid var(--ui-divider);
+    background: var(--ui-canvas);
     padding: 15px;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-md, 8px);
     margin-top: 15px;
 }
 
 /* Combos / Selects en Modal de Configuración (Armonizados con la paleta café/crema) */
 body:not(.ui-dark-mode) #modalConfig select.combo-config,
 body:not(.ui-dark-mode) .combo-config {
-    background-color: #fbf9f5;
-    color: #433422;
-    border: 1px solid #c7beaf;
-    border-radius: 6px;
+    background-color: var(--ui-input-bg);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-sm, 6px);
     padding: 6px 10px;
     font-size: 12px;
     outline: none;
@@ -145,34 +145,34 @@ body:not(.ui-dark-mode) .combo-config {
 
 body:not(.ui-dark-mode) #modalConfig select.combo-config:hover,
 body:not(.ui-dark-mode) .combo-config:hover {
-    border-color: #a89f8f;
-    background-color: #ffffff;
+    border-color: var(--ui-control-bg);
+    background-color: var(--ui-card);
 }
 
 body:not(.ui-dark-mode) #modalConfig select.combo-config:focus,
 body:not(.ui-dark-mode) .combo-config:focus {
-    border-color: #5c5a56;
-    background-color: #ffffff;
-    box-shadow: 0 0 0 2px rgba(92, 90, 86, 0.2);
+    border-color: var(--ui-control-bg);
+    background-color: var(--ui-card);
+    box-shadow: var(--ui-focus-ring);
 }
 
 body:not(.ui-dark-mode) #modalConfig select.combo-config optgroup,
 body:not(.ui-dark-mode) .combo-config optgroup {
-    background-color: #ede6d8;
-    color: #5c5a56;
+    background-color: var(--ui-elevated);
+    color: var(--ui-ink);
     font-weight: 700;
 }
 
 body:not(.ui-dark-mode) #modalConfig select.combo-config option,
 body:not(.ui-dark-mode) .combo-config option {
-    background-color: #fbf9f5;
-    color: #3e3224;
+    background-color: var(--ui-input-bg);
+    color: var(--ui-ink);
 }
 
 body:not(.ui-dark-mode) #modalConfig select.combo-config option:checked,
 body:not(.ui-dark-mode) .combo-config option:checked {
-    background-color: #e5dec9;
-    color: #2b2318;
+    background-color: var(--ui-elevated);
+    color: var(--ui-ink);
 }
 
 /* Panel de Ajustes de Traducción en Modo Claro */
@@ -191,7 +191,8 @@ button:has(> span[data-i18n="btn-limpiar-cache-trad"]) {
   gap: 6px;
   margin-left: auto;
   margin-right: auto;
-  background: #5c5a56 !important;
+  background: var(--ui-control-bg) !important;
+  color: var(--ui-control-ink) !important;
   transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
               transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
               box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -199,35 +200,34 @@ button:has(> span[data-i18n="btn-limpiar-cache-trad"]) {
 
 #btn-limpiar-cache-btn:hover,
 button:has(> span[data-i18n="btn-limpiar-cache-trad"]):hover {
-  background: #484848 !important;
+  background: var(--ui-control-hover-bg) !important;
   transform: translateY(-1px);
   box-shadow: 0 2px 6px rgba(92, 90, 86, 0.35);
-} box-shadow: 0 2px 6px rgba(92, 90, 86, 0.35);
 }
 
 body.ui-dark-mode #modalConfig select.combo-config,
 body.ui-dark-mode .combo-config {
-    background-color: #161b22 !important;
-    color: #e6edf3 !important;
-    border: 1px solid #30363d !important;
+    background-color: var(--ui-input-bg) !important;
+    color: var(--ui-ink) !important;
+    border: 1px solid var(--ui-divider) !important;
 }
 
 body.ui-dark-mode #modalConfig select.combo-config optgroup,
 body.ui-dark-mode .combo-config optgroup {
-    background-color: #21262d !important;
-    color: #8b949e !important;
+    background-color: var(--ui-subcard) !important;
+    color: var(--ui-ink-muted) !important;
 }
 
 body.ui-dark-mode #modalConfig select.combo-config option,
 body.ui-dark-mode .combo-config option {
-    background-color: #161b22 !important;
-    color: #e6edf3 !important;
+    background-color: var(--ui-input-bg) !important;
+    color: var(--ui-ink) !important;
 }
 
 body:not(.ui-dark-mode) #modalConfig .grupo-calibracion h4 {
     margin-top: 0;
-    color: #67645f;
-    border-bottom: 1px solid #d3cec2;
+    color: var(--ui-ink-muted);
+    border-bottom: 1px solid var(--ui-divider);
     padding-bottom: 5px;
     display: flex;
     align-items: center;
@@ -236,15 +236,15 @@ body:not(.ui-dark-mode) #modalConfig .grupo-calibracion h4 {
 
 body:not(.ui-dark-mode) #modalConfig .grupo-calibracion h5 {
     margin-top: 0;
-    color: #67645f;
-    border-bottom: 1px solid #d3cec2;
+    color: var(--ui-ink-muted);
+    border-bottom: 1px solid var(--ui-divider);
     padding-bottom: 5px;
 }
 
 .subcard-dashed {
-    background: #d3cec2;
-    border: 1px dashed #333333;
-    border-radius: 6px;
+    background: var(--ui-subcard);
+    border: 1px dashed var(--ui-control-bg);
+    border-radius: var(--ui-radius-sm, 6px);
     padding: 10px 12px;
     margin-bottom: 12px;
     display: flex;
@@ -255,15 +255,15 @@ body:not(.ui-dark-mode) #modalConfig .grupo-calibracion h5 {
 }
 
 .detalles-kokoro-lab {
-    background: #d3cec2;
+    background: var(--ui-subcard);
     border: none;
-    border-radius: 6px;
+    border-radius: var(--ui-radius-sm, 6px);
     padding: 8px 12px;
     margin-bottom: 14px;
 }
 
 .voz-lab-item {
-    background: #d3cec2;
+    background: var(--ui-subcard);
     border: none;
     border-radius: 5px;
     padding: 6px 10px;
@@ -272,41 +272,41 @@ body:not(.ui-dark-mode) #modalConfig .grupo-calibracion h5 {
 body.ui-dark-mode .subcard-dashed,
 body.ui-dark-mode .detalles-kokoro-lab,
 body.ui-dark-mode .voz-lab-item {
-    background: #0d1117 !important;
-    border: 1px solid #30363d !important;
+    background: var(--ui-subcard) !important;
+    border: 1px solid var(--ui-divider) !important;
 }
 
 body:not(.ui-dark-mode) #modalConfig .grupo-calibracion h4 svg,
 body:not(.ui-dark-mode) #modalConfig .grupo-calibracion h5 svg {
-    color: #5c5a56;
+    color: var(--ui-svg-main);
     filter: grayscale(100%) sepia(18%) contrast(95%);
 }
 
 body:not(.ui-dark-mode) #modalConfig input[type="range"] {
-    accent-color: #5c5a56;
+    accent-color: var(--ui-control-bg);
 }
 
 body:not(.ui-dark-mode) #modalConfig .switch-individual:checked {
-    background: #5c5a56;
+    background: var(--ui-control-bg);
     box-shadow: 0 0 5px rgba(92, 90, 86, 0.4);
 }
 
 /* Pestañas superiores de Configuración Avanzada (Modo Claro café/crema; conserva hover verde original) */
 body:not(.ui-dark-mode) .tab-btn:not(.active) {
-    background: #e6dfd0;
-    color: #4a4845;
+    background: var(--ui-elevated);
+    color: var(--ui-ink-muted);
 }
 
 body:not(.ui-dark-mode) .tab-btn .svg-main {
-    fill: #5c5a56;
+    fill: var(--ui-svg-main);
 }
 
 body:not(.ui-dark-mode) .tab-btn .svg-sec {
-    fill: #8c867c;
+    fill: var(--ui-svg-sec);
 }
 
 body:not(.ui-dark-mode) .tab-btn .svg-ter {
-    fill: #e6dfd0;
+    fill: var(--ui-svg-ter);
 }
 
 body:not(.ui-dark-mode) .tab-btn.active .svg-main {
@@ -324,9 +324,9 @@ body:not(.ui-dark-mode) .tab-btn.active .svg-ter {
 /* Inputs de nombre en Laboratorio de Voz (Modo Claro) */
 body:not(.ui-dark-mode) #txt-pocket-clone-nombre,
 body:not(.ui-dark-mode) #txt-kokoro-blend-nombre {
-    background: #d3cec2;
-    color: #333333;
-    border: 1px solid #a9a49b;
+    background: var(--ui-subcard);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-divider);
 }
 
 /* Filas de Atajos */
@@ -336,24 +336,24 @@ body:not(.ui-dark-mode) #txt-kokoro-blend-nombre {
     align-items: center;
     margin-bottom: 12px;
     padding-bottom: 12px;
-    border-bottom: 1px solid #ddd;
+    border-bottom: 1px solid var(--ui-divider);
 }
 
 .btn-binder {
-    background: #e6dfd0;
-    border: 2px solid #a9a49b;
+    background: var(--ui-elevated);
+    border: 1px solid var(--ui-divider);
     padding: 8px 16px;
     border-radius: 4px;
     cursor: pointer;
     font-weight: bold;
     min-width: 140px;
-    color: #333;
+    color: var(--ui-ink);
     transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .btn-binder:hover {
-    border-color: #5c5a56;
-    background: #dcd4c3;
+    border-color: var(--ui-control-bg);
+    background: var(--ui-subcard);
 }
 
 /* Animación de escucha */
@@ -418,7 +418,7 @@ body:not(.ui-dark-mode) #txt-kokoro-blend-nombre {
 
 /* Headers con degradados modernos y suaves */
 .header-dicc {
-    background: linear-gradient(135deg, #5b4db8 0%, #4c3ea8 100%);
+    background: var(--ui-mode-teatro, #5b4db8);
     color: white;
     padding: 13px 18px;
     display: flex;
@@ -431,8 +431,13 @@ body:not(.ui-dark-mode) #txt-kokoro-blend-nombre {
     border-bottom: none;
 }
 
+body.ui-dark-mode .header-dicc {
+    background: var(--ui-mode-teatro, #30363d);
+    box-shadow: none;
+}
+
 .header-teatro {
-    background: linear-gradient(135deg, #2b6cb0 0%, #1e528d 100%);
+    background: var(--ui-mode-teatro, #5b4db8);
     color: white;
     padding: 13px 18px;
     display: flex;
@@ -441,8 +446,13 @@ body:not(.ui-dark-mode) #txt-kokoro-blend-nombre {
     font-weight: 700;
     font-size: 15px;
     letter-spacing: 0.3px;
-    box-shadow: 0 2px 10px rgba(43, 108, 176, 0.18);
+    box-shadow: 0 2px 10px rgba(91, 77, 184, 0.18);
     border-bottom: none;
+}
+
+body.ui-dark-mode .header-teatro {
+    background: var(--ui-mode-teatro, #30363d);
+    box-shadow: none;
 }
 
 /* Botón Cerrar X Estilo Moderno */
