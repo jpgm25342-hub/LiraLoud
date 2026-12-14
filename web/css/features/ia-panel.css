@@ -28,7 +28,7 @@
     max-width: 95vw;
     height: 90vh;
     max-height: 850px;
-    background: #ffffff;
+    background: var(--ui-panel);
     border-radius: 16px;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(108, 92, 231, 0.2);
     display: flex;
@@ -52,7 +52,7 @@
 
 /* --- HEADER --- */
 .header-ia {
-    background: linear-gradient(135deg, #6c5ce7 0%, #4834d4 100%);
+    background: var(--ui-mode-ia);
     color: white;
     padding: 14px 18px;
     display: flex;
@@ -100,8 +100,8 @@
 }
 
 body.ui-dark-mode .svg-icon-ia {
-    fill: #ffd32a;
-    filter: drop-shadow(0 0 6px rgba(255, 211, 42, 0.65));
+    fill: var(--ui-svg-main);
+    filter: none;
 }
 
 .header-ia-acciones {
@@ -421,7 +421,7 @@ body.ui-dark-mode .svg-icon-ia {
 }
 
 .btn-enviar-ia {
-    background: #6c5ce7;
+    background: var(--ui-mode-ia);
     color: white;
     border: none;
     width: 40px;
@@ -574,7 +574,7 @@ body.ui-dark-mode .svg-icon-ia {
 }
 
 .ia-config-card {
-    background: #ffffff;
+    background: var(--ui-card);
     border: 1px solid #e4e7eb;
     border-radius: 12px;
     padding: 16px;
@@ -711,18 +711,18 @@ body.ui-dark-mode .svg-icon-ia {
 
 body.ui-dark-mode .ia-spinner.ia-spinner-respuesta,
 body.dark-mode .ia-spinner.ia-spinner-respuesta {
-    border-color: rgba(129, 140, 248, 0.25);
-    border-top-color: #818cf8;
+    border-color: var(--ui-divider);
+    border-top-color: var(--ui-ink);
 }
 
 body.ui-dark-mode .ia-loading-texto,
 body.dark-mode .ia-loading-texto {
-    color: #9ca3af;
+    color: var(--ui-ink-muted);
 }
 
 body.ui-dark-mode .ia-loading-dots span,
 body.dark-mode .ia-loading-dots span {
-    background: #818cf8;
+    background: var(--ui-ink-muted);
 }
 
 @keyframes iaGiro {
@@ -788,9 +788,9 @@ body.dark-mode .ia-loading-dots span {
 
 body.ui-dark-mode .ia-blockquote,
 body.dark-mode .ia-blockquote {
-    border-left-color: #818cf8;
-    background: rgba(129, 140, 248, 0.1);
-    color: #cbd5e1;
+    border-left-color: var(--ui-divider);
+    background: var(--ui-card);
+    color: var(--ui-ink);
 }
 
 .ia-hr {
@@ -903,17 +903,17 @@ body.ui-dark-mode #ia-toast {
 }
 
 body.ui-dark-mode .lira-toast-icon {
-    color: #58a6ff;
+    color: var(--ui-ink);
 }
 
 body.ui-dark-mode .lira-toast-icon.lira-icon-exito,
 body.ui-dark-mode .lira-toast-icon.lira-icon-success {
-    color: #4ade80;
+    color: var(--ui-ink);
 }
 
 body.ui-dark-mode .lira-toast-icon.lira-icon-advertencia,
 body.ui-dark-mode .lira-toast-icon.lira-icon-warning {
-    color: #fbbf24;
+    color: var(--ui-ink-muted);
 }
 
 body.ui-dark-mode .lira-toast-icon.lira-icon-error,
@@ -921,7 +921,7 @@ body.ui-dark-mode .lira-toast-icon.lira-icon-borrar,
 body.ui-dark-mode .lira-toast-icon.lira-icon-delete,
 body.ui-dark-mode .lira-toast-icon.lira-icon-prohibido,
 body.ui-dark-mode .lira-toast-icon.lira-icon-ban {
-    color: #f87171;
+    color: var(--ui-ink);
 }
 
 /* Barra de acciones de mensajes de IA (Escuchar y Copiar) */
@@ -1019,11 +1019,10 @@ body.ui-dark-mode .lira-toast-icon.lira-icon-ban {
 }
 
 /* Modo oscuro */
-body.ui-dark-mode .ia-k-palabra.ia-k-palabra-leida,
 body.ui-dark-mode .ia-k-palabra.ia-k-palabra-leida {
-    background: rgba(162, 155, 254, 0.25);
-    color: #dfe6e9;
-    border-bottom: 2px solid #6c5ce7;
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    border-bottom: 2px solid var(--ui-divider);
 }
 
 /* ==========================================================================
@@ -1215,8 +1214,8 @@ body.ui-dark-mode .ia-k-palabra.ia-k-palabra-leida {
 }
 
 body.ui-dark-mode .ia-token-gauge-container {
-    background: rgba(22, 27, 34, 0.85);
-    border-color: rgba(108, 92, 231, 0.25);
+    background: var(--ui-card);
+    border-color: var(--ui-divider);
 }
 
 body.ui-dark-mode .ia-gauge-bg {
@@ -1242,51 +1241,54 @@ body.ui-dark-mode #ia-chat-mini-tokens {
 }
 
 body.ui-dark-mode .btn-indexar-pdf {
-    background: linear-gradient(135deg, #238636 0%, #2ea043 100%);
-    box-shadow: 0 4px 10px rgba(35, 134, 54, 0.35);
+    background: var(--ui-control-bg) !important;
+    color: var(--ui-control-ink) !important;
+    border: 1px solid var(--ui-divider) !important;
+    box-shadow: none !important;
 }
 
 body.ui-dark-mode .btn-indexar-pdf:hover {
-    background: linear-gradient(135deg, #2ea043 0%, #3fb950 100%);
-    box-shadow: 0 6px 16px rgba(46, 160, 67, 0.45);
+    background: var(--ui-control-hover-bg) !important;
+    border-color: var(--ui-divider) !important;
 }
 
 /* ==========================================================================
    MODO OSCURO COMPLETO PARA LIRAAI (body.ui-dark-mode)
    ========================================================================== */
 body.ui-dark-mode #panel-ia {
-    background: #1c2128;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(108, 92, 231, 0.3);
+    background: var(--ui-panel);
+    box-shadow: var(--ui-shadow-modal);
 }
 
 body.ui-dark-mode .header-ia {
-    background: linear-gradient(135deg, #3d3285 0%, #1e1547 100%);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    background: var(--ui-mode-ia) !important;
+    border-bottom: 1px solid var(--ui-divider) !important;
+    box-shadow: none !important;
 }
 
 body.ui-dark-mode .tabs-ia {
-    background: #161b22;
-    border-bottom-color: #30363d;
+    background: var(--ui-card);
+    border-bottom-color: var(--ui-divider);
 }
 
 body.ui-dark-mode .tab-ia-btn {
-    color: #8b949e;
+    color: var(--ui-ink-muted);
 }
 
 body.ui-dark-mode .tab-ia-btn:hover {
-    color: #58a6ff;
-    background: rgba(88, 166, 255, 0.08);
+    color: var(--ui-hover-ink);
+    background: var(--ui-hover-bg);
 }
 
 body.ui-dark-mode .tab-ia-btn.active {
-    color: #58a6ff;
-    background: #1c2128;
-    border-bottom-color: #58a6ff;
-    box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.2);
+    color: var(--ui-active-ink);
+    background: var(--ui-active-bg);
+    border-bottom-color: var(--ui-active-bg);
+    box-shadow: none;
 }
 
 body.ui-dark-mode .cuerpo-ia {
-    background: #1c2128;
+    background: var(--ui-panel);
 }
 
 body.ui-dark-mode .ia-chat-doc-header {
@@ -1313,8 +1315,8 @@ body.ui-dark-mode .ia-mensaje.ai .ia-burbuja {
 }
 
 body.ui-dark-mode .ia-mensaje.user .ia-burbuja {
-    background: #1f6feb;
-    color: #ffffff;
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
 }
 
 body.ui-dark-mode .ia-sugerencias-box {
@@ -1323,15 +1325,15 @@ body.ui-dark-mode .ia-sugerencias-box {
 }
 
 body.ui-dark-mode .ia-chip-sugerencia {
-    background: #21262d;
-    color: #58a6ff;
-    border-color: #30363d;
+    background: var(--ui-subcard);
+    color: var(--ui-ink);
+    border-color: var(--ui-divider);
 }
 
 body.ui-dark-mode .ia-chip-sugerencia:hover {
-    background: #30363d;
-    border-color: #58a6ff;
-    color: #79c0ff;
+    background: var(--ui-hover-bg);
+    border-color: var(--ui-divider);
+    color: var(--ui-hover-ink);
 }
 
 body.ui-dark-mode .ia-input-container {
@@ -1346,17 +1348,17 @@ body.ui-dark-mode .ia-textarea {
 }
 
 body.ui-dark-mode .ia-textarea:focus {
-    border-color: #58a6ff;
-    background: #1c2128;
+    border-color: var(--ui-control-hover-bg);
+    background: var(--ui-input-bg);
 }
 
 body.ui-dark-mode .btn-enviar-ia {
-    background: linear-gradient(135deg, #1f6feb 0%, #238636 100%);
-    box-shadow: 0 4px 10px rgba(31, 111, 235, 0.3);
+    background: var(--ui-control-bg);
+    box-shadow: var(--ui-shadow-card);
 }
 
 body.ui-dark-mode .btn-enviar-ia:hover {
-    background: linear-gradient(135deg, #388bfd 0%, #2ea043 100%);
+    background: var(--ui-control-hover-bg);
 }
 
 body.ui-dark-mode .ia-card-solicitud,
@@ -1368,8 +1370,8 @@ body.ui-dark-mode .ia-resultado-box {
 }
 
 body.ui-dark-mode .ia-card-solicitud:hover {
-    background: #30363d;
-    border-color: #58a6ff;
+    background: var(--ui-hover-bg);
+    border-color: var(--ui-divider);
 }
 
 body.ui-dark-mode .ia-card-title,
@@ -1411,13 +1413,13 @@ body.ui-dark-mode .ia-resultado-cuerpo {
    MODO OSCURO SOBRIO (PALETA DE GRISES) PARA LIRAAI
    ========================================================================== */
 body.ui-dark-mode #panel-ia {
-    background: #1c2128;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    background: var(--ui-panel);
+    box-shadow: var(--ui-shadow-modal);
 }
 
 body.ui-dark-mode .header-ia {
-    background: #21262d !important;
-    border-bottom: 1px solid #30363d !important;
+    background: var(--ui-mode-ia) !important;
+    border-bottom: 1px solid var(--ui-divider) !important;
     box-shadow: none !important;
 }
 
@@ -1463,32 +1465,32 @@ body.ui-dark-mode #txt-ia-api-key {
 }
 
 body.ui-dark-mode .btn-indexar-pdf {
-    background: #21262d !important;
-    color: #f0f6fc !important;
-    border: 1px solid #30363d !important;
+    background: var(--ui-control-bg) !important;
+    color: var(--ui-control-ink) !important;
+    border: 1px solid var(--ui-divider) !important;
     box-shadow: none !important;
 }
 
 body.ui-dark-mode .btn-indexar-pdf:hover {
-    background: #30363d !important;
-    border-color: #484f58 !important;
+    background: var(--ui-control-hover-bg) !important;
+    border-color: var(--ui-divider) !important;
 }
 
 body.ui-dark-mode #chk-ia-leer-bloque-config,
 body.ui-dark-mode #chk-ia-leer-bloque {
-    accent-color: #58a6ff;
+    accent-color: var(--ui-control-bg);
 }
 
 body.ui-dark-mode #ia-fuentes-resumen-banner {
-    background: #1e1b4b !important;
-    border-color: #3730a3 !important;
-    color: #e0e7ff !important;
+    background: var(--ui-card) !important;
+    border-color: var(--ui-divider) !important;
+    color: var(--ui-ink) !important;
 }
 
 body.ui-dark-mode #ia-badge-fuentes-activas {
-    background: #1e1b4b !important;
-    border-color: #3730a3 !important;
-    color: #c7d2fe !important;
+    background: var(--ui-subcard) !important;
+    border-color: var(--ui-divider) !important;
+    color: var(--ui-ink) !important;
 }
 
 body.ui-dark-mode #txt-ia-sub-paginas,
@@ -1524,22 +1526,22 @@ body.ui-dark-mode .ia-mensaje.ai .ia-burbuja strong,
 body.ui-dark-mode .ia-mensaje.ai .ia-burbuja b,
 body.ui-dark-mode #ia-resultado-cuerpo strong,
 body.ui-dark-mode #ia-resultado-cuerpo b {
-    color: #93c5fd !important;
+    color: var(--ui-ink) !important;
 }
 
 body.ui-dark-mode .ia-mensaje.ai .ia-burbuja mark,
 body.ui-dark-mode #ia-resultado-cuerpo mark {
-    background: rgba(56, 189, 248, 0.22) !important;
-    color: #f8fafc !important;
+    background: var(--ui-active-bg) !important;
+    color: var(--ui-active-ink) !important;
     border-radius: 3px;
     padding: 0 3px;
 }
 
 body.ui-dark-mode .ia-mensaje.ai .ia-burbuja blockquote,
 body.ui-dark-mode #ia-resultado-cuerpo blockquote {
-    color: #cbd5e1 !important;
-    border-left: 3px solid #38bdf8 !important;
-    background: rgba(56, 189, 248, 0.08) !important;
+    color: var(--ui-ink-muted) !important;
+    border-left: 3px solid var(--ui-divider) !important;
+    background: var(--ui-card) !important;
 }
 
 body.ui-dark-mode .ia-mensaje.ai .ia-burbuja span:not(.ia-k-palabra):not(.ia-mini-dot),
@@ -1559,9 +1561,8 @@ body.ui-dark-mode #ia-resultado-cuerpo span:not(.ia-k-palabra):not(.ia-mini-dot)
 
 body.ui-dark-mode .ia-fuente-card:hover,
 body.ui-dark-mode .ia-card-solicitud:hover {
-    background: #1e293b !important;
-    border-color: #58a6ff !important;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important;
+    background: var(--ui-hover-bg);
+    border-color: var(--ui-divider);
 }
 
 body.ui-dark-mode .ia-fuente-card h4 {
@@ -1575,7 +1576,7 @@ body.ui-dark-mode .ia-prompts-box {
 }
 
 body.ui-dark-mode .ia-prompts-label {
-    color: #94a3b8 !important;
+    color: var(--ui-ink-muted) !important;
 }
 
 body.ui-dark-mode #ia-prompt-titulo {
@@ -1585,8 +1586,8 @@ body.ui-dark-mode #ia-prompt-titulo {
 }
 
 body.ui-dark-mode .ia-prompt-saved-card {
-    background: #1e293b !important;
-    border-color: #30363d !important;
+    background: var(--ui-card) !important;
+    border-color: var(--ui-divider) !important;
 }
 
 body.ui-dark-mode .ia-prompt-saved-title {
@@ -1594,7 +1595,7 @@ body.ui-dark-mode .ia-prompt-saved-title {
 }
 
 body.ui-dark-mode .ia-prompt-saved-desc {
-    color: #94a3b8 !important;
+    color: var(--ui-ink-muted) !important;
 }
 
 body.ui-dark-mode #ollama-descargas-panel {

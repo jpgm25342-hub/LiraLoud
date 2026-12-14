@@ -13,7 +13,7 @@
     align-items: center;
     justify-content: center;
     gap: 28px;
-    background: linear-gradient(145deg, #fdf6e3 0%, #f4ecd8 60%, #ede0f0 100%);
+    background: linear-gradient(145deg, var(--ui-panel) 0%, var(--ui-canvas) 60%, var(--ui-elevated) 100%);
     z-index: 100;
     animation: liraBienvenidaFadeIn 0.4s ease forwards;
     padding: 40px 20px;
@@ -21,7 +21,7 @@
 }
 
 body.ui-dark-mode #lira-bienvenida {
-    background: linear-gradient(145deg, #0d1117 0%, #111827 60%, #161b22 100%);
+    background: linear-gradient(145deg, var(--ui-canvas) 0%, var(--ui-panel) 60%, var(--ui-card) 100%);
 }
 
 @keyframes liraBienvenidaFadeIn {
@@ -39,24 +39,24 @@ body.ui-dark-mode #lira-bienvenida {
 .lira-bienvenida-logo h1 {
     font-size: 28px;
     font-weight: 800;
-    color: #3d2d6b;
+    color: var(--ui-ink);
     margin: 0;
     letter-spacing: -0.5px;
 }
 
 body.ui-dark-mode .lira-bienvenida-logo h1 {
-    color: #c9d1d9;
+    color: var(--ui-ink);
 }
 
 .lira-bienvenida-logo p {
     font-size: 14px;
-    color: #7f8c8d;
+    color: var(--ui-ink-muted);
     margin: 0;
     font-weight: 500;
 }
 
 body.ui-dark-mode .lira-bienvenida-logo p {
-    color: #8b949e;
+    color: var(--ui-ink-muted);
 }
 
 /* ── Grid 2×2 compartido ── */
@@ -70,9 +70,9 @@ body.ui-dark-mode .lira-bienvenida-logo p {
 
 /* ── Tarjeta del Lanzador ── */
 .lanzador-card {
-    background: rgba(255, 255, 255, 0.85);
-    border: 1.5px solid rgba(180, 160, 220, 0.3);
-    border-radius: 16px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-lg);
     padding: 22px 16px 18px;
     display: flex;
     flex-direction: column;
@@ -80,7 +80,7 @@ body.ui-dark-mode .lira-bienvenida-logo p {
     gap: 8px;
     cursor: pointer;
     transition: all 0.2s cubic-bezier(0.34, 1.4, 0.64, 1);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    box-shadow: var(--ui-shadow-card);
     user-select: none;
     position: relative;
     overflow: hidden;
@@ -95,15 +95,17 @@ body.ui-dark-mode .lira-bienvenida-logo p {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, rgba(125, 84, 196, 0.04), transparent);
+    background: linear-gradient(135deg, rgba(92, 90, 86, 0.04), transparent);
     opacity: 0;
     transition: opacity 0.2s;
 }
 
 .lanzador-card:hover {
     transform: translateY(-4px) scale(1.02);
-    box-shadow: 0 10px 28px rgba(91, 62, 168, 0.18);
-    border-color: rgba(125, 84, 196, 0.45);
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    border-color: var(--ui-control-bg);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
 }
 
 .lanzador-card:hover::before {
@@ -115,14 +117,15 @@ body.ui-dark-mode .lira-bienvenida-logo p {
 }
 
 body.ui-dark-mode .lanzador-card {
-    background: rgba(22, 27, 34, 0.9);
-    border-color: rgba(48, 54, 61, 0.8);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    background: var(--ui-card);
+    border-color: var(--ui-divider);
+    box-shadow: var(--ui-shadow-card);
 }
 
 body.ui-dark-mode .lanzador-card:hover {
-    border-color: rgba(88, 166, 255, 0.45);
-    box-shadow: 0 10px 28px rgba(31, 111, 235, 0.2);
+    background: var(--ui-hover-bg);
+    border-color: #484f58;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
 }
 
 .lanzador-card-icono {
@@ -155,28 +158,25 @@ body.ui-dark-mode .lanzador-card:hover {
 
 /* --- Modo Oscuro para SVGs del Lanzador y letras --- */
 body.ui-dark-mode .lanzador-card-icono svg {
-    filter: grayscale(100%) contrast(40%) brightness(1.0) sepia(70%) hue-rotate(175deg)drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4)) !important;
+    filter: grayscale(100%) contrast(80%) brightness(1.1);
 }
 
+.lanzador-card-titulo {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ui-ink);
+}
 
 body.ui-dark-mode .lanzador-card-titulo {
-
-    color: #c9d1d9;
-
+    color: var(--ui-ink);
 }
 
 .lanzador-card-sub {
-
     font-size: 10px;
-
-    color: #95a5a6;
-
+    color: var(--ui-ink-muted);
     text-align: center;
-
     line-height: 1.3;
-
 }
-
 
 /* ── Estado Activo: Modal flotante del Lanzador ── */
 #lira-lanzador-overlay {
@@ -197,21 +197,21 @@ body.ui-dark-mode .lanzador-card-titulo {
 }
 
 .lanzador-modal-inner {
-    background: #fdf6e3;
-    border-radius: 18px;
+    background: var(--ui-panel);
+    border-radius: var(--ui-radius-lg);
     padding: 24px;
     width: 360px;
     max-width: 92vw;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.1);
+    box-shadow: var(--ui-shadow-modal);
     animation: liraDialogSlideIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     position: relative;
-    border-top: 4px solid #7d54c4;
+    border-top: 4px solid var(--ui-accent-warm);
 }
 
 body.ui-dark-mode .lanzador-modal-inner {
-    background: #161b22;
-    border-top-color: #58a6ff;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.7);
+    background: var(--ui-panel);
+    border-top-color: var(--ui-divider);
+    box-shadow: var(--ui-shadow-modal);
 }
 
 .lanzador-modal-header {
@@ -224,34 +224,34 @@ body.ui-dark-mode .lanzador-modal-inner {
 .lanzador-modal-titulo {
     font-size: 14px;
     font-weight: 700;
-    color: #3d2d6b;
+    color: var(--ui-ink);
     margin: 0;
 }
 
 body.ui-dark-mode .lanzador-modal-titulo {
-    color: #c9d1d9;
+    color: var(--ui-ink);
 }
 
 .lanzador-btn-cerrar {
     background: none;
     border: none;
-    color: #aaa;
+    color: var(--ui-ink-muted);
     font-size: 18px;
     cursor: pointer;
     padding: 2px 6px;
-    border-radius: 6px;
+    border-radius: var(--ui-radius-sm);
     transition: all 0.15s;
     line-height: 1;
 }
 
 .lanzador-btn-cerrar:hover {
-    background: rgba(0,0,0,0.08);
-    color: #333;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
 }
 
 body.ui-dark-mode .lanzador-btn-cerrar:hover {
-    background: rgba(255,255,255,0.08);
-    color: #e6edf3;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
 }
 
 /* ── Sub-modal de URL ── */
@@ -278,112 +278,113 @@ body.ui-dark-mode .lanzador-btn-cerrar:hover {
 .lanzador-sub-back {
     background: none;
     border: none;
-    color: #7d54c4;
+    color: var(--ui-accent-warm);
     cursor: pointer;
     font-size: 14px;
     padding: 2px 6px;
-    border-radius: 6px;
+    border-radius: var(--ui-radius-sm);
     transition: background 0.15s;
     font-weight: 600;
 }
 
 .lanzador-sub-back:hover {
-    background: rgba(125, 84, 196, 0.1);
+    background: var(--ui-accent-warm-tint);
 }
 
 body.ui-dark-mode .lanzador-sub-back {
-    color: #58a6ff;
+    color: var(--ui-ink);
 }
 
 .lanzador-url-input {
     width: 100%;
     padding: 10px 14px;
-    border: 1.5px solid #d0c9e3;
-    border-radius: 10px;
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-md);
     font-size: 13px;
     outline: none;
     box-sizing: border-box;
-    background: #fff;
-    color: #2c3e50;
+    background: var(--ui-input-bg);
+    color: var(--ui-ink);
     transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .lanzador-url-input:focus {
-    border-color: #7d54c4;
-    box-shadow: 0 0 0 3px rgba(125, 84, 196, 0.15);
+    border-color: var(--ui-control-bg);
+    box-shadow: var(--ui-focus-ring);
 }
 
 body.ui-dark-mode .lanzador-url-input {
-    background: #0d1117;
-    border-color: #30363d;
-    color: #c9d1d9;
+    background: var(--ui-input-bg);
+    border-color: var(--ui-divider);
+    color: var(--ui-ink);
 }
 
 body.ui-dark-mode .lanzador-url-input:focus {
-    border-color: #388bfd;
-    box-shadow: 0 0 0 3px rgba(56, 139, 253, 0.2);
+    border-color: var(--ui-control-hover-bg);
+    box-shadow: var(--ui-focus-ring);
 }
 
 .lanzador-textarea {
     width: 100%;
     min-height: 140px;
     padding: 10px 14px;
-    border: 1.5px solid #d0c9e3;
-    border-radius: 10px;
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-md);
     font-size: 12px;
     font-family: inherit;
     outline: none;
     resize: vertical;
     box-sizing: border-box;
-    background: #fff;
-    color: #2c3e50;
+    background: var(--ui-input-bg);
+    color: var(--ui-ink);
     line-height: 1.5;
     transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .lanzador-textarea:focus {
-    border-color: #7d54c4;
-    box-shadow: 0 0 0 3px rgba(125, 84, 196, 0.15);
+    border-color: var(--ui-control-bg);
+    box-shadow: var(--ui-focus-ring);
 }
 
 body.ui-dark-mode .lanzador-textarea {
-    background: #0d1117;
-    border-color: #30363d;
-    color: #c9d1d9;
+    background: var(--ui-input-bg);
+    border-color: var(--ui-divider);
+    color: var(--ui-ink);
 }
 
 body.ui-dark-mode .lanzador-textarea:focus {
-    border-color: #388bfd;
+    border-color: var(--ui-control-hover-bg);
+    box-shadow: var(--ui-focus-ring);
 }
 
 .lanzador-btn-accion {
     padding: 10px 20px;
-    background: linear-gradient(135deg, #7d54c4, #5b3ea8);
-    color: #fff;
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
     border: none;
-    border-radius: 10px;
+    border-radius: var(--ui-radius-md);
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.15s ease;
-    box-shadow: 0 3px 10px rgba(91, 62, 168, 0.3);
+    box-shadow: var(--ui-shadow-card);
     align-self: flex-end;
     min-width: 120px;
 }
 
 .lanzador-btn-accion:hover {
-    background: linear-gradient(135deg, #9166d8, #6b4cbf);
+    background: var(--ui-control-hover-bg);
     transform: translateY(-1px);
-    box-shadow: 0 5px 14px rgba(91, 62, 168, 0.45);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 body.ui-dark-mode .lanzador-btn-accion {
-    background: linear-gradient(135deg, #388bfd, #1f6feb);
-    box-shadow: 0 3px 10px rgba(31, 111, 235, 0.3);
+    background: var(--ui-control-bg);
+    box-shadow: var(--ui-shadow-card);
 }
 
 body.ui-dark-mode .lanzador-btn-accion:hover {
-    background: linear-gradient(135deg, #58a6ff, #388bfd);
+    background: var(--ui-control-hover-bg);
 }
 
 .lanzador-btn-accion:disabled {
@@ -394,14 +395,14 @@ body.ui-dark-mode .lanzador-btn-accion:hover {
 
 .lanzador-estado {
     font-size: 11px;
-    color: #7d54c4;
+    color: var(--ui-ink-muted);
     min-height: 16px;
     font-weight: 500;
     text-align: center;
 }
 
 body.ui-dark-mode .lanzador-estado {
-    color: #58a6ff;
+    color: var(--ui-ink-muted);
 }
 
 .lanzador-estado.error {
@@ -409,7 +410,7 @@ body.ui-dark-mode .lanzador-estado {
 }
 
 body.ui-dark-mode .lanzador-estado.error {
-    color: #ff7b72;
+    color: #e6edf3;
 }
 
 /* Spinner dentro del botón de acción */
@@ -424,4 +425,3 @@ body.ui-dark-mode .lanzador-estado.error {
     vertical-align: middle;
     margin-right: 6px;
 }
-

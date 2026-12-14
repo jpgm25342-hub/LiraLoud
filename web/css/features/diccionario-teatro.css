@@ -4,9 +4,9 @@
 
 /* 1. DICCIONARIO (ABREVIATURAS) */
 body.ui-dark-mode .header-dicc {
-    background: #21262d !important;
-    border-bottom: 1px solid #30363d !important;
-    color: #f0f6fc !important;
+    background: var(--ui-card);
+    border-bottom: 1px solid var(--ui-divider);
+    color: var(--ui-ink);
 }
 
 body.ui-dark-mode .tab-item.active {
@@ -35,7 +35,9 @@ body.ui-dark-mode .btn-add-seccion {
 }
 
 body.ui-dark-mode .btn-add-seccion:hover {
-    background: #30363d !important;
+    background-color: var(--ui-control-hover-bg) !important;
+    border-color: var(--ui-divider) !important;
+    box-shadow: none;
 }
 
 body.ui-dark-mode .col-sigla {
@@ -60,9 +62,9 @@ body.ui-dark-mode .modo-captura-badge {
 
 /* 2. TEATRO */
 body.ui-dark-mode .header-teatro {
-    background: #21262d !important;
-    border-bottom: 1px solid #30363d !important;
-    color: #f0f6fc !important;
+    background: var(--ui-mode-teatro);
+    border-bottom: 1px solid var(--ui-divider);
+    color: var(--ui-ink);
 }
 
 body.ui-dark-mode #lista-obras-teatro .tab-item.active {
@@ -113,15 +115,15 @@ body.ui-dark-mode .btn-cerrar-x:hover {
 
 /* 3. EXPORTACIÓN MP3 (#modal-descarga) */
 body.ui-dark-mode #panel-descarga {
-    background: #161b22 !important;
-    color: #e6edf3 !important;
-    border: 1px solid #30363d !important;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.6) !important;
+    background: var(--ui-panel) !important;
+    color: var(--ui-ink) !important;
+    border: 1px solid var(--ui-divider) !important;
+    box-shadow: var(--ui-shadow-modal) !important;
 }
 
 body.ui-dark-mode #panel-descarga h3 {
-    color: #58a6ff !important;
-    border-bottom-color: #8b949e !important;
+    color: var(--ui-ink) !important;
+    border-bottom-color: var(--ui-divider) !important;
 }
 
 body.ui-dark-mode #panel-descarga label {
@@ -207,19 +209,19 @@ body.ui-dark-mode #panel-descarga div[style*="background:#ddd"] {
 }
 
 body.ui-dark-mode #barra-progreso {
-    background: #2ea043;
-    box-shadow: 0 0 8px rgba(46, 160, 67, 0.4);
+    background: var(--ui-control-bg);
+    box-shadow: none;
 }
 
 body.ui-dark-mode .btn-add-seccion:hover {
-    background-color: #238636 !important;
-    border-color: #2ea043 !important;
-    box-shadow: 0 4px 10px rgba(35, 134, 54, 0.4);
+    background-color: var(--ui-control-hover-bg) !important;
+    border-color: var(--ui-divider) !important;
+    box-shadow: none;
 }
 
 /* --- MODAL DESCARGA --- */
 #panel-descarga {
-    background: white;
+    background: var(--ui-panel);
     padding: 20px;
     border-radius: 10px;
     width: 400px;
@@ -398,7 +400,7 @@ body.ui-dark-mode .btn-add-seccion:hover {
 /* Si prefieres el símbolo de casilla con X (☒), puedes cambiar el carácter 
    en el JS y usar este ajuste de tamaño: */
 .btn-cerrar-bloque {
-    font-family: Arial, sans-serif;
+    font-family: inherit;
 }
 
 /* Estilo para el botón de borrado (Tache) */
@@ -438,11 +440,9 @@ body.ui-dark-mode .btn-add-seccion:hover {
 }
 
 .tab-item-teatro.active {
-    background: #1a5276 !important;
-    /* EL AZUL OSCURO QUE BUSCAS */
-    color: white !important;
+    background: var(--ui-mode-teatro);
+    color: var(--ui-control-ink);
     transform: translateY(-2px);
-    /* Efecto de elevación */
 }
 
 /* Fila de Actor con Click & Drop */
@@ -579,8 +579,8 @@ body.ui-dark-mode .btn-add-seccion:hover {
 
 body.ui-dark-mode #busqueda-idioma-live:hover,
 body.ui-dark-mode #busqueda-voz-live:hover {
-    background-color: #767676 !important;
-    box-shadow: 0 0 4px rgba(52, 152, 219, 0.15);
+    background-color: var(--ui-hover-bg) !important;
+    box-shadow: var(--ui-focus-ring);
 }
 
 /* Color de fondo por defecto para las opciones del selector */
@@ -679,17 +679,15 @@ body.ui-dark-mode select option:checked {
 
 /* Hover Azul Bajito (Tu petición) */
 #modal-teatro .tab-item:hover:not(.active) {
-    background-color: #ebf5fb !important;
-    /* Azul bajito */
-    color: #2980b9 !important;
-    /* Texto azul técnico */
+    background-color: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
     transform: translateY(-2px);
 }
 
 /* Pestaña de Obra Activa (Azul Oscuro) */
 #modal-teatro .tab-item.active {
-    background-color: #1a5276 !important;
-    color: white !important;
+    background-color: var(--ui-mode-teatro);
+    color: var(--ui-control-ink);
 }
 
 /* Filas de Actores (Iluminación Azul) */
@@ -710,15 +708,13 @@ body.ui-dark-mode select option:checked {
 
 /* Selector específico para el botón "+" del panel de teatro */
 #panel-teatro .btn-mini {
-    background-color: #3498db;
-    /* Azul base del teatro */
-    color: white;
+    background-color: var(--ui-mode-teatro);
+    color: var(--ui-control-ink);
     border: none;
-    border-radius: 4px;
+    border-radius: var(--ui-radius-sm);
     cursor: pointer;
     font-weight: bold;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    /* Transición suave */
     display: flex;
     justify-content: center;
     align-items: center;
@@ -726,12 +722,9 @@ body.ui-dark-mode select option:checked {
 
 /* Tesis: Iluminación al acercar el ratón (Hover) */
 #panel-teatro .btn-mini:hover {
-    background-color: #5dade2 !important;
-    /* Azul más clarito/brillante */
+    background-color: var(--ui-mode-teatro-hover);
     transform: scale(1.1);
-    /* Ligero crecimiento para confirmar foco */
-    box-shadow: 0 0 8px rgba(52, 152, 219, 0.4);
-    /* Aura de activación */
+    box-shadow: 0 0 8px rgba(91, 77, 184, 0.4);
 }
 
 /* Antítesis: Efecto de presión al hacer clic */
@@ -745,17 +738,16 @@ body.ui-dark-mode select option:checked {
 
 /* Forzamos el color azul sobre la clase genérica cuando esté en el teatro */
 #modal-teatro .btn-secundario {
-    background-color: #2980b9 !important;
-    /* Azul original del botón Teatro */
+    background-color: var(--ui-mode-teatro);
+    color: var(--ui-control-ink);
     transition: all 0.2s ease-in-out;
 }
 
 /* Tesis: Iluminación azul clara al acercar el ratón */
 #modal-teatro .btn-secundario:hover {
-    background-color: #5499c7 !important;
-    /* Azul más clarito/brillante */
+    background-color: var(--ui-mode-teatro-hover);
     transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(41, 128, 185, 0.3);
+    box-shadow: 0 4px 10px rgba(91, 77, 184, 0.3);
 }
 
 /* Antítesis: Confirmación de pulsación */
@@ -842,9 +834,9 @@ body.ui-dark-mode select option:checked {
    PULIDO P2: MODO OSCURO COMPLETO PARA CÁSTING DE VOCES (#modal-teatro)
    ========================================================================== */
 body.ui-dark-mode #panel-teatro {
-    background: #161b22 !important;
-    color: #e6edf3 !important;
-    border: 1px solid #30363d !important;
+    background: var(--ui-panel) !important;
+    color: var(--ui-ink) !important;
+    border: 1px solid var(--ui-divider) !important;
 }
 
 body.ui-dark-mode #modal-teatro .tab-item {
@@ -854,15 +846,15 @@ body.ui-dark-mode #modal-teatro .tab-item {
 }
 
 body.ui-dark-mode #modal-teatro .tab-item:hover:not(.active) {
-    background-color: #263042 !important;
-    color: #93c5fd !important;
-    border-color: #3b82f6 !important;
+    background-color: var(--ui-hover-bg) !important;
+    color: var(--ui-hover-ink) !important;
+    border-color: var(--ui-divider) !important;
 }
 
 body.ui-dark-mode #modal-teatro .tab-item.active {
-    background-color: #1e3a5f !important;
-    color: #f8fafc !important;
-    border-color: #38bdf8 !important;
+    background-color: var(--ui-mode-teatro) !important;
+    color: var(--ui-control-ink) !important;
+    border-color: var(--ui-divider) !important;
 }
 
 body.ui-dark-mode #modal-teatro .fila-termino,
@@ -874,41 +866,41 @@ body.ui-dark-mode #modal-teatro .fila-actor {
 
 body.ui-dark-mode #modal-teatro .fila-termino:hover,
 body.ui-dark-mode #modal-teatro .fila-actor:hover {
-    background-color: #1e293b !important;
-    border-left-color: #38bdf8 !important;
-    color: #f8fafc !important;
+    background-color: var(--ui-hover-bg) !important;
+    border-left-color: var(--ui-control-hover-bg) !important;
+    color: var(--ui-hover-ink) !important;
 }
 
 body.ui-dark-mode #modal-teatro .btn-editar-term,
 body.ui-dark-mode #modal-teatro .btn-eliminar-term {
-    color: #94a3b8 !important;
+    color: var(--ui-ink-muted) !important;
 }
 
 body.ui-dark-mode #modal-teatro .btn-editar-term:hover {
-    background: #263042 !important;
-    color: #f8fafc !important;
+    background: var(--ui-hover-bg) !important;
+    color: var(--ui-hover-ink) !important;
 }
 
 body.ui-dark-mode #modal-teatro .btn-eliminar-term:hover {
-    background: rgba(239, 68, 68, 0.2) !important;
-    color: #fca5a5 !important;
+    background: var(--ui-hover-bg) !important;
+    color: var(--ui-hover-ink) !important;
 }
 
 body.ui-dark-mode #modal-teatro .btn-listo-teatro {
-    background: #15803d !important;
-    color: #f0fdf4 !important;
-    border: 1px solid rgba(34, 197, 94, 0.35) !important;
-    box-shadow: 0 2px 8px rgba(21, 128, 61, 0.25) !important;
+    background: var(--ui-control-bg) !important;
+    color: var(--ui-control-ink) !important;
+    border: 1px solid var(--ui-divider) !important;
+    box-shadow: var(--ui-shadow-card) !important;
     transition: background 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
 }
 
 body.ui-dark-mode #modal-teatro .btn-listo-teatro:hover {
-    background: #16a34a !important;
-    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35) !important;
+    background: var(--ui-control-hover-bg) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
     transform: translateY(-1px);
 }
 
 body.ui-dark-mode #modal-teatro .btn-listo-teatro:active {
-    background: #166534 !important;
+    background: var(--ui-active-bg) !important;
     transform: scale(0.97);
 }
