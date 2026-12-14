@@ -5,12 +5,12 @@
 /* Botones de restablecer sector (Configuración Avanzada) */
 
 .idioma-opcion input[type="radio"] {
-    accent-color: #15803d;
+    accent-color: var(--ui-active-bg, #15803d);
     cursor: pointer;
 }
 
 body.ui-dark-mode .idioma-opcion input[type="radio"] {
-    accent-color: #2ea043;
+    accent-color: var(--ui-accent-warm, #c9d1d9);
 }
 
 .btn-reset-sector {
@@ -55,14 +55,14 @@ body {
 
 /* --- BANNER SUPERIOR --- */
 #banner-container {
-    background-color: #fdf6e3;
+    background-color: var(--ui-panel);
     padding: 10px 20px;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
     z-index: 1000;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    border-bottom: 3px solid #d33682;
+    border-bottom: 2px solid var(--ui-divider);
     align-items: center;
     overflow: visible !important;
     /* Centrar el contenido de banner horizontalmente en pantallas muy anchas */
@@ -76,11 +76,11 @@ body {
     flex-wrap: nowrap;
     height: 60px;
     box-sizing: border-box;
-    background: #fdfefe !important;
+    background: var(--ui-card) !important;
     padding: 0 20px !important;
     border-radius: 12px !important;
     box-shadow: none !important;
-    border: 1px solid rgba(0, 0, 0, 0.05) !important;
+    border: 1px solid var(--ui-divider) !important;
     width: 100%;
     overflow: visible !important;
 }
@@ -200,8 +200,7 @@ body.ui-dark-mode #banner-container {
     background-color: #161B22 !important;
     /* Paneles elevados */
     color: #E6EDF3 !important;
-    border-bottom: 3px solid #2c3e50 !important;
-    /* Acento morado suave */
+    border-bottom: 2px solid #30363d !important;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4) !important;
 }
 
@@ -408,7 +407,7 @@ body.ui-dark-mode .tab-item:hover:not(.active) {
 body.ui-dark-mode .tab-item.active {
     background-color: #30363D !important;
     color: #E6EDF3 !important;
-    border-color: #7d54c4 !important;
+    border-color: #484F58 !important;
     box-shadow: none !important;
 }
 
@@ -443,8 +442,7 @@ body.ui-dark-mode .fila-termino:hover {
 
 /* Corrección de textos oscuros inline */
 body.ui-dark-mode .col-sigla {
-    color: #f87171 !important;
-    /* Rojo suave */
+    color: #c9d1d9 !important;
 }
 
 body.ui-dark-mode .col-significado {
@@ -458,12 +456,11 @@ body.ui-dark-mode #lista-obras-teatro span[style*="color:#2c3e50"] {
 }
 
 body.ui-dark-mode .fila-actor span[style*="color:#3498db"] {
-    color: #58a6ff !important;
-    /* Azul amigable recomendado */
+    color: #c9d1d9 !important;
 }
 
 body.ui-dark-mode .btn-editar-term {
-    color: #fbbf24 !important;
+    color: #adbac7 !important;
 }
 
 body.modo-pdf #btn-reparto-teatro,

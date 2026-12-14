@@ -10,9 +10,9 @@
 /* ==========PESTAÑAS DE CONFIGURACIÓN (Micro-interacciones) ===========*/
 /* =====================*/
 .tab-btn {
-    background: #e0dacc;
+    background: var(--ui-elevated, #e0dacc);
     /* Color crema base */
-    color: #333;
+    color: var(--ui-ink, #333);
     padding: 8px 15px;
     border-radius: 4px 4px 0 0;
     border: none;
@@ -25,39 +25,36 @@
 
 /* Iluminación verde clara al acercar el ratón (Hover) hacia los iconos de las pestañas */
 .tab-btn:hover:not(.active) {
-    background-color: #d1f2eb !important;
-    /* Verde menta muy claro */
-    color: #0f766e !important;
-    /* Texto en verde oscuro técnico */
+    background-color: var(--ui-hover-bg, #d1f2eb) !important;
+    color: var(--ui-hover-ink, #0f766e) !important;
     opacity: 1;
     transform: translateY(-1px);
 }
 
 /* Colores SVG dinámicos (Hover) */
 .tab-btn:hover:not(.active) .svg-main {
-    fill: #0f766e !important;
+    fill: var(--ui-hover-svg-main, #0f766e) !important;
 }
 
 .tab-btn:hover:not(.active) .svg-sec {
-    fill: rgba(15, 118, 110, 0.6) !important;
+    fill: var(--ui-hover-svg-sec, rgba(15, 118, 110, 0.6)) !important;
 }
 
 .tab-btn:hover:not(.active) .svg-ter {
-    fill: rgba(15, 118, 110, 0.3) !important;
+    fill: var(--ui-hover-svg-ter, rgba(15, 118, 110, 0.3)) !important;
 }
 
 /* color verde sólido al estar seleccionado (Activo) */
 .tab-btn.active {
-    background: #15803d !important;
-    /* Verde accesible WCAG AA */
-    color: white !important;
+    background: var(--ui-active-bg, #15803d) !important;
+    color: var(--ui-active-ink, #ffffff) !important;
     opacity: 1;
     box-shadow: 0 2px 5px rgba(21, 128, 61, 0.25);
 }
 
 /* Colores SVG dinámicos [cambia de color los iconos y letras a blanco] (Activo) */
 .tab-btn.active .svg-main {
-    fill: white !important;
+    fill: var(--ui-active-ink, #ffffff) !important;
 }
 
 .tab-btn.active .svg-sec {
@@ -613,9 +610,9 @@ body.ui-dark-mode #btn-solo-lectura.activo svg {
     height: 34px;
     padding: 0;
     border-radius: 8px;
-    border: 1px solid rgba(142, 68, 173, 0.45);
-    background: rgba(142, 68, 173, 0.14);
-    color: #8e44ad;
+    border: 1px solid var(--ui-mode-teatro, #5b4db8);
+    background: rgba(91, 77, 184, 0.14);
+    color: var(--ui-mode-teatro, #5b4db8);
     cursor: pointer;
     flex-shrink: 0;
     transition: transform 0.15s ease, background 0.15s ease;
@@ -627,24 +624,24 @@ body.modo-minimalista.teatro-activo .btn-zen-teatro-aviso {
 }
 
 .btn-zen-teatro-aviso:hover {
-    background: rgba(142, 68, 173, 0.25);
+    background: rgba(91, 77, 184, 0.25);
     transform: translateY(-1px);
 }
 
 body.ui-dark-mode .btn-zen-teatro-aviso {
-    color: #c084fc;
-    background: rgba(168, 85, 247, 0.18);
-    border-color: rgba(192, 132, 252, 0.45);
+    color: #e6edf3;
+    background: #21262d;
+    border-color: #30363d;
 }
 
 @keyframes teatroAvisoBlink {
     0%, 100% {
         opacity: 1;
-        box-shadow: 0 0 0 0 rgba(142, 68, 173, 0.35);
+        box-shadow: 0 0 0 0 rgba(91, 77, 184, 0.35);
     }
     50% {
         opacity: 0.55;
-        box-shadow: 0 0 8px 2px rgba(142, 68, 173, 0.4);
+        box-shadow: 0 0 8px 2px rgba(91, 77, 184, 0.4);
     }
 }
 
@@ -837,10 +834,10 @@ body.ui-dark-mode .btn-layout-robot {
 }
 
 body.ui-dark-mode .tool-active-auto-layout {
-    background: #059669 !important;
+    background: #3d444d !important;
     color: #ffffff !important;
-    border-color: #34d399 !important;
-    box-shadow: 0 0 10px rgba(52, 211, 153, 0.6) !important;
+    border-color: #484f58 !important;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.6) !important;
 }
 
 /* Gear button standard sizing */
@@ -888,8 +885,8 @@ body.ui-dark-mode .tool-active-auto-layout {
 
 /* Dark Mode Overrides for standardized elements */
 body.ui-dark-mode .pdf-toolbar-inline {
-    background: #1e1b2e !important;
-    border-color: rgba(155, 89, 182, 0.3) !important;
+    background: #161b22 !important;
+    border-color: #30363d !important;
 }
 
 body.ui-dark-mode .pdf-toolbar-inline .tool-btn:hover,
@@ -898,8 +895,8 @@ body.ui-dark-mode .pdf-toolbar-inline .dropdown-btn:hover {
 }
 
 body.ui-dark-mode .fila-top .box-columnas {
-    background: #1e1b2e !important;
-    border-color: rgba(155, 89, 182, 0.3) !important;
+    background: #161b22 !important;
+    border-color: #30363d !important;
     color: #e2e8f0 !important;
 }
 
@@ -924,8 +921,8 @@ body.ui-dark-mode .btn-engranaje:hover {
 }
 
 body.ui-dark-mode #color-palette {
-    background: #1e1b2e !important;
-    border: 1px solid rgba(155, 89, 182, 0.4) !important;
+    background: #161b22 !important;
+    border: 1px solid #30363d !important;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5) !important;
 }
 

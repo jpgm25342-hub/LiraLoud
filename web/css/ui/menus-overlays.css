@@ -20,15 +20,15 @@
     flex-direction: column;
     gap: 10px;
     padding: 12px;
-    background: #fdfefe;
-    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-divider);
     border-radius: 12px;
     overflow: visible !important;
     width: 175px;
     min-width: 175px;
     height: fit-content;
     max-height: calc(100vh - 180px);
-    box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--ui-shadow-card);
     transition: padding 0.3s ease, gap 0.3s ease;
 }
 
@@ -92,8 +92,8 @@ body.modo-minimalista .sidebar-izq {
 
 /* Soporte Modo Oscuro para Sidebar */
 body.ui-dark-mode .sidebar-izq {
-    background: #1e1b2e !important;
-    border-color: rgba(155, 89, 182, 0.2) !important;
+    background: #161b22 !important;
+    border-color: #30363d !important;
     box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.3) !important;
 }
 
@@ -123,7 +123,7 @@ body.ui-dark-mode .sidebar-izq {
 }
 
 body.ui-dark-mode .caja-texto-flotante.caja-texto-activa {
-    border: 2px dashed #58a6ff;
+    border: 2px dashed #c9d1d9;
     background: rgba(22, 27, 34, 0.88);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
 }
@@ -266,16 +266,16 @@ body.ui-dark-mode .fmt-btn {
 
 body.ui-dark-mode .fmt-btn:hover {
     background-color: #3e5871;
-    border-color: #58a6ff;
+    border-color: #8b949e;
     color: #ffffff;
 }
 
 body.ui-dark-mode .fmt-btn.activo,
 body.ui-dark-mode .fmt-btn.active {
-    background-color: #2980b9 !important;
-    border-color: #58a6ff !important;
+    background-color: #3d444d !important;
+    border-color: #8b949e !important;
     color: #ffffff !important;
-    box-shadow: 0 0 6px rgba(88, 166, 255, 0.4);
+    box-shadow: 0 0 6px rgba(201, 209, 217, 0.3);
 }
 
 .fmt-action-btn {
@@ -354,13 +354,13 @@ body.ui-dark-mode .zen-item-cuadro-texto svg path[fill="#1C274C"] {
 body.ui-dark-mode #group-text-box.active #btn-text-box svg path,
 body.ui-dark-mode #btn-text-box.activo svg path,
 body.ui-dark-mode .zen-item-cuadro-texto.tool-active-underline svg path {
-    stroke: #58a6ff !important;
+    stroke: #ffffff !important;
 }
 
 body.ui-dark-mode #group-text-box.active #btn-text-box svg path[fill="#1C274C"],
 body.ui-dark-mode #btn-text-box.activo svg path[fill="#1C274C"],
 body.ui-dark-mode .zen-item-cuadro-texto.tool-active-underline svg path[fill="#1C274C"] {
-    fill: #58a6ff !important;
+    fill: #ffffff !important;
     stroke: none !important;
 }
 
@@ -441,7 +441,7 @@ body.ui-dark-mode .zen-item-borrador {
 body.ui-dark-mode #group-erase.active #btn-erase,
 body.ui-dark-mode #btn-erase.activo,
 body.ui-dark-mode .zen-item-borrador.tool-active-underline {
-    color: #58a6ff !important;
+    color: #ffffff !important;
 }
 
 body.ui-dark-mode #btn-erase:hover,
@@ -569,13 +569,13 @@ body.ui-dark-mode .tab-extraccion {
 }
 
 body.ui-dark-mode .tab-extraccion.active {
-    color: #58a6ff !important;
-    border-bottom-color: #58a6ff !important;
+    color: #ffffff !important;
+    border-bottom-color: #ffffff !important;
 }
 
 body.ui-dark-mode .capture-card {
     background: #22272e !important;
-    border-color: #316dca !important;
+    border-color: #30363d !important;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3) !important;
 }
 
@@ -687,7 +687,7 @@ body.ui-dark-mode .btn-tienda-ayuda {
 
 body.ui-dark-mode .btn-tienda-ayuda:hover {
     background: #30363d;
-    border-color: #58a6ff;
+    border-color: #8b949e;
 }
 
 .btn-tienda-descargar {
@@ -1113,7 +1113,7 @@ body.ui-dark-mode .btn-tienda-hf-link {
 body.ui-dark-mode .modal-captura-card {
     background: #161b22;
     color: #e6edf3;
-    border-top-color: #58a6ff;
+    border-top-color: #30363d;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 4px 16px rgba(0, 0, 0, 0.4);
 }
 
@@ -1130,12 +1130,12 @@ body.ui-dark-mode .modal-captura-label {
 }
 
 body.ui-dark-mode .modal-captura-title-wrap .lira-svg-icon {
-    color: #58a6ff;
+    color: #c9d1d9;
 }
 
 body.ui-dark-mode .modal-captura-badge {
-    background: rgba(88, 166, 255, 0.16);
-    color: #58a6ff;
+    background: rgba(255, 255, 255, 0.1);
+    color: #c9d1d9;
 }
 
 body.ui-dark-mode .modal-captura-close {
@@ -1155,8 +1155,8 @@ body.ui-dark-mode .modal-captura-input {
 }
 
 body.ui-dark-mode .modal-captura-input:focus {
-    border-color: #58a6ff;
-    box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.2);
+    border-color: #8b949e;
+    box-shadow: 0 0 0 3px rgba(201, 209, 217, 0.25);
 }
 
 body.ui-dark-mode .modal-captura-help {
@@ -1171,7 +1171,7 @@ body.ui-dark-mode .btn-captura-copiar {
 
 body.ui-dark-mode .btn-captura-copiar:hover {
     background: #30363d;
-    border-color: #58a6ff;
+    border-color: #8b949e;
     color: #ffffff;
 }
 
@@ -1368,7 +1368,7 @@ body.ui-dark-mode #panel-busqueda.buscador-panel,
 body.ui-dark-mode .buscador-panel {
     background: #161b22;
     border-color: #30363d;
-    border-top-color: #58a6ff;
+    border-top-color: #30363d;
     color: #e6edf3;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
 }
@@ -1381,7 +1381,7 @@ body.ui-dark-mode .buscador-header {
 
 body.ui-dark-mode .buscador-titulo-wrap .lira-svg-icon,
 body.ui-dark-mode .buscador-resultado-pag {
-    color: #58a6ff;
+    color: #c9d1d9;
 }
 
 body.ui-dark-mode .buscador-contador,
@@ -1400,7 +1400,7 @@ body.ui-dark-mode .buscador-nav-btn {
 }
 
 body.ui-dark-mode .buscador-nav-btn:hover {
-    background: #1d4ed8;
+    background: #30363d;
     color: #ffffff;
 }
 
@@ -1415,8 +1415,8 @@ body.ui-dark-mode .buscador-input {
 }
 
 body.ui-dark-mode .buscador-input:focus {
-    border-color: #58a6ff;
-    box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.2);
+    border-color: #8b949e;
+    box-shadow: 0 0 0 3px rgba(201, 209, 217, 0.25);
 }
 
 body.ui-dark-mode .buscador-resultado-item {
@@ -1426,7 +1426,7 @@ body.ui-dark-mode .buscador-resultado-item {
 
 body.ui-dark-mode .buscador-resultado-item:hover {
     background: #1f2937;
-    border-left-color: #58a6ff;
+    border-left-color: #8b949e;
 }
 
 body.ui-dark-mode .buscador-resultado-frase {
@@ -1436,12 +1436,12 @@ body.ui-dark-mode .buscador-resultado-frase {
 body.ui-dark-mode .buscador-btn-mas {
     background: #21262d;
     border-color: #30363d;
-    color: #58a6ff;
+    color: #c9d1d9;
 }
 
 body.ui-dark-mode .buscador-btn-mas:hover:not(:disabled) {
     background: #1f2937;
-    border-color: #58a6ff;
+    border-color: #8b949e;
     color: #ffffff;
 }
 
@@ -1501,7 +1501,7 @@ body.ui-dark-mode .extraccion-empty-state {
 }
 
 body.ui-dark-mode .extraccion-empty-icon {
-    color: #58a6ff;
+    color: #8b949e;
 }
 
 body.ui-dark-mode .extraccion-empty-title {
