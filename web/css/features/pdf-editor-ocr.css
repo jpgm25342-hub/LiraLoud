@@ -69,7 +69,7 @@
     outline: none;
     width: 100%;
     flex-grow: 1;
-    font-family: Arial, sans-serif;
+    font-family: inherit;
     padding: 8px;
     box-sizing: border-box;
     color: #f0f6fc;
@@ -242,30 +242,30 @@
 .editor-contenteditable u { text-decoration: underline; }
 
 /* ==========================================================================
-   EDITOR DE TEXTO - Tema claro/oscuro (variables CSS)
+   EDITOR DE TEXTO - Tema claro/oscuro (variables CSS vinculadas a --ui-*)
    ========================================================================== */
 :root {
-    --editor-bg: #161b22;
-    --editor-bg-focus: #1c2128;
-    --editor-color: #f0f6fc;
-    --editor-tooltip-bg: #161b22;
-    --editor-tooltip-color: #8b949e;
+    --editor-bg: var(--ui-panel);
+    --editor-bg-focus: var(--ui-elevated);
+    --editor-color: var(--ui-ink);
+    --editor-tooltip-bg: var(--ui-card);
+    --editor-tooltip-color: var(--ui-ink-muted);
 }
 
 body.ui-dark-mode {
-    --editor-bg: #161b22;
-    --editor-bg-focus: #1c2128;
-    --editor-color: #f0f6fc;
-    --editor-tooltip-bg: #161b22;
-    --editor-tooltip-color: #8b949e;
+    --editor-bg: var(--ui-panel);
+    --editor-bg-focus: var(--ui-elevated);
+    --editor-color: var(--ui-ink);
+    --editor-tooltip-bg: var(--ui-card);
+    --editor-tooltip-color: var(--ui-ink-muted);
 }
 
 body:not(.ui-dark-mode) {
-    --editor-bg: #ffffff;
-    --editor-bg-focus: #f3f4f6;
-    --editor-color: #1f2937;
-    --editor-tooltip-bg: #f3f4f6;
-    --editor-tooltip-color: #4b5563;
+    --editor-bg: var(--ui-panel);
+    --editor-bg-focus: var(--ui-elevated);
+    --editor-color: var(--ui-ink);
+    --editor-tooltip-bg: var(--ui-card);
+    --editor-tooltip-color: var(--ui-ink-muted);
 }
 
 .editor-contenteditable {
@@ -377,15 +377,15 @@ body.dark-mode #btn-mover-elementos:hover {
 
 body.ui-dark-mode #group-mover-elementos.active,
 body.dark-mode #group-mover-elementos.active {
-    border-color: #58a6ff;
-    background-color: rgba(88, 166, 255, 0.14);
+    border-color: var(--ui-accent-warm);
+    background-color: var(--ui-control-bg);
 }
 
 body.ui-dark-mode #group-mover-elementos.active #btn-mover-elementos,
 body.dark-mode #group-mover-elementos.active #btn-mover-elementos,
 body.ui-dark-mode #btn-mover-elementos.activo,
 body.dark-mode #btn-mover-elementos.activo {
-    color: #58a6ff;
+    color: var(--ui-active-ink);
 }
 
 body.dark-mode .zen-ocr-item {
@@ -399,7 +399,7 @@ body.dark-mode .zen-ocr-item:hover {
 
 body.dark-mode .zen-ocr-item.tool-active-underline,
 body.dark-mode .zen-ocr-item.tool-active-underline svg {
-    color: #58a6ff !important;
+    color: var(--ui-ink) !important;
 }
 
 #lira-mover-elementos-layer {
@@ -470,14 +470,14 @@ body.dark-mode .zen-ocr-item.tool-active-underline svg {
 
 body.ui-dark-mode .mover-el-box.seleccionado,
 body.dark-mode .mover-el-box.seleccionado {
-    border-color: #58a6ff;
-    background-color: rgba(88, 166, 255, 0.14);
+    border-color: var(--ui-accent-warm);
+    background-color: var(--ui-control-bg);
 }
 
 body.ui-dark-mode .mover-el-box[data-tipo="freetext"].seleccionado,
 body.dark-mode .mover-el-box[data-tipo="freetext"].seleccionado {
-    border-color: #3fb950;
-    background-color: rgba(63, 185, 80, 0.14);
+    border-color: var(--ui-accent-warm);
+    background-color: var(--ui-control-bg);
 }
 
 /* 8 Handles de Redimensionado */
@@ -501,12 +501,12 @@ body.dark-mode .mover-el-box[data-tipo="freetext"].seleccionado {
 body.ui-dark-mode .mover-handle,
 body.dark-mode .mover-handle {
     background: #0d1117;
-    border-color: #58a6ff;
+    border-color: var(--ui-accent-warm);
 }
 
 body.ui-dark-mode .mover-el-box[data-tipo="freetext"] .mover-handle,
 body.dark-mode .mover-el-box[data-tipo="freetext"] .mover-handle {
-    border-color: #3fb950;
+    border-color: var(--ui-accent-warm);
 }
 
 .mover-handle[data-dir="nw"] { top: -5px; left: -5px; cursor: nwse-resize; }
@@ -701,8 +701,8 @@ body.dark-mode .ctx-submenu-flotante .item-menu:hover {
 
 body.ui-dark-mode #menu-contextual-elementos .item-menu.ctx-item-peligro:hover,
 body.dark-mode #menu-contextual-elementos .item-menu.ctx-item-peligro:hover {
-    background: rgba(248, 81, 73, 0.16);
-    color: #ff7b72;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
 }
 
 body.ui-dark-mode #menu-contextual-elementos .borde-top,
@@ -736,7 +736,7 @@ body.dark-mode #btn-anadir-figura {
 
 body.ui-dark-mode #btn-anadir-figura:hover,
 body.dark-mode #btn-anadir-figura:hover {
-    color: #a78bfa;
+    color: var(--ui-hover-ink);
 }
 
 body.ui-dark-mode #group-anadir-figura.active,
@@ -745,8 +745,8 @@ body.ui-dark-mode #btn-anadir-figura.activo,
 body.dark-mode #btn-anadir-figura.activo,
 body.ui-dark-mode #btn-anadir-figura.active,
 body.dark-mode #btn-anadir-figura.active {
-    background-color: rgba(139, 92, 246, 0.22) !important;
-    color: #c4b5fd !important;
+    background-color: var(--ui-active-bg) !important;
+    color: var(--ui-active-ink) !important;
 }
 
 /* Selección de figura en capa de mover elementos */
@@ -761,13 +761,13 @@ body.dark-mode #btn-anadir-figura.active {
 
 body.ui-dark-mode .mover-el-box[data-tipo="figura"].seleccionado,
 body.dark-mode .mover-el-box[data-tipo="figura"].seleccionado {
-    border-color: #a78bfa;
-    background-color: rgba(167, 139, 250, 0.14);
+    border-color: var(--ui-accent-warm);
+    background-color: var(--ui-control-bg);
 }
 
 body.ui-dark-mode .mover-el-box[data-tipo="figura"] .mover-handle,
 body.dark-mode .mover-el-box[data-tipo="figura"] .mover-handle {
-    border-color: #a78bfa;
+    border-color: var(--ui-accent-warm);
 }
 
 /* Toolbar flotante de figuras */
@@ -1136,9 +1136,9 @@ body.dark-mode .btn-cerrar-popover-fig:hover {
 
 body.ui-dark-mode .btn-figura-tipo.activo,
 body.dark-mode .btn-figura-tipo.activo {
-    background: rgba(139, 92, 246, 0.25) !important;
-    color: #c4b5fd !important;
-    border-color: #8b5cf6 !important;
+    background: var(--ui-active-bg) !important;
+    color: var(--ui-active-ink) !important;
+    border-color: var(--ui-divider) !important;
 }
 
 body.ui-dark-mode .toolbar-figuras-item select,
@@ -1157,9 +1157,9 @@ body.dark-mode .btn-sin-relleno {
 
 body.ui-dark-mode .btn-sin-relleno.activo,
 body.dark-mode .btn-sin-relleno.activo {
-    background: rgba(239, 68, 68, 0.2) !important;
-    color: #f87171 !important;
-    border-color: #ef4444 !important;
+    background: var(--ui-control-hover-bg) !important;
+    color: var(--ui-control-ink) !important;
+    border-color: var(--ui-divider) !important;
 }
 
 body.ui-dark-mode .popover-fig-header,
@@ -1178,13 +1178,14 @@ body.ui-dark-mode .btn-cerrar-popover-fig:hover,
 body.dark-mode .btn-cerrar-popover-fig:hover,
 body.ui-dark-mode .btn-cerrar-toolbar-fig:hover,
 body.dark-mode .btn-cerrar-toolbar-fig:hover {
-    background: rgba(239, 68, 68, 0.2) !important;
-    color: #f87171 !important;
+    background: var(--ui-hover-bg) !important;
+    color: var(--ui-hover-ink) !important;
 }
 
 body.ui-dark-mode .btn-popover-peligro:hover,
 body.dark-mode .btn-popover-peligro:hover {
-    background: rgba(248, 81, 73, 0.16);
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
 }
 
 

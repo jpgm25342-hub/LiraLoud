@@ -21,12 +21,12 @@
     position: fixed;
     width: 420px;
     max-width: 92vw;
-    background: #1e293b;
-    border: 2px solid #0284c7;
+    background: var(--ui-panel);
+    border: 2px solid var(--ui-divider);
     border-radius: 14px;
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75), 0 0 25px rgba(2, 132, 199, 0.35);
+    box-shadow: var(--ui-shadow-modal);
     padding: 16px 18px;
-    color: #f8fafc;
+    color: var(--ui-ink);
     pointer-events: auto;
     transition: top 0.3s cubic-bezier(0.16, 1, 0.3, 1), left 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     animation: tourCardPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -47,9 +47,9 @@
 }
 
 .tour-step-badge {
-    background: rgba(2, 132, 199, 0.25);
-    color: #38bdf8;
-    border: 1px solid #0284c7;
+    background: var(--ui-elevated);
+    color: var(--ui-ink-muted);
+    border: 1px solid var(--ui-divider);
     font-size: 0.75rem;
     font-weight: 700;
     padding: 2px 8px;
@@ -60,7 +60,7 @@
 .tour-card-title {
     font-size: 1.05rem;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--ui-ink);
     margin: 0 0 8px 0;
     display: flex;
     align-items: center;
@@ -70,7 +70,7 @@
 .tour-card-body {
     font-size: 0.86rem;
     line-height: 1.45;
-    color: #cbd5e1;
+    color: var(--ui-ink-muted);
     margin-bottom: 12px;
 }
 
@@ -80,7 +80,7 @@
     align-items: center;
     gap: 10px;
     padding-top: 10px;
-    border-top: 1px solid #334155;
+    border-top: 1px solid var(--ui-divider);
 }
 
 .tour-btn {
@@ -97,28 +97,28 @@
 }
 
 .tour-btn-primary {
-    background: #0369a1;
-    color: white;
-    box-shadow: 0 2px 8px rgba(3, 105, 161, 0.4);
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .tour-btn-primary:hover {
-    background: #075985;
+    background: var(--ui-control-hover-bg);
     transform: translateY(-1px);
 }
 
 .tour-btn-secondary {
-    background: #334155;
-    color: #cbd5e1;
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
 }
 
 .tour-btn-secondary:hover {
-    background: #475569;
+    background: var(--ui-subcard);
 }
 
 .tour-btn-skip {
     background: transparent;
-    color: #94a3b8;
+    color: var(--ui-ink-muted);
     border: none;
     cursor: pointer;
     font-size: 0.78rem;
@@ -126,22 +126,22 @@
 }
 
 .tour-btn-skip:hover {
-    color: #ef4444;
+    color: var(--ui-ink);
 }
 
 .tour-btn-demo {
-    background: linear-gradient(135deg, #0284c7, #0369a1);
-    color: #ffffff !important;
-    border: 1px solid rgba(56, 189, 248, 0.4);
-    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink) !important;
+    border: 1px solid var(--ui-divider);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     transition: all 0.2s ease;
 }
 
 .tour-btn-demo:hover {
-    background: linear-gradient(135deg, #0369a1, #075985);
-    border-color: #38bdf8;
+    background: var(--ui-control-hover-bg);
+    border-color: var(--ui-divider);
     transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(2, 132, 199, 0.5);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
 }
 
 body.tour-guia-activo #banner-container,
@@ -167,14 +167,13 @@ body.tour-activo-zen-menu #zen-panel-menu.zen-active,
     animation: tourBlinkPulse 1.2s infinite alternate ease-in-out !important;
 }
 
-/* Switch / Checkbox individual iluminado en azul eléctrico durante el tutorial */
+/* Switch / Checkbox individual iluminado durante el tutorial */
 .switch-individual.tour-spotlight-active,
-body.ui-dark-mode .switch-individual.tour-spotlight-active,
 input[type="checkbox"].tour-spotlight-active {
-    border: 2px solid #38bdf8 !important;
+    border: 2px solid var(--ui-accent-warm) !important;
     border-radius: 12px !important;
-    box-shadow: 0 0 0 5px rgba(2, 132, 199, 0.8), 0 0 24px rgba(56, 189, 248, 1) !important;
-    accent-color: #0284c7 !important;
+    box-shadow: var(--ui-focus-ring) !important;
+    accent-color: var(--ui-control-bg) !important;
     animation: tourBlinkPulse 1.0s infinite alternate ease-in-out !important;
     position: relative !important;
     z-index: 100000 !important;
@@ -182,14 +181,32 @@ input[type="checkbox"].tour-spotlight-active {
     flex-shrink: 0 !important;
 }
 
-.switch-individual:checked.tour-spotlight-active,
-body.ui-dark-mode .switch-individual:checked.tour-spotlight-active {
+body.ui-dark-mode .switch-individual.tour-spotlight-active {
+    border: 2px solid var(--ui-accent-warm) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--ui-focus-ring) !important;
+    accent-color: var(--ui-control-bg) !important;
+    animation: tourBlinkPulse 1.0s infinite alternate ease-in-out !important;
+    position: relative !important;
+    z-index: 100000 !important;
+    pointer-events: auto !important;
+    flex-shrink: 0 !important;
+}
+
+.switch-individual:checked.tour-spotlight-active {
     background: #0284c7 !important;
 }
 
-.switch-individual:not(:checked).tour-spotlight-active,
-body.ui-dark-mode .switch-individual:not(:checked).tour-spotlight-active {
+body.ui-dark-mode .switch-individual:checked.tour-spotlight-active {
+    background: var(--ui-control-bg) !important;
+}
+
+.switch-individual:not(:checked).tour-spotlight-active {
     background: #94a3b8 !important;
+}
+
+body.ui-dark-mode .switch-individual:not(:checked).tour-spotlight-active {
+    background: var(--ui-control-bg) !important;
 }
 
 .switch-individual.tour-spotlight-active::after,
@@ -210,11 +227,17 @@ body.ui-dark-mode .switch-individual:not(:checked).tour-spotlight-active::after 
     transform: translateX(0px) !important;
 }
 
-.fila-termino.tour-spotlight-active,
-body.ui-dark-mode .fila-termino.tour-spotlight-active {
+.fila-termino.tour-spotlight-active {
     border: 2px solid #38bdf8 !important;
     background: rgba(2, 132, 199, 0.16) !important;
     box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.65), 0 0 18px rgba(56, 189, 248, 0.85) !important;
+    z-index: 99999 !important;
+}
+
+body.ui-dark-mode .fila-termino.tour-spotlight-active {
+    border: 2px solid var(--ui-accent-warm) !important;
+    background: var(--ui-control-bg) !important;
+    box-shadow: var(--ui-focus-ring) !important;
     z-index: 99999 !important;
 }
 
@@ -238,14 +261,26 @@ body.tour-config-abierto #modalConfig {
 }
 
 /* Pestañas de Configuración Avanzada iluminadas en azul eléctrico durante el tutorial */
-#modalConfig .tab-btn.tour-spotlight-active,
-body.ui-dark-mode #modalConfig .tab-btn.tour-spotlight-active {
+#modalConfig .tab-btn.tour-spotlight-active {
     background: #0284c7 !important;
     background-color: #0284c7 !important;
     color: #ffffff !important;
     border: 2px solid #38bdf8 !important;
     border-radius: 6px !important;
     box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.65), 0 0 22px rgba(56, 189, 248, 1) !important;
+    animation: tourBlinkPulse 1.15s infinite alternate ease-in-out !important;
+    position: relative !important;
+    z-index: 100005 !important;
+    pointer-events: auto !important;
+}
+
+body.ui-dark-mode #modalConfig .tab-btn.tour-spotlight-active {
+    background: var(--ui-active-bg) !important;
+    background-color: var(--ui-active-bg) !important;
+    color: var(--ui-active-ink) !important;
+    border: 2px solid var(--ui-accent-warm) !important;
+    border-radius: 6px !important;
+    box-shadow: var(--ui-focus-ring) !important;
     animation: tourBlinkPulse 1.15s infinite alternate ease-in-out !important;
     position: relative !important;
     z-index: 100005 !important;
@@ -324,13 +359,22 @@ body.tour-notas-abierto #panel-nota-rapida {
 #btn-gestor-extraccion.tour-spotlight-active,
 #btn-gestor-extraccion-zen.tour-spotlight-active,
 #btn-zen-summary-edicion.tour-spotlight-active,
-body.modo-minimalista #btn-zen-summary-edicion.tour-spotlight-active,
-body.ui-dark-mode #btn-zen-summary-edicion.tour-spotlight-active,
-body.ui-dark-mode.modo-minimalista #btn-zen-summary-edicion.tour-spotlight-active {
+body.modo-minimalista #btn-zen-summary-edicion.tour-spotlight-active {
     position: relative !important;
     z-index: 99999 !important;
     border: 2px solid #38bdf8 !important;
     box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.8), 0 0 18px rgba(56, 189, 248, 0.95) !important;
+    border-radius: 6px !important;
+    animation: none !important;
+    pointer-events: auto !important;
+}
+
+body.ui-dark-mode #btn-zen-summary-edicion.tour-spotlight-active,
+body.ui-dark-mode.modo-minimalista #btn-zen-summary-edicion.tour-spotlight-active {
+    position: relative !important;
+    z-index: 99999 !important;
+    border: 2px solid var(--ui-accent-warm) !important;
+    box-shadow: var(--ui-focus-ring) !important;
     border-radius: 6px !important;
     animation: none !important;
     pointer-events: auto !important;
@@ -341,12 +385,7 @@ body.ui-dark-mode.modo-minimalista #btn-zen-summary-edicion.tour-spotlight-activ
 #btn-gestor-notas.tour-spotlight-active,
 #btn-nota-rapida-cuaderno.tour-spotlight-active,
 #panel-nota-rapida .notas-btn-close.tour-spotlight-active,
-#modal-notas .notas-btn-close.tour-spotlight-active,
-body.ui-dark-mode #btn-crear-nota.tour-spotlight-active,
-body.ui-dark-mode #btn-gestor-notas.tour-spotlight-active,
-body.ui-dark-mode #btn-nota-rapida-cuaderno.tour-spotlight-active,
-body.ui-dark-mode #panel-nota-rapida .notas-btn-close.tour-spotlight-active,
-body.ui-dark-mode #modal-notas .notas-btn-close.tour-spotlight-active {
+#modal-notas .notas-btn-close.tour-spotlight-active {
     position: relative !important;
     z-index: 99999 !important;
     border: 2px solid #38bdf8 !important;
@@ -354,6 +393,23 @@ body.ui-dark-mode #modal-notas .notas-btn-close.tour-spotlight-active {
     background-color: #0284c7 !important;
     color: #ffffff !important;
     box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.65), 0 0 22px rgba(56, 189, 248, 1) !important;
+    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out !important;
+    border-radius: 6px !important;
+    pointer-events: auto !important;
+}
+
+body.ui-dark-mode #btn-crear-nota.tour-spotlight-active,
+body.ui-dark-mode #btn-gestor-notas.tour-spotlight-active,
+body.ui-dark-mode #btn-nota-rapida-cuaderno.tour-spotlight-active,
+body.ui-dark-mode #panel-nota-rapida .notas-btn-close.tour-spotlight-active,
+body.ui-dark-mode #modal-notas .notas-btn-close.tour-spotlight-active {
+    position: relative !important;
+    z-index: 99999 !important;
+    border: 2px solid var(--ui-accent-warm) !important;
+    background: var(--ui-control-bg) !important;
+    background-color: var(--ui-control-bg) !important;
+    color: var(--ui-control-ink) !important;
+    box-shadow: var(--ui-focus-ring) !important;
     animation: tourBlinkPulse 1.2s infinite alternate ease-in-out !important;
     border-radius: 6px !important;
     pointer-events: auto !important;
@@ -374,11 +430,17 @@ body.tour-guia-activo #color-palette {
     z-index: 99999 !important;
 }
 
-.fila-actor.tour-spotlight-active,
-body.ui-dark-mode .fila-actor.tour-spotlight-active {
+.fila-actor.tour-spotlight-active {
     border: 2px solid #38bdf8 !important;
     background: rgba(2, 132, 199, 0.16) !important;
     box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.65), 0 0 18px rgba(56, 189, 248, 0.85) !important;
+    z-index: 99999 !important;
+}
+
+body.ui-dark-mode .fila-actor.tour-spotlight-active {
+    border: 2px solid var(--ui-accent-warm) !important;
+    background: var(--ui-control-bg) !important;
+    box-shadow: var(--ui-focus-ring) !important;
     z-index: 99999 !important;
 }
 
@@ -404,15 +466,6 @@ body.ui-dark-mode .fila-actor.tour-spotlight-active {
 body.modo-minimalista #btn-zen-descarga-mp3.tour-spotlight-active,
 body.modo-minimalista #btn-zen-summary-ocr.tour-spotlight-active,
 body.modo-minimalista #btn-config.tour-spotlight-active,
-body.ui-dark-mode #btn-zen-menu.tour-spotlight-active,
-body.ui-dark-mode #btn-zen-crear-nota.tour-spotlight-active,
-body.ui-dark-mode #btn-zen-gestor-notas.tour-spotlight-active,
-body.ui-dark-mode #btn-zen-descarga-mp3.tour-spotlight-active,
-body.ui-dark-mode #btn-zen-summary-ocr.tour-spotlight-active,
-body.ui-dark-mode #btn-abrir-descarga.tour-spotlight-active,
-body.ui-dark-mode #btn-menu-ocr.tour-spotlight-active,
-body.ui-dark-mode #btn-config.tour-spotlight-active,
-body.ui-dark-mode .zen-icon-btn.tour-spotlight-active,
 body.modo-minimalista #btn-zen-menu.tour-spotlight-active {
     border-radius: 50% !important;
     border: 2px solid #38bdf8 !important;
@@ -421,6 +474,28 @@ body.modo-minimalista #btn-zen-menu.tour-spotlight-active {
     color: #ffffff !important;
     fill: #ffffff !important;
     box-shadow: 0 0 0 5px rgba(2, 132, 199, 0.65), 0 0 24px rgba(56, 189, 248, 1) !important;
+    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out !important;
+    position: relative !important;
+    z-index: 99999 !important;
+    pointer-events: auto !important;
+}
+
+body.ui-dark-mode #btn-zen-menu.tour-spotlight-active,
+body.ui-dark-mode #btn-zen-crear-nota.tour-spotlight-active,
+body.ui-dark-mode #btn-zen-gestor-notas.tour-spotlight-active,
+body.ui-dark-mode #btn-zen-descarga-mp3.tour-spotlight-active,
+body.ui-dark-mode #btn-zen-summary-ocr.tour-spotlight-active,
+body.ui-dark-mode #btn-abrir-descarga.tour-spotlight-active,
+body.ui-dark-mode #btn-menu-ocr.tour-spotlight-active,
+body.ui-dark-mode #btn-config.tour-spotlight-active,
+body.ui-dark-mode .zen-icon-btn.tour-spotlight-active {
+    border-radius: 50% !important;
+    border: 2px solid var(--ui-accent-warm) !important;
+    background: var(--ui-control-bg) !important;
+    background-color: var(--ui-control-bg) !important;
+    color: var(--ui-control-ink) !important;
+    fill: var(--ui-control-ink) !important;
+    box-shadow: var(--ui-focus-ring) !important;
     animation: tourBlinkPulse 1.2s infinite alternate ease-in-out !important;
     position: relative !important;
     z-index: 99999 !important;
@@ -491,9 +566,9 @@ body.ui-dark-mode .zen-icon-btn.tour-spotlight-active svg * {
 
 body.ui-dark-mode #busqueda-idioma-live.tour-spotlight-active,
 body.ui-dark-mode #busqueda-voz-live.tour-spotlight-active {
-    background-color: #21262d !important;
-    color: #ffffff !important;
-    border-color: #38bdf8 !important;
+    background-color: var(--ui-control-bg) !important;
+    color: var(--ui-control-ink) !important;
+    border-color: var(--ui-accent-warm) !important;
 }
 
 /* Opciones desplegables por encima del campo con foco durante el tour */
@@ -599,7 +674,7 @@ body.ui-dark-mode.tour-guia-activo .fila-filtros.tour-spotlight-active {
     left: 2px;
     width: 11px;
     height: 18px;
-    background: #1e293b;
+    background: var(--ui-panel);
     border-top-left-radius: 11px;
 }
 
@@ -609,7 +684,7 @@ body.ui-dark-mode.tour-guia-activo .fila-filtros.tour-spotlight-active {
     right: 2px;
     width: 11px;
     height: 18px;
-    background: #1e293b;
+    background: var(--ui-panel);
     border-top-right-radius: 11px;
 }
 
@@ -678,15 +753,15 @@ body.tour-guia-activo #menu-contextual {
 }
 
 .tour-mouse-badge {
-    background: #1e293b;
-    border: 1px solid #0284c7;
-    color: #f8fafc;
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-divider);
+    color: var(--ui-ink);
     padding: 6px 14px;
     border-radius: 20px;
     font-size: 0.82rem;
     font-weight: 700;
     white-space: nowrap;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5), 0 0 10px rgba(2, 132, 199, 0.4);
+    box-shadow: var(--ui-shadow-menu);
     display: flex;
     align-items: center;
     gap: 6px;
@@ -738,11 +813,11 @@ body.tour-guia-activo #menu-contextual {
     display: flex;
     align-items: center;
     gap: 12px;
-    background: linear-gradient(135deg, #0b1329 0%, #1e293b 100%);
-    border: 2px solid #38bdf8;
+    background: var(--ui-panel);
+    border: 2px solid var(--ui-divider);
     padding: 9px 16px;
     border-radius: 14px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 20px rgba(56, 189, 248, 0.45);
+    box-shadow: var(--ui-shadow-menu);
 }
 
 .tour-keycaps-row {
@@ -756,15 +831,15 @@ body.tour-guia-activo #menu-contextual {
     align-items: center;
     justify-content: center;
     padding: 5px 11px;
-    background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
-    border: 1px solid #64748b;
-    border-bottom: 3px solid #0f172a;
+    background: var(--ui-elevated);
+    border: 1px solid var(--ui-divider);
+    border-bottom: 3px solid var(--ui-divider);
     border-radius: 6px;
-    color: #38bdf8;
+    color: var(--ui-ink);
     font-family: 'Consolas', monospace;
     font-size: 0.92rem;
     font-weight: 800;
-    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
     animation: tourKeycapPress 1.5s infinite ease-in-out;
 }
 
@@ -824,8 +899,8 @@ body.tour-guia-activo #menu-contextual {
 }
 
 .tutorial-progress-container {
-    background: #1e293b;
-    border: 1px solid #334155;
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-divider);
     border-radius: 8px;
     height: 10px;
     overflow: hidden;
@@ -835,7 +910,7 @@ body.tour-guia-activo #menu-contextual {
 .tutorial-progress-fill {
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, #0284c7, #38bdf8, #2ecc71);
+    background: var(--ui-control-bg);
     transition: width 0.3s ease;
     border-radius: 8px;
 }
@@ -931,7 +1006,7 @@ body.tour-guia-activo #menu-contextual {
     flex: 1;
     display: flex;
     flex-direction: column;
-    background: #1e293b;
+    background: var(--ui-panel);
     padding: 28px 32px;
     box-sizing: border-box;
     overflow-y: auto;
@@ -1001,8 +1076,8 @@ body.tour-guia-activo #menu-contextual {
 }
 
 .tutorial-pref-card {
-    background: #1e293b;
-    border: 1px solid #334155;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
     border-radius: 8px;
     padding: 12px;
 }
@@ -1018,9 +1093,9 @@ body.tour-guia-activo #menu-contextual {
 .btn-tutorial-chip {
     flex: 1;
     padding: 8px 12px;
-    background: #1e293b;
-    border: 1px solid #475569;
-    color: #cbd5e1;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    color: var(--ui-ink);
     border-radius: 6px;
     font-size: 0.88rem;
     font-weight: 600;
@@ -1029,10 +1104,10 @@ body.tour-guia-activo #menu-contextual {
 }
 
 .btn-tutorial-chip.active {
-    background: #0284c7;
-    border-color: #38bdf8;
-    color: #ffffff;
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    background: var(--ui-active-bg);
+    border-color: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.15);
 }
 
 .tutorial-toggles-list {
@@ -1058,8 +1133,8 @@ body.tour-guia-activo #menu-contextual {
 }
 
 .tutorial-option-card {
-    background: #1e293b;
-    border: 1px solid #334155;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
     border-radius: 8px;
     padding: 16px;
     cursor: pointer;
@@ -1068,20 +1143,20 @@ body.tour-guia-activo #menu-contextual {
 }
 
 .tutorial-option-card:hover {
-    border-color: #38bdf8;
+    border-color: var(--ui-ink-muted);
     transform: translateY(-2px);
 }
 
 .tutorial-option-card.selected {
-    border-color: #38bdf8;
-    background: rgba(2, 132, 199, 0.2);
-    box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+    border-color: var(--ui-active-bg);
+    background: var(--ui-hover-bg);
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
 }
 
 .tutorial-visual-diagram {
     display: flex;
-    background: #1e293b;
-    border: 1px solid #334155;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
     border-radius: 8px;
     padding: 15px;
     gap: 10px;
@@ -1208,7 +1283,7 @@ body.tour-guia-activo #menu-contextual {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #1e293b;
+    background: var(--ui-panel);
     border-radius: 6px;
     padding: 8px 16px;
 }

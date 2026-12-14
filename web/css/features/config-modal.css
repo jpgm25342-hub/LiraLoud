@@ -35,14 +35,14 @@
 }
 
 .ocr-pantalla-card {
-    background: #1e293b;
-    color: #f8fafc;
+    background: var(--ui-panel);
+    color: var(--ui-ink);
     border-radius: 18px;
     padding: 28px 32px;
     width: 480px;
     max-width: 90vw;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 25px rgba(56, 189, 248, 0.25);
-    border: 1px solid rgba(56, 189, 248, 0.4);
+    box-shadow: var(--ui-shadow-modal);
+    border: 1px solid var(--ui-divider);
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -65,14 +65,14 @@
 
 @keyframes ocrIconPulse {
     0% { transform: scale(0.95); opacity: 0.8; }
-    100% { transform: scale(1.15); opacity: 1; filter: drop-shadow(0 0 12px #38bdf8); }
+    100% { transform: scale(1.15); opacity: 1; filter: drop-shadow(0 0 12px var(--ui-control-bg)); }
 }
 
 .ocr-card-titulo {
     margin: 0 0 10px 0;
     font-size: 20px;
     font-weight: 700;
-    color: #f8fafc;
+    color: var(--ui-ink);
     letter-spacing: 0.3px;
 }
 
@@ -88,7 +88,7 @@
 .ocr-card-texto-principal {
     font-size: 14.5px;
     font-weight: 600;
-    color: #38bdf8;
+    color: var(--ui-ink-muted);
     letter-spacing: 0.2px;
     transition: opacity 0.25s ease;
 }
@@ -97,11 +97,11 @@
 .ocr-card-barra-indeterminada {
     width: 100%;
     height: 6px;
-    background: #0f172a;
+    background: var(--ui-subcard);
     border-radius: 4px;
     overflow: hidden;
     position: relative;
-    border: 1px solid #334155;
+    border: 1px solid var(--ui-divider);
 }
 
 .ocr-card-barra-linea {
@@ -110,9 +110,9 @@
     left: -40%;
     width: 40%;
     height: 100%;
-    background: linear-gradient(90deg, #0284c7, #38bdf8, #818cf8);
+    background: var(--ui-control-bg);
     border-radius: 4px;
-    box-shadow: 0 0 12px #38bdf8;
+    box-shadow: 0 0 8px var(--ui-control-bg);
     animation: ocrBarraIndeterminada 1.4s infinite ease-in-out;
 }
 
@@ -125,8 +125,8 @@
 .ocr-hud-spinner {
     width: 16px;
     height: 16px;
-    border: 2.5px solid rgba(56, 189, 248, 0.3);
-    border-top-color: #38bdf8;
+    border: 2.5px solid var(--ui-divider);
+    border-top-color: var(--ui-ink);
     border-radius: 50%;
     animation: ocrSpin 0.75s linear infinite;
 }
@@ -318,22 +318,22 @@
 
 /* --- Modo Oscuro --- */
 body.ui-dark-mode .lira-dialog-box {
-    background: #161b22;
-    border-top-color: #58a6ff;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 4px 16px rgba(0, 0, 0, 0.4);
+    background: var(--ui-panel);
+    border-top-color: var(--ui-accent-warm);
+    box-shadow: var(--ui-shadow-modal);
 }
 
 body.ui-dark-mode .lira-dialog-icon {
-    background: rgba(88, 166, 255, 0.14);
-    color: #58a6ff;
-    border-color: rgba(88, 166, 255, 0.28);
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+    border-color: var(--ui-divider);
 }
 
 body.ui-dark-mode .lira-dialog-icon.lira-icon-advertencia,
 body.ui-dark-mode .lira-dialog-icon.lira-icon-warning {
-    background: rgba(245, 158, 11, 0.16);
-    color: #fbbf24;
-    border-color: rgba(245, 158, 11, 0.32);
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+    border-color: var(--ui-divider);
 }
 
 body.ui-dark-mode .lira-dialog-icon.lira-icon-error,
@@ -343,60 +343,61 @@ body.ui-dark-mode .lira-dialog-icon.lira-icon-prohibido,
 body.ui-dark-mode .lira-dialog-icon.lira-icon-ban,
 body.ui-dark-mode .lira-dialog-icon.lira-icon-detener,
 body.ui-dark-mode .lira-dialog-icon.lira-icon-stop {
-    background: rgba(248, 113, 113, 0.16);
-    color: #f87171;
-    border-color: rgba(248, 113, 113, 0.32);
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+    border-color: var(--ui-divider);
 }
 
 body.ui-dark-mode .lira-dialog-icon.lira-icon-exito,
 body.ui-dark-mode .lira-dialog-icon.lira-icon-success {
-    background: rgba(74, 222, 128, 0.16);
-    color: #4ade80;
-    border-color: rgba(74, 222, 128, 0.32);
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+    border-color: var(--ui-divider);
 }
 
 body.ui-dark-mode .lira-dialog-msg {
-    color: #c9d1d9;
+    color: var(--ui-ink);
 }
 
 body.ui-dark-mode .lira-dialog-btn:focus-visible {
-    outline-color: #58a6ff;
+    outline-color: var(--ui-accent-warm);
 }
 
 body.ui-dark-mode .lira-dialog-btn-cancel {
-    background: #21262d;
-    color: #adbac7;
-    border-color: #30363d;
+    background: var(--ui-control-bg);
+    color: var(--ui-ink-muted);
+    border-color: var(--ui-divider);
 }
 
 body.ui-dark-mode .lira-dialog-btn-cancel:hover {
-    background: #30363d;
-    color: #e6edf3;
+    background: var(--ui-control-hover-bg);
+    color: var(--ui-ink);
 }
 
 body.ui-dark-mode .lira-dialog-btn-ok {
-    background: linear-gradient(135deg, #2563eb, #1d4ed8);
-    box-shadow: 0 3px 10px rgba(29, 78, 216, 0.35);
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
 }
 
 body.ui-dark-mode .lira-dialog-btn-ok:hover {
-    background: linear-gradient(135deg, #1d4ed8, #1e40af);
-    box-shadow: 0 5px 14px rgba(37, 99, 235, 0.5);
+    background: var(--ui-control-hover-bg);
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.5);
 }
 
 body.ui-dark-mode .lira-dialog-btn-ok.lira-dialog-btn-danger {
-    background: linear-gradient(135deg, #da3633, #b62324);
-    color: #ffffff;
-    box-shadow: 0 3px 10px rgba(218, 54, 51, 0.35);
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
 }
 
 body.ui-dark-mode .lira-dialog-btn-ok.lira-dialog-btn-danger:hover {
-    background: linear-gradient(135deg, #f85149, #da3633);
-    box-shadow: 0 5px 14px rgba(248, 81, 73, 0.45);
+    background: var(--ui-control-hover-bg);
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45);
 }
 
 body.ui-dark-mode .lira-dialog-btn-ok.lira-dialog-btn-danger:focus-visible {
-    outline-color: #f85149;
+    outline-color: var(--ui-accent-warm);
 }
 
 .lira-dialog-input {
@@ -418,14 +419,14 @@ body.ui-dark-mode .lira-dialog-btn-ok.lira-dialog-btn-danger:focus-visible {
 }
 
 body.ui-dark-mode .lira-dialog-input {
-    background: #0d1117;
-    border-color: #30363d;
-    color: #f0f6fc;
+    background: var(--ui-input-bg);
+    border-color: var(--ui-divider);
+    color: var(--ui-ink);
 }
 
 body.ui-dark-mode .lira-dialog-input:focus {
-    border-color: #58a6ff;
-    box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.25);
+    border-color: var(--ui-accent-warm);
+    box-shadow: var(--ui-focus-ring);
 }
 
 

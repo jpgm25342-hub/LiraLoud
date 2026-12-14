@@ -114,7 +114,7 @@ body.modo-minimalista #banner-container {
     padding: 10px 20px !important;
     margin: 15px auto !important;
     width: fit-content !important;
-    background: #fff !important;
+    background: var(--ui-panel) !important;
     border-radius: 50px !important;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
     overflow: visible !important;
@@ -123,8 +123,8 @@ body.modo-minimalista #banner-container {
 }
 
 body.ui-dark-mode.modo-minimalista #banner-container {
-    background: #161b22 !important;
-    border: 1px solid #30363d !important;
+    background: var(--ui-panel) !important;
+    border: 1px solid var(--ui-divider) !important;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
 }
 
@@ -244,14 +244,14 @@ body.ui-dark-mode.modo-minimalista .paginacion-container input[type="number"] {
 
 body.ui-dark-mode.modo-minimalista .paginacion-container input:hover,
 body.ui-dark-mode.modo-minimalista .paginacion-container input[type="number"]:hover {
-    border-color: #58a6ff !important;
+    border-color: var(--ui-ink-muted) !important;
 }
 
 body.ui-dark-mode.modo-minimalista .paginacion-container input:focus,
 body.ui-dark-mode.modo-minimalista .paginacion-container input[type="number"]:focus {
-    background: #161b22 !important;
-    border-color: #58a6ff !important;
-    box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.3) !important;
+    background: var(--ui-panel) !important;
+    border-color: var(--ui-ink) !important;
+    box-shadow: var(--ui-focus-ring) !important;
     outline: none !important;
 }
 
@@ -261,30 +261,30 @@ body.ui-dark-mode.modo-minimalista .paginacion-container input[type="number"]:fo
     top: 70px;
     left: 50%;
     transform: translateX(-50%);
-    background: #fff;
+    background: var(--ui-panel);
     padding: 15px;
     border-radius: 12px;
-    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--ui-shadow-menu);
     width: 280px;
     max-width: 92vw;
     z-index: 2000;
 }
 
 body.ui-dark-mode .zen-panel {
-    background: #161b22 !important;
-    border: 1px solid #30363d !important;
-    color: #e6edf3 !important;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5) !important;
+    background: var(--ui-panel) !important;
+    border: 1px solid var(--ui-divider) !important;
+    color: var(--ui-ink) !important;
+    box-shadow: var(--ui-shadow-modal) !important;
 }
 
 body.ui-dark-mode .zen-panel h5 {
-    color: #adbac7 !important;
-    border-bottom: 1px solid #30363d !important;
+    color: var(--ui-ink-muted) !important;
+    border-bottom: 1px solid var(--ui-divider) !important;
 }
 
 body.ui-dark-mode .zen-panel label,
 body.ui-dark-mode .zen-panel span {
-    color: #8b949e !important;
+    color: var(--ui-ink-muted) !important;
 }
 
 /* Buttons inside Zen Menu */
@@ -521,7 +521,7 @@ body.ui-dark-mode .zen-btn-label {
     min-width: 48px;
     min-height: 48px;
     border-radius: 50%;
-    background-color: #f1f2f6;
+    background-color: var(--ui-elevated);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -531,7 +531,7 @@ body.ui-dark-mode .zen-btn-label {
     box-sizing: border-box;
     padding: 0;
     margin: 0;
-    color: #080341;
+    color: var(--ui-ink);
     transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.2s ease, box-shadow 0.2s ease;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
@@ -539,7 +539,8 @@ body.ui-dark-mode .zen-btn-label {
 .zen-icon-btn:hover,
 details[open] > summary.zen-icon-btn {
     transform: scale(1.1);
-    background-color: #e4e6eb;
+    background-color: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
 }
 
@@ -550,36 +551,36 @@ details[open] > summary.zen-icon-btn {
 .zen-icon-btn svg {
     width: 24px;
     height: 24px;
-    color: #080341;
+    color: inherit;
     transition: transform 0.2s ease;
 }
 
 body.ui-dark-mode .zen-icon-btn {
-    background-color: #21262d;
-    border: 1px solid #30363d;
+    background-color: var(--ui-control-bg);
+    border: 1px solid var(--ui-divider);
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
-    color: #adbac7;
+    color: var(--ui-ink-muted);
 }
 
 body.ui-dark-mode .zen-icon-btn:hover,
 body.ui-dark-mode details[open] > summary.zen-icon-btn {
-    background-color: #30363d;
-    border-color: #484f58;
-    color: #ffffff;
+    background-color: var(--ui-hover-bg);
+    border-color: var(--ui-divider);
+    color: var(--ui-hover-ink);
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
 }
 
 body.ui-dark-mode .zen-icon-btn svg {
-    fill: #adbac7 !important;
-    stroke: #adbac7 !important;
-    color: #adbac7 !important;
+    fill: currentColor !important;
+    stroke: currentColor !important;
+    color: inherit !important;
 }
 
 body.ui-dark-mode .zen-icon-btn:hover svg,
 body.ui-dark-mode details[open] > summary.zen-icon-btn svg {
-    fill: #ffffff !important;
-    stroke: #ffffff !important;
-    color: #ffffff !important;
+    fill: currentColor !important;
+    stroke: currentColor !important;
+    color: inherit !important;
 }
 
 
@@ -591,35 +592,35 @@ body.ui-dark-mode details[open] > summary.zen-icon-btn svg {
     left: 600%;
     transform: translateX(-50%);
     width: 195px;
-    background: #ffffff;
+    background: var(--ui-panel);
     border-radius: 10px;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--ui-shadow-menu);
     padding: 12px;
     z-index: 99999 !important;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--ui-divider);
     box-sizing: border-box;
 }
 
 body.ui-dark-mode .zen-dropdown-popup {
-    background: #161b22;
-    border-color: #30363d;
-    color: #e6edf3;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+    background: var(--ui-panel);
+    border-color: var(--ui-divider);
+    color: var(--ui-ink);
+    box-shadow: var(--ui-shadow-modal);
 }
 
 .zen-dropdown-popup h6 {
     margin: 0 0 10px 0;
     font-size: 12px;
-    color: #475569;
-    border-bottom: 1px solid #f1f5f9;
+    color: var(--ui-ink-muted);
+    border-bottom: 1px solid var(--ui-divider);
     padding-bottom: 5px;
     text-align: center;
     font-weight: 700;
 }
 
 body.ui-dark-mode .zen-dropdown-popup h6 {
-    color: #adbac7;
-    border-bottom-color: #30363d;
+    color: var(--ui-ink-muted);
+    border-bottom-color: var(--ui-divider);
 }
 
 /* Items de OCR dentro del Menú Zen */
@@ -635,7 +636,7 @@ body.ui-dark-mode .zen-dropdown-popup h6 {
     cursor: pointer;
     font-size: 12px;
     font-weight: 500;
-    color: #2c3e50;
+    color: var(--ui-ink);
     transition: background 0.2s, transform 0.1s;
     text-align: left;
     margin-bottom: 4px;
@@ -643,16 +644,17 @@ body.ui-dark-mode .zen-dropdown-popup h6 {
 }
 
 .zen-ocr-item:hover {
-    background: #f1f5f9;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
 }
 
 body.ui-dark-mode .zen-ocr-item {
-    color: #adbac7;
+    color: var(--ui-ink-muted);
 }
 
 body.ui-dark-mode .zen-ocr-item:hover {
-    background: #21262d;
-    color: #ffffff;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
 }
 
 .zen-ocr-item svg {
@@ -667,19 +669,19 @@ body.ui-dark-mode .zen-ocr-item:hover {
     text-decoration-thickness: 2px !important;
     text-underline-offset: 3px !important;
     font-weight: 700 !important;
-    color: #2980b9 !important;
+    color: var(--ui-hover-ink) !important;
 }
 
 .zen-ocr-item.tool-active-underline svg {
-    color: #2980b9 !important;
+    color: var(--ui-hover-ink) !important;
 }
 
 body.ui-dark-mode .zen-ocr-item.tool-active-underline {
-    color: #58a6ff !important;
+    color: var(--ui-ink) !important;
 }
 
 body.ui-dark-mode .zen-ocr-item.tool-active-underline svg {
-    color: #58a6ff !important;
+    color: var(--ui-ink) !important;
 }
 
 .zen-color-swatch {
