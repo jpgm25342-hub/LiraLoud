@@ -21,7 +21,7 @@ export interface RecorteCanvasResultado {
 
 const SVG_FALLBACK_RAW =
   '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="90" viewBox="0 0 300 90">' +
-  '<rect width="300" height="90" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" rx="6"/>' +
+  '<rect width="300" height="90" fill="var(--ui-card)" stroke="var(--ui-divider)" stroke-width="1.5" rx="6"/>' +
   '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#0284c7">' +
   'Diagrama Conceptual: Flujo de Aprendizaje</text></svg>';
 

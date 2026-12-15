@@ -16,7 +16,7 @@ import {
 } from './IconosBarraHerram';
 
 const ESTILO_PALETA =
-  'position:absolute; top:100%; left:0; z-index:1000; background:white; padding:8px; border-radius:6px; box-shadow:0 4px 12px rgba(0,0,0,0.2); gap:6px; flex-wrap:wrap; width:110px;';
+  'position:absolute; top:100%; left:0; z-index:1000; background:var(--ui-panel); padding:8px; border-radius:6px; box-shadow:var(--ui-shadow-card); gap:6px; flex-wrap:wrap; width:110px; border:1px solid var(--ui-divider);';
 
 interface GrupoHerramientaProps {
   grupo: string;
@@ -74,7 +74,7 @@ export function HerramientasEdicion() {
         <IconoBorrador />
       </GrupoHerramienta>
       <GrupoHerramienta grupo="group-text-editor" id="btn-text-editor" titulo="Activar Editor de Texto PDF" i18n="ttl-activar-editor-pdf" herramienta="editor">
-        <IconoEditorTexto color="#34495e" />
+        <IconoEditorTexto color="currentColor" />
       </GrupoHerramienta>
       <GrupoHerramienta grupo="group-text-box" id="btn-text-box" titulo="Crear cuadro de texto" i18n="ttl-crear-cuadro-texto" herramienta="cuadro">
         <IconoCuadroTexto />

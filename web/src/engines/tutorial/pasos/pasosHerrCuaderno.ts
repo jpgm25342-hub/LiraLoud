@@ -70,11 +70,11 @@ function actualizarTarjetaCuadernoAbierto(avanzarAlSiguiente: () => void): void 
   if (!bodyEl) return;
   const instDiv = bodyEl.children[0] as HTMLElement | undefined;
   if (instDiv) {
-    instDiv.innerHTML = getTourText('tour-paso9-7-abierto-inst', "<b>¡Cuaderno de Notas abierto!</b> Aquí puedes ver y organizar <b>todos los apuntes globales</b> que has hecho en tu documento PDF.<br><br>Ahora <b>ciérralo</b> (pulsando la tecla <kbd style='background:#1e293b; padding:2px 6px; border-radius:4px; border:1px solid #0284c7; color:#38bdf8; font-weight:bold;'>N</kbd> o en la <b>X</b>) para continuar hacia el Reconocimiento OCR.");
+    instDiv.innerHTML = getTourText('tour-paso9-7-abierto-inst', "<b>¡Cuaderno de Notas abierto!</b> Aquí puedes ver y organizar <b>todos los apuntes globales</b> que has hecho en tu documento PDF.<br><br>Ahora <b>ciérralo</b> (pulsando la tecla <kbd class='tour-kbd-btn'>N</kbd> o en la <b>X</b>) para continuar hacia el Reconocimiento OCR.");
   }
   const bubble = bodyEl.querySelector<HTMLElement>('.tutorial-speech-bubble');
   if (bubble) {
-    bubble.innerHTML = `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${getTourText('tour-paso9-7-abierto-tip', '<b>Diferencia clave:</b> Mientras la <i>Nota Rápida</i> guarda anotaciones por página, el <i>Cuaderno</i> reúne todos los apuntes del libro en formato Markdown, con búsqueda y soporte IA.')}</div><button id="btn-tour-continuar-cuaderno" class="btn-tour-accion" style="margin-top:6px; width:100%; background:linear-gradient(135deg, #10b981, #059669); color:white; border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${getTourText('tour-paso9-7-btn-continuar', 'Siguiente: Reconocimiento OCR')}</button></div>`;
+    bubble.innerHTML = `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${getTourText('tour-paso9-7-abierto-tip', '<b>Diferencia clave:</b> Mientras la <i>Nota Rápida</i> guarda anotaciones por página, el <i>Cuaderno</i> reúne todos los apuntes del libro en formato Markdown, con búsqueda y soporte IA.')}</div><button id="btn-tour-continuar-cuaderno" class="btn-tour-accion tour-btn tour-btn-primary" style="margin-top:6px; width:100%; border:none; padding:8px 12px; border-radius:var(--ui-radius-sm, 6px); font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${getTourText('tour-paso9-7-btn-continuar', 'Siguiente: Reconocimiento OCR')}</button></div>`;
     const btnCont = document.getElementById('btn-tour-continuar-cuaderno');
     if (btnCont) {
       btnCont.onclick = () => {
@@ -218,18 +218,18 @@ export const PASOS_HERR_CUADERNO: PasoTour[] = [
     },
     getInstruccion: () => {
       if (esModalNotasAbierto(false)) {
-        return "✨ <b>¡Cuaderno de Notas abierto!</b> Aquí puedes ver y organizar <b>todos los apuntes globales</b> que has hecho en tu documento PDF.<br><br>👉 Ahora <b>ciérralo</b> (pulsando la tecla <kbd style='background:#1e293b; padding:2px 6px; border-radius:4px; border:1px solid #0284c7; color:#38bdf8; font-weight:bold;'>N</kbd> o en la <b>✕</b>) para continuar hacia el Reconocimiento OCR.";
+        return "✨ <b>¡Cuaderno de Notas abierto!</b> Aquí puedes ver y organizar <b>todos los apuntes globales</b> que has hecho en tu documento PDF.<br><br>👉 Ahora <b>ciérralo</b> (pulsando la tecla <kbd class='tour-kbd-btn'>N</kbd> o en la <b>✕</b>) para continuar hacia el Reconocimiento OCR.";
       }
       if (esMinimalistaDom()) {
         return tutorialState.subEtapaZenCuaderno === 0
-          ? "Y para revisar todos los apuntes que has hecho en el PDF, abre el <b>Menú Principal (☰)</b> (iluminado en azul) o pulsa directamente la tecla <kbd style='background:#1e293b; padding:2px 6px; border-radius:4px; border:1px solid #0284c7; color:#38bdf8; font-weight:bold;'>N</kbd>."
+          ? "Y para revisar todos los apuntes que has hecho en el PDF, abre el <b>Menú Principal (☰)</b> (iluminado en azul) o pulsa directamente la tecla <kbd class='tour-kbd-btn'>N</kbd>."
           : "Ahora haz clic en <b>'Cuaderno de Notas'</b> iluminado en azul.";
       }
       return cfgExtr().instCuaderno;
     },
     getDetalleExtra: () => {
       const cfg = cfgExtr();
-      return `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${cfg.detalleCuaderno}</div><div style="background:rgba(2, 132, 199, 0.12); border:1px solid #0284c7; border-radius:6px; padding:7px 10px; font-size:12px; margin-bottom:10px; display:flex; align-items:center; gap:8px;"><span style="font-size:16px;">⌨️</span><span>${getTourText('tour-paso9-7-atajo', 'Atajo global: La tecla <b style="color:#38bdf8;">N</b> abre o cierra tu Cuaderno con todos los apuntes del libro.')}</span></div><button id="btn-tour-abrir-cuaderno" class="btn-tour-accion" style="margin-top:4px; width:100%; background:linear-gradient(135deg, #0284c7, #2563eb); color:white; border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${getTourText('tour-paso9-7-btn-abrir', '📖 Abrir Cuaderno (N)')}</button></div>`;
+      return `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${cfg.detalleCuaderno}</div><div style="background:var(--ui-accent-warm-tint); border:1px solid var(--ui-divider); border-radius:var(--ui-radius-sm, 6px); padding:7px 10px; font-size:12px; margin-bottom:10px; display:flex; align-items:center; gap:8px;"><span style="font-size:16px;">⌨️</span><span>${getTourText('tour-paso9-7-atajo', 'Atajo global: La tecla <b style="color:var(--ui-ink);">N</b> abre o cierra tu Cuaderno con todos los apuntes del libro.')}</span></div><button id="btn-tour-abrir-cuaderno" class="btn-tour-accion tour-btn tour-btn-primary" style="margin-top:4px; width:100%; border:none; padding:8px 12px; border-radius:var(--ui-radius-sm, 6px); font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${getTourText('tour-paso9-7-btn-abrir', '📖 Abrir Cuaderno (N)')}</button></div>`;
     },
     accionCondicional: accionPaso10r,
   },

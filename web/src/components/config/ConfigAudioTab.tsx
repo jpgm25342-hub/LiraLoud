@@ -29,7 +29,7 @@ export function ConfigAudioTab({
       <ConfigAudioLecturaTradCard />
       <ConfigPocketCloneCard />
       <ConfigVoiceLabCard />
-      <div class="control-group" style={{ marginTop: '25px', borderTop: '1px solid #eee', paddingTop: '15px' }}>
+      <div class="control-group" style={{ marginTop: '25px', borderTop: '1px solid var(--ui-divider)', paddingTop: '15px' }}>
         <button type="button" class="btn-reset-sector" onClick={() => void restablecerAudioBase()}>
           <span data-i18n="lbl-reset-audio">RESTABLECER VALORES DE AUDIO</span>
         </button>

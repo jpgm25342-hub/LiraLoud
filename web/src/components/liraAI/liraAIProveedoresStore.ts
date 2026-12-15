@@ -203,20 +203,20 @@ function notificarResultadoModelosCloud(
   if (res.origen === 'live') {
     setEstadoModelosCloudUI(
       'exito',
-      '#27ae60',
+      'var(--ui-success)',
       `🟢 ${res.modelos.length} modelos actualizados en vivo`,
       true
     );
   } else if (res.origen === 'fallback_sin_key') {
     setEstadoModelosCloudUI(
       'advertencia',
-      '#e67e22',
+      'var(--ui-warning)',
       'ℹ️ Ingresa tu clave para listar los modelos en vivo.'
     );
   } else {
     setEstadoModelosCloudUI(
       'neutral',
-      '#747d8c',
+      'var(--ui-ink-muted)',
       'ℹ️ Modelos estándar recomendados.'
     );
   }
@@ -270,7 +270,7 @@ export async function refrescarModelosProveedorActual(
   $refrescandoModelosCloud.set(true);
   setEstadoModelosCloudUI(
     'info',
-    '#747d8c',
+    'var(--ui-ink-muted)',
     `Consultando modelos activos de ${PROVEEDORES_CLOUD[prov].nombre}...`
   );
 
@@ -280,7 +280,7 @@ export async function refrescarModelosProveedorActual(
     console.warn('⚠️ [LiraAI] Error consultando modelos en tiempo real:', err);
     setEstadoModelosCloudUI(
       'error',
-      '#e74c3c',
+      'var(--ui-danger)',
       '⚠️ Error consultando lista en vivo.'
     );
   } finally {
@@ -398,7 +398,7 @@ function aplicarResultadoPruebaCloud(
       typeof res.mensaje === 'string' && res.mensaje
         ? res.mensaje
         : '¡Conexión exitosa!';
-    setEstadoTestCloudUI('exito', '#27ae60', `✅ ${msgOk}`);
+    setEstadoTestCloudUI('exito', 'var(--ui-success)', `✅ ${msgOk}`);
     mostrarToastLegacy(`Conexión exitosa con ${nombreProv}`, 'exito');
     void refrescarModelosProveedorActual(false);
     return;
@@ -407,14 +407,14 @@ function aplicarResultadoPruebaCloud(
     typeof res?.error === 'string' && res.error
       ? res.error
       : 'No se pudo conectar';
-  setEstadoTestCloudUI('error', '#e74c3c', `❌ Error: ${msgErr}`);
+  setEstadoTestCloudUI('error', 'var(--ui-danger)', `❌ Error: ${msgErr}`);
 }
 
 export async function probarConexionCloudIA(): Promise<void> {
   if (estaPrivacidadActivaIA()) {
     setEstadoTestCloudUI(
       'advertencia',
-      '#e67e22',
+      'var(--ui-warning)',
       '🛡️ Modo privacidad activo: conexiones externas bloqueadas.'
     );
     aplicarBloqueoPrivacidadOllama('prueba de conexión cloud');
@@ -430,7 +430,7 @@ export async function probarConexionCloudIA(): Promise<void> {
   if (!key) {
     setEstadoTestCloudUI(
       'error',
-      '#e74c3c',
+      'var(--ui-danger)',
       `⚠️ Por favor ingresa primero la API Key de ${nombreProv}.`
     );
     return;
@@ -439,7 +439,7 @@ export async function probarConexionCloudIA(): Promise<void> {
   $probandoConexionCloud.set(true);
   setEstadoTestCloudUI(
     'info',
-    '#747d8c',
+    'var(--ui-ink-muted)',
     `📡 Conectando con servidor de ${nombreProv}...`,
     false
   );
@@ -452,7 +452,7 @@ export async function probarConexionCloudIA(): Promise<void> {
     await actualizarGaugeTokensUI(true);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    setEstadoTestCloudUI('error', '#e74c3c', `❌ Error de comunicación: ${msg}`);
+    setEstadoTestCloudUI('error', 'var(--ui-danger)', `❌ Error de comunicación: ${msg}`);
     await actualizarGaugeTokensUI(true);
   } finally {
     $probandoConexionCloud.set(false);

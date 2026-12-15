@@ -26,10 +26,10 @@ export function dataUrlABlob(dataUrl: string): Blob | null {
 
 export function renderizarCargandoExtracciones(container: HTMLElement): void {
   const wrap = document.createElement('div');
-  Object.assign(wrap.style, { textAlign: 'center', padding: '30px 10px', color: '#95a5a6', fontSize: '12px' });
+  Object.assign(wrap.style, { textAlign: 'center', padding: '30px 10px', color: 'var(--ui-ink-muted)', fontSize: '12px' });
   const spinner = document.createElement('div');
   Object.assign(spinner.style, {
-    display: 'inline-block', width: '22px', height: '22px', border: '3px solid #3498db',
+    display: 'inline-block', width: '22px', height: '22px', border: '3px solid var(--ui-accent-warm)',
     borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite',
   });
   const txt = document.createElement('div');
@@ -72,7 +72,7 @@ export function renderizarVacioExtracciones(container: HTMLElement): void {
 
 export function renderizarErrorExtracciones(container: HTMLElement, err: unknown): void {
   const errDiv = document.createElement('div');
-  Object.assign(errDiv.style, { color: '#e74c3c', fontSize: '11px', padding: '15px' });
+  Object.assign(errDiv.style, { color: 'var(--ui-danger)', fontSize: '11px', padding: '15px' });
   errDiv.textContent = `Error al cargar extracciones: ${err instanceof Error ? err.message : String(err)}`;
   container.replaceChildren(errDiv);
 }

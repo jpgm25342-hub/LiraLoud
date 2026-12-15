@@ -11,7 +11,7 @@ export function DuckingFlotantePanel() {
       onMouseEnter={(ev) => { ev.currentTarget.style.opacity = '1'; }}
       onMouseLeave={(ev) => { ev.currentTarget.style.opacity = '0.15'; }}
     >
-      <div style={{ fontWeight: 'bold', marginBottom: '5px', color: '#2c3e50', fontSize: '11px', textAlign: 'center', textTransform: 'uppercase', letterSpacing: '1px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }} />
+      <div style={{ fontWeight: 'bold', marginBottom: '5px', color: 'var(--ui-ink)', fontSize: '11px', textAlign: 'center', textTransform: 'uppercase', letterSpacing: '1px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }} />
 
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '15px', marginTop: '5px' }}>
         <button type="button" onClick={() => invocarSystemMediaZenLegacy('prev')} className="btn-secundario svg-btn" title="Atrasar" data-i18n-title="ducking-atrasar">
@@ -32,7 +32,7 @@ export function DuckingFlotantePanel() {
       </div>
 
       <div style={{ marginTop: '8px', width: '100%', display: 'flex', alignItems: 'center', gap: '5px' }}>
-        <span id="contenedor-icono-ducking-flotante" style={{ color: '#7f8c8d', display: 'flex', alignItems: 'center' }}>
+        <span id="contenedor-icono-ducking-flotante" style={{ color: 'var(--ui-ink-muted)', display: 'flex', alignItems: 'center' }}>
           <svg id="svg-ducking-flotante" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
             <path d="M3 9v6h4l5 5V4L7 9H3z" />
             <path id="ducking-onda-baja" d="M14.5 9.5c.7.7 1.1 1.6 1.1 2.5s-.4 1.8-1.1 2.5l1.4 1.4c1.1-1 1.7-2.4 1.7-3.9s-.6-2.9-1.7-3.9l-1.4 1.4z" />
@@ -51,7 +51,7 @@ export function DuckingFlotantePanel() {
           onInput={(ev) => { sincronizarDuckingNivel(ev.currentTarget.value); }}
           style={{ flex: 1 }}
         />
-        <span id="lbl-ducking-flotante-nivel" style={{ fontSize: '10px', color: '#2c3e50', fontWeight: 'bold', minWidth: '32px', width: '32px', textAlign: 'right', display: 'inline-block' }}>
+        <span id="lbl-ducking-flotante-nivel" style={{ fontSize: '10px', color: 'var(--ui-ink)', fontWeight: 'bold', minWidth: '32px', width: '32px', textAlign: 'right', display: 'inline-block' }}>
           20%
         </span>
       </div>

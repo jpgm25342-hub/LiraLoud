@@ -17,7 +17,7 @@ import {
 export const $exportadorMP3 = map<EstadoExportadorMP3>({
   abierto: false, tabActiva: 'mp3', exportandoMp3: false, exportandoPdf: false, avisoColumnas: false,
   velocidad: '1.0', corteModoMp3: 'unico', traduccionActiva: false, corteModoPdf: 'unico',
-  estadoMp3: '', estadoMp3Color: '#27ae60', estadoPdf: '', estadoPdfColor: '#27ae60',
+  estadoMp3: '', estadoMp3Color: 'var(--ui-success)', estadoPdf: '', estadoPdfColor: 'var(--ui-success)',
   previewMp3IniSrc: '', previewMp3FinSrc: '', previewPdfIniSrc: '', previewPdfFinSrc: '',
 });
 
@@ -43,7 +43,7 @@ export function filtrarVocesPorIdiomaMp3(): void {
   const selVoz = getSelect('modal-voz');
   if (!selVoz) return;
   poblarSelectVocesSimples(selVoz, recolectarVocesDisponibles(langFilter), {
-    piperColor: '#d35400', piperWeight: 'bold', inputBusquedaId: 'busqueda-voz-mp3',
+    piperColor: 'var(--ui-warning)', piperWeight: 'bold', inputBusquedaId: 'busqueda-voz-mp3',
   });
 }
 export function cargarVocesSistemaMp3(): void {
@@ -166,7 +166,7 @@ export async function cerrarModalDescarga(): Promise<void> {
   const modal = getEl('modal-descarga');
   if (modal) { modal.style.display = 'none'; modal.style.pointerEvents = 'auto'; }
   const barra = getEl('barra-contenedor'); if (barra) barra.style.display = 'none';
-  $exportadorMP3.setKey('exportandoMp3', false); $exportadorMP3.setKey('estadoMp3', ''); $exportadorMP3.setKey('estadoMp3Color', '#27ae60');
+  $exportadorMP3.setKey('exportandoMp3', false); $exportadorMP3.setKey('estadoMp3', ''); $exportadorMP3.setKey('estadoMp3Color', 'var(--ui-success)');
   const eel = obtenerEelExportLegacy();
   if (typeof eel?.cancelar_exportacion_mp3 === 'function') {
     try { await eel.cancelar_exportacion_mp3()(); } catch (e) { console.warn('Aviso al cancelar:', e); }
@@ -199,7 +199,7 @@ function recolectarOpcionesExportMp3(ini: number, fin: number, usarTeatro: boole
 function manejarFinExportacionMp3(res: unknown): void {
   const esError = esMensajeErrorExportMp3(res);
   $exportadorMP3.setKey('estadoMp3', typeof res === 'string' ? res : String(res ?? ''));
-  $exportadorMP3.setKey('estadoMp3Color', esError ? '#e74c3c' : '#27ae60');
+  $exportadorMP3.setKey('estadoMp3Color', esError ? 'var(--ui-danger)' : 'var(--ui-success)');
   setTimeout(() => {
     if (typeof res === 'string' && res.trim()) void mostrarAlertaExportLegacy(res, esError ? 'error' : 'exito');
     void cerrarModalDescarga();
@@ -221,7 +221,7 @@ export async function iniciarDescargaFinal(): Promise<void> {
     const opcionesExport = recolectarOpcionesExportMp3(ini, fin, usarTeatro);
     $exportadorMP3.setKey('exportandoMp3', true);
     $exportadorMP3.setKey('estadoMp3', traducirTextoExportLegacy('msg-mp3-generando', 'Generando audio de estudio...'));
-    $exportadorMP3.setKey('estadoMp3Color', '#d35400');
+    $exportadorMP3.setKey('estadoMp3Color', 'var(--ui-warning)');
     const eel = obtenerEelExportLegacy();
     if (typeof eel?.descargar_audio_dedicado === 'function') {
       void eel.descargar_audio_dedicado(ini, fin, voz, vel, null, null, dictActivo, usarTeatro, obraMP3, opcionesExport as unknown as Record<string, unknown>)((res) => manejarFinExportacionMp3(res));
@@ -237,14 +237,14 @@ async function manejarResultadoExportPdf(res: RpcStatusResponse | null | undefin
   if (res && res.ok) {
     const msg = typeof res.mensaje === 'string' && res.mensaje ? res.mensaje : 'PDF guardado con éxito.';
     $exportadorMP3.setKey('estadoPdf', msg);
-    $exportadorMP3.setKey('estadoPdfColor', '#27ae60');
+    $exportadorMP3.setKey('estadoPdfColor', 'var(--ui-success)');
     await mostrarAlertaExportLegacy(msg, 'exito');
     await cerrarModalDescarga();
     return;
   }
   const err = typeof res?.error === 'string' && res.error ? res.error : 'No se pudo guardar el PDF.';
   $exportadorMP3.setKey('estadoPdf', err);
-  $exportadorMP3.setKey('estadoPdfColor', '#e74c3c');
+  $exportadorMP3.setKey('estadoPdfColor', 'var(--ui-danger)');
   await mostrarAlertaExportLegacy(err, 'error');
 }
 export async function iniciarExportacionPdfConfigurado(): Promise<void> {
@@ -257,7 +257,7 @@ export async function iniciarExportacionPdfConfigurado(): Promise<void> {
     }
     $exportadorMP3.setKey('exportandoPdf', true);
     $exportadorMP3.setKey('estadoPdf', traducirTextoExportLegacy('msg-pdf-exportando', 'Preparando documento PDF...'));
-    $exportadorMP3.setKey('estadoPdfColor', '#d35400');
+    $exportadorMP3.setKey('estadoPdfColor', 'var(--ui-warning)');
     const opciones = construirOpcionesExportPdf({
       ini, fin, incluirSubrayados: leerChkExport('pdf-chk-subrayados', true),
       aplanarAnotaciones: leerChkExport('pdf-chk-aplanar', false),

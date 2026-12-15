@@ -91,7 +91,7 @@ function FilaActor({
           style="display:flex; flex-direction:column; cursor:pointer; flex:1; min-width:0;"
           onClick={() => prepararEdicionActorTeatro(personaje)}
         >
-          <span style="font-weight:700; color:#2c3e50;">{personaje}</span>
+          <span style="font-weight:700; color:var(--ui-ink);">{personaje}</span>
           <span className="badge-voz-actor">
             <IconoRayoActor />
             {data.voz.replace('Local-', '')}
@@ -176,11 +176,11 @@ export function TeatroActores() {
         <div style="display: flex; gap: 8px; flex-direction: column;">
           <div
             className="modo-captura-badge"
-            style="color: #2b6cb0; background: rgba(43, 108, 176, 0.08); border-color: rgba(43, 108, 176, 0.2); margin-bottom: 4px;"
+            style="color: var(--ui-ink); background: var(--ui-accent-warm-tint); border-color: var(--ui-divider); margin-bottom: 4px;"
           >
             <span
               className="modo-captura-dot"
-              style="background: #2b6cb0; box-shadow: 0 0 6px rgba(43, 108, 176, 0.6);"
+              style="background: var(--ui-accent-warm); box-shadow: 0 0 6px var(--ui-divider);"
             />
             <span data-i18n="lbl-modo-captura-teatro">
               <b>Modo Captura:</b> Haz clic en el personaje en el texto para
@@ -230,7 +230,7 @@ export function TeatroActores() {
 
       <div className="lista-terminos-scroll" id="tabla-actores">
         {!obra ? (
-          <div style="color:#7f8c8d; font-size:11px; text-align:center; padding:20px;">
+          <div style="color:var(--ui-ink-muted); font-size:11px; text-align:center; padding:20px;">
             Crea o selecciona una obra para asignar actores.
           </div>
         ) : (

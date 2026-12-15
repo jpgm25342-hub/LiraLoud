@@ -84,6 +84,7 @@ export const $estadoAudio = atom<EstadoAudioTabConfig>({
 });
 export const $estadoEstilo = atom<EstadoEstiloConfig>({
   temaOscuro: false,
+  paletaColor: 'cafe',
   colorResaltado: '#ffff00',
   padKaraoke: 2,
   colorGuia: '#00b4ff',

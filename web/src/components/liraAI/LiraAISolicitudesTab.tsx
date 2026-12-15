@@ -127,7 +127,7 @@ function ListaPromptsGuardados() {
 
   if (lista.length === 0) {
     return (
-      <div style="font-size:11.5px; color:#7f8c8d; text-align:center; padding:6px;">
+      <div style="font-size:11.5px; color:var(--ui-ink-muted); text-align:center; padding:6px;">
         No tienes prompts guardados aún.
       </div>
     );

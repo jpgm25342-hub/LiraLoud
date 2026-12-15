@@ -26,7 +26,7 @@ export function LiraAIFuenteNotasCard({
             width="20"
             height="20"
             fill="none"
-            stroke="#8b5cf6"
+            stroke="var(--ui-svg-main)"
             strokeWidth="2"
           >
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
@@ -45,7 +45,7 @@ export function LiraAIFuenteNotasCard({
               )}
             </h4>
             <span
-              style="font-size:11px; color:#64748b;"
+              style="font-size:11px; color:var(--ui-ink-muted);"
               data-i18n="lbl-ia-fuente-notas-desc"
             >
               {traducirTextoLegacy(
@@ -69,10 +69,10 @@ export function LiraAIFuenteNotasCard({
 
       <div
         id="ia-sub-opciones-notas"
-        style={`display:${mostrarOpciones ? 'block' : 'none'}; margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1;`}
+        style={`display:${mostrarOpciones ? 'block' : 'none'}; margin-top:12px; padding-top:10px; border-top:1px dashed var(--ui-border);`}
       >
         <div style="margin-bottom:10px;">
-          <label style="font-size:11.5px; font-weight:700; color:#475569; display:flex; align-items:center; gap:5px; margin-bottom:4px;">
+          <label style="font-size:11.5px; font-weight:700; color:var(--ui-ink-muted); display:flex; align-items:center; gap:5px; margin-bottom:4px;">
             <svg
               viewBox="0 0 24 24"
               width="13"
@@ -96,7 +96,7 @@ export function LiraAIFuenteNotasCard({
             id="sel-ia-notas-alcance"
             defaultValue="libro_actual"
             onChange={sincronizarFuentesYGuardar}
-            style="width:100%; padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; background:#ffffff; color:#334155;"
+            style="width:100%; padding:6px 10px; border:1px solid var(--ui-divider); border-radius:var(--ui-radius-sm, 6px); font-size:12px; background:var(--ui-input-bg); color:var(--ui-ink);"
           >
             <option value="libro_actual" data-i18n="opt-ia-solo-este-libro">
               {traducirTextoLegacy(
@@ -117,7 +117,7 @@ export function LiraAIFuenteNotasCard({
         </div>
 
         <div style="margin-bottom:8px;">
-          <label style="font-size:11.5px; font-weight:700; color:#475569; display:flex; align-items:center; gap:5px; margin-bottom:4px;">
+          <label style="font-size:11.5px; font-weight:700; color:var(--ui-ink-muted); display:flex; align-items:center; gap:5px; margin-bottom:4px;">
             <svg
               viewBox="0 0 24 24"
               width="13"
@@ -146,12 +146,12 @@ export function LiraAIFuenteNotasCard({
             )}
             data-i18n-placeholder="ph-ia-rango-notas"
             onInput={sincronizarFuentesYGuardar}
-            style="width:100%; padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;"
+            style="width:100%; padding:6px 10px; border:1px solid var(--ui-border); border-radius:6px; font-size:12px;"
           />
         </div>
 
         <div style="margin-top:8px;">
-          <label style="font-size:11.5px; font-weight:700; color:#475569; display:flex; align-items:center; gap:5px; margin-bottom:4px;">
+          <label style="font-size:11.5px; font-weight:700; color:var(--ui-ink-muted); display:flex; align-items:center; gap:5px; margin-bottom:4px;">
             <svg
               viewBox="0 0 24 24"
               width="13"
@@ -180,7 +180,7 @@ export function LiraAIFuenteNotasCard({
             )}
             data-i18n-placeholder="ph-ia-area-clasif"
             onInput={sincronizarFuentesYGuardar}
-            style="width:100%; padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;"
+            style="width:100%; padding:6px 10px; border:1px solid var(--ui-border); border-radius:6px; font-size:12px;"
           />
         </div>
       </div>

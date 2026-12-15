@@ -28,7 +28,7 @@ export function TeatroAvisoZen() {
         style={`top:${aviso.top}px; left:${aviso.left}px;`}
       >
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <div style="display:flex; align-items:center; gap:6px; color:#8e44ad; font-weight:700; font-size:13.5px;">
+          <div style="display:flex; align-items:center; gap:6px; color:var(--ui-accent-warm); font-weight:700; font-size:13.5px;">
             <svg
               viewBox="0 -64 640 640"
               width="16"
@@ -72,7 +72,7 @@ export function TeatroAvisoZen() {
             id="btn-aviso-apagar-teatro"
             data-i18n="btn-apagar-teatro"
             className="btn-principal"
-            style="background:#e74c3c; font-size:12px; padding:5px 10px;"
+            style="background:var(--ui-accent-warm); color:var(--ui-panel); font-size:12px; padding:5px 10px;"
             onClick={apagarModoTeatroDesdeAviso}
           >
             {traducirTextoLegacy('btn-apagar-teatro', 'Apagar Modo Teatro')}
@@ -82,7 +82,7 @@ export function TeatroAvisoZen() {
             id="btn-aviso-entendido-teatro"
             data-i18n="btn-entendido"
             className="btn-principal"
-            style="background:#3498db; font-size:12px; padding:5px 10px;"
+            style="background:var(--ui-control-bg); color:var(--ui-control-ink); font-size:12px; padding:5px 10px;"
             onClick={cerrarAvisoModoTeatro}
           >
             {traducirTextoLegacy('btn-entendido', 'Entendido')}

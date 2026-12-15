@@ -94,7 +94,7 @@ export function TiendaOllamaModal() {
 
     if (cargandoCatalogo) {
       return (
-        <div style="font-size:12px; color:#636e72; padding:12px; text-align:center;">
+        <div style="font-size:12px; color:var(--ui-ink-muted); padding:12px; text-align:center;">
           Consultando Hugging Face API...
         </div>
       );
@@ -102,7 +102,7 @@ export function TiendaOllamaModal() {
 
     if (errorCatalogo) {
       return (
-        <div style="font-size:12px; color:#d63031; padding:12px;">
+        <div style="font-size:12px; color:var(--ui-accent-warm); padding:12px;">
           {errorCatalogo}
         </div>
       );

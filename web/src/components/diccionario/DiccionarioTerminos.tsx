@@ -156,7 +156,7 @@ export function DiccionarioTerminos() {
 
       <div
         className="add-termino-box"
-        style={resaltarCaja ? 'border: 2px solid #f39c12;' : undefined}
+        style={resaltarCaja ? 'border: 2px solid var(--ui-accent-warm);' : undefined}
       >
         <div className="fila-inputs">
           <input

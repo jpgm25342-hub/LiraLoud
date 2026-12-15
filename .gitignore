@@ -121,3 +121,8 @@ pattern_search.txt
 desktop.ini
 recursos/fuentes/
 .pi/
+# Local AI runtime state
+.atl/
+iniciarlector_devtools.bat
+ojitos/
+screenshot.png

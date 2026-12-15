@@ -35,11 +35,11 @@ function resolverUiGrabacionKokoro(estado: EstadoVoiceLabConfig): {
     return { textoBtn: estado.textoBtnGrabar, colorIcon: '#ffffff', estiloBtn: { background: '#c0392b' } };
   }
   if (estado.procesandoGrabacion) {
-    return { textoBtn: estado.textoBtnGrabar, colorIcon: '#e74c3c', estiloBtn: { background: '#2c3e50' } };
+    return { textoBtn: estado.textoBtnGrabar, colorIcon: '#e74c3c', estiloBtn: { background: 'var(--ui-ink)' } };
   }
   return {
     textoBtn: traducirTextoLegacy('btn-grabar-voz', estado.textoBtnGrabar),
-    colorIcon: '#7e7b74',
+    colorIcon: 'var(--ui-svg-main)',
     estiloBtn: undefined,
   };
 }
@@ -66,8 +66,8 @@ function BlendKokoroItemRow({ blend }: { blend: KokoroBlendItem }) {
   return (
     <div class="voz-lab-item" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
       <div style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginRight: '8px' }}>
-        <span style={{ fontSize: '12px', fontWeight: 600, color: '#333333' }}>{blend.nombreSimple}</span>
-        <span style={{ fontSize: '10px', color: '#7f8c8d', marginLeft: '6px' }} title={`${blend.formula} · ${blend.acento} · ${blend.perfilEq}`}>
+        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ui-ink)' }}>{blend.nombreSimple}</span>
+        <span style={{ fontSize: '10px', color: 'var(--ui-ink-muted)', marginLeft: '6px' }} title={`${blend.formula} · ${blend.acento} · ${blend.perfilEq}`}>
           ({blend.formula} · {blend.acento} · {blend.perfilEq})
         </span>
       </div>
@@ -93,8 +93,8 @@ function BlendKokoroItemRow({ blend }: { blend: KokoroBlendItem }) {
 function DetallesAcusticosKokoro({ estado }: { estado: EstadoVoiceLabConfig }) {
   return (
     <details class="detalles-kokoro-lab">
-      <summary style={{ fontSize: '12px', fontWeight: 600, color: '#2c3e50', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', userSelect: 'none' }}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style={{ width: '14px', height: '14px', color: '#4a5568' }}>
+      <summary style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ui-ink)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', userSelect: 'none' }}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style={{ width: '14px', height: '14px', color: 'var(--ui-svg-main)' }}>
           <circle cx="12" cy="12" r="3" />
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
         </svg>
@@ -103,8 +103,8 @@ function DetallesAcusticosKokoro({ estado }: { estado: EstadoVoiceLabConfig }) {
       <div style={{ marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: '140px' }}>
-            <label style={{ fontSize: '11px', fontWeight: 600, color: '#34495e', display: 'block' }} data-i18n="lbl-caracter-estudio">Carácter de Estudio (DSP):</label>
-            <div style={{ fontSize: '10px', color: '#7f8c8d' }} data-i18n="lbl-caracter-estudio-sub">Firma sonora del audio generado</div>
+            <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--ui-ink)', display: 'block' }} data-i18n="lbl-caracter-estudio">Carácter de Estudio (DSP):</label>
+            <div style={{ fontSize: '10px', color: 'var(--ui-ink-muted)' }} data-i18n="lbl-caracter-estudio-sub">Firma sonora del audio generado</div>
           </div>
           <select id="sel-kokoro-blend-eq" class="combo-config" value={estado.perfilEq} onChange={(ev) => actualizarCampoVoiceLab({ perfilEq: ev.currentTarget.value })} style={{ padding: '5px 8px', fontSize: '11px', minWidth: '180px' }}>
             {KOKORO_PERFILES_EQ.map((opt) => <option key={opt.value} value={opt.value} data-i18n={opt.i18nKey}>{opt.label}</option>)}
@@ -112,8 +112,8 @@ function DetallesAcusticosKokoro({ estado }: { estado: EstadoVoiceLabConfig }) {
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: '140px' }}>
-            <label style={{ fontSize: '11px', fontWeight: 600, color: '#34495e', display: 'block' }} data-i18n="lbl-intensidad-estilo">Intensidad de Estilo (Expresividad):</label>
-            <div style={{ fontSize: '10px', color: '#7f8c8d' }} data-i18n="lbl-intensidad-estilo-sub">Varianza y modulación prosódica</div>
+            <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--ui-ink)', display: 'block' }} data-i18n="lbl-intensidad-estilo">Intensidad de Estilo (Expresividad):</label>
+            <div style={{ fontSize: '10px', color: 'var(--ui-ink-muted)' }} data-i18n="lbl-intensidad-estilo-sub">Varianza y modulación prosódica</div>
           </div>
           <select id="sel-kokoro-blend-expresividad" class="combo-config" value={estado.expresividad.toFixed(1)} onChange={(ev) => actualizarCampoVoiceLab({ expresividad: Number.parseFloat(ev.currentTarget.value) })} style={{ padding: '5px 8px', fontSize: '11px', minWidth: '180px' }}>
             {KOKORO_EXPRESIVIDADES.map((opt) => <option key={opt.value} value={opt.value} data-i18n={opt.i18nKey}>{opt.label}</option>)}
@@ -121,8 +121,8 @@ function DetallesAcusticosKokoro({ estado }: { estado: EstadoVoiceLabConfig }) {
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: '140px' }}>
-            <label style={{ fontSize: '11px', fontWeight: 600, color: '#34495e', display: 'block' }} data-i18n="lbl-cadencia-base">Cadencia Base Sugerida:</label>
-            <div style={{ fontSize: '10px', color: '#7f8c8d' }} data-i18n="lbl-cadencia-base-sub">Velocidad intrínseca de esta voz</div>
+            <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--ui-ink)', display: 'block' }} data-i18n="lbl-cadencia-base">Cadencia Base Sugerida:</label>
+            <div style={{ fontSize: '10px', color: 'var(--ui-ink-muted)' }} data-i18n="lbl-cadencia-base-sub">Velocidad intrínseca de esta voz</div>
           </div>
           <select id="sel-kokoro-blend-cadencia" class="combo-config" value={estado.cadencia.toFixed(1)} onChange={(ev) => actualizarCampoVoiceLab({ cadencia: Number.parseFloat(ev.currentTarget.value) })} style={{ padding: '5px 8px', fontSize: '11px', minWidth: '180px' }}>
             {KOKORO_CADENCIAS.map((opt) => <option key={opt.value} value={opt.value} data-i18n={opt.i18nKey}>{opt.label}</option>)}
@@ -155,7 +155,7 @@ function GuardarBlendButton({ estado }: { estado: EstadoVoiceLabConfig }) {
       type="button"
       id="btn-guardar-kokoro-blend"
       disabled={estado.guardando || estado.guardadoReciente}
-      style={estado.guardadoReciente ? { background: '#27ae60' } : undefined}
+      style={estado.guardadoReciente ? { background: 'var(--ui-success)' } : undefined}
       onClick={() => void guardarMezclaKokoroLive()}
       class="btn-principal btn-voz-lab-guardar"
     >
@@ -201,18 +201,18 @@ export function ConfigVoiceLabCard({ soloContenido = false }: ConfigVoiceLabCard
   const contenido = (
     <>
       <KokoroTituloHeader />
-      <div class="ayuda-text" style={{ fontSize: '11px', color: '#576574', marginBottom: '12px' }} data-i18n="lbl-kokoro-blend-desc">
+      <div class="ayuda-text" style={{ fontSize: '11px', color: 'var(--ui-ink-muted)', marginBottom: '12px' }} data-i18n="lbl-kokoro-blend-desc">
         Crea combinaciones neuronales personalizadas mezclando timbres de voz o afinando a partir de una muestra de audio.
       </div>
       <div class="subcard-dashed">
         <div style={{ flex: 1, minWidth: '200px' }}>
-          <div style={{ fontSize: '12px', fontWeight: 600, color: '#2c3e50', display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ui-ink)', display: 'flex', alignItems: 'center', gap: '6px' }}>
             <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: '14px', height: '14px' }}>
               <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z" />
             </svg>
             <span data-i18n="lbl-afinar-mezcla-audio">Afinar Mezcla desde Audio</span>
           </div>
-          <div style={{ fontSize: '11px', color: '#576574', marginTop: '2px' }} data-i18n="lbl-afinar-mezcla-audio-desc">
+          <div style={{ fontSize: '11px', color: 'var(--ui-ink-muted)', marginTop: '2px' }} data-i18n="lbl-afinar-mezcla-audio-desc">
             Sube un audio de 5 a 15 segundos para capturar el timbre y la entonación en una nueva voz.
           </div>
         </div>
@@ -232,13 +232,13 @@ export function ConfigVoiceLabCard({ soloContenido = false }: ConfigVoiceLabCard
             </svg>
             <span id="lbl-btn-grabar-audio">{uiGrab.textoBtn}</span>
           </button>
-          <span id="lbl-tiempo-grabacion" style={{ fontSize: '11px', fontWeight: 'bold', color: '#e74c3c', display: estado.grabando ? 'inline' : 'none' }}>
+          <span id="lbl-tiempo-grabacion" style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--ui-danger)', display: estado.grabando ? 'inline' : 'none' }}>
             {estado.tiempoGrabacion}
           </span>
         </div>
       </div>
       <div style={{ marginBottom: '10px' }}>
-        <label style={{ fontSize: '12px', fontWeight: 600, color: '#2c3e50', display: 'block', marginBottom: '4px' }} data-i18n="lbl-kokoro-blend-nombre">
+        <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ui-ink)', display: 'block', marginBottom: '4px' }} data-i18n="lbl-kokoro-blend-nombre">
           Nombre de la nueva voz:
         </label>
         <input
@@ -251,23 +251,23 @@ export function ConfigVoiceLabCard({ soloContenido = false }: ConfigVoiceLabCard
       </div>
       <div style={{ display: 'flex', gap: '10px', marginBottom: '10px', flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: '140px' }}>
-          <label style={{ fontSize: '12px', fontWeight: 600, color: '#2c3e50', display: 'block', marginBottom: '4px' }} data-i18n="lbl-voz-principal-a">Voz Principal (A):</label>
+          <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ui-ink)', display: 'block', marginBottom: '4px' }} data-i18n="lbl-voz-principal-a">Voz Principal (A):</label>
           <SelectorVocesKokoro id="sel-kokoro-blend-voza" rol="A" value={estado.vozA} onChange={(vozA) => actualizarCampoVoiceLab({ vozA })} />
         </div>
         <div style={{ flex: 1, minWidth: '140px' }}>
-          <label style={{ fontSize: '12px', fontWeight: 600, color: '#2c3e50', display: 'block', marginBottom: '4px' }} data-i18n="lbl-voz-secundaria-b">Voz Secundaria (B):</label>
+          <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ui-ink)', display: 'block', marginBottom: '4px' }} data-i18n="lbl-voz-secundaria-b">Voz Secundaria (B):</label>
           <SelectorVocesKokoro id="sel-kokoro-blend-vozb" rol="B" value={estado.vozB} onChange={(vozB) => actualizarCampoVoiceLab({ vozB })} />
         </div>
       </div>
       <div style={{ display: 'flex', gap: '10px', marginBottom: '10px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <div style={{ flex: 2, minWidth: '180px' }}>
-          <label style={{ fontSize: '12px', fontWeight: 600, color: '#2c3e50', display: 'block', marginBottom: '4px' }} data-i18n="lbl-voz-terciaria-c">Voz Terciaria de Matiz (C - Opcional):</label>
+          <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ui-ink)', display: 'block', marginBottom: '4px' }} data-i18n="lbl-voz-terciaria-c">Voz Terciaria de Matiz (C - Opcional):</label>
           <SelectorVocesKokoro id="sel-kokoro-blend-vozc" rol="C" incluirNinguna value={estado.vozC} onChange={(vozC) => actualizarCampoVoiceLab({ vozC })} />
         </div>
         <div style={{ flex: 1, minWidth: '130px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', marginBottom: '4px' }}>
-            <span style={{ fontWeight: 600, color: '#2c3e50' }} data-i18n="lbl-matiz-c">Matiz C:</span>
-            <span id="lbl-kokoro-blend-pesoc-txt" style={{ fontWeight: 'bold', color: '#5c5a56' }}>{pesos.etiquetaPesoC}</span>
+            <span style={{ fontWeight: 600, color: 'var(--ui-ink)' }} data-i18n="lbl-matiz-c">Matiz C:</span>
+            <span id="lbl-kokoro-blend-pesoc-txt" style={{ fontWeight: 'bold', color: 'var(--ui-ink)' }}>{pesos.etiquetaPesoC}</span>
           </div>
           <input type="range" id="rng-kokoro-blend-pesoc" min="0" max="40" step="5" value={estado.pesoC} onInput={(ev) => actualizarCampoVoiceLab({ pesoC: Number(ev.currentTarget.value) })} style={{ width: '100%' }} />
         </div>
@@ -275,13 +275,13 @@ export function ConfigVoiceLabCard({ soloContenido = false }: ConfigVoiceLabCard
       <div style={{ display: 'flex', gap: '15px', marginBottom: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
         <div style={{ flex: 2, minWidth: '180px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', marginBottom: '4px' }}>
-            <span style={{ fontWeight: 600, color: '#2c3e50' }} data-i18n="lbl-balance-mezcla">Balance de Mezcla:</span>
-            <span id="lbl-kokoro-blend-ratio-txt" style={{ fontWeight: 'bold', color: '#5c5a56' }}>{pesos.etiquetaRatio}</span>
+            <span style={{ fontWeight: 600, color: 'var(--ui-ink)' }} data-i18n="lbl-balance-mezcla">Balance de Mezcla:</span>
+            <span id="lbl-kokoro-blend-ratio-txt" style={{ fontWeight: 'bold', color: 'var(--ui-ink)' }}>{pesos.etiquetaRatio}</span>
           </div>
           <input type="range" id="rng-kokoro-blend-ratio" min="0" max="100" step="5" value={estado.ratioAB} onInput={(ev) => actualizarCampoVoiceLab({ ratioAB: Number(ev.currentTarget.value) })} style={{ width: '100%' }} />
         </div>
         <div style={{ flex: 1, minWidth: '130px' }}>
-          <label style={{ fontSize: '12px', fontWeight: 600, color: '#2c3e50', display: 'block', marginBottom: '4px' }} data-i18n="lbl-acento-fonetico">Acento Fonético:</label>
+          <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ui-ink)', display: 'block', marginBottom: '4px' }} data-i18n="lbl-acento-fonetico">Acento Fonético:</label>
           <select id="sel-kokoro-blend-acento" class="combo-config" value={estado.acento} onChange={(ev) => actualizarCampoVoiceLab({ acento: ev.currentTarget.value })} style={{ width: '100%', padding: '6px', fontSize: '12px' }}>
             {KOKORO_ACENTOS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
           </select>
@@ -297,14 +297,14 @@ export function ConfigVoiceLabCard({ soloContenido = false }: ConfigVoiceLabCard
         </button>
         <GuardarBlendButton estado={estado} />
       </div>
-      <div style={{ borderTop: '1px dashed #b2bec3', paddingTop: '10px' }}>
-        <div style={{ fontSize: '12px', fontWeight: 600, color: '#2c3e50', marginBottom: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ borderTop: '1px dashed var(--ui-border)', paddingTop: '10px' }}>
+        <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ui-ink)', marginBottom: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span data-i18n="lbl-mezclas-guardadas">Tus Mezclas Guardadas:</span>
-          <span id="lbl-total-blends-count" style={{ fontSize: '11px', color: '#636e72' }}>({blends.length})</span>
+          <span id="lbl-total-blends-count" style={{ fontSize: '11px', color: 'var(--ui-ink-muted)' }}>({blends.length})</span>
         </div>
         <div id="lista-mezclas-kokoro-items" style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '160px', overflowY: 'auto', paddingRight: '4px' }}>
           {blends.length === 0 ? (
-            <div key="empty" style={{ fontSize: '11px', color: '#95a5a6', fontStyle: 'italic', padding: '6px 0' }} data-i18n="lbl-sin-mezclas-kokoro">
+            <div key="empty" style={{ fontSize: '11px', color: 'var(--ui-ink-muted)', fontStyle: 'italic', padding: '6px 0' }} data-i18n="lbl-sin-mezclas-kokoro">
               No has creado mezclas personalizadas aún.
             </div>
           ) : (

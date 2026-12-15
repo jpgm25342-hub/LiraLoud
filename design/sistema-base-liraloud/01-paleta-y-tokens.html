@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LiraLoud — Paleta 60-30-10 y Tokens (Revisión)</title>
+  <style>
+    :root {
+      /* 60% Superficies Café / Papel Cálido (sin divisores duros) */
+      --bg-canvas: #f3ebda;
+      --bg-panel: #fdf6e3;
+      --bg-card-soft: #fbf7f1;
+      --bg-elevado: #e6dfd0;
+      --bg-subcard: #d3cec2;
+
+      /* 30% Tintas, Estructura Café y SVGs en capas */
+      --texto-principal: #3a2d24;
+      --texto-secundario: #6b584b;
+      --control-cafe: #5c5a56;
+      --control-cafe-hover: #484848;
+      --acento-cafe: #7c563c;
+      --svg-main: #5c5a56;
+      --svg-sec: #8c867c;
+      --svg-ter: #e6dfd0;
+
+      /* 10% Acento Interactivo (Hover / Activo) */
+      --hover-menta-bg: #d1f2eb;
+      --hover-menta-ink: #0f766e;
+      --activo-verde-bg: #15803d;
+      --activo-verde-ink: #ffffff;
+
+      /* 10% Acento Funcional de Modo (solo barra/badge de modo, ej. Teatro / IA) */
+      --modo-teatro: #6c5ce7;
+      --modo-teatro-deep: #5b4db8;
+      --modo-teatro-soft: rgba(108, 92, 231, 0.12);
+
+      --focus-ring: rgba(92, 90, 86, 0.25);
+      --shadow-card: 0 8px 24px rgba(58, 45, 36, 0.08);
+      --font-ui: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      --font-mono: 'Consolas', monospace;
+    }
+
+    body.ui-dark-mode {
+      /* Paleta estrictamente neutra en grises: cero colores cromáticos en modo oscuro */
+      --bg-canvas: #0d1117;
+      --bg-panel: #161b22;
+      --bg-card-soft: #1b2028;
+      --bg-elevado: #1f242c;
+      --bg-subcard: #21262d;
+
+      --texto-principal: #e6edf3;
+      --texto-secundario: #adbac7;
+      --control-cafe: #21262d;
+      --control-cafe-hover: #30363d;
+      --acento-cafe: #c9d1d9;
+      --svg-main: #8b949e;
+      --svg-sec: #6e7681;
+      --svg-ter: #484f58;
+
+      /* Hovers y estados activos también en escala de grises */
+      --hover-menta-bg: #30363d;
+      --hover-menta-ink: #ffffff;
+      --activo-verde-bg: #3d444d;
+      --activo-verde-ink: #ffffff;
+
+      /* Modo funcional en oscuro también sin color (escala de grises) */
+      --modo-teatro: #30363d;
+      --modo-teatro-deep: #21262d;
+      --modo-teatro-soft: rgba(255, 255, 255, 0.08);
+
+      --focus-ring: rgba(201, 209, 217, 0.25);
+      --shadow-card: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-ui);
+      background: var(--bg-canvas);
+      color: var(--texto-principal);
+      line-height: 1.5;
+      transition: background-color 0.35s cubic-bezier(0.4, 0, 0.2, 1), color 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px 36px 56px;
+    }
+
+    /* Sin líneas divisorias duras: separación puramente tonal */
+    .top-header {
+      background: var(--bg-panel);
+      border-radius: 16px;
+      padding: 22px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .top-header h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    .top-header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--texto-secundario);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ratio-bar {
+      display: inline-flex;
+      border-radius: 999px;
+      overflow: hidden;
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .ratio-60 { background: var(--bg-card-soft); color: var(--texto-principal); padding: 6px 14px; }
+    .ratio-30 { background: var(--bg-elevado); color: var(--texto-principal); padding: 6px 12px; }
+    .ratio-10 { background: var(--hover-menta-bg); color: var(--hover-menta-ink); padding: 6px 12px; }
+
+    .theme-btn {
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 20px;
+      border: none;
+      background: var(--control-cafe);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      background: var(--hover-menta-bg);
+      color: var(--hover-menta-ink);
+      transform: translateY(-1px);
+    }
+
+    body.ui-dark-mode .theme-btn {
+      background: #21262d;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+    }
+
+    body.ui-dark-mode .theme-btn:hover {
+      background: #30363d;
+      color: #ffffff;
+      border-color: #484f58;
+    }
+
+    body.ui-dark-mode .swatch:hover {
+      background: #30363d;
+    }
+
+    body.ui-dark-mode .swatch:hover .tok {
+      color: #ffffff;
+    }
+
+    body.ui-dark-mode .swatch:hover .desc {
+      color: #adbac7;
+    }
+
+    body.ui-dark-mode .hex {
+      background: rgba(22, 27, 34, 0.92);
+      color: #e6edf3;
+    }
+
+    body.ui-dark-mode .ratio-60 {
+      background: #1b2028;
+      color: #e6edf3;
+    }
+
+    body.ui-dark-mode .ratio-30 {
+      background: #1f242c;
+      color: #e6edf3;
+    }
+
+    body.ui-dark-mode .ratio-10 {
+      background: #30363d;
+      color: #ffffff;
+    }
+
+    body.ui-dark-mode .pct-pill-10 {
+      background: #30363d;
+      color: #ffffff;
+    }
+
+    body.ui-dark-mode .pct-pill-modo {
+      background: #21262d;
+      color: #c9d1d9;
+    }
+
+    body.ui-dark-mode .svg-chip-hover {
+      background: #30363d;
+      color: #ffffff;
+    }
+
+    body.ui-dark-mode .svg-chip-active {
+      background: #3d444d;
+      color: #ffffff;
+    }
+
+    body.ui-dark-mode .modo-bar-top {
+      background: #30363d;
+      color: #ffffff;
+      border-bottom: 1px solid #484f58;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pct-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-elevado);
+      color: var(--acento-cafe);
+      letter-spacing: 0.4px;
+    }
+
+    .pct-pill-10 {
+      background: var(--hover-menta-bg);
+      color: var(--hover-menta-ink);
+    }
+
+    .pct-pill-modo {
+      background: var(--modo-teatro-soft);
+      color: var(--modo-teatro);
+    }
+
+    .src-tag {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--texto-secundario);
+      background: var(--bg-card-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
+
+    .swatch {
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-card-soft);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .swatch:hover {
+      transform: translateY(-2px);
+      background: var(--hover-menta-bg);
+    }
+
+    .swatch:hover .tok,
+    .swatch:hover .desc {
+      color: var(--hover-menta-ink);
+    }
+
+    .chip {
+      height: 66px;
+      padding: 7px 9px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .hex {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(253, 246, 227, 0.92);
+      color: #3a2d24;
+    }
+
+    .swatch-info { padding: 11px 12px; }
+
+    .tok {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--texto-principal);
+      word-break: break-word;
+    }
+
+    .desc {
+      margin: 4px 0 0;
+      font-size: 11.5px;
+      color: var(--texto-secundario);
+      line-height: 1.38;
+    }
+
+    /* SVG 3-layer showcase */
+    .svg-strip {
+      margin-top: 16px;
+      padding: 16px 20px;
+      border-radius: 12px;
+      background: var(--bg-card-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .svg-states {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .svg-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .svg-chip-base { background: var(--bg-elevado); color: var(--texto-principal); }
+    .svg-chip-hover { background: #d1f2eb; color: #0f766e; }
+    .svg-chip-active { background: #15803d; color: #ffffff; }
+
+    /* Modo funcional 10% preview */
+    .modo-bar-demo {
+      margin-top: 16px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-card-soft);
+    }
+
+    .modo-bar-top {
+      background: linear-gradient(135deg, #5b4db8 0%, #6c5ce7 100%);
+      color: #ffffff;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .modo-bar-body {
+      padding: 14px 18px;
+      font-size: 12.5px;
+      color: var(--texto-secundario);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Drift cards */
+    .drift-card {
+      border-radius: 12px;
+      padding: 15px 16px;
+      background: var(--bg-card-soft);
+    }
+
+    .drift-dots {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .drift-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+    }
+
+    .drift-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-elevado);
+      color: var(--acento-cafe);
+      text-decoration: line-through;
+      margin-bottom: 6px;
+    }
+
+    .drift-card h3 { margin: 0 0 4px; font-size: 13.5px; font-weight: 700; }
+    .drift-card p { margin: 0; font-size: 12px; color: var(--texto-secundario); line-height: 1.42; }
+
+    @media (max-width: 1120px) {
+      .grid-7, .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-5, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .wrap { padding: 16px; }
+      .grid-7, .grid-6, .grid-5, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top-header">
+      <div>
+        <h1>01 · Paleta Base 60–30–10 de LiraLoud (Café Cálido + Verde Hover + Modos)</h1>
+        <p>Actualizado con tus comentarios: base completamente café sin líneas divisorias duras, verde menta/esmeralda como 10% interactivo y morado solo como 10% de modo funcional.</p>
+      </div>
+      <div class="header-controls">
+        <div class="ratio-bar" aria-label="Proporción 60 30 10">
+          <span class="ratio-60">60% Café Papel</span>
+          <span class="ratio-30">30% Tinta y SVGs</span>
+          <span class="ratio-10">10% Hover / Modo</span>
+        </div>
+        <button type="button" class="theme-btn" id="toggle-theme" aria-pressed="false">Ver en Modo Oscuro</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1. 60% SUPERFICIES CAFÉ (MODO CLARO CANÓNICO) -->
+      <section class="panel" id="sec-cafe-60">
+        <div class="panel-head">
+          <h2><span class="pct-pill">60%</span> Superficies Café Cálido — Config, Tiendas y Créditos (Sin divisores duros)</h2>
+          <span class="src-tag">modals.css · creditos-modal.css</span>
+        </div>
+        <div class="grid-6">
+          <article class="swatch" id="tok-cafe-panel">
+            <div class="chip" style="background:#fdf6e3;"><span class="hex">#fdf6e3</span></div>
+            <div class="swatch-info"><code class="tok">Superficie Base</code><p class="desc">Fondo principal de modales, configuración y tiendas (nunca blanco puro).</p></div>
+          </article>
+          <article class="swatch" id="tok-cafe-papel">
+            <div class="chip" style="background:#fbf7f1;"><span class="hex">#fbf7f1</span></div>
+            <div class="swatch-info"><code class="tok">Papel Cálido</code><p class="desc">Tarjetas internas y bloques de lectura limpia (créditos / listas).</p></div>
+          </article>
+          <article class="swatch" id="tok-cafe-grupo">
+            <div class="chip" style="background:#f3ebda;"><span class="hex">#f3ebda</span></div>
+            <div class="swatch-info"><code class="tok">Grupo Tonal</code><p class="desc">Secciones agrupadas sin líneas divisorias (calibración / header).</p></div>
+          </article>
+          <article class="swatch" id="tok-cafe-header">
+            <div class="chip" style="background:#f3eadf;"><span class="hex">#f3eadf</span></div>
+            <div class="swatch-info"><code class="tok">Header / Footer</code><p class="desc">Cabecera y pie suave en modales cálidos.</p></div>
+          </article>
+          <article class="swatch" id="tok-cafe-elevado">
+            <div class="chip" style="background:#e6dfd0;"><span class="hex">#e6dfd0</span></div>
+            <div class="swatch-info"><code class="tok">Tono Elevado</code><p class="desc">Pestañas inactivas, botones binder y capa terciaria SVG.</p></div>
+          </article>
+          <article class="swatch" id="tok-cafe-subcard">
+            <div class="chip" style="background:#d3cec2;"><span class="hex">#d3cec2</span></div>
+            <div class="swatch-info"><code class="tok">Subtarjeta Café</code><p class="desc">Bloques internos sin borde (clones, mezclas, inputs secundarios).</p></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. 30% TINTAS, CONTROLES CAFÉ Y SVGS EN CAPAS -->
+      <section class="panel" id="sec-cafe-30">
+        <div class="panel-head">
+          <h2><span class="pct-pill">30%</span> Tintas Espresso, Controles Café y Sistema SVG en 3 Capas</h2>
+          <span class="src-tag">modals.css:114-310 · creditos-modal.css:16-140</span>
+        </div>
+        <div class="grid-6">
+          <article class="swatch" id="tok-cafe-ink-main">
+            <div class="chip" style="background:#3a2d24;"><span class="hex">#3a2d24</span></div>
+            <div class="swatch-info"><code class="tok">Tinta Principal</code><p class="desc">Títulos y texto base espresso (variante intensa #2f231b).</p></div>
+          </article>
+          <article class="swatch" id="tok-cafe-control">
+            <div class="chip" style="background:#5c5a56;"><span class="hex">#5c5a56</span></div>
+            <div class="swatch-info"><code class="tok">Control / .svg-main</code><p class="desc">Botones config, sliders, switches activos y capa principal SVG.</p></div>
+          </article>
+          <article class="swatch" id="tok-cafe-acento">
+            <div class="chip" style="background:#7c563c;"><span class="hex">#7c563c</span></div>
+            <div class="swatch-info"><code class="tok">Café Acento / Aviso</code><p class="desc">Badges, subtítulos y alertas tonales (reemplaza al naranja).</p></div>
+          </article>
+          <article class="swatch" id="tok-cafe-sub">
+            <div class="chip" style="background:#6b584b;"><span class="hex">#6b584b</span></div>
+            <div class="swatch-info"><code class="tok">Tinta Secundaria</code><p class="desc">Subtextos, descripciones y botones de cierre.</p></div>
+          </article>
+          <article class="swatch" id="tok-cafe-svg-sec">
+            <div class="chip" style="background:#8c867c;"><span class="hex">#8c867c</span></div>
+            <div class="swatch-info"><code class="tok">.svg-sec</code><p class="desc">Segunda capa de profundidad en íconos SVG.</p></div>
+          </article>
+          <article class="swatch" id="tok-cafe-input">
+            <div class="chip" style="background:#fbf9f5;"><span class="hex">#fbf9f5</span></div>
+            <div class="swatch-info"><code class="tok">Superficie Input</code><p class="desc">Selects y campos cálidos con tinta #433422 (sin blanco frío).</p></div>
+          </article>
+        </div>
+
+        <div class="svg-strip" id="svg-3-layer-rule">
+          <div>
+            <strong>Regla de SVGs en 3 capas (<code>.svg-main</code>, <code>.svg-sec</code>, <code>.svg-ter</code>)</strong>
+            <p class="desc" style="margin:2px 0 0;">En reposo acompañan el 30% café; al hacer hover o activarse pasan al 10% verde menta/esmeralda.</p>
+          </div>
+          <div class="svg-states">
+            <span class="svg-chip svg-chip-base">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="3" width="20" height="18" rx="4" fill="#e6dfd0"/>
+                <path d="M5 8h14v2H5zM5 12h9v2H5z" fill="#8c867c"/>
+                <circle cx="17" cy="14" r="3" fill="#5c5a56"/>
+              </svg>
+              Reposo (Café 30%)
+            </span>
+            <span class="svg-chip svg-chip-hover">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="3" width="20" height="18" rx="4" fill="rgba(15,118,110,0.28)"/>
+                <path d="M5 8h14v2H5zM5 12h9v2H5z" fill="rgba(15,118,110,0.6)"/>
+                <circle cx="17" cy="14" r="3" fill="#0f766e"/>
+              </svg>
+              Hover (10% Verde Menta)
+            </span>
+            <span class="svg-chip svg-chip-active">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="3" width="20" height="18" rx="4" fill="rgba(255,255,255,0.35)"/>
+                <path d="M5 8h14v2H5zM5 12h9v2H5z" fill="rgba(255,255,255,0.75)"/>
+                <circle cx="17" cy="14" r="3" fill="#ffffff"/>
+              </svg>
+              Activo (10% Esmeralda)
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 10% ACENTO INTERACTIVO Y ACENTO DE MODO FUNCIONAL -->
+      <section class="panel" id="sec-accent-10">
+        <div class="panel-head">
+          <h2><span class="pct-pill pct-pill-10">10%</span> Interacción (Verde Hover/Activo) y <span class="pct-pill pct-pill-modo">10% Modo</span> Marcador Funcional</h2>
+          <span class="src-tag">toolbar-sidebar.css:27-67 · modals.css:422 · variables.css:9</span>
+        </div>
+        <div class="grid-5">
+          <article class="swatch" id="tok-10-hover-bg">
+            <div class="chip" style="background:#d1f2eb;"><span class="hex">#d1f2eb</span></div>
+            <div class="swatch-info"><code class="tok">Hover Menta (10%)</code><p class="desc">Fondo de hover en tabs, tarjetas y avisos positivos suaves.</p></div>
+          </article>
+          <article class="swatch" id="tok-10-hover-ink">
+            <div class="chip" style="background:#0f766e;"><span class="hex">#0f766e</span></div>
+            <div class="swatch-info"><code class="tok">Tinta Hover (10%)</code><p class="desc">Texto e íconos SVG en estado hover y validación.</p></div>
+          </article>
+          <article class="swatch" id="tok-10-active-bg">
+            <div class="chip" style="background:#15803d;"><span class="hex">#15803d</span></div>
+            <div class="swatch-info"><code class="tok">Activo Verde (10%)</code><p class="desc">Tab seleccionado con SVGs blancos (alto contraste AA).</p></div>
+          </article>
+          <article class="swatch" id="tok-light-acento-primario">
+            <div class="chip" style="background:#6c5ce7;"><span class="hex">#6c5ce7</span></div>
+            <div class="swatch-info"><code class="tok">--acento-primario (Solo 10% Modo)</code><p class="desc">Marca otra funcionalidad (ej. barra Modo Teatro / IA). No usar como base global.</p></div>
+          </article>
+          <article class="swatch" id="tok-modo-teatro-bar">
+            <div class="chip" style="background:#5b4db8;"><span class="hex">#5b4db8 / #8e44ad</span></div>
+            <div class="swatch-info"><code class="tok">Barra Modo Teatro</code><p class="desc">Morado exclusivo en la barra/indicador de Teatro para mantener el 10%.</p></div>
+          </article>
+        </div>
+
+        <div class="modo-bar-demo" id="demo-modo-teatro-10">
+          <div class="modo-bar-top">
+            <span>Ejemplo 10% Funcional · Modo Teatro Activo</span>
+            <span style="font-size:11.5px;opacity:0.9;">Solo la barra superior lleva morado</span>
+          </div>
+          <div class="modo-bar-body">
+            <span>El 90% restante del panel conserva la paleta base cálida sin contaminar botones ni textos con morado.</span>
+            <code>60% café + 30% tinta/controles + 10% barra morada</code>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. MODO OSCURO -->
+      <section class="panel" id="sec-dark-palette">
+        <div class="panel-head">
+          <h2>Paleta Modo Oscuro Canónica (100% Escala de Grises Neutra · body.ui-dark-mode)</h2>
+          <span class="src-tag">02-componentes-canonic.html · base.css:306-350 · controls.css:370-400</span>
+        </div>
+        <div class="grid-7">
+          <article class="swatch" id="tok-dark-bg-secundario">
+            <div class="chip" style="background:#0d1117;"><span class="hex">#0d1117</span></div>
+            <div class="swatch-info"><code class="tok">--bg-secundario</code><p class="desc">Lienzo base e inputs hundidos (60%).</p></div>
+          </article>
+          <article class="swatch" id="tok-dark-bg-panel">
+            <div class="chip" style="background:#161b22;"><span class="hex">#161b22</span></div>
+            <div class="swatch-info"><code class="tok">--bg-panel</code><p class="desc">Paneles, modales y tarjetas base (60%).</p></div>
+          </article>
+          <article class="swatch" id="tok-dark-bg-elevado">
+            <div class="chip" style="background:#1f242c;"><span class="hex">#1f242c</span></div>
+            <div class="swatch-info"><code class="tok">--bg-elevado</code><p class="desc">Superficies agrupadas sin líneas duras.</p></div>
+          </article>
+          <article class="swatch" id="tok-dark-bg-subcard">
+            <div class="chip" style="background:#21262d;"><span class="hex">#21262d</span></div>
+            <div class="swatch-info"><code class="tok">--bg-subcard / Control</code><p class="desc">Controles en reposo, subtarjetas y switches.</p></div>
+          </article>
+          <article class="swatch" id="tok-dark-hover">
+            <div class="chip" style="background:#30363d;"><span class="hex">#30363d</span></div>
+            <div class="swatch-info"><code class="tok">Hover / Borde Suave</code><p class="desc">Hover neutro de botones y tabs (cero verde).</p></div>
+          </article>
+          <article class="swatch" id="tok-dark-active">
+            <div class="chip" style="background:#3d444d;"><span class="hex">#3d444d</span></div>
+            <div class="swatch-info"><code class="tok">Activo / Pestañas</code><p class="desc">Estado activo canónico (base.css:306).</p></div>
+          </article>
+          <article class="swatch" id="tok-dark-texto-principal">
+            <div class="chip" style="background:#e6edf3;"><span class="hex">#e6edf3</span></div>
+            <div class="swatch-info"><code class="tok">--texto-principal</code><p class="desc">Tinta de lectura y encabezados oscuros.</p></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5. DRIFT REAL A ELIMINAR -->
+      <section class="panel" id="sec-drift-real">
+        <div class="panel-head">
+          <h2>Colores y Patrones Eliminados / Prohibidos en Vistas Nuevas</h2>
+          <span class="src-tag">Retirados por romper la armonía 60–30–10</span>
+        </div>
+        <div class="grid-4">
+          <article class="drift-card" id="drift-white-dividers">
+            <span class="drift-badge">Quitar en Tiendas</span>
+            <div class="drift-dots">
+              <span class="drift-dot" style="background:#ffffff;"></span>
+              <span class="drift-dot" style="background:#e2e8f0;"></span>
+            </div>
+            <h3>Blanco frío + líneas divisorias</h3>
+            <p>Las tiendas deben mantenerse completamente café (<code>#fdf6e3</code> / <code>#f3ebda</code>) y separar por tonos, no por rayas.</p>
+          </article>
+
+          <article class="drift-card" id="drift-bright-green">
+            <span class="drift-badge">Eliminado (d1fps0pn)</span>
+            <div class="drift-dots">
+              <span class="drift-dot" style="background:#dcfce7;"></span>
+              <span class="drift-dot" style="background:#86efac;"></span>
+              <span class="drift-dot" style="background:#166534;"></span>
+            </div>
+            <h3>Verde chillón Tailwind</h3>
+            <p>Desajustaba con la paleta 60–30–10. Reemplazado por el verde hover oficial (<code>#d1f2eb</code> / <code>#0f766e</code>).</p>
+          </article>
+
+          <article class="drift-card" id="drift-orange">
+            <span class="drift-badge">Eliminado (mel8lmv5)</span>
+            <div class="drift-dots">
+              <span class="drift-dot" style="background:#d97706;"></span>
+              <span class="drift-dot" style="background:#f59e0b;"></span>
+              <span class="drift-dot" style="background:#d9a982;"></span>
+            </div>
+            <h3>Naranja y café cálido en oscuro</h3>
+            <p>El naranja desentonaba; en modo oscuro cualquier matiz cálido como <code>#d9a982</code> queda prohibido para cumplir la regla 100% escala de grises neutra (reemplazado por <code>#c9d1d9</code> / <code>#21262d</code>).</p>
+          </article>
+
+          <article class="drift-card" id="drift-slate-cyan">
+            <span class="drift-badge">Quitar Hardcodeado</span>
+            <div class="drift-dots">
+              <span class="drift-dot" style="background:#1e293b;"></span>
+              <span class="drift-dot" style="background:#0284c7;"></span>
+              <span class="drift-dot" style="background:#58a6ff;"></span>
+            </div>
+            <h3>Pizarra + Cian / Azul legacy en oscuro</h3>
+            <p>Overlays fijos (<code>tutorial.css</code>) y foco/acento azul legacy <code>#58a6ff</code> (<code>variables.css</code>). El modo oscuro canónico usa foco neutro <code>rgba(201, 209, 217, 0.25)</code> y hovers <code>#30363d</code>.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('toggle-theme');
+      btn.addEventListener('click', function () {
+        var dark = document.body.classList.toggle('ui-dark-mode');
+        btn.setAttribute('aria-pressed', String(dark));
+        btn.textContent = dark ? 'Ver en Modo Claro (Café)' : 'Ver en Modo Oscuro';
+      });
+    })();
+  </script>
+</body>
+</html>

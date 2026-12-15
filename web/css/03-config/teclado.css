@@ -1,0 +1,58 @@
+/* 03-config/teclado.css — Pestaña Teclado y filas de atajos */
+
+/* Filas de Atajos */
+.atajo-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--ui-divider);
+}
+
+.atajo-row svg.svg-icon {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 24;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.btn-binder {
+    background: var(--ui-elevated);
+    border: 1px solid var(--ui-divider);
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    min-width: 140px;
+    color: var(--ui-ink);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-binder:hover {
+    border-color: transparent;
+    background: var(--ui-hover-bg);
+}
+
+/* Animación de escucha */
+.btn-binder.escuchando {
+    background: var(--ui-hover-bg);
+    border-color: var(--ui-hover-ink);
+    color: var(--ui-hover-ink);
+    animation: palpitar 1s infinite;
+}
+
+@keyframes palpitar {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.02);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}

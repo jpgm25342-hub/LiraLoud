@@ -33,11 +33,11 @@ function FiltroCheck({ id, i18n, texto, marcado, resegmentar, titulo, i18nTitulo
 
 export function FiltrosLectura() {
   return (
-    <div className="fila-filtros" style="font-size: 12px; color: #555;">
+    <div className="fila-filtros" style="font-size: 12px; color: var(--ui-ink-muted);">
       {FILTROS.map((f) => <FiltroCheck key={f.id} {...f} />)}
       <label title="Corta párrafos si el texto empieza muy separado del margen" data-i18n-title="ttl-sangria" id="lbl-sangria-main" style="display:none;">
         <input type="checkbox" id="chk-detectar-sangria-main" defaultChecked onChange={(ev) => cambiarSangriaMain(ev.currentTarget.checked)} />
-        <span style="color:#555;" data-i18n="lbl-sangria">Sangría</span>
+        <span style="color:var(--ui-ink-muted);" data-i18n="lbl-sangria">Sangría</span>
       </label>
       <SegmentacionManualBar />
     </div>

@@ -29,10 +29,10 @@ export function OllamaDescargasPanel() {
       {entries.map(([mod, infoM]) => {
         const safeId = safeIdOllama(mod);
         const statusColor = infoM.esError
-          ? '#d63031'
+          ? 'var(--ui-danger)'
           : infoM.pausado
-            ? '#e67e22'
-            : '#0984e3';
+            ? 'var(--ui-warning)'
+            : 'var(--ui-accent-warm)';
         const statusText = infoM.esError
           ? infoM.estado
           : `${infoM.estado} (${infoM.pct}%)`;

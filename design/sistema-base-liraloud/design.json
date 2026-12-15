@@ -1,0 +1,20 @@
+{
+  "title": "LiraLoud — Revisión de Sistema Base",
+  "brief": "Auditoría interactiva y comentable de la paleta, tokens, drift legacy y componentes base de LiraLoud para podar colores y fijar el estándar visual.",
+  "artboards": [
+    {
+      "file": "01-paleta-y-tokens.html",
+      "title": "Paleta, Tokens y Drift",
+      "tradeoff": "Vista exhaustiva por tarjeta para señalar con comentarios qué colores/tokens quitar o fusionar; no simula una pantalla completa",
+      "width": 1440,
+      "height": 1520
+    },
+    {
+      "file": "02-componentes-canonic.html",
+      "title": "Componentes Canónicos",
+      "tradeoff": "Muestra los controles reales en claro y oscuro para validar contraste y coherencia; no lista los tokens legacy",
+      "width": 1440,
+      "height": 1060
+    }
+  ]
+}

@@ -1,0 +1,1277 @@
+/* ========================================================================== */
+/* ========================================================================== */
+/* TOUR INTERACTIVO Y SPOTLIGHT GUI (ONBOARDING)                              */
+/* ========================================================================== */
+
+#tour-guia-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: var(--ui-backdrop-subtle);
+    z-index: 90000;
+    pointer-events: none;
+    user-select: none;
+    transition: all 0.25s ease;
+}
+
+.tour-card {
+    position: fixed;
+    width: 420px;
+    max-width: 92vw;
+    background: var(--ui-panel);
+    border: 2px solid var(--ui-divider);
+    border-radius: 14px;
+    box-shadow: var(--ui-shadow-modal);
+    padding: 16px 18px;
+    color: var(--ui-ink);
+    pointer-events: auto;
+    transition: top 0.3s cubic-bezier(0.16, 1, 0.3, 1), left 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: tourCardPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+    z-index: 100010 !important;
+}
+
+@keyframes tourCardPop {
+    from { opacity: 0; transform: scale(0.93) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.tour-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.tour-step-badge {
+    background: var(--ui-elevated);
+    color: var(--ui-ink-muted);
+    border: 1px solid var(--ui-divider);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+    letter-spacing: 0.3px;
+}
+
+.tour-card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ui-ink);
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tour-card-body {
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--ui-ink-muted);
+    margin-bottom: 12px;
+}
+
+.tour-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--ui-divider);
+}
+
+.tour-btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.tour-btn-primary {
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    box-shadow: var(--ui-shadow-control);
+}
+
+.tour-btn-primary:hover {
+    background: var(--ui-control-hover-bg);
+    transform: translateY(-1px);
+}
+
+.tour-btn-secondary {
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+}
+
+.tour-btn-secondary:hover {
+    background: var(--ui-subcard);
+}
+
+.tour-btn-skip {
+    background: transparent;
+    color: var(--ui-ink-muted);
+    border: none;
+    cursor: pointer;
+    font-size: 0.78rem;
+    padding: 2px 4px;
+}
+
+.tour-btn-skip:hover {
+    color: var(--ui-ink);
+}
+
+.tour-btn-demo {
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink) !important;
+    border: 1px solid var(--ui-divider);
+    box-shadow: var(--ui-shadow-control);
+    transition: all 0.2s ease;
+}
+
+.tour-btn-demo:hover {
+    background: var(--ui-control-hover-bg);
+    border-color: var(--ui-divider);
+    transform: translateY(-1px);
+    box-shadow: var(--ui-shadow-md);
+}
+
+body.tour-guia-activo #banner-container,
+body.tour-activo-lanzador #banner-container {
+    z-index: 92000 !important;
+    position: relative !important;
+}
+
+#lira-lanzador-overlay.activo,
+body.tour-activo-zen-voz #zen-panel-voz.zen-active,
+#zen-panel-voz.zen-active,
+body.tour-activo-zen-menu #zen-panel-menu.zen-active,
+#zen-panel-menu.zen-active,
+#zen-panel-menu.zen-active .zen-dropdown-popup {
+    z-index: 95000 !important;
+}
+
+.tour-spotlight-active {
+    position: relative !important;
+    z-index: 95000 !important;
+    border-radius: 8px;
+    pointer-events: auto !important;
+    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out !important;
+}
+
+/* Switch / Checkbox individual iluminado durante el tutorial */
+.switch-individual.tour-spotlight-active,
+input[type="checkbox"].tour-spotlight-active {
+    border: 2px solid var(--ui-accent-warm) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--ui-focus-ring) !important;
+    accent-color: var(--ui-control-bg) !important;
+    animation: tourBlinkPulse 1.0s infinite alternate ease-in-out !important;
+    position: relative !important;
+    z-index: 100000 !important;
+    pointer-events: auto !important;
+    flex-shrink: 0 !important;
+}
+
+
+
+.switch-individual:checked.tour-spotlight-active {
+    background: var(--ui-active-bg) !important;
+}
+
+.switch-individual:not(:checked).tour-spotlight-active {
+    background: var(--ui-subcard) !important;
+}
+
+.switch-individual.tour-spotlight-active::after,
+body.ui-dark-mode .switch-individual.tour-spotlight-active::after {
+    background: var(--ui-control-ink) !important;
+    top: 0px !important;
+    left: 0px !important;
+    box-shadow: var(--ui-glow-light) !important;
+}
+
+.switch-individual:checked.tour-spotlight-active::after,
+body.ui-dark-mode .switch-individual:checked.tour-spotlight-active::after {
+    transform: translateX(10px) !important;
+}
+
+.switch-individual:not(:checked).tour-spotlight-active::after,
+body.ui-dark-mode .switch-individual:not(:checked).tour-spotlight-active::after {
+    transform: translateX(0px) !important;
+}
+
+.fila-termino.tour-spotlight-active {
+    border: 2px solid var(--ui-hover-ink) !important;
+    background: var(--ui-hover-bg) !important;
+    box-shadow: 0 0 0 3px var(--ui-hover-bg), 0 0 18px var(--ui-hover-ink) !important;
+    z-index: 99999 !important;
+}
+
+body.ui-dark-mode .fila-termino.tour-spotlight-active {
+    border: 2px solid var(--ui-accent-warm) !important;
+    background: var(--ui-control-bg) !important;
+    box-shadow: var(--ui-focus-ring) !important;
+    z-index: 99999 !important;
+}
+
+/* Durante los pasos del diccionario, teatro o IA en el tutorial, mantener el panel en el lado derecho y por encima del overlay para que no se vea opacado y #tour-card a la izquierda no lo tape */
+body.tour-diccionario-abierto #modal-diccionario,
+body.tour-teatro-abierto #modal-teatro,
+body.tour-ia-abierto #modal-ia {
+    justify-content: flex-end !important;
+    padding-right: 24px !important;
+    z-index: 95000 !important;
+    box-sizing: border-box !important;
+}
+
+/* Configuración Avanzada mantiene su centrado original durante el tutorial */
+body.tour-config-abierto #modalConfig {
+    justify-content: center !important;
+    align-items: center !important;
+    padding-right: 0 !important;
+    z-index: 100000 !important;
+    box-sizing: border-box !important;
+}
+
+/* Pestañas de Configuración Avanzada iluminadas durante el tutorial */
+#modalConfig .tab-btn.tour-spotlight-active {
+    background: var(--ui-control-bg) !important;
+    background-color: var(--ui-control-bg) !important;
+    color: var(--ui-control-ink) !important;
+    border: 2px solid var(--ui-accent-warm) !important;
+    border-radius: 6px !important;
+    box-shadow: var(--ui-focus-ring) !important;
+    animation: tourBlinkPulse 1.15s infinite alternate ease-in-out !important;
+    position: relative !important;
+    z-index: 100005 !important;
+    pointer-events: auto !important;
+}
+
+body.ui-dark-mode #modalConfig .tab-btn.tour-spotlight-active {
+    background: var(--ui-active-bg) !important;
+    background-color: var(--ui-active-bg) !important;
+    color: var(--ui-active-ink) !important;
+    border: 2px solid var(--ui-accent-warm) !important;
+    border-radius: 6px !important;
+    box-shadow: var(--ui-focus-ring) !important;
+    animation: tourBlinkPulse 1.15s infinite alternate ease-in-out !important;
+    position: relative !important;
+    z-index: 100005 !important;
+    pointer-events: auto !important;
+}
+
+#modalConfig .tab-btn.tour-spotlight-active span,
+#modalConfig .tab-btn.tour-spotlight-active svg,
+#modalConfig .tab-btn.tour-spotlight-active svg *,
+#modalConfig .tab-btn.tour-spotlight-active .svg-main,
+#modalConfig .tab-btn.tour-spotlight-active .svg-sec,
+#modalConfig .tab-btn.tour-spotlight-active .svg-ter,
+body.tour-traductor-abierto #sidebar-izquierda,
+body.tour-traductor-abierto #details-traduccion-main,
+body.tour-traductor-abierto #details-traduccion-main .zen-dropdown-popup,
+body.tour-traductor-abierto #zen-panel-menu,
+body.tour-traductor-abierto #zen-details-traduccion,
+body.tour-traductor-abierto #zen-details-traduccion .zen-dropdown-popup {
+    z-index: 95000 !important;
+}
+
+body.tour-gestor-abierto #modal-subrayados {
+    display: block !important;
+    z-index: 95000 !important;
+    pointer-events: auto !important;
+    background: transparent !important;
+}
+body.tour-gestor-abierto #panel-subrayados {
+    right: 0px !important;
+    z-index: 95001 !important;
+    pointer-events: auto !important;
+    box-shadow: var(--ui-shadow-drawer) !important;
+}
+
+body.tour-nota-rapida-abierta #panel-nota-rapida {
+    display: flex !important;
+    z-index: 95001 !important;
+    pointer-events: auto !important;
+    box-shadow: var(--ui-shadow-modal) !important;
+}
+
+body.tour-notas-abierto #modal-notas {
+    display: flex !important;
+    z-index: 95000 !important;
+    pointer-events: auto !important;
+    background: var(--ui-backdrop-subtle) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+body.tour-notas-abierto #panel-notas {
+    z-index: 95001 !important;
+    pointer-events: auto !important;
+    box-shadow: var(--ui-shadow-modal) !important;
+}
+body.tour-notas-abierto #panel-nota-rapida {
+    z-index: 95001 !important;
+    pointer-events: auto !important;
+}
+
+#btn-highlight.tour-spotlight-active,
+#color-dropdown-btn.tour-spotlight-active,
+#group-highlight.tour-spotlight-active,
+#color-palette.tour-spotlight-active,
+#btn-crop-extract.tour-spotlight-active,
+#btn-crop-extract-zen.tour-spotlight-active,
+#btn-gestor-extraccion.tour-spotlight-active,
+#btn-gestor-extraccion-zen.tour-spotlight-active,
+#btn-zen-summary-edicion.tour-spotlight-active,
+body.modo-minimalista #btn-zen-summary-edicion.tour-spotlight-active {
+    position: relative !important;
+    z-index: 99999 !important;
+    border: 2px solid var(--ui-accent-warm) !important;
+    box-shadow: var(--ui-focus-ring) !important;
+    border-radius: 6px !important;
+    animation: none !important;
+    pointer-events: auto !important;
+}
+
+
+
+/* Botones de acción directa de Nota Rápida y Cuaderno en barra o panel */
+#btn-crear-nota.tour-spotlight-active,
+#btn-gestor-notas.tour-spotlight-active,
+#btn-nota-rapida-cuaderno.tour-spotlight-active,
+#panel-nota-rapida .notas-btn-close.tour-spotlight-active,
+#modal-notas .notas-btn-close.tour-spotlight-active {
+    position: relative !important;
+    z-index: 99999 !important;
+    border: 2px solid var(--ui-accent-warm) !important;
+    background: var(--ui-control-bg) !important;
+    background-color: var(--ui-control-bg) !important;
+    color: var(--ui-control-ink) !important;
+    box-shadow: var(--ui-focus-ring) !important;
+    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out !important;
+    border-radius: 6px !important;
+    pointer-events: auto !important;
+}
+
+
+
+#btn-crear-nota.tour-spotlight-active svg,
+#btn-crear-nota.tour-spotlight-active svg *,
+#btn-gestor-notas.tour-spotlight-active svg,
+#btn-gestor-notas.tour-spotlight-active svg *,
+#btn-nota-rapida-cuaderno.tour-spotlight-active svg,
+#btn-nota-rapida-cuaderno.tour-spotlight-active svg * {
+    fill: var(--ui-control-ink) !important;
+    stroke: var(--ui-control-ink) !important;
+    color: var(--ui-control-ink) !important;
+}
+
+body.tour-guia-activo #color-palette {
+    z-index: 99999 !important;
+}
+
+.fila-actor.tour-spotlight-active {
+    border: 2px solid var(--ui-hover-ink) !important;
+    background: var(--ui-hover-bg) !important;
+    box-shadow: 0 0 0 3px var(--ui-hover-bg), 0 0 18px var(--ui-hover-ink) !important;
+    z-index: 99999 !important;
+}
+
+body.ui-dark-mode .fila-actor.tour-spotlight-active {
+    border: 2px solid var(--ui-accent-warm) !important;
+    background: var(--ui-control-bg) !important;
+    box-shadow: var(--ui-focus-ring) !important;
+    z-index: 99999 !important;
+}
+
+/* Efecto redondeado y resplandor azul eléctrico para botones mini y botones circulares Zen */
+#btn-agregar-corte-v.tour-spotlight-active,
+#btn-zen-menu.tour-spotlight-active,
+#btn-zen-crear-nota.tour-spotlight-active,
+#btn-zen-gestor-notas.tour-spotlight-active,
+#btn-zen-descarga-mp3.tour-spotlight-active,
+#btn-zen-summary-ocr.tour-spotlight-active,
+#zen-details-ocr > summary.tour-spotlight-active,
+#btn-zen-summary-limites.tour-spotlight-active,
+#btn-abrir-descarga.tour-spotlight-active,
+#btn-menu-ocr.tour-spotlight-active,
+#btn-config.tour-spotlight-active,
+.fila-top .box-columnas .btn-mini.tour-spotlight-active,
+#zen-limites-container .btn-mini.tour-spotlight-active,
+.btn-mini.tour-spotlight-active,
+#box-limites-toolbar button:first-of-type.tour-spotlight-active,
+#zen-limites-container button:first-of-type.tour-spotlight-active,
+#zen-details-limites summary.tour-spotlight-active,
+.zen-icon-btn.tour-spotlight-active,
+body.modo-minimalista #btn-zen-descarga-mp3.tour-spotlight-active,
+body.modo-minimalista #btn-zen-summary-ocr.tour-spotlight-active,
+body.modo-minimalista #btn-config.tour-spotlight-active,
+body.modo-minimalista #btn-zen-menu.tour-spotlight-active {
+    border-radius: 50% !important;
+    border: 2px solid var(--ui-accent-warm) !important;
+    background: var(--ui-control-bg) !important;
+    background-color: var(--ui-control-bg) !important;
+    color: var(--ui-control-ink) !important;
+    fill: var(--ui-control-ink) !important;
+    box-shadow: var(--ui-focus-ring) !important;
+    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out !important;
+    position: relative !important;
+    z-index: 99999 !important;
+    pointer-events: auto !important;
+}
+
+
+
+#btn-zen-menu.tour-spotlight-active svg,
+#btn-zen-menu.tour-spotlight-active svg *,
+#btn-zen-crear-nota.tour-spotlight-active svg,
+#btn-zen-crear-nota.tour-spotlight-active svg *,
+#btn-zen-gestor-notas.tour-spotlight-active svg,
+#btn-zen-gestor-notas.tour-spotlight-active svg *,
+#btn-zen-descarga-mp3.tour-spotlight-active svg,
+#btn-zen-descarga-mp3.tour-spotlight-active svg *,
+#btn-zen-summary-ocr.tour-spotlight-active svg,
+#btn-zen-summary-ocr.tour-spotlight-active svg *,
+#btn-zen-summary-limites.tour-spotlight-active svg,
+#btn-zen-summary-limites.tour-spotlight-active svg *,
+#zen-details-limites summary.tour-spotlight-active svg,
+#zen-details-limites summary.tour-spotlight-active svg *,
+#btn-abrir-descarga.tour-spotlight-active svg,
+#btn-abrir-descarga.tour-spotlight-active svg *,
+#btn-menu-ocr.tour-spotlight-active svg,
+#btn-menu-ocr.tour-spotlight-active svg *,
+#btn-config.tour-spotlight-active svg,
+#btn-config.tour-spotlight-active svg *,
+.zen-color-swatch.tour-spotlight-active,
+.color-option.tour-spotlight-active {
+    outline: 3px solid var(--ui-accent-warm) !important;
+    box-shadow: var(--ui-focus-ring) !important;
+    transform: scale(1.2) !important;
+    z-index: 100001 !important;
+    animation: none !important;
+}
+
+/* Efecto redondeado tipo cápsula / círculo para campos de idioma, voz y botones Zen */
+.combo-contenedor.tour-spotlight-active,
+.combo-contenedor.tour-spotlight-active input,
+#busqueda-idioma-live.tour-spotlight-active,
+#busqueda-voz-live.tour-spotlight-active,
+#btn-zen-voz.tour-spotlight-active {
+    border-radius: 25px !important;
+}
+
+#busqueda-idioma-live.tour-spotlight-active,
+#busqueda-voz-live.tour-spotlight-active {
+    border: 2px solid var(--ui-accent-warm) !important;
+    outline: none !important;
+    background-color: var(--ui-input-bg) !important;
+}
+
+/* Opciones desplegables por encima del campo con foco durante el tour */
+body.tour-guia-activo #filtro-idioma,
+body.tour-guia-activo #selector-voz-live {
+    z-index: 96000 !important;
+}
+
+/* Quitar oscurecimiento del visor durante la fase de lectura para máxima nitidez */
+body.tour-paso-lectura #visor-container,
+body.tour-paso-lectura #pdf-crop-wrapper,
+body.tour-paso-lectura #lienzo-pdf {
+    position: relative !important;
+    z-index: 92000 !important;
+}
+
+/* En Modo Minimalista, asegurar que la barra Zen y sus popups desplegables queden siempre por encima del visor */
+body.modo-minimalista #banner-container,
+body.tour-guia-activo.modo-minimalista #banner-container {
+    position: relative !important;
+    z-index: 95000 !important;
+}
+.zen-dropdown-popup,
+#zen-details-edicion-bar .zen-dropdown-popup,
+body.tour-guia-activo .zen-dropdown-popup {
+    z-index: 99999 !important;
+}
+
+.zen-dropdown-popup.tour-spotlight-active {
+    position: absolute !important;
+    z-index: 99999 !important;
+}
+
+body.tour-guia-activo .fila-filtros.tour-spotlight-active {
+    background: var(--ui-panel-glass);
+    padding: 6px 10px;
+    border-radius: 8px;
+    z-index: 95000 !important;
+}
+
+/* Subtítulos de traducción siempre por encima de cualquier capa del tutorial */
+.subtitulo-traduccion-overlay {
+    z-index: 105000 !important;
+}
+
+/* Indicador visual de ratón animado sobre la palabra objetivo */
+#tour-mouse-hint {
+    position: fixed;
+    z-index: 96000;
+    pointer-events: none;
+    display: none;
+    animation: tourMouseBounce 1.4s infinite ease-in-out;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.tour-mouse-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+}
+
+@keyframes tourMouseBounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+.tour-mouse-icon {
+    width: 28px;
+    height: 42px;
+    background: var(--ui-card);
+    border: 2px solid var(--ui-control-bg);
+    border-radius: 14px;
+    position: relative;
+    box-shadow: var(--ui-shadow-card);
+    flex-shrink: 0;
+}
+
+.tour-mouse-arrow-down {
+    position: absolute;
+    bottom: -9px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 8px solid var(--ui-control-bg);
+    filter: var(--ui-drop-shadow-sm);
+}
+
+.tour-mouse-left-btn {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 11px;
+    height: 18px;
+    background: var(--ui-panel);
+    border-top-left-radius: 11px;
+}
+
+.tour-mouse-right-btn {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 11px;
+    height: 18px;
+    background: var(--ui-panel);
+    border-top-right-radius: 11px;
+}
+
+.tour-mouse-icon.click-izquierdo .tour-mouse-left-btn {
+    background: var(--ui-hover-ink);
+    animation: tourLeftClickPulse 1.4s infinite ease-in-out;
+}
+
+.tour-mouse-icon.click-derecho .tour-mouse-right-btn {
+    background: var(--ui-hover-ink);
+    animation: tourLeftClickPulse 1.4s infinite ease-in-out;
+}
+
+.tour-mouse-icon.click-izquierdo .tour-click-ripple {
+    left: -3px;
+    right: auto;
+}
+
+.tour-mouse-icon.click-derecho .tour-click-ripple {
+    left: auto;
+    right: -3px;
+}
+
+body.tour-guia-activo #menu-contextual {
+    z-index: 99999 !important;
+}
+
+#opcion-leer.tour-spotlight-active {
+    box-shadow: var(--ui-focus-ring) !important;
+    background: var(--ui-hover-bg) !important;
+    color: var(--ui-hover-ink) !important;
+    border-radius: 6px !important;
+    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out !important;
+    position: relative !important;
+    z-index: 100000 !important;
+}
+
+.tour-mouse-divider {
+    position: absolute;
+    top: 2px;
+    left: 13px;
+    width: 2px;
+    height: 18px;
+    background: var(--ui-divider);
+}
+
+.tour-mouse-wheel {
+    position: absolute;
+    top: 6px;
+    left: 12px;
+    width: 3px;
+    height: 7px;
+    background: var(--ui-control-ink);
+    border-radius: 2px;
+}
+
+@keyframes tourLeftClickPulse {
+    0%, 100% {
+        background: var(--ui-control-bg);
+        box-shadow: 0 0 4px var(--ui-divider);
+    }
+    50% {
+        background: var(--ui-accent-warm);
+        box-shadow: 0 0 12px var(--ui-accent-warm);
+    }
+}
+
+.tour-mouse-badge {
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-divider);
+    color: var(--ui-ink);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: var(--ui-shadow-menu);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tour-click-ripple {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--ui-accent-warm);
+    border-radius: 50%;
+    top: -5px;
+    left: -3px;
+    animation: tourRippleEffect 1.4s infinite ease-out;
+}
+
+@keyframes tourRippleEffect {
+    0% {
+        transform: scale(0.3);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(2.2);
+        opacity: 0;
+    }
+}
+
+/* Indicador de teclado flotante para atajos en el tour (Ctrl/Alt + Espacio) */
+#tour-keyboard-hint {
+    position: fixed;
+    z-index: 96000;
+    pointer-events: auto;
+    cursor: pointer;
+    display: none;
+    animation: tourKeyboardBounce 1.5s infinite ease-in-out;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+@keyframes tourKeyboardBounce {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-7px) scale(1.02);
+    }
+}
+
+.tour-keyboard-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--ui-panel);
+    border: 2px solid var(--ui-divider);
+    padding: 9px 16px;
+    border-radius: 14px;
+    box-shadow: var(--ui-shadow-menu);
+}
+
+.tour-keycaps-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.tour-kbd-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 11px;
+    background: var(--ui-elevated);
+    border: 1px solid var(--ui-divider);
+    border-bottom: 3px solid var(--ui-divider);
+    border-radius: 6px;
+    color: var(--ui-ink);
+    font-family: 'Consolas', monospace;
+    font-size: 0.92rem;
+    font-weight: 800;
+    box-shadow: var(--ui-shadow-sm);
+    animation: tourKeycapPress 1.5s infinite ease-in-out;
+}
+
+@keyframes tourKeycapPress {
+    0%, 100% {
+        transform: translateY(0);
+        border-bottom-width: 3px;
+    }
+    50% {
+        transform: translateY(2px);
+        border-bottom-width: 1px;
+    }
+}
+
+.tour-kbd-plus {
+    color: var(--ui-ink-muted);
+    font-weight: 800;
+    font-size: 1rem;
+}
+
+.tour-keyboard-badge {
+    color: var(--ui-ink);
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+@keyframes tourBlinkPulse {
+    0% {
+        box-shadow: var(--ui-focus-ring);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: var(--ui-focus-ring);
+        transform: scale(1.04);
+    }
+    100% {
+        box-shadow: var(--ui-focus-ring);
+        transform: scale(1);
+    }
+}
+
+.tutorial-sidebar-header {
+    margin-bottom: 16px;
+}
+
+.tutorial-sidebar-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ui-ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px 0;
+}
+
+.tutorial-progress-container {
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-divider);
+    border-radius: 8px;
+    height: 10px;
+    overflow: hidden;
+    position: relative;
+}
+
+.tutorial-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--ui-control-bg);
+    transition: width 0.3s ease;
+    border-radius: 8px;
+}
+
+.tutorial-progress-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--ui-ink-muted);
+    margin-top: 6px;
+    font-weight: 600;
+}
+
+.tutorial-checklist-scroll {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 4px;
+}
+
+.tutorial-check-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.tutorial-check-item:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.tutorial-check-item.active {
+    background: var(--ui-hover-bg);
+    border-color: var(--ui-hover-ink);
+}
+
+.tutorial-check-item.completed {
+    opacity: 0.7;
+}
+
+.tutorial-check-item.completed .tutorial-check-title {
+    text-decoration: line-through;
+    color: var(--ui-ink-muted);
+}
+
+.tutorial-check-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: bold;
+    background: var(--ui-elevated);
+    color: var(--ui-ink-muted);
+    flex-shrink: 0;
+}
+
+.tutorial-check-item.active .tutorial-check-badge {
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    box-shadow: var(--ui-shadow-card);
+}
+
+.tutorial-check-item.completed .tutorial-check-badge {
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+}
+
+.tutorial-check-text {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tutorial-check-title {
+    font-size: 0.88rem;
+    color: var(--ui-ink);
+    font-weight: 500;
+}
+
+/* Content Pane */
+.tutorial-content-pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--ui-panel);
+    padding: 28px 32px;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+.tutorial-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+}
+
+.tutorial-card-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ui-ink);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-tutorial-skip {
+    background: transparent;
+    border: 1px solid var(--ui-border);
+    color: var(--ui-ink-muted);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-tutorial-skip:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    border-color: var(--ui-hover-ink);
+}
+
+.tutorial-card-desc {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--ui-ink-muted);
+    margin-bottom: 20px;
+}
+
+.tutorial-card-interactive-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.tutorial-interactive-box {
+    background: var(--ui-card);
+    border: 1px solid var(--ui-border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+}
+
+.tutorial-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.tutorial-pref-card {
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.tutorial-label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ui-ink);
+    margin-bottom: 6px;
+}
+
+.btn-tutorial-chip {
+    flex: 1;
+    padding: 8px 12px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    color: var(--ui-ink);
+    border-radius: 6px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-tutorial-chip.active {
+    background: var(--ui-active-bg);
+    border-color: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    box-shadow: var(--ui-shadow-active);
+}
+
+.tutorial-toggles-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tutorial-toggle-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: var(--ui-ink);
+    cursor: pointer;
+}
+
+.tutorial-toggle-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--ui-active-bg);
+}
+
+.tutorial-option-card {
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    border-radius: 8px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+}
+
+.tutorial-option-card:hover {
+    border-color: var(--ui-ink-muted);
+    transform: translateY(-2px);
+}
+
+.tutorial-option-card.selected {
+    border-color: var(--ui-active-bg);
+    background: var(--ui-hover-bg);
+    box-shadow: var(--ui-shadow-active);
+}
+
+.tutorial-visual-diagram {
+    display: flex;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    border-radius: 8px;
+    padding: 15px;
+    gap: 10px;
+    align-items: center;
+}
+
+.diagram-col {
+    flex: 1;
+    background: var(--ui-panel);
+    border-radius: 6px;
+    padding: 12px;
+    text-align: left;
+}
+
+.diagram-tag {
+    font-weight: bold;
+    font-size: 0.85rem;
+    color: var(--ui-accent-warm);
+    margin-bottom: 8px;
+}
+
+.tour-btn-cerrar {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    color: var(--ui-ink-muted);
+}
+
+.tour-btn-cerrar:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.diagram-line {
+    font-size: 0.8rem;
+    color: var(--ui-ink-muted);
+    margin-bottom: 4px;
+}
+
+.diagram-divider-v {
+    background: var(--ui-danger);
+    color: var(--ui-control-ink);
+    font-size: 0.72rem;
+    font-weight: bold;
+    padding: 6px 4px;
+    border-radius: 4px;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+}
+
+.tutorial-speech-bubble {
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-divider);
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: var(--ui-ink);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    position: relative;
+    box-shadow: var(--ui-shadow-card);
+    margin-bottom: 12px;
+}
+
+.tutorial-speech-bubble::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 20px;
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 8px solid var(--ui-divider);
+}
+
+.tutorial-voice-step-card {
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+    transition: all 0.2s ease;
+}
+
+.tutorial-voice-step-card.active-step {
+    border-color: var(--ui-hover-ink);
+    background: var(--ui-hover-bg);
+    box-shadow: var(--ui-shadow-card);
+}
+
+.tutorial-filter-bubble-item {
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s ease;
+}
+
+.tutorial-filter-bubble-item:hover {
+    border-color: var(--ui-hover-ink);
+    background: var(--ui-hover-bg);
+}
+
+.tutorial-filter-desc {
+    font-size: 0.82rem;
+    color: var(--ui-ink-muted);
+    margin-top: 2px;
+}
+
+.highlight-pulse-ui {
+    animation: pulseBorder 1.5s infinite alternate !important;
+}
+
+@keyframes pulseBorder {
+    from {
+        box-shadow: 0 0 0 0 var(--ui-divider);
+        border-color: var(--ui-control-bg);
+    }
+    to {
+        box-shadow: 0 0 0 8px var(--ui-divider);
+        border-color: var(--ui-accent-warm);
+    }
+}
+
+.tutorial-dict-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dict-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--ui-panel);
+    border-radius: 6px;
+    padding: 8px 16px;
+}
+
+.dict-from {
+    font-weight: bold;
+    color: var(--ui-warning);
+    font-size: 0.95rem;
+}
+
+.dict-arrow {
+    color: var(--ui-ink-muted);
+    font-weight: bold;
+}
+
+.dict-to {
+    font-weight: bold;
+    color: var(--ui-success);
+    font-size: 0.95rem;
+}
+
+.tutorial-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--ui-divider);
+    padding-top: 18px;
+    margin-top: 10px;
+}
+
+.btn-tutorial-action {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+}
+
+.btn-tutorial-action.secondary {
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+}
+
+.btn-tutorial-action.secondary:hover {
+    background: var(--ui-subcard);
+    color: var(--ui-ink);
+}
+
+.btn-tutorial-action.primary {
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    box-shadow: var(--ui-shadow-card);
+}
+
+.btn-tutorial-action.primary:hover {
+    background: var(--ui-control-hover-bg);
+    transform: translateY(-1px);
+}
+
+.btn-tutorial-action.finish-btn {
+    background: var(--ui-active-bg) !important;
+    color: var(--ui-active-ink) !important;
+    box-shadow: var(--ui-shadow-card) !important;
+}
+
+.btn-tutorial-action.finish-btn:hover {
+    background: var(--ui-hover-ink) !important;
+}
+

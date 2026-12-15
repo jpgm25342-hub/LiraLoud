@@ -35,8 +35,21 @@ function actualizarIconosSoloLectura(btn: HTMLElement, nuevo: boolean): void {
   btn.setAttribute('aria-pressed', nuevo ? 'true' : 'false');
   const iconOn = btn.querySelector('.icon-voz-on');
   const iconOff = btn.querySelector('.icon-voz-off');
-  if (iconOn instanceof HTMLElement) iconOn.style.display = nuevo ? 'none' : 'inline-block';
-  if (iconOff instanceof HTMLElement) iconOff.style.display = nuevo ? 'inline-block' : 'none';
+  if (iconOn instanceof Element) {
+    (iconOn as HTMLElement | SVGElement).style.display = nuevo ? 'none' : 'inline-block';
+  }
+  if (iconOff instanceof Element) {
+    (iconOff as HTMLElement | SVGElement).style.display = nuevo ? 'inline-block' : 'none';
+  }
+
+  const span = btn.querySelector('span[data-i18n]');
+  if (span instanceof HTMLElement) {
+    span.setAttribute('data-i18n', nuevo ? 'btn-sin-lectura' : 'btn-solo-lectura');
+    span.textContent = traducirI18nAudioLegacy(
+      nuevo ? 'btn-sin-lectura' : 'btn-solo-lectura',
+      nuevo ? 'Sin lectura' : 'Solo lectura'
+    );
+  }
 }
 
 function sincronizarUIBotonSoloLectura(nuevo: boolean): void {

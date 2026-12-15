@@ -18,7 +18,7 @@ export function ConfigFooter() {
         >
           <span data-i18n="lbl-credits">Credits & Legal Notice</span>
         </a>
-        <span style={{ color: '#ccc' }}>|</span>
+        <span style={{ color: 'var(--ui-border)' }}>|</span>
         <a
           href="#"
           onClick={(e) => {

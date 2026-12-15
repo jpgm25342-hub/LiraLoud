@@ -69,7 +69,7 @@ export function abrirConfiguracionTraduccion(): void {
     if (!(panel instanceof HTMLElement)) return;
     panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
     const originalShadow = panel.style.boxShadow;
-    panel.style.boxShadow = '0 0 15px rgba(230, 126, 34, 0.8)';
+    panel.style.boxShadow = '0 0 15px var(--ui-accent-warm)';
     setTimeout(() => { panel.style.boxShadow = originalShadow; }, 1500);
   }, 300);
 }
@@ -79,8 +79,8 @@ export function actualizarVisibilidadBtnTraduccion(): void {
   const btn = document.getElementById('btn-traduccion');
   if (!(btn instanceof HTMLElement)) return;
   const activa = leerCheckDOM('chk-traduccion-activa', $estadoTraduccion.get().activa);
-  btn.style.background = activa ? '#e67e22' : '';
-  btn.style.color = activa ? 'white' : '';
+  btn.style.background = activa ? 'var(--ui-active-bg)' : '';
+  btn.style.color = activa ? 'var(--ui-active-ink)' : '';
 }
 
 function aplicarEstilosSubtituloDOM(lineHeight: string, wordGap: string): void {

@@ -134,7 +134,7 @@ export function LiraAIOllamaCard() {
             void seleccionarModeloChatOllama(e.currentTarget.value);
             guardarTodosAjustesLegacy();
           }}
-          style="width:100%; padding:6px; border:1px solid #ced6e0; border-radius:6px; font-size:12px;"
+          style="width:100%; padding:6px; border:1px solid var(--ui-border); border-radius:6px; font-size:12px;"
         >
           {hayModelosLocal ? (
             estadoIA.modelosChat.map((m) => (

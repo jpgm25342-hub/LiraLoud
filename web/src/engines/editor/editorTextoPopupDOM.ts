@@ -47,10 +47,10 @@ export function crearBotonFormatoEditor(
     height: '24px',
     fontSize: '11px',
     padding: '0',
-    background: '#2d333b',
-    border: '1px solid #3d444d',
+    background: 'var(--ui-elevated)',
+    border: '1px solid var(--ui-border)',
     borderRadius: '3px',
-    color: '#e6edf3',
+    color: 'var(--ui-ink)',
     cursor: 'pointer',
   });
   return btn;
@@ -187,9 +187,9 @@ function crearBotonesAccionPopup(): { btnG: HTMLButtonElement; btnCancel: HTMLBu
   btnCancel.textContent = 'Cancelar';
   Object.assign(btnCancel.style, {
     marginLeft: '4px',
-    background: '#da3633',
-    border: '1px solid #f85149',
-    color: 'white',
+    background: 'var(--ui-danger)',
+    border: '1px solid var(--ui-danger)',
+    color: 'var(--ui-control-ink)',
     borderRadius: '4px',
     padding: '2px 10px',
     fontSize: '11px',
@@ -230,7 +230,7 @@ export function crearDOMPopupEditorTexto(
   toolbar.className = 'editor-toolbar';
   Object.assign(toolbar.style, {
     display: 'flex', gap: '4px', flexWrap: 'wrap', padding: '4px 6px',
-    background: '#21262d', borderBottom: '1px solid #30363d', flexShrink: '0',
+    background: 'var(--ui-card)', borderBottom: '1px solid var(--ui-divider)', flexShrink: '0',
   });
 
   const controles = crearControlesFormatoBarra(primero, metaInicial);

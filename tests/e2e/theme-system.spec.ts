@@ -38,7 +38,7 @@ test.describe('LiraLoud — Sistema de temas semánticos CSS y data-theme', () =
     expect(tokens.hasDarkClass).toBe(false);
     expect(tokens.uiPanel).toBe('#fdf6e3');
     expect(tokens.uiHoverBg).toBe('#d1f2eb');
-    expect(tokens.uiModeTeatro).toBe('#5b4db8');
+    expect(tokens.uiModeTeatro).toBe('#5c5a56');
   });
 
   test('Alternar a modo oscuro actualiza data-theme="oscuro", body.ui-dark-mode y resuelve tokens 100% acromáticos', async ({ page }) => {

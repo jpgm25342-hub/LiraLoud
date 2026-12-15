@@ -53,7 +53,7 @@ function crearBannerInstruccionRecorte(): HTMLDivElement {
   const banner = document.createElement('div');
   Object.assign(banner.style, {
     position: 'fixed', top: '70px', left: '50%', transform: 'translateX(-50%)',
-    background: '#2c3e50', color: '#ffffff', padding: '8px 18px', borderRadius: '20px',
+    background: 'var(--ui-control-bg)', color: 'var(--ui-control-ink)', padding: '8px 18px', borderRadius: '20px',
     fontSize: '12px', fontWeight: '600', boxShadow: '0 4px 15px rgba(0,0,0,0.25)',
     pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '8px',
   });

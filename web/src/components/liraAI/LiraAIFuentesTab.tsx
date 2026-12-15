@@ -32,7 +32,7 @@ export function LiraAIFuentesTab({ activo }: LiraAIFuentesTabProps) {
               width="16"
               height="16"
               fill="none"
-              stroke="#6366f1"
+              stroke="var(--ui-svg-main)"
               strokeWidth="2"
             >
               <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />

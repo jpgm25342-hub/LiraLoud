@@ -41,7 +41,7 @@ export function LanzadorModal() {
             <button type="button" className="lanzador-sub-back" onClick={() => mostrarVistaGrid()} data-i18n="lanzador-btn-volver">
               ← Volver
             </button>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#3d2d6b' }} data-i18n="bienvenida-card-url-titulo">
+            <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ui-ink)' }} data-i18n="bienvenida-card-url-titulo">
               Pegar URL
             </span>
           </div>
@@ -63,7 +63,7 @@ export function LanzadorModal() {
             <button type="button" className="lanzador-sub-back" onClick={() => mostrarVistaGrid()} data-i18n="lanzador-btn-volver">
               ← Volver
             </button>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#3d2d6b' }} data-i18n="bienvenida-card-txt-titulo">
+            <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--ui-ink)' }} data-i18n="bienvenida-card-txt-titulo">
               {' '}Texto libre
             </span>
           </div>

@@ -43,11 +43,11 @@ export function ConfigAudioEqCard() {
         <h4>
           <svg class="svg-icon" viewBox="0 0 64 64">
             <g>
-              <path fill="#394240" d="M59.998,28.001h-7.999c-2.211,0-4,1.789-4,4s1.789,4,4,4h7.999c2.211,0,4-1.789,4-4 S62.209,28.001,59.998,28.001z" />
-              <path fill="#394240" d="M49.71,19.466l6.929-4c1.914-1.105,2.57-3.551,1.461-5.465c-1.102-1.914-3.547-2.57-5.46-1.465l-6.93,4 c-1.914,1.105-2.57,3.551-1.461,5.464C45.351,19.915,47.796,20.571,49.71,19.466z" />
-              <path fill="#394240" d="M56.639,48.535l-6.929-3.999c-1.914-1.105-4.355-0.449-5.461,1.464c-1.105,1.914-0.453,4.359,1.461,5.465 l6.93,4c1.913,1.105,4.358,0.449,5.464-1.465S58.553,49.641,56.639,48.535z" />
-              <path fill="#394240" d="M37.53,0.307c-1.492-0.625-3.211-0.277-4.359,0.867L18.343,16.001H4c-2.211,0-4,1.789-4,4v24 C0,46.211,1.789,48,4,48h14.343l14.828,14.828C33.937,63.594,34.96,64,35.999,64c0.516,0,1.035-0.098,1.531-0.305 c1.496-0.617,2.469-2.078,2.469-3.695V4.001C39.999,2.384,39.026,0.924,37.53,0.307z M31.999,50.344l-9.172-9.171 c-0.75-0.75-1.766-1.172-2.828-1.172H8v-16h11.999c1.062,0,2.078-0.422,2.828-1.172l9.172-9.171V50.344z" />
-              <path fill="#cfccd2" d="M31.999,50.344l-9.172-9.171c-0.75-0.75-1.766-1.172-2.828-1.172H8v-16h11.999 c1.062,0,2.078-0.422,2.828-1.172l9.172-9.171V50.344z" />
+              <path class="svg-main" fill="var(--ui-svg-main)" d="M59.998,28.001h-7.999c-2.211,0-4,1.789-4,4s1.789,4,4,4h7.999c2.211,0,4-1.789,4-4 S62.209,28.001,59.998,28.001z" />
+              <path class="svg-main" fill="var(--ui-svg-main)" d="M49.71,19.466l6.929-4c1.914-1.105,2.57-3.551,1.461-5.465c-1.102-1.914-3.547-2.57-5.46-1.465l-6.93,4 c-1.914,1.105-2.57,3.551-1.461,5.464C45.351,19.915,47.796,20.571,49.71,19.466z" />
+              <path class="svg-main" fill="var(--ui-svg-main)" d="M56.639,48.535l-6.929-3.999c-1.914-1.105-4.355-0.449-5.461,1.464c-1.105,1.914-0.453,4.359,1.461,5.465 l6.93,4c1.913,1.105,4.358,0.449,5.464-1.465S58.553,49.641,56.639,48.535z" />
+              <path class="svg-main" fill="var(--ui-svg-main)" d="M37.53,0.307c-1.492-0.625-3.211-0.277-4.359,0.867L18.343,16.001H4c-2.211,0-4,1.789-4,4v24 C0,46.211,1.789,48,4,48h14.343l14.828,14.828C33.937,63.594,34.96,64,35.999,64c0.516,0,1.035-0.098,1.531-0.305 c1.496-0.617,2.469-2.078,2.469-3.695V4.001C39.999,2.384,39.026,0.924,37.53,0.307z M31.999,50.344l-9.172-9.171 c-0.75-0.75-1.766-1.172-2.828-1.172H8v-16h11.999c1.062,0,2.078-0.422,2.828-1.172l9.172-9.171V50.344z" />
+              <path class="svg-sec" fill="var(--ui-svg-sec)" d="M31.999,50.344l-9.172-9.171c-0.75-0.75-1.766-1.172-2.828-1.172H8v-16h11.999 c1.062,0,2.078-0.422,2.828-1.172l9.172-9.171V50.344z" />
             </g>
           </svg>
           <span data-i18n="lbl-vol-titulo">Control de Volumen</span>
@@ -97,15 +97,15 @@ export function ConfigAudioEqCard() {
           </svg>
           <span data-i18n="lbl-eq-piper-titulo">Ecualizador Acústico (Piper / Local)</span>
         </h4>
-        <div class="ayuda-text" style={{ fontSize: '11px', color: '#576574', marginBottom: '10px' }} data-i18n="lbl-eq-piper-desc">
+        <div class="ayuda-text" style={{ fontSize: '11px', color: 'var(--ui-ink-muted)', marginBottom: '10px' }} data-i18n="lbl-eq-piper-desc">
           Aplica filtros de audio en tiempo real para eliminar ruido digital, resonancias metálicas y mejorar la claridad.
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: '140px' }}>
-            <label for="sel-eq-piper-perfil" style={{ fontSize: '12px', fontWeight: 600, color: '#34495e', display: 'block' }} data-i18n="lbl-eq-piper-perfil">
+            <label for="sel-eq-piper-perfil" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ui-ink)', display: 'block' }} data-i18n="lbl-eq-piper-perfil">
               Perfil Sonoro:
             </label>
-            <div style={{ fontSize: '10px', color: '#7f8c8d' }} data-i18n="lbl-eq-piper-sub">
+            <div style={{ fontSize: '10px', color: 'var(--ui-ink-muted)' }} data-i18n="lbl-eq-piper-sub">
               Procesamiento DSP en altavoces
             </div>
           </div>
@@ -130,17 +130,17 @@ export function ConfigAudioEqCard() {
             display: mostrarPersonalizado ? 'block' : 'none',
             marginTop: '12px',
             paddingTop: '12px',
-            borderTop: '1px dashed #b8daff',
+            borderTop: '1px dashed var(--ui-divider)',
           }}
         >
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
             {BANDAS_DB.map((b) => (
               <div key={b.campo}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', marginBottom: '3px' }}>
-                  <span style={{ fontWeight: 600, color: '#2c3e50' }} data-i18n={b.i18nKey}>
+                  <span style={{ fontWeight: 600, color: 'var(--ui-ink)' }} data-i18n={b.i18nKey}>
                     {b.label}
                   </span>
-                  <span id={b.lblId} style={{ color: '#5c5a56', fontWeight: 600 }}>
+                  <span id={b.lblId} style={{ color: 'var(--ui-ink)', fontWeight: 600 }}>
                     {formatearDb(audio[b.campo])}
                   </span>
                 </div>
@@ -159,10 +159,10 @@ export function ConfigAudioEqCard() {
             ))}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', marginBottom: '3px' }}>
-                <span style={{ fontWeight: 600, color: '#2c3e50' }} data-i18n="lbl-eq-corte">
+                <span style={{ fontWeight: 600, color: 'var(--ui-ink)' }} data-i18n="lbl-eq-corte">
                   Corte Anti-siseo (Hz):
                 </span>
-                <span id="lbl-eq-piper-corte-val" style={{ color: '#5c5a56', fontWeight: 600 }}>
+                <span id="lbl-eq-piper-corte-val" style={{ color: 'var(--ui-ink)', fontWeight: 600 }}>
                   {audio.eqCorte} Hz
                 </span>
               </div>

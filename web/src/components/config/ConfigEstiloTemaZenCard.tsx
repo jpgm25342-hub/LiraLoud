@@ -69,7 +69,7 @@ export function ConfigEstiloTemaZenCard() {
           </h5>
 
           <div class="control-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-            <label for="chk-modo-zen" style={{ fontSize: '13px', fontWeight: 600, color: '#34495e', cursor: 'pointer', flex: 1, margin: 0 }}>
+            <label for="chk-modo-zen" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--ui-ink)', cursor: 'pointer', flex: 1, margin: 0 }}>
               <span data-i18n="lbl-modo-zen">Activar Modo Minimalista</span>
             </label>
             <input
@@ -80,12 +80,12 @@ export function ConfigEstiloTemaZenCard() {
               onChange={(ev) => actualizarEstiloParcial({ modoZen: ev.currentTarget.checked }, true)}
             />
           </div>
-          <p class="ayuda-text" data-i18n="lbl-modo-zen-desc" style={{ fontSize: '11px', color: '#7f8c8d', marginTop: '2px', marginBottom: 0, lineHeight: 1.4 }}>
+          <p class="ayuda-text" data-i18n="lbl-modo-zen-desc" style={{ fontSize: '11px', color: 'var(--ui-ink-muted)', marginTop: '2px', marginBottom: 0, lineHeight: 1.4 }}>
             Transforma toda la interfaz ocultando herramientas secundarias y agrupándolas en menús flotantes.
           </p>
 
-          <div class="control-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', marginBottom: '4px', paddingTop: '8px', borderTop: '1px dashed rgba(248,187,208,0.4)' }}>
-            <label for="chk-etiquetas-zen" style={{ fontSize: '13px', fontWeight: 600, color: '#34495e', cursor: 'pointer', flex: 1, margin: 0 }}>
+          <div class="control-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', marginBottom: '4px', paddingTop: '8px', borderTop: '1px dashed var(--ui-divider)' }}>
+            <label for="chk-etiquetas-zen" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--ui-ink)', cursor: 'pointer', flex: 1, margin: 0 }}>
               <span data-i18n="lbl-etiquetas-zen">Mostrar nombres en menú de funciones</span>
             </label>
             <input
@@ -96,12 +96,12 @@ export function ConfigEstiloTemaZenCard() {
               onChange={(ev) => actualizarEstiloParcial({ etiquetasZen: ev.currentTarget.checked }, true)}
             />
           </div>
-          <p class="ayuda-text" data-i18n="lbl-etiquetas-zen-desc" style={{ fontSize: '11px', color: '#7f8c8d', marginTop: '2px', marginBottom: 0, lineHeight: 1.4 }}>
+          <p class="ayuda-text" data-i18n="lbl-etiquetas-zen-desc" style={{ fontSize: '11px', color: 'var(--ui-ink-muted)', marginTop: '2px', marginBottom: 0, lineHeight: 1.4 }}>
             Muestra una etiqueta debajo de cada botón en el menú de funciones principales (Descarga, Teatro, OCR, IA, etc.).
           </p>
 
-          <div class="control-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', marginBottom: '4px', paddingTop: '8px', borderTop: '1px dashed #d3cec2' }}>
-            <label for="chk-unir-solo-lectura-zen" style={{ fontSize: '13px', fontWeight: 600, color: '#34495e', cursor: 'pointer', flex: 1, margin: 0 }}>
+          <div class="control-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', marginBottom: '4px', paddingTop: '8px', borderTop: '1px dashed var(--ui-divider)' }}>
+            <label for="chk-unir-solo-lectura-zen" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--ui-ink)', cursor: 'pointer', flex: 1, margin: 0 }}>
               <span data-i18n="lbl-unir-solo-lectura-zen">Unir «Solo lectura» al menú principal</span>
             </label>
             <input
@@ -112,7 +112,7 @@ export function ConfigEstiloTemaZenCard() {
               onChange={(ev) => actualizarEstiloParcial({ unirSoloLecturaZen: ev.currentTarget.checked }, true)}
             />
           </div>
-          <p class="ayuda-text" data-i18n="lbl-unir-solo-lectura-zen-desc" style={{ fontSize: '11px', color: '#7f8c8d', marginTop: '2px', marginBottom: 0, lineHeight: 1.4 }}>
+          <p class="ayuda-text" data-i18n="lbl-unir-solo-lectura-zen-desc" style={{ fontSize: '11px', color: 'var(--ui-ink-muted)', marginTop: '2px', marginBottom: 0, lineHeight: 1.4 }}>
             Integra el botón Solo lectura dentro de la barra principal en Modo Minimalista sin flotarlo ni mostrar sombra.
           </p>
         </div>
@@ -129,7 +129,7 @@ export function ConfigEstiloTemaZenCard() {
             </svg>
             <span data-i18n="lbl-personalizacion-carta">Personalización de Botones</span>
           </h5>
-          <p class="ayuda-text" data-i18n="lbl-personalizacion-carta-desc" style={{ fontSize: '11px', color: '#7f8c8d', marginTop: 0, marginBottom: '10px', lineHeight: 1.4 }}>
+          <p class="ayuda-text" data-i18n="lbl-personalizacion-carta-desc" style={{ fontSize: '11px', color: 'var(--ui-ink-muted)', marginTop: 0, marginBottom: '10px', lineHeight: 1.4 }}>
             Oculta selectivamente botones y barras en el modo estándar:
           </p>
 
@@ -140,11 +140,11 @@ export function ConfigEstiloTemaZenCard() {
                 class={op.filaOcultar ? 'control-row fila-ocultar-item' : 'control-row'}
                 style={
                   op.filaOcultar
-                    ? { display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: 0, padding: '4px 0', borderBottom: '1px dashed rgba(248,187,208,0.35)' }
+                    ? { display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: 0, padding: '4px 0', borderBottom: '1px dashed var(--ui-divider)' }
                     : { display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: 0, padding: '4px 0' }
                 }
               >
-                <label for={op.id} style={{ fontSize: '13px', color: '#34495e', cursor: 'pointer', flex: 1, margin: 0 }}>
+                <label for={op.id} style={{ fontSize: '13px', color: 'var(--ui-ink)', cursor: 'pointer', flex: 1, margin: 0 }}>
                   <span data-i18n={op.i18nKey}>{op.label}</span>
                 </label>
                 <input
@@ -156,6 +156,64 @@ export function ConfigEstiloTemaZenCard() {
                 />
               </div>
             ))}
+          </div>
+
+          <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed var(--ui-divider)' }}>
+            <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--ui-ink)', marginBottom: '4px' }}>
+              <span data-i18n="lbl-paleta-colores">Paleta de Colores</span>
+            </div>
+            <p class="ayuda-text" style={{ fontSize: '11px', color: 'var(--ui-ink-muted)', marginTop: 0, marginBottom: '10px', lineHeight: 1.4 }}>
+              Elige el tema visual de la interfaz (aplica sobre variables globales):
+            </p>
+            <div id="selector-paleta-colores" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+              {[
+                { id: 'cafe', nombre: 'Café Clásico', muestras: ['#fdf6e3', '#5c5a56', '#7c563c'] },
+                { id: 'pizarra', nombre: 'Pizarra & Blanco', muestras: ['#ffffff', '#5d80a6', '#2c3e50'] },
+                { id: 'salvia', nombre: 'Salvia & Papel', muestras: ['#f9fbf9', '#3b6b58', '#1e3329'] },
+                { id: 'tinta', nombre: 'Tinta & Lavanda', muestras: ['#fbfafd', '#5c5470', '#2a2438'] },
+              ].map((paleta) => {
+                const activa = !estilo.temaOscuro && (estilo.paletaColor || 'cafe') === paleta.id;
+                return (
+                  <button
+                    key={paleta.id}
+                    type="button"
+                    id={`btn-paleta-${paleta.id}`}
+                    onClick={() => actualizarEstiloParcial({ paletaColor: paleta.id, temaOscuro: false }, true)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '8px',
+                      padding: '8px 10px',
+                      borderRadius: 'var(--ui-radius-sm)',
+                      border: activa ? '2px solid var(--ui-accent-warm)' : '1px solid var(--ui-border)',
+                      background: activa ? 'var(--ui-hover-bg)' : 'var(--ui-card)',
+                      color: activa ? 'var(--ui-hover-ink)' : 'var(--ui-ink)',
+                      fontSize: '12px',
+                      fontWeight: activa ? 700 : 500,
+                      cursor: 'pointer',
+                      transition: 'all 0.15s ease',
+                    }}
+                  >
+                    <span>{paleta.nombre}</span>
+                    <span style={{ display: 'inline-flex', gap: '3px', flexShrink: 0 }}>
+                      {paleta.muestras.map((hex) => (
+                        <span
+                          key={hex}
+                          style={{
+                            width: '10px',
+                            height: '10px',
+                            borderRadius: '50%',
+                            background: hex,
+                            border: '1px solid var(--ui-border-strong)',
+                          }}
+                        />
+                      ))}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

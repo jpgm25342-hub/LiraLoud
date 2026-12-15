@@ -234,7 +234,7 @@ export async function instalarModeloOllama(
   setRecordKey($tipoPendientePorModelo, nombre, tipo);
   setRecordKey($progresoTarjetaPorModelo, nombre, {
     texto: pctPrev > 0 ? `Reanudando (${pctPrev}%)...` : 'Iniciando descarga...',
-    color: '#0984e3',
+    color: 'var(--ui-accent-warm)',
     visible: true,
   });
   setRecordKey($descargasActivas, nombre, {
@@ -260,7 +260,7 @@ export async function pausarDescargaOllama(nombre: string): Promise<void> {
   });
   setRecordKey($progresoTarjetaPorModelo, nombre, {
     texto: `Pausado (${pct}%)`,
-    color: '#e67e22',
+    color: 'var(--ui-warning)',
     visible: true,
   });
 
@@ -283,7 +283,7 @@ export async function cancelarDescargaOllama(nombre: string): Promise<void> {
   deleteRecordKey($descargasActivas, nombre);
   setRecordKey($progresoTarjetaPorModelo, nombre, {
     texto: 'Cancelado',
-    color: '#d63031',
+    color: 'var(--ui-danger)',
     visible: true,
   });
 
@@ -315,15 +315,15 @@ function finalizarDescargaOllamaCompletada(nombre: string, pct: number, estado: 
   if (!instalados.includes(nombre)) $instaladosOllama.set([...instalados, nombre]);
   setRecordKey($progresoTarjetaPorModelo, nombre, {
     texto: `${estado} (${pct}%)`,
-    color: '#0984e3',
+    color: 'var(--ui-accent-warm)',
     visible: true,
   });
   void asignarModeloOllamaActivo(nombre, $tipoPendientePorModelo.get()[nombre] ?? 'chat');
 }
 
 function resolverColorProgresoOllama(estado: string, esError: boolean): string {
-  if (esError) return '#d63031';
-  return estado === 'Pausado' ? '#e67e22' : '#0984e3';
+  if (esError) return 'var(--ui-danger)';
+  return estado === 'Pausado' ? 'var(--ui-warning)' : 'var(--ui-accent-warm)';
 }
 
 function registrarProgresoEnCursoOllama(
@@ -362,7 +362,7 @@ export function actualizarProgresoOllama(
   if (esError && estado === 'Cancelado') {
     setRecordKey($ultimoPctPorModelo, nombre, 0);
     deleteRecordKey($descargasActivas, nombre);
-    setRecordKey($progresoTarjetaPorModelo, nombre, { texto: estado, color: '#d63031', visible: true });
+    setRecordKey($progresoTarjetaPorModelo, nombre, { texto: estado, color: 'var(--ui-danger)', visible: true });
     return;
   }
   registrarProgresoEnCursoOllama(nombre, pct, estado, esError);

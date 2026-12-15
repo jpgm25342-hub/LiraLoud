@@ -16,8 +16,8 @@ import {
 
 const ESTILO_BTN_ZOOM = {
   padding: '6px 10px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-  background: '#f1f2f6', color: '#2c3e50', border: '1px solid #ced6e0', borderRadius: '6px',
-  transition: 'background 0.15s',
+  background: 'var(--ui-elevated)', color: 'var(--ui-ink)', border: '1px solid var(--ui-divider)', borderRadius: 'var(--ui-radius-sm)',
+  transition: 'background 0.15s, color 0.15s',
 } as const;
 
 const OPCIONES_OCR_ZEN: ReadonlyArray<{
@@ -77,8 +77,8 @@ export function ZenDetailsTraduccion() {
         <summary className="zen-icon-btn" style={{ listStyle: 'none' }} title="Traducción en Tiempo Real" data-i18n-title="lbl-traduccion-titulo"><IconoZenTraduccion /></summary>
         <div className="zen-dropdown-popup">
           <h6 data-i18n="lbl-traduccion-titulo">Traducción en Tiempo Real</h6>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', paddingBottom: '6px', borderBottom: '1px dashed #cbd5e1' }}>
-            <label htmlFor="zen-chk-traduccion-activa" data-i18n="lbl-activar-al-leer" style={{ fontSize: '11px', fontWeight: 600, cursor: 'pointer', color: '#34495e' }}>Activar al Leer</label>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', paddingBottom: '6px', borderBottom: '1px dashed var(--ui-divider)' }}>
+            <label htmlFor="zen-chk-traduccion-activa" data-i18n="lbl-activar-al-leer" style={{ fontSize: '11px', fontWeight: 600, cursor: 'pointer', color: 'var(--ui-ink)' }}>Activar al Leer</label>
             <input type="checkbox" id="zen-chk-traduccion-activa" className="switch-individual" defaultChecked={false} onChange={(ev) => { sincronizarTraduccionDesdeZen(ev.currentTarget.checked); void invocarGuardarAjustesZenLegacy(false); }} />
           </div>
           <div className="zen-campo-traduccion">
@@ -148,9 +148,9 @@ export function ZenDetailsZoom() {
         <div className="zen-dropdown-popup">
           <h6 data-i18n="lbl-zoom-del-pdf">Zoom del PDF</h6>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '6px', padding: '4px' }}>
-            <button type="button" className="btn-accion-ia" title="Alejar (-)" data-i18n-title="ttl-zoom-out" style={ESTILO_BTN_ZOOM} onMouseEnter={(e) => { e.currentTarget.style.background = '#dfe6e9'; }} onMouseLeave={(e) => { e.currentTarget.style.background = '#f1f2f6'; }} onClick={() => aplicarZoomZen(calcularNuevoZoomZen(leerZenWin()?.nivelZoomPDF, -15))}><IconoZenZoom tipo="menos" /></button>
-            <button type="button" id="btn-zen-zoom-reset" className="btn-accion-ia" title="Restablecer al 100%" data-i18n-title="ttl-zoom-reset" style={{ ...ESTILO_BTN_ZOOM, minWidth: '52px', fontSize: '11.5px', fontWeight: 700 }} onMouseEnter={(e) => { e.currentTarget.style.background = '#dfe6e9'; }} onMouseLeave={(e) => { e.currentTarget.style.background = '#f1f2f6'; }} onClick={() => aplicarZoomZen(100)}>100%</button>
-            <button type="button" className="btn-accion-ia" title="Acercar (+)" data-i18n-title="ttl-zoom-in" style={ESTILO_BTN_ZOOM} onMouseEnter={(e) => { e.currentTarget.style.background = '#dfe6e9'; }} onMouseLeave={(e) => { e.currentTarget.style.background = '#f1f2f6'; }} onClick={() => aplicarZoomZen(calcularNuevoZoomZen(leerZenWin()?.nivelZoomPDF, 15))}><IconoZenZoom tipo="mas" /></button>
+            <button type="button" className="btn-accion-ia btn-zen-zoom-ctrl" title="Alejar (-)" data-i18n-title="ttl-zoom-out" style={ESTILO_BTN_ZOOM} onClick={() => aplicarZoomZen(calcularNuevoZoomZen(leerZenWin()?.nivelZoomPDF, -15))}><IconoZenZoom tipo="menos" /></button>
+            <button type="button" id="btn-zen-zoom-reset" className="btn-accion-ia btn-zen-zoom-ctrl" title="Restablecer al 100%" data-i18n-title="ttl-zoom-reset" style={{ ...ESTILO_BTN_ZOOM, minWidth: '52px', fontSize: '11.5px', fontWeight: 700 }} onClick={() => aplicarZoomZen(100)}>100%</button>
+            <button type="button" className="btn-accion-ia btn-zen-zoom-ctrl" title="Acercar (+)" data-i18n-title="ttl-zoom-in" style={ESTILO_BTN_ZOOM} onClick={() => aplicarZoomZen(calcularNuevoZoomZen(leerZenWin()?.nivelZoomPDF, 15))}><IconoZenZoom tipo="mas" /></button>
           </div>
         </div>
       </details>

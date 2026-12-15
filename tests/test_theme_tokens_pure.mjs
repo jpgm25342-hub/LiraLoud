@@ -114,6 +114,18 @@ test('variables.css defines the complete --ui-* semantic token layer for light t
         assert.ok(content.includes(`${token}:`), `Token ${token} should be defined in variables.css`);
     }
 
+    // Verify Diccionario & Modo Teatro tokens stay inside Warm Café and 10% green hover in light mode
+    assert.match(
+        content,
+        /--ui-mode-teatro:\s*#(?:5c5a56|7c563c);/,
+        '--ui-mode-teatro must use warm café in light mode'
+    );
+    assert.match(
+        content,
+        /--ui-mode-teatro-hover:\s*#d1f2eb;/,
+        '--ui-mode-teatro-hover must use global 10% green in light mode'
+    );
+
     // Check light selector: :root or [data-theme="cafe"]
     assert.ok(
         content.includes('[data-theme="cafe"]') || content.includes(":root"),

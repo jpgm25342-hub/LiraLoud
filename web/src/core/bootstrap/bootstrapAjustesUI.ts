@@ -169,8 +169,13 @@ function restaurarUIEtiquetasMezclasYAuto(ajustes: AjustesLectura): void {
   safeCheckNoV3('chk-auto-layout', autoLayout);
   invocarServicioBootstrap('toggleAutoLayout', autoLayout);
   const temaOscuro = boolO(ajustes.tema_oscuro, false);
+  const paletaColor = strO(ajustes.paleta_color, 'cafe');
   safeCheckNoV3('btn-tema-config', temaOscuro);
-  if (temaOscuro) invocarServicioBootstrap('toggleDarkMode', true, false);
+  if (temaOscuro) {
+    invocarServicioBootstrap('toggleDarkMode', true, false);
+  } else if (typeof document !== 'undefined') {
+    document.documentElement.dataset.theme = paletaColor;
+  }
 }
 
 function restaurarUIIdiomaVisibilidadYDuckingFlotante(ajustes: AjustesLectura): void {

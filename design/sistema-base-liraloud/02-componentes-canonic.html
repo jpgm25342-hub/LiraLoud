@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LiraLoud — Componentes Canónicos 60-30-10</title>
+  <style>
+    :root {
+      /* 60% Superficies Café Cálido sin divisores duros */
+      --bg-canvas: #f3ebda;
+      --bg-panel: #fdf6e3;
+      --bg-card-soft: #fbf7f1;
+      --bg-elevado: #e6dfd0;
+      --bg-subcard: #d3cec2;
+
+      /* 30% Tintas y Controles Café */
+      --texto-principal: #3a2d24;
+      --texto-secundario: #6b584b;
+      --control-cafe: #5c5a56;
+      --control-cafe-hover: #484848;
+      --acento-cafe: #7c563c;
+      --acento-cafe-tint: rgba(124, 86, 60, 0.1);
+      --input-bg: #fbf9f5;
+      --input-text: #433422;
+      --close-bg: rgba(124, 86, 60, 0.1);
+      --close-color: #6b584b;
+
+      /* 10% Verde Hover / Activo */
+      --hover-menta-bg: #d1f2eb;
+      --hover-menta-ink: #0f766e;
+      --activo-verde-bg: #15803d;
+      --activo-verde-ink: #ffffff;
+
+      /* 10% Modo Funcional (ej. Modo Teatro / IA) */
+      --modo-teatro: #5b4db8;
+      --modo-teatro-accent: #6c5ce7;
+
+      --focus-ring: rgba(92, 90, 86, 0.25);
+      --shadow-card: 0 8px 24px rgba(58, 45, 36, 0.08);
+      --shadow-modal: 0 18px 42px rgba(32, 22, 16, 0.16);
+      --shadow-menu: 0 8px 22px rgba(32, 22, 16, 0.14);
+      --font-ui: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      --font-mono: 'Consolas', monospace;
+    }
+
+    body.ui-dark-mode {
+      /* Paleta estrictamente neutra en grises: cero colores cromáticos en modo oscuro */
+      --bg-canvas: #0d1117;
+      --bg-panel: #161b22;
+      --bg-card-soft: #1b2028;
+      --bg-elevado: #1f242c;
+      --bg-subcard: #21262d;
+
+      --texto-principal: #e6edf3;
+      --texto-secundario: #adbac7;
+      --control-cafe: #21262d;
+      --control-cafe-hover: #30363d;
+      --acento-cafe: #c9d1d9;
+      --acento-cafe-tint: #21262d;
+      --input-bg: #0d1117;
+      --input-text: #e6edf3;
+      --close-bg: rgba(255, 255, 255, 0.08);
+      --close-color: #adbac7;
+
+      /* Hovers y estados activos también en escala de grises */
+      --hover-menta-bg: #30363d;
+      --hover-menta-ink: #ffffff;
+      --activo-verde-bg: #3d444d;
+      --activo-verde-ink: #ffffff;
+
+      /* Modo funcional en oscuro también sin color (escala de grises) */
+      --modo-teatro: #30363d;
+      --modo-teatro-accent: #484f58;
+
+      --focus-ring: rgba(201, 209, 217, 0.25);
+      --shadow-card: 0 10px 26px rgba(0, 0, 0, 0.35);
+      --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.55);
+      --shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-ui);
+      background: var(--bg-canvas);
+      color: var(--texto-principal);
+      line-height: 1.5;
+      transition: background-color 0.35s cubic-bezier(0.4, 0, 0.2, 1), color 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    :focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px 36px 52px;
+    }
+
+    .top-header {
+      background: var(--bg-panel);
+      border-radius: 16px;
+      padding: 20px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .top-header h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
+    .top-header p { margin: 4px 0 0; font-size: 13px; color: var(--texto-secundario); }
+
+    .comp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .comp-card {
+      background: var(--bg-panel);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .comp-wide { grid-column: 1 / -1; }
+
+    .comp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .comp-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
+    .comp-head code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--texto-secundario);
+      background: var(--bg-card-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    /* Botones 60-30-10: base café, hover 10% verde menta */
+    .lira-btn {
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      border-radius: 20px;
+      height: 38px;
+      padding: 0 18px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    }
+
+    .btn-principal {
+      background: var(--control-cafe);
+      color: #ffffff;
+    }
+
+    .btn-principal:hover {
+      background: var(--hover-menta-bg);
+      color: var(--hover-menta-ink);
+      transform: translateY(-1px);
+    }
+
+    .btn-binder {
+      background: var(--bg-elevado);
+      color: var(--texto-principal);
+    }
+
+    .btn-binder:hover {
+      background: var(--hover-menta-bg);
+      color: var(--hover-menta-ink);
+      transform: translateY(-1px);
+    }
+
+    .btn-modo {
+      background: var(--modo-teatro);
+      color: #ffffff;
+    }
+
+    .btn-modo:hover {
+      background: var(--modo-teatro-accent);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    body.ui-dark-mode .btn-principal:hover,
+    body.ui-dark-mode .btn-binder:hover,
+    body.ui-dark-mode .btn-modo:hover {
+      background: #3d444d;
+      color: #ffffff;
+    }
+
+    .svg-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-elevado);
+      color: var(--texto-principal);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .svg-btn:hover { background: var(--hover-menta-bg); color: var(--hover-menta-ink); }
+
+    .svg-btn-main {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--control-cafe);
+      color: #ffffff;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .svg-btn-main:hover { background: var(--activo-verde-bg); transform: scale(1.04); }
+
+    .btn-mini {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-elevado);
+      color: var(--texto-principal);
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .btn-mini:hover { background: var(--hover-menta-bg); color: var(--hover-menta-ink); }
+
+    .btn-cerrar-x {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: var(--close-bg);
+      color: var(--close-color);
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .btn-cerrar-x:hover { background: var(--hover-menta-bg); color: var(--hover-menta-ink); }
+
+    /* Barra superior completamente cálida sin bordes duros */
+    .fila-top-demo {
+      height: 60px;
+      padding: 0 18px;
+      border-radius: 14px;
+      background: var(--bg-card-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Inputs y controles café */
+    .field-stack { display: grid; gap: 12px; }
+
+    .campo-cafe {
+      width: 100%;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 8px;
+      background: var(--input-bg);
+      color: var(--input-text);
+      font-family: inherit;
+      font-size: 13px;
+      box-shadow: inset 0 1px 2px rgba(58, 45, 36, 0.08);
+    }
+
+    .campo-token {
+      width: 100%;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      background: var(--bg-elevado);
+      color: var(--texto-principal);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .input-valor {
+      width: 52px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 20px;
+      text-align: center;
+      padding: 4px 6px;
+      border: none;
+      background: var(--bg-elevado);
+      color: var(--texto-principal);
+    }
+
+    .lira-range {
+      flex: 1;
+      height: 6px;
+      accent-color: var(--control-cafe);
+      cursor: pointer;
+    }
+
+    body.ui-dark-mode .lira-range {
+      accent-color: #8b949e;
+    }
+
+    .switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .switch-individual {
+      appearance: none;
+      width: 26px;
+      height: 15px;
+      background: var(--bg-subcard);
+      border-radius: 12px;
+      position: relative;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .switch-individual::after {
+      content: "";
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ffffff;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    .switch-individual:checked { background: var(--control-cafe); }
+    .switch-individual:checked::after { transform: translateX(11px); }
+
+    body.ui-dark-mode .switch-individual:checked { background: #484f58; }
+
+    /* Modal Tienda / Config completamente café y sin líneas divisorias */
+    .modal-demo {
+      background: var(--bg-panel);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-modal);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h3 { margin: 0; font-size: 15.5px; font-weight: 700; }
+
+    .tienda-hw-cafe {
+      padding: 10px 12px;
+      background: var(--bg-card-soft);
+      border-radius: 10px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      color: var(--texto-principal);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Reemplaza al naranja (mel8lmv5): aviso café cálido tonal */
+    .badge-vram-cafe {
+      background: var(--acento-cafe-tint);
+      color: var(--acento-cafe);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    /* Reemplaza al verde chillón (d1fps0pn): 10% verde menta/salvia oficial */
+    .aviso-ok-armonico {
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      background: var(--hover-menta-bg);
+      border-radius: 10px;
+      font-size: 12px;
+      color: var(--hover-menta-ink);
+      font-weight: 600;
+    }
+
+    .aviso-info-cafe {
+      padding: 10px 12px;
+      background: var(--bg-elevado);
+      border-radius: 10px;
+      font-size: 12px;
+      color: var(--texto-secundario);
+    }
+
+    /* Pestañas con SVGs de 3 capas + Hover 10% Verde */
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--bg-elevado);
+      color: var(--texto-principal);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    }
+
+    .tab-btn .svg-main { fill: #5c5a56; }
+    .tab-btn .svg-sec { fill: #8c867c; }
+    .tab-btn .svg-ter { fill: #d3cec2; }
+
+    body.ui-dark-mode .tab-btn .svg-main { fill: #e6edf3; }
+    body.ui-dark-mode .tab-btn .svg-sec { fill: #adbac7; }
+    body.ui-dark-mode .tab-btn .svg-ter { fill: #30363d; }
+
+    .tab-btn:hover:not([aria-selected="true"]) {
+      background: var(--hover-menta-bg);
+      color: var(--hover-menta-ink);
+      transform: translateY(-1px);
+    }
+
+    .tab-btn:hover:not([aria-selected="true"]) .svg-main { fill: #0f766e; }
+    .tab-btn:hover:not([aria-selected="true"]) .svg-sec { fill: rgba(15, 118, 110, 0.6); }
+    .tab-btn:hover:not([aria-selected="true"]) .svg-ter { fill: rgba(15, 118, 110, 0.3); }
+
+    body.ui-dark-mode .tab-btn:hover:not([aria-selected="true"]) .svg-main { fill: #ffffff; }
+    body.ui-dark-mode .tab-btn:hover:not([aria-selected="true"]) .svg-sec { fill: rgba(255, 255, 255, 0.72); }
+    body.ui-dark-mode .tab-btn:hover:not([aria-selected="true"]) .svg-ter { fill: rgba(255, 255, 255, 0.32); }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--activo-verde-bg);
+      color: var(--activo-verde-ink);
+    }
+
+    .tab-btn[aria-selected="true"] .svg-main { fill: #ffffff; }
+    .tab-btn[aria-selected="true"] .svg-sec { fill: rgba(255, 255, 255, 0.72); }
+    .tab-btn[aria-selected="true"] .svg-ter { fill: rgba(255, 255, 255, 0.35); }
+
+    /* Menú contextual sin bordes duros */
+    .menu-demo {
+      background: var(--bg-card-soft);
+      border-radius: 10px;
+      box-shadow: var(--shadow-menu);
+      padding: 6px;
+      display: grid;
+      gap: 2px;
+    }
+
+    .menu-item {
+      padding: 8px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .menu-item:hover {
+      background: var(--hover-menta-bg);
+      color: var(--hover-menta-ink);
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--texto-secundario);
+      background: var(--bg-elevado);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* Tarjeta Base Café + Tarjeta Modo Teatro (10% morado solo en barra) */
+    .cards-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .cafe-card {
+      background: var(--bg-card-soft);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .teatro-card {
+      background: var(--bg-card-soft);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .teatro-bar {
+      background: var(--modo-teatro);
+      color: #ffffff;
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .teatro-body { padding: 12px 14px; }
+
+    .badge-cafe {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #fffaf3;
+      background: var(--acento-cafe);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    body.ui-dark-mode .badge-cafe {
+      background: #30363d;
+      color: #e6edf3;
+    }
+
+    @media (max-width: 960px) {
+      .comp-grid, .cards-pair { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top-header">
+      <div>
+        <h1>02 · Componentes Canónicos 60–30–10 (Café Cálido sin Divisores)</h1>
+        <p>Modo claro en 60–30–10 café cálido sin divisores (hover 10% verde, barra modo 10% morado); modo oscuro 100% acromático en escala de grises incluidos botones y hovers.</p>
+      </div>
+      <button type="button" class="lira-btn btn-principal" id="toggle-theme" aria-pressed="false">Ver en Modo Oscuro</button>
+    </header>
+
+    <main class="comp-grid">
+      <section class="comp-card comp-wide" id="comp-toolbar">
+        <div class="comp-head">
+          <h2>Barra Superior y Controles (.fila-top)</h2>
+          <code>60% café · 30% controles #5c5a56 · 10% hover verde</code>
+        </div>
+        <div class="fila-top-demo">
+          <div class="row">
+            <button type="button" class="lira-btn btn-principal">Abrir libro</button>
+            <button type="button" class="lira-btn btn-binder">Biblioteca</button>
+            <button type="button" class="lira-btn btn-modo">Modo Teatro</button>
+          </div>
+          <div class="row">
+            <button type="button" class="svg-btn" aria-label="Párrafo anterior">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button type="button" class="svg-btn-main" aria-label="Reproducir">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </button>
+            <button type="button" class="svg-btn" aria-label="Párrafo siguiente">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button type="button" class="btn-mini" aria-label="Menos">−</button>
+            <input type="text" class="input-valor" value="1.2x" aria-label="Velocidad">
+            <button type="button" class="btn-mini" aria-label="Más">+</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="comp-card" id="comp-inputs">
+        <div class="comp-head">
+          <h2>Inputs, Slider y Switches (Calibración Café)</h2>
+          <code>#fbf9f5 · accent #5c5a56 · sin bordes duros</code>
+        </div>
+        <div class="field-stack">
+          <input type="search" class="campo-cafe" placeholder="Buscar voz en Piper, Kokoro o Supertonic..." aria-label="Buscar voz">
+          <input type="text" class="campo-token" value="hf_••••••••••••••••••••••••" aria-label="Token">
+          <div class="row" style="justify-content:space-between;">
+            <label for="vel-range" style="font-size:12.5px;font-weight:600;">Velocidad</label>
+            <input type="range" id="vel-range" class="lira-range" min="0.5" max="2.5" step="0.1" value="1.2">
+            <span class="input-valor" id="vel-out">1.2x</span>
+          </div>
+          <div class="row" style="gap:18px;">
+            <label class="switch-wrap"><input type="checkbox" class="switch-individual" checked> Seguimiento automático</label>
+            <label class="switch-wrap"><input type="checkbox" class="switch-individual"> Modo teatro</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="comp-card" id="comp-modal">
+        <div class="comp-head">
+          <h2>Modal Tienda / Configuración (100% Café, Sin Divisores)</h2>
+          <code>sin verde chillón · sin naranja · tonos #fdf6e3 → #e6dfd0</code>
+        </div>
+        <div class="modal-demo">
+          <div class="modal-head">
+            <h3>Tienda de Voces y Modelos</h3>
+            <button type="button" class="btn-cerrar-x" aria-label="Cerrar">×</button>
+          </div>
+          <div class="tienda-hw-cafe">
+            <span>Hardware: 16 GB RAM · GPU lista</span>
+            <strong class="badge-vram-cafe">VRAM ajustada</strong>
+          </div>
+          <div class="aviso-ok-armonico">Token de Hugging Face activo y validado</div>
+          <div class="aviso-info-cafe">Descargá modelos cuantizados para trabajar sin conexión, manteniendo toda la tienda en tonos café suaves sin líneas divisorias.</div>
+        </div>
+      </section>
+
+      <section class="comp-card" id="comp-nav">
+        <div class="comp-head">
+          <h2>Pestañas SVG (3 Capas + 10% Hover Verde) y Menú</h2>
+          <code>hover #d1f2eb/#0f766e · activo #15803d</code>
+        </div>
+        <div class="tabs-bar" role="tablist">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="18" rx="4" class="svg-ter"/>
+              <path d="M6 9h12v2H6z" class="svg-sec"/>
+              <circle cx="9" cy="15" r="2.5" class="svg-main"/>
+            </svg>
+            Voz y Motor
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="3" class="svg-ter"/>
+              <path d="M7 9h10v2H7zM7 13h7v2H7z" class="svg-sec"/>
+              <circle cx="17" cy="14" r="2" class="svg-main"/>
+            </svg>
+            Lectura
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="3" class="svg-ter"/>
+              <path d="M6 10h4v4H6z" class="svg-sec"/>
+              <path d="M12 10h6v4h-6z" class="svg-main"/>
+            </svg>
+            Atajos
+          </button>
+        </div>
+        <div class="menu-demo" role="menu">
+          <div class="menu-item" role="menuitem"><span>Leer desde este párrafo</span><span class="kbd">Espacio</span></div>
+          <div class="menu-item" role="menuitem"><span>Resaltar y crear nota</span><span class="kbd">Ctrl+N</span></div>
+          <div class="menu-item" role="menuitem"><span>Abrir Modo Teatro</span><span class="kbd">Ctrl+T</span></div>
+        </div>
+      </section>
+
+      <section class="comp-card" id="comp-cards">
+        <div class="comp-head">
+          <h2>Tarjetas: Base Café vs. 10% Barra Modo Teatro</h2>
+          <code>sin bordes duros · morado solo en barra</code>
+        </div>
+        <div class="cards-pair">
+          <article class="cafe-card">
+            <span class="badge-cafe">Configuración · Café</span>
+            <p style="margin:8px 0 4px;font-size:13.5px;font-weight:700;">Síntesis neuronal local</p>
+            <p style="margin:0;font-size:12px;color:var(--texto-secundario);">Separación por tono cálido sin rayas ni fondo blanco frío.</p>
+          </article>
+          <article class="teatro-card">
+            <div class="teatro-bar">Modo Teatro · 10% Morado</div>
+            <div class="teatro-body">
+              <strong style="font-size:13.5px;">Reparto de personajes</strong>
+              <p style="margin:4px 0 0;font-size:12px;color:var(--texto-secundario);">El morado vive solo en la barra para indicar el modo activo.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('toggle-theme');
+      btn.addEventListener('click', function () {
+        var dark = document.body.classList.toggle('ui-dark-mode');
+        btn.setAttribute('aria-pressed', String(dark));
+        btn.textContent = dark ? 'Ver en Modo Claro (Café)' : 'Ver en Modo Oscuro';
+      });
+      var range = document.getElementById('vel-range');
+      var out = document.getElementById('vel-out');
+      range.addEventListener('input', function () {
+        out.textContent = Number(range.value).toFixed(1) + 'x';
+      });
+      var tabs = document.querySelectorAll('.tab-btn');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          tabs.forEach(function (t) { t.setAttribute('aria-selected', 'false'); });
+          tab.setAttribute('aria-selected', 'true');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

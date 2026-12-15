@@ -1,0 +1,582 @@
+/* LiraLoud
+ * Copyright 2026 José Pablo González Macías
+ * Licensed under the Apache License, Version 2.0
+ */
+
+/* ========================================= */
+/* MODO MINIMALISTA             */
+/* ========================================= */
+
+body.modo-minimalista .fila-ajustes>*:not(.fila-controles) {
+    display: none !important;
+}
+
+body.modo-minimalista .fila-ajustes {
+    display: flex !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+body.modo-minimalista .fila-controles {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    overflow: visible !important;
+}
+
+body.modo-minimalista .fila-top>*:not(.fila-controles):not(.paginacion-container):not(#btn-pdf):not(#btn-config):not(#btn-kofi-global):not(#btn-solo-lectura):not(#btn-zen-teatro-aviso) {
+    display: none !important;
+}
+
+body.modo-minimalista .fila-controles>#btn-stop {
+    display: none !important;
+}
+
+/* Botón Solo Lectura Flotante en Modo Minimalista (Extrema izquierda, simétrico con Ko-fi) */
+body.modo-minimalista #btn-solo-lectura {
+    position: fixed !important;
+    top: 27px !important;
+    left: 25px !important;
+    z-index: 1000 !important;
+    margin: 0 !important;
+    box-shadow: var(--ui-shadow-md) !important;
+}
+
+body.modo-minimalista.teatro-activo #btn-zen-teatro-aviso {
+    position: fixed !important;
+    top: 27px !important;
+    left: 156px;
+    z-index: 1000 !important;
+    display: inline-flex !important;
+    margin: 0 !important;
+    box-shadow: var(--ui-shadow-md) !important;
+}
+
+/* Opción: Unir botón Solo Lectura al menú principal (sin flotar ni sombra) */
+body.modo-minimalista.zen-unir-solo-lectura .fila-top,
+body.modo-minimalista.zen-unir-solo-lectura .fila-ajustes,
+body.modo-minimalista.zen-unir-solo-lectura .fila-controles {
+    display: contents !important;
+}
+
+body.modo-minimalista.zen-unir-solo-lectura #btn-pdf {
+    order: 1;
+}
+
+body.modo-minimalista.zen-unir-solo-lectura #btn-solo-lectura {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    z-index: auto !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    order: 2;
+}
+
+body.modo-minimalista.zen-unir-solo-lectura #btn-play {
+    order: 3;
+}
+
+body.modo-minimalista.zen-unir-solo-lectura #zen-details-edicion-bar {
+    order: 4;
+}
+
+body.modo-minimalista.zen-unir-solo-lectura #btn-zen-voz {
+    order: 5;
+}
+
+body.modo-minimalista.zen-unir-solo-lectura #btn-config {
+    order: 6;
+}
+
+body.modo-minimalista.zen-unir-solo-lectura #btn-zen-menu {
+    order: 7;
+}
+
+body.modo-minimalista.zen-unir-solo-lectura #btn-solo-lectura.activo,
+body.ui-dark-mode.modo-minimalista.zen-unir-solo-lectura #btn-solo-lectura,
+body.ui-dark-mode.modo-minimalista.zen-unir-solo-lectura #btn-solo-lectura.activo {
+    box-shadow: none !important;
+}
+
+body.modo-minimalista.zen-unir-solo-lectura.teatro-activo #btn-zen-teatro-aviso {
+    left: 25px;
+}
+
+/* Botón Ko-fi Flotante en Modo Minimalista (Extrema derecha, centrado con la barra) */
+body.modo-minimalista #btn-kofi-global {
+    position: fixed !important;
+    top: 27px !important;
+    right: 25px !important;
+    z-index: 1000 !important;
+    margin: 0 !important;
+    box-shadow: var(--ui-shadow-md) !important;
+}
+
+body.modo-minimalista #banner-container {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 15px !important;
+    padding: 10px 20px !important;
+    margin: 15px auto !important;
+    width: fit-content !important;
+    background: var(--ui-panel) !important;
+    border-radius: 50px !important;
+    box-shadow: var(--ui-shadow-md) !important;
+    overflow: visible !important;
+    position: relative !important;
+    z-index: 95000 !important;
+}
+
+body.modo-minimalista .fila-top {
+    display: flex !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+}
+
+body.modo-minimalista .fila-filtros {
+    margin-top: 0px;
+    display: flex;
+    gap: 10px;
+    align-items: normal;
+    padding-left: 0px;
+    width: 100%;
+}
+
+body.modo-minimalista .paginacion-container {
+    position: fixed;
+    bottom: 25px;
+    left: 25px;
+    background: var(--ui-panel);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 6px 14px;
+    border-radius: 30px;
+    border: 1px solid var(--ui-divider);
+    box-shadow: var(--ui-shadow-menu);
+    z-index: 1000;
+    opacity: 0.85;
+    transition: opacity 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+body.modo-minimalista .paginacion-container:hover,
+body.modo-minimalista .paginacion-container:focus-within {
+    opacity: 1;
+    transform: translateY(-2px);
+    box-shadow: var(--ui-shadow-modal);
+}
+
+body.modo-minimalista .paginacion-container button,
+body.modo-minimalista .paginacion-container .btn-nav {
+    color: var(--ui-ink) !important;
+}
+
+body.modo-minimalista .paginacion-container button:hover,
+body.modo-minimalista .paginacion-container .btn-nav:hover {
+    background: var(--ui-hover-bg) !important;
+    color: var(--ui-hover-ink) !important;
+}
+
+body.modo-minimalista .paginacion-container #total-paginas-texto {
+    color: var(--ui-ink-muted) !important;
+    font-weight: 500;
+}
+
+body.modo-minimalista .paginacion-container input,
+body.modo-minimalista .paginacion-container input[type="number"] {
+    background: var(--ui-input-bg) !important;
+    color: var(--ui-ink) !important;
+    border: 1px solid var(--ui-divider) !important;
+    border-radius: 6px !important;
+    padding: 0 4px !important;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+body.modo-minimalista .paginacion-container input:hover,
+body.modo-minimalista .paginacion-container input[type="number"]:hover {
+    border-color: var(--ui-ink-muted) !important;
+}
+
+body.modo-minimalista .paginacion-container input:focus,
+body.modo-minimalista .paginacion-container input[type="number"]:focus {
+    background: var(--ui-input-bg) !important;
+    border-color: var(--ui-control-bg) !important;
+    box-shadow: var(--ui-focus-ring) !important;
+    outline: none !important;
+}
+
+/* Zen Panels */
+.zen-panel {
+    position: fixed;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-divider);
+    color: var(--ui-ink);
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: var(--ui-shadow-menu);
+    width: 280px;
+    max-width: 92vw;
+    z-index: 2000;
+}
+
+.zen-panel h5 {
+    color: var(--ui-ink-muted);
+    border-bottom: 1px solid var(--ui-divider);
+}
+
+.zen-panel label,
+.zen-panel span {
+    color: var(--ui-ink-muted);
+}
+
+/* Buttons inside Zen Menu */
+.zen-panel button {
+    transition: transform 0.2s;
+}
+
+
+/* Zen Triggers */
+.btn-zen-only {
+    display: none !important;
+    background: transparent;
+    border: none;
+    color: var(--ui-ink);
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 50%;
+    transition: background 0.3s, color 0.3s;
+}
+
+.btn-zen-only:hover,
+#btn-zen-menu:hover,
+#btn-zen-summary-edicion:hover,
+#btn-zen-dicc:hover {
+    background: var(--ui-hover-bg) !important;
+    color: var(--ui-hover-ink) !important;
+}
+
+
+
+body.modo-minimalista .btn-zen-only {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.btn-zen-only > svg,
+.btn-zen-only > svg path {
+    fill: currentColor;
+    transition: fill 0.15s ease, color 0.15s ease, stroke 0.15s ease;
+}
+
+details[open] > summary.btn-zen-only {
+    background: var(--ui-hover-bg) !important;
+    color: var(--ui-hover-ink) !important;
+}
+
+details[open] > summary.btn-zen-only > svg,
+details[open] > summary.btn-zen-only > svg path {
+    fill: currentColor !important;
+    color: var(--ui-hover-ink) !important;
+}
+
+/* Reproductor en Modo Minimalista (Fondo circular idéntico a voces y menú) */
+body.modo-minimalista .btn-reproductor,
+body.modo-minimalista #btn-play {
+    width: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: background 0.3s, color 0.3s, transform 0.2s !important;
+}
+
+body.modo-minimalista .btn-reproductor:hover,
+body.modo-minimalista #btn-play:hover {
+    background: var(--ui-hover-bg) !important;
+    color: var(--ui-hover-ink) !important;
+    border-radius: 50% !important;
+    transform: scale(1.05);
+}
+
+/* Fix Overflow in Zen Panel */
+.zen-panel .box-columnas,
+.zen-panel .combo-contenedor {
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+}
+
+/* Efecto Hover para SVGs de paginación */
+.custom-nav-btn {
+    background: transparent !important;
+    border: none !important;
+}
+
+.custom-nav-btn:hover {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.custom-nav-btn svg {
+    opacity: 0.6;
+    transition: opacity 0.3s ease, fill 0.3s ease;
+}
+
+.custom-nav-btn:hover svg {
+    opacity: 1;
+    fill: var(--ui-hover-ink) !important;
+}
+
+/* ========================================== */
+/* ICONOS ZEN: ADAPTACIÓN        */
+/* ========================================== */
+
+/* 1. Modo Oscuro: Convertir el azul oscuro (#080341) a gris (#adbac7) */
+
+/* 2. Hover en Modo Oscuro: Convertir a blanco puro (#ffffff) al pasar el cursor */
+
+.btn-zen-zoom-ctrl:hover {
+    background: var(--ui-hover-bg) !important;
+    color: var(--ui-hover-ink) !important;
+}
+
+.zen-grid-menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+
+.zen-grid-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    width: 60px;
+}
+
+.zen-btn-label {
+    font-size: 11px;
+    color: var(--ui-ink-muted);
+    margin-top: 4px;
+    margin-bottom: 0;
+    line-height: 1.4;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 65px;
+    pointer-events: none;
+    user-select: none;
+}
+
+#zen-panel-menu.zen-sin-etiquetas .zen-btn-label {
+    display: none !important;
+}
+
+#zen-panel-menu.zen-sin-etiquetas .zen-grid-item {
+    width: auto;
+}
+
+.zen-grid-menu details {
+    position: relative;
+    display: inline-flex;
+    margin: 0;
+    padding: 0;
+}
+
+.zen-grid-menu details summary {
+    list-style: none;
+    outline: none;
+    user-select: none;
+}
+
+.zen-grid-menu details summary::-webkit-details-marker,
+.zen-grid-menu details summary::marker {
+    display: none;
+}
+
+.zen-icon-btn {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    border-radius: 50%;
+    background-color: var(--ui-elevated);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: none;
+    outline: none;
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+    color: var(--ui-ink);
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: var(--ui-shadow-xs);
+}
+
+.zen-icon-btn:hover,
+details[open] > summary.zen-icon-btn,
+#btn-zen-dicc:hover {
+    transform: scale(1.1);
+    background-color: var(--ui-hover-bg) !important;
+    color: var(--ui-hover-ink) !important;
+    box-shadow: var(--ui-shadow-sm);
+}
+
+.zen-icon-btn:hover svg,
+details[open] > summary.zen-icon-btn svg,
+#btn-zen-dicc:hover svg {
+    color: var(--ui-hover-ink) !important;
+    stroke: var(--ui-hover-ink) !important;
+}
+
+.zen-icon-btn:active {
+    transform: scale(0.95);
+}
+
+.zen-icon-btn svg {
+    width: 24px;
+    height: 24px;
+    color: inherit;
+    transition: transform 0.2s ease;
+}
+
+/* Popups desplegables en Menú Zen (Filtros, Límites, OCR, Traducción) */
+.zen-dropdown-popup {
+    position: absolute;
+    top: -110px;
+    left: 600%;
+    transform: translateX(-50%);
+    width: 195px;
+    background: var(--ui-panel);
+    border-radius: 10px;
+    box-shadow: var(--ui-shadow-menu);
+    padding: 12px;
+    z-index: 99999 !important;
+    border: 1px solid var(--ui-divider);
+    box-sizing: border-box;
+}
+
+.zen-dropdown-popup h6 {
+    margin: 0 0 10px 0;
+    font-size: 12px;
+    color: var(--ui-ink-muted);
+    border-bottom: 1px solid var(--ui-divider);
+    padding-bottom: 5px;
+    text-align: center;
+    font-weight: 700;
+}
+
+/* Items de OCR dentro del Menú Zen */
+.zen-ocr-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ui-ink);
+    transition: background 0.2s, transform 0.1s;
+    text-align: left;
+    margin-bottom: 4px;
+    box-sizing: border-box;
+}
+
+.zen-ocr-item:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.zen-ocr-item svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.zen-ocr-item:not(:hover):not(.tool-active-underline) svg {
+    color: var(--ui-ink) !important;
+}
+
+/* Indicador de función activada (Ctrl+U: Subrayado en texto e icono) */
+.zen-ocr-item.tool-active-underline {
+    text-decoration: underline !important;
+    text-decoration-thickness: 2px !important;
+    text-underline-offset: 3px !important;
+    font-weight: 700 !important;
+    color: var(--ui-hover-ink) !important;
+}
+
+.zen-ocr-item.tool-active-underline svg {
+    color: var(--ui-hover-ink) !important;
+}
+
+.zen-color-swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid var(--ui-panel);
+    box-shadow: var(--ui-shadow-control);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.zen-color-swatch:hover {
+    transform: scale(1.2);
+    border-color: var(--ui-active-bg);
+}
+
+/* Campos de Traducción en Menú Zen */
+.zen-campo-traduccion {
+    margin-bottom: 8px;
+    text-align: left;
+}
+
+.zen-campo-traduccion label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ui-ink-muted);
+    margin-bottom: 3px;
+}
+
+.zen-campo-traduccion select {
+    width: 100%;
+    padding: 5px 8px;
+    font-size: 11.5px;
+    border-radius: var(--ui-radius-sm);
+    border: 1px solid var(--ui-divider);
+    background: var(--ui-input-bg);
+    color: var(--ui-ink);
+    box-sizing: border-box;
+}

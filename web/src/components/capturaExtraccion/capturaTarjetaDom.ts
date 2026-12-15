@@ -46,7 +46,7 @@ function crearHeaderTarjeta(item: CapturaExtraccionItem, onEliminar: (id: string
   const headerDiv = document.createElement('div');
   Object.assign(headerDiv.style, { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' });
   const titleDiv = document.createElement('div');
-  Object.assign(titleDiv.style, { fontWeight: '600', fontSize: '12px', color: '#2c3e50', lineHeight: '1.3' });
+  Object.assign(titleDiv.style, { fontWeight: '600', fontSize: '12px', color: 'var(--ui-ink)', lineHeight: '1.3' });
   titleDiv.append(crearIconoCamaraTarjeta(), document.createTextNode(normalizarTituloCaptura(item.titulo, 'Captura')));
 
   const deleteBtn = document.createElement('button');
@@ -54,9 +54,9 @@ function crearHeaderTarjeta(item: CapturaExtraccionItem, onEliminar: (id: string
   deleteBtn.className = 'capture-delete-btn';
   deleteBtn.textContent = '×';
   deleteBtn.title = 'Eliminar captura';
-  Object.assign(deleteBtn.style, { background: 'none', border: 'none', color: '#475569', cursor: 'pointer', fontSize: '13px', padding: '0 4px' });
-  deleteBtn.onmouseover = () => { deleteBtn.style.color = '#b91c1c'; };
-  deleteBtn.onmouseout = () => { deleteBtn.style.color = '#475569'; };
+  Object.assign(deleteBtn.style, { background: 'none', border: 'none', color: 'var(--ui-ink-muted)', cursor: 'pointer', fontSize: '13px', padding: '0 4px' });
+  deleteBtn.onmouseover = () => { deleteBtn.style.color = 'var(--ui-danger)'; };
+  deleteBtn.onmouseout = () => { deleteBtn.style.color = 'var(--ui-ink-muted)'; };
   deleteBtn.onclick = (e: MouseEvent) => { e.stopPropagation(); void onEliminar(item.id); };
   headerDiv.append(titleDiv, deleteBtn);
   return headerDiv;
@@ -67,8 +67,8 @@ function crearImagenTarjeta(
 ): HTMLDivElement {
   const imgWrapper = document.createElement('div');
   Object.assign(imgWrapper.style, {
-    width: '100%', maxHeight: '160px', overflow: 'hidden', borderRadius: '4px', border: '1px solid #ecf0f1',
-    cursor: 'zoom-in', background: '#f9f9f9', display: 'flex', justifyContent: 'center', alignItems: 'center',
+    width: '100%', maxHeight: '160px', overflow: 'hidden', borderRadius: '4px', border: '1px solid var(--ui-border)',
+    cursor: 'zoom-in', background: 'var(--ui-elevated)', display: 'flex', justifyContent: 'center', alignItems: 'center',
   });
   const img = document.createElement('img');
   img.src = srcImagen;
@@ -84,7 +84,7 @@ function crearFooterTarjeta(
   item: CapturaExtraccionItem, srcImagen: string, onCopiar: AccionesTarjetaCaptura['onCopiar']
 ): HTMLDivElement {
   const footerDiv = document.createElement('div');
-  Object.assign(footerDiv.style, { display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', color: '#475569' });
+  Object.assign(footerDiv.style, { display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', color: 'var(--ui-ink-muted)' });
   const pageSpan = document.createElement('span');
   pageSpan.textContent = formatearEtiquetaPaginaCaptura(item.pagina, 'Pág.');
   Object.assign(pageSpan.style, { cursor: 'pointer', textDecoration: 'underline' });
@@ -99,7 +99,7 @@ function crearFooterTarjeta(
   copyBtn.textContent = 'Copiar';
   copyBtn.title = 'Copiar imagen al portapapeles';
   Object.assign(copyBtn.style, {
-    border: '1px solid #cbd5e1', background: '#f1f5f9', color: '#1e293b',
+    border: '1px solid var(--ui-border)', background: 'var(--ui-subcard)', color: 'var(--ui-ink)',
     borderRadius: '4px', padding: '2px 8px', fontSize: '11px', cursor: 'pointer',
   });
   copyBtn.onclick = async (e: MouseEvent) => {
@@ -124,7 +124,7 @@ export function renderizarTarjetaCaptura(
   card.dataset.page = typeof item.pagina === 'number' ? String(item.pagina + 1) : '';
   card.dataset.color = '#3498DB';
   Object.assign(card.style, {
-    borderColor: '#3498db', borderLeftWidth: '4px', background: '#ffffff', padding: '10px 12px',
+    borderColor: 'var(--ui-accent-warm)', borderLeftWidth: '4px', background: 'var(--ui-card)', padding: '10px 12px',
     borderRadius: '6px', boxShadow: '0 2px 5px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column', gap: '8px',
   });
   card.append(

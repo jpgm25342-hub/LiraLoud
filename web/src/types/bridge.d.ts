@@ -125,6 +125,7 @@ export interface AjustesLectura {
   modo_privacidad?: boolean;
   alto_rendimiento?: boolean;
   tema_oscuro?: boolean;
+  paleta_color?: string;
   buffer_extendido?: boolean;
   teatro_activo?: boolean;
   precargaRAM?: boolean;

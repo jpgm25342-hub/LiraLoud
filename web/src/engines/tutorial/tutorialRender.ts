@@ -150,7 +150,7 @@ function renderizarCuerpoPasoTour(
   }
 
   bodyEl.innerHTML = `
-    <div style="font-size:0.9rem; color:#ffffff; line-height:1.45; margin-bottom:8px;">
+    <div style="font-size:0.9rem; color:var(--ui-ink); line-height:1.45; margin-bottom:8px;">
       ${instruccion}
     </div>
     ${detalleExtra ? `<div class="tutorial-speech-bubble" style="font-size:0.84rem; margin:8px 0 0 0;">${detalleExtra}</div>` : ''}

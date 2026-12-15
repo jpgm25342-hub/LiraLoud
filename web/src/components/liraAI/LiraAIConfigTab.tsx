@@ -321,7 +321,7 @@ export function LiraAIConfigTab({ activo }: LiraAIConfigTabProps) {
           </div>
           <p
             id="ia-txt-progreso-index"
-            style="font-size:11px; margin-top:8px; color:#747d8c; min-height:15px;"
+            style="font-size:11px; margin-top:8px; color:var(--ui-ink-muted); min-height:15px;"
           >
             <ProgresoIndexacionTexto progreso={progreso} />
           </p>

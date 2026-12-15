@@ -106,7 +106,7 @@ export function ConfigAudioDuckingCard() {
             <label for="sel-idioma-dictado" style={{ fontSize: '12px', fontWeight: 600, color: '#34495e', display: 'block' }} data-i18n="lbl-idioma-dictado">
               Idioma de dictado:
             </label>
-            <div style={{ fontSize: '10px', color: '#7f8c8d' }} data-i18n="lbl-idioma-dictado-sub">
+            <div style={{ fontSize: '10px', color: 'var(--ui-ink-muted)' }} data-i18n="lbl-idioma-dictado-sub">
               Transcripción local bajo demanda para notas
             </div>
           </div>
