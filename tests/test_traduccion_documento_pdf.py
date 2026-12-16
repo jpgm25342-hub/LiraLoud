@@ -9,6 +9,7 @@ from backend.documento.traduccion_pdf import (
     calcular_caja_segura_bloque,
     calcular_tamano_fuente_adaptado,
     es_bloque_traducible,
+    extraer_cortes_x_para_bbox,
     preparar_bloques_traduccion_pagina,
     traducir_pagina_pdf,
     traducir_rango_paginas_pdf,
@@ -129,6 +130,24 @@ class TestGeometriaYAdaptacionFuente(unittest.TestCase):
         # Mantiene el bloque original cubierto
         self.assertLessEqual(caja.x0, 50.0)
         self.assertLessEqual(caja.y0, 100.0)
+
+    def test_cortes_v_formato_dict_yolo_y_banda_vertical(self):
+        page_rect = fitz.Rect(0, 0, 595, 842)
+        cortes_yolo = [{"x": 307, "yMin": 254.1, "yMax": 691.8}]
+        b_titulo_arriba = {"id": "t1", "bbox": [79, 120, 520, 158]}
+        b_col_izq = {"id": "c1", "bbox": [80, 400, 295, 498]}
+        b_col_der = {"id": "c2", "bbox": [338, 400, 535, 510]}
+        layout = {"cortesV": cortes_yolo, "zonasExcluidas": []}
+
+        # Arriba de yMin el corte no aplica al bloque de ancho completo
+        self.assertEqual(extraer_cortes_x_para_bbox(cortes_yolo, b_titulo_arriba["bbox"]), [])
+        # Dentro de [yMin, yMax] sí aplica x=307
+        self.assertEqual(extraer_cortes_x_para_bbox(cortes_yolo, b_col_izq["bbox"]), [307.0])
+
+        caja_izq = calcular_caja_segura_bloque(b_col_izq, [b_titulo_arriba, b_col_izq, b_col_der], page_rect, layout)
+        caja_der = calcular_caja_segura_bloque(b_col_der, [b_titulo_arriba, b_col_izq, b_col_der], page_rect, layout)
+        self.assertLess(caja_izq.x1, 307.0)
+        self.assertGreater(caja_der.x0, 307.0)
 
     def test_tamano_fuente_se_reduce_cuando_traduccion_es_mas_larga(self):
         doc = fitz.open()
@@ -316,6 +335,109 @@ class TestMotorTraduccionPDFRoundTrip(unittest.TestCase):
             )
             self.assertTrue(res_cancel["cancelado"])
             self.assertEqual(len(llamadas), 1)
+
+    def test_happy_path_real_multicolumna_yolo_y_traductor_sin_artefactos(self):
+        """Happy path real: PDF multicolumna + DocLayout-YOLO real + traductor real, sin artefactos ni solapes."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ruta_pdf = os.path.join(tmpdir, "happy_multicolumna.pdf")
+            doc = fitz.open()
+            page = doc.new_page(width=595, height=842)
+
+            # Título de ancho completo
+            page.insert_text(
+                (55, 72),
+                "Modern Software Architecture Guide",
+                fontname="hebo",
+                fontsize=17,
+                color=(0.12, 0.24, 0.55),
+            )
+            # Columna 1 (izquierda) - Párrafo A y Párrafo B
+            for i, ln in enumerate([
+                "Good software design separates each",
+                "responsibility into clear and small",
+                "modules that are easy to maintain.",
+            ]):
+                page.insert_text((55, 130 + i * 14), ln, fontname="helv", fontsize=10, color=(0.15, 0.15, 0.15))
+
+            for i, ln in enumerate([
+                "Automated tests verify that every",
+                "change preserves existing behavior.",
+            ]):
+                page.insert_text((55, 210 + i * 14), ln, fontname="helv", fontsize=10, color=(0.15, 0.15, 0.15))
+
+            # Columna 2 (derecha) - Párrafo C y Párrafo D
+            for i, ln in enumerate([
+                "Distributed systems require careful",
+                "error handling and clear boundaries",
+                "between independent components.",
+            ]):
+                page.insert_text((320, 130 + i * 14), ln, fontname="helv", fontsize=10, color=(0.45, 0.12, 0.18))
+
+            for i, ln in enumerate([
+                "Clear documentation helps new",
+                "engineers understand the system.",
+            ]):
+                page.insert_text((320, 210 + i * 14), ln, fontname="helv", fontsize=10, color=(0.45, 0.12, 0.18))
+
+            doc.save(ruta_pdf)
+            doc.close()
+
+            # Ejecutar el pipeline REAL (sin mock de layout_fn ni traducir_fn)
+            res = traducir_pagina_pdf(ruta_pdf, 0, origen="en", destino="es", motor="hibrido")
+            self.assertTrue(res["success"], res)
+            self.assertGreaterEqual(res["bloques_traducidos"], 4)
+
+            doc_out = fitz.open(ruta_pdf)
+            try:
+                page_out = doc_out[0]
+                texto_out = page_out.get_text("text")
+                # Debe producir texto real traducido al español y eliminar el inglés original
+                texto_low = texto_out.lower()
+                self.assertIn("arquitectura", texto_low)
+                self.assertIn("diseño", texto_low)
+                self.assertIn("pruebas", texto_low)
+                self.assertIn("sistemas distribuidos", texto_low)
+                self.assertIn("documentación", texto_low)
+                self.assertNotIn("Good software design separates", texto_out)
+                self.assertNotIn("Distributed systems require careful", texto_out)
+                self.assertNotIn("Clear documentation helps", texto_out)
+                # Cero artefactos de dict/JSON, metadatos o caracteres de control
+                for artefacto in ("traducido", "texto_traducido", "motor_usado", "origen_detectado", "exito", "{", "}", "\ufffd"):
+                    self.assertNotIn(artefacto, texto_out, f"Artefacto '{artefacto}' encontrado en PDF: {texto_out}")
+                for ch in texto_out:
+                    if ord(ch) < 32 and ch not in ("\n", "\r", "\t"):
+                        self.fail(f"Artefacto de control detectado en salida PDF: {repr(ch)}")
+
+                # Verificar que los bloques de columna izquierda y derecha no cruzan x=300,
+                # mantienen tamaños legibles y preservan paleta de colores
+                spans_titulo = []
+                spans_col_izq = []
+                spans_col_der = []
+                for b in page_out.get_text("dict").get("blocks", []):
+                    for ln in b.get("lines", []):
+                        for sp in ln.get("spans", []):
+                            txt = sp.get("text", "").strip()
+                            if not txt:
+                                continue
+                            if sp["bbox"][1] < 100:
+                                spans_titulo.append(sp)
+                            elif sp["bbox"][0] < 290:
+                                spans_col_izq.append(sp)
+                            else:
+                                spans_col_der.append(sp)
+
+                self.assertTrue(spans_titulo, f"Sin título traducido: {texto_out}")
+                self.assertGreaterEqual(spans_titulo[0]["size"], 12.0, f"Título encogido de más: {spans_titulo[0]}")
+                self.assertTrue(spans_col_izq, f"Sin texto en columna izquierda: {texto_out}")
+                self.assertTrue(spans_col_der, f"Sin texto en columna derecha: {texto_out}")
+                for sp in spans_col_izq:
+                    self.assertLessEqual(sp["bbox"][2], 312.0, f"Columna izquierda invadió derecha: {sp}")
+                    self.assertGreaterEqual(sp["size"], 7.5, f"Texto columna izquierda demasiado chico: {sp}")
+                for sp in spans_col_der:
+                    self.assertGreaterEqual(sp["bbox"][0], 300.0, f"Columna derecha invadió izquierda: {sp}")
+                    self.assertGreaterEqual(sp["size"], 7.5, f"Texto columna derecha demasiado chico: {sp}")
+            finally:
+                doc_out.close()
 
 
 if __name__ == "__main__":

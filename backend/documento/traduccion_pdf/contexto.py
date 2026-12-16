@@ -5,6 +5,8 @@ from backend.core.estado_global import estado_app
 from backend.documento.edicion_pdf.editor import obtener_bloques_texto_pagina
 from backend.documento.layout_engine import analizar_layout_pagina
 
+from .geometria import extraer_cortes_x_para_bbox
+
 _RE_LISTA = re.compile(r"^\s*(?:[-*•▪◦‣–—]|\d{1,3}[.)]|[a-zA-Z][.)])\s+")
 _RE_SOLO_URL = re.compile(r"^(?:https?://|www\.|mailto:)\S+$", re.IGNORECASE)
 _RE_GUION_SUAVE = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ]-$")
@@ -87,7 +89,7 @@ def _indice_columna(bbox, cortes_v):
         return 0
     cx = (float(bbox[0]) + float(bbox[2])) * 0.5
     col = 0
-    for corte in sorted(float(c) for c in cortes_v):
+    for corte in extraer_cortes_x_para_bbox(cortes_v, bbox):
         if cx >= corte:
             col += 1
     return col

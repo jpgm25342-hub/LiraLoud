@@ -8,6 +8,7 @@ from .contexto import (
 from .geometria import (
     calcular_caja_segura_bloque,
     calcular_tamano_fuente_adaptado,
+    extraer_cortes_x_para_bbox,
     limites_columna_para_bloque,
 )
 from .motor import (
@@ -22,6 +23,7 @@ __all__ = [
     "unir_texto_parrafo_para_traduccion",
     "calcular_caja_segura_bloque",
     "calcular_tamano_fuente_adaptado",
+    "extraer_cortes_x_para_bbox",
     "limites_columna_para_bloque",
     "traducir_pagina_pdf",
     "traducir_rango_paginas_pdf",

@@ -16,13 +16,37 @@ _FACTOR_CRECIMIENTO_MAX = 1.25
 _DELTA_CRECIMIENTO_MAX_PT = 3.0
 
 
+def _corte_aplica_a_centro_y(item, cy):
+    """Retorna True si un corte dict `{x, yMin, yMax}` cubre la coordenada vertical `cy`."""
+    if cy is None:
+        return True
+    y_min = item.get("yMin")
+    y_max = item.get("yMax")
+    if y_min is None or y_max is None:
+        return True
+    return (float(y_min) - 4.0) <= cy <= (float(y_max) + 4.0)
+
+
+def extraer_cortes_x_para_bbox(cortes_v, bbox=None):
+    """Normaliza `cortesV` (números o dicts `{x, yMin, yMax}`) a coordenadas X ordenadas para `bbox`."""
+    cy = ((float(bbox[1]) + float(bbox[3])) * 0.5) if (bbox and len(bbox) >= 4) else None
+    coords = []
+    for item in cortes_v or []:
+        if isinstance(item, (int, float)):
+            coords.append(float(item))
+        elif isinstance(item, dict) and item.get("x") is not None and _corte_aplica_a_centro_y(item, cy):
+            coords.append(float(item["x"]))
+    coords.sort()
+    return coords
+
+
 def limites_columna_para_bloque(bbox, page_rect, cortes_v, margen_col=_MARGEN_COLUMNA, margen_pag=_MARGEN_PAGINA):
     """Determina [col_x0, col_x1] del bloque según cortes YOLO sin dividir títulos de ancho completo."""
     bx0, _, bx1, _ = [float(v) for v in bbox[:4]]
     x_min = float(page_rect.x0) + margen_pag
     x_max = float(page_rect.x1) - margen_pag
 
-    for corte in sorted(float(c) for c in (cortes_v or [])):
+    for corte in extraer_cortes_x_para_bbox(cortes_v, bbox):
         # Si el bloque ya cruza ampliamente este corte, es un bloque de ancho completo (ej. título)
         if bx0 < corte - 8.0 and bx1 > corte + 8.0:
             continue

@@ -20,11 +20,26 @@ from .contexto import preparar_bloques_traduccion_pagina
 from .geometria import calcular_caja_segura_bloque, calcular_tamano_fuente_adaptado
 
 
+def _extraer_texto_traduccion(respuesta):
+    """Extrae el texto limpio desde la respuesta de `traductor_global` (dict) o un string plano."""
+    if respuesta is None:
+        return ""
+    if isinstance(respuesta, dict):
+        if respuesta.get("exito") is False:
+            return ""
+        valor = respuesta.get("texto_traducido") or respuesta.get("traducido") or ""
+        return str(valor).strip() if isinstance(valor, str) else ""
+    if isinstance(respuesta, str):
+        return respuesta.strip()
+    return ""
+
+
 def _traducir_bloque_texto(texto, origen, destino, motor, traducir_fn=None):
     """Traduce un párrafo completo usando la función inyectada o `traductor_global`."""
     if traducir_fn is not None:
-        return str(traducir_fn(texto, origen, destino, motor) or "").strip()
-    return str(traductor_global.traducir(texto, origen=origen, destino=destino, motor=motor) or "").strip()
+        return _extraer_texto_traduccion(traducir_fn(texto, origen, destino, motor))
+    res = traductor_global.traducir(texto, origen=origen, destino=destino, motor=motor)
+    return _extraer_texto_traduccion(res)
 
 
 def _intersectar_cajas_seguras(rect_seguro, rect_disponible, rect_orig):
