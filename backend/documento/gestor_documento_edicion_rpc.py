@@ -23,6 +23,9 @@ from backend.documento.edicion_pdf import (
 from backend.documento.gestor_fuentes import (
     listar_fuentes_editor as _listar_fuentes_editor,
     descargar_fuente_editor as _descargar_fuente_editor,
+    buscar_fuentes_editor as _buscar_fuentes_editor,
+    sugerir_equivalente_descargable_editor as _sugerir_equivalente_descargable_editor,
+    obtener_fuente_local_css as _obtener_fuente_local_css,
 )
 from backend.documento.elementos_pdf import (
     obtener_elementos_pagina as _obtener_elementos_pagina,
@@ -206,43 +209,28 @@ def obtener_bloques_texto_pagina(pdf_path, pagina_idx):
 
 @eel.expose
 def editar_texto_pdf(pdf_path, pagina_idx, datos):
-    with estado_app.lock_edicion_pdf:
-        _asegurar_doc_abierto(pdf_path)
-        res = _editar_texto_pdf(
-            pdf_path, pagina_idx, datos, doc_obj=estado_app.doc
-        )
-        if not res.get("success") and res.get("error") == "NEEDS_FULL_SAVE":
-            res = _ejecutar_full_save_seguro(pdf_path, res)
-        elif res.get("success"):
-            _reabrir_estado_doc(pdf_path)
-        _invalidar_layout(pagina_idx)
-        return res
+    return _ejecutar_mutacion_con_snapshot(
+        pdf_path, pagina_idx, _editar_texto_pdf, datos, reabrir_siempre=True
+    )
 
 @eel.expose
 def crear_cuadro_texto_pdf(pdf_path, pagina_idx, bbox):
     """Crea un cuadro de texto libre (FreeText annotation) en la posición indicada."""
-    with estado_app.lock_edicion_pdf:
-        _asegurar_doc_abierto(pdf_path)
-        res = _agregar_freetext(
-            pdf_path,
-            pagina_idx,
-            bbox,
-            " ",
-            {
-                "fuente": "helv",
-                "tamano": 12,
-                "color": "#000000",
-                "negrita": False,
-                "cursiva": False,
-            },
-            doc_obj=estado_app.doc,
-        )
-        if not res.get("success") and res.get("error") == "NEEDS_FULL_SAVE":
-            res = _ejecutar_full_save_seguro(pdf_path, res)
-        elif res.get("success"):
-            _reabrir_estado_doc(pdf_path)
-        _invalidar_layout(pagina_idx)
-        return res
+    return _ejecutar_mutacion_con_snapshot(
+        pdf_path,
+        pagina_idx,
+        _agregar_freetext,
+        bbox,
+        " ",
+        {
+            "fuente": "helv",
+            "tamano": 12,
+            "color": "#000000",
+            "negrita": False,
+            "cursiva": False,
+        },
+        reabrir_siempre=True,
+    )
 
 def _resolver_pdf_path(pdf_path):
     ruta = pdf_path if (pdf_path and str(pdf_path).strip()) else (estado_app.ruta_pdf_actual or "")
@@ -269,7 +257,9 @@ def _asegurar_doc_para_ruta(target_path):
             gc.collect()
     return _asegurar_doc_abierto(target_path)
 
-def _ejecutar_mutacion_elemento(pdf_path, pagina_idx, fn_mutacion, *args):
+def _ejecutar_mutacion_con_snapshot(
+    pdf_path, pagina_idx, fn_mutacion, *args, reabrir_siempre=False
+):
     target_path = _resolver_pdf_path(pdf_path)
     if not target_path or not os.path.exists(target_path):
         return {"success": False, "error": "No hay ningún documento PDF abierto."}
@@ -294,22 +284,31 @@ def _ejecutar_mutacion_elemento(pdf_path, pagina_idx, fn_mutacion, *args):
             _reabrir_estado_doc(target_path)
             return {"success": False, "error": "Respuesta inválida de mutación."}
 
+        tuvo_full_save = False
         if not res.get("success") and res.get("error") == "NEEDS_FULL_SAVE":
             res_save = _ejecutar_full_save_seguro(target_path, res)
             if res_save.get("success"):
                 res.update(res_save)
                 res.pop("error", None)
+                tuvo_full_save = True
             else:
                 res = res_save
         if not res.get("success"):
             descartar_ultimo_snapshot(target_path)
             _reabrir_estado_doc(target_path)
         else:
-            if estado_app.doc is not None and getattr(estado_app.doc, "_lira_incr_saved", False):
+            if not tuvo_full_save and (
+                reabrir_siempre
+                or (estado_app.doc is not None and getattr(estado_app.doc, "_lira_incr_saved", False))
+            ):
                 _reabrir_estado_doc(target_path)
             _invalidar_layout(pagina_idx)
             res["puede_deshacer"] = puede_deshacer(target_path)
         return res
+
+
+def _ejecutar_mutacion_elemento(pdf_path, pagina_idx, fn_mutacion, *args):
+    return _ejecutar_mutacion_con_snapshot(pdf_path, pagina_idx, fn_mutacion, *args)
 
 @eel.expose
 def obtener_elementos_pagina(pdf_path, pagina_idx):
@@ -523,3 +522,18 @@ def descargar_fuente_editor(nombre_familia):
     """Descarga una familia tipográfica oficial a recursos/fuentes/ y refresca la caché de fuentes."""
     with estado_app.lock_edicion_pdf:
         return _descargar_fuente_editor(nombre_familia)
+
+@eel.expose
+def buscar_fuentes_editor(consulta, limite=12):
+    """Busca fuentes instaladas o en el catálogo/Google Fonts para el selector del editor PDF."""
+    return _buscar_fuentes_editor(consulta, limite=limite)
+
+@eel.expose
+def sugerir_equivalente_descargable_editor(nombre_familia, flags=0):
+    """Sugiere una alternativa métrica / descargable cuando una fuente no está en el sistema."""
+    return _sugerir_equivalente_descargable_editor(nombre_familia, flags=flags)
+
+@eel.expose
+def obtener_fuente_local_css(nombre_familia):
+    """Devuelve data URLs base64 de variantes descargadas en recursos/fuentes/ para @font-face en el popup."""
+    return _obtener_fuente_local_css(nombre_familia)

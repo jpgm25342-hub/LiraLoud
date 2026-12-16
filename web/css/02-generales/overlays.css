@@ -1412,6 +1412,39 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
     width: 100%;
 }
 
+.lira-dialog-mic-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    margin-top: 2px;
+}
+
+.lira-dialog-mic-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ui-ink-muted);
+}
+
+.lira-dialog-select {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-input-bg);
+    color: var(--ui-ink);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lira-dialog-select:focus {
+    border-color: var(--ui-accent-warm);
+    box-shadow: var(--ui-focus-ring);
+}
+
 .lira-dialog-btns {
     display: flex;
     gap: 10px;

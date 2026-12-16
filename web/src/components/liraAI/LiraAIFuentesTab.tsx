@@ -56,7 +56,7 @@ export function LiraAIFuentesTab({ activo }: LiraAIFuentesTabProps) {
           </p>
           <div
             id="ia-fuentes-resumen-banner"
-            style="background:#eef2ff; border:1px solid #c7d2fe; border-radius:8px; padding:8px 12px; font-size:12px; font-weight:600; color:#3730a3; display:flex; align-items:center; gap:6px;"
+            style="background:var(--ui-card); border:1px solid var(--ui-divider); border-radius:var(--ui-radius-sm, 8px); padding:8px 12px; font-size:12px; font-weight:600; color:var(--ui-ink); display:flex; align-items:center; gap:6px;"
           >
             <span style="display:flex; align-items:center; gap:4px;">
               <svg

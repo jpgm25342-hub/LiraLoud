@@ -49,7 +49,7 @@ export function sincronizarBarraConCursorEditor(ctx: EditorPopupContext): void {
   try {
     const meta = leerMetaDeSpanDOM(sp, ctx.estiloDefaultActual());
     seleccionarFamiliaEnSelect(ctx.selFuente, meta.fuente);
-    actualizarBotonDescargaFuenteEditor(ctx.btnDescargarFuente, ctx.selFuente.value);
+    actualizarBotonDescargaFuenteEditor(ctx.btnDescargarFuente, ctx.selFuente.value, ctx.bloquePdf.fuente_sugerida);
     if (document.activeElement !== ctx.inpTamano) {
       ctx.inpTamano.value = Number(meta.tamano).toFixed(1);
     }

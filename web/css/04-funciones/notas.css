@@ -466,14 +466,16 @@
 
 /* Barra de Herramientas de Formato del Editor */
 .notas-format-toolbar {
+    position: relative;
+    z-index: 20;
     display: flex;
     align-items: center;
     gap: 3px;
     padding: 6px 12px;
     background: var(--ui-card);
     border-bottom: 1px solid var(--ui-divider);
-    flex-wrap: nowrap;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    overflow: visible;
 }
 
 
@@ -667,6 +669,8 @@
 
 /* Área Editable de Texto */
 .notas-content-editable {
+    position: relative;
+    z-index: 1;
     flex: 1;
     padding: 16px 20px;
     overflow-y: auto;

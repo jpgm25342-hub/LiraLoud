@@ -1,8 +1,10 @@
 import {
   actualizarCapaSoloLecturaEditorLegacy,
   aplicarModoCursorEditorLegacy,
+  cargarPaginaEditorLegacy,
   crearCuadroTextoPdfEel,
   desactivarOtrosModosEditorLegacy,
+  deshacerEdicionPdfEditorEel,
   leerContextoDocumentoEditorLegacy,
   leerModoEditorTextoActivoLegacy,
   obtenerBloquesTextoPaginaEel,
@@ -14,10 +16,14 @@ import { sincronizarEstadoEngine,
 import type { PdfBBox } from '../../types/bridge';
 import { cargarCatalogoFuentesEditor } from './editorTextoFuentes';
 import { crearControladorPopupEditor } from './editorTextoPopup';
-import { calcularOrigenDesdeContainer, crearDivBloqueEditor } from './editorTextoProyeccion';
+import {
+  calcularOrigenDesdeContainer,
+  crearDivBloqueEditor,
+} from './editorTextoProyeccion';
 import {
   calcularPdfRectDesdeCanvas,
   calcularRectCanvasEditor,
+  esAtajoDeshacerEditorTexto,
   getFontFamilyName,
   hexToRgbPdf,
   limpiarNombreFuenteJS,
@@ -25,6 +31,7 @@ import {
   rgbPdfToHex,
 } from './editorTextoPure';
 import type {
+  BloqueTextoPdf,
   EditorTextoEngineAPI,
   EditorTextoMountRefs,
   RectCanvasConClick,
@@ -79,13 +86,40 @@ function esTargetDentroCuadroTexto(target: HTMLElement | null): boolean {
   );
 }
 
+function esNodoEditable(el: unknown): boolean {
+  if (!(el instanceof HTMLElement)) return false;
+  const tag = el.tagName.toUpperCase();
+  return tag === 'INPUT' || tag === 'TEXTAREA' || el.isContentEditable;
+}
+
+function aplicarRectVisualADivBloque(
+  div: HTMLDivElement,
+  rect: RectCanvasConClick | RectVisualEditor
+): void {
+  const clickX = 'clickX' in rect ? rect.clickX : rect.x;
+  const clickY = 'clickY' in rect ? rect.clickY : rect.y;
+  const clickW = 'clickW' in rect ? rect.clickW : rect.w;
+  const clickH = 'clickH' in rect ? rect.clickH : rect.h;
+  div.style.left = `${clickX}px`;
+  div.style.top = `${clickY}px`;
+  div.style.width = `${clickW}px`;
+  div.style.height = `${clickH}px`;
+  div.dataset.visualX = String(rect.x);
+  div.dataset.visualY = String(rect.y);
+  div.dataset.visualW = String(rect.w);
+  div.dataset.visualH = String(rect.h);
+}
+
 export function crearMotorEditorTexto(): EditorTextoEngineAPI {
   let refs: EditorTextoMountRefs = crearRefsVacias();
   let modoCuadroTextoActivo = false;
+  let deshaciendo = false;
   let mountController: AbortController | null = null;
   let resizeController: AbortController | null = null;
   let blocksController: AbortController | null = null;
   let cuadroController: AbortController | null = null;
+  let canvasResizeObserver: ResizeObserver | null = null;
+  let bloquesActuales: Array<{ bloque: BloqueTextoPdf; el: HTMLDivElement }> = [];
 
   const obtenerCapa = (): HTMLElement | null => resolverElemento(refs.capa, 'lira-pdf-text-editor-layer');
 
@@ -118,6 +152,40 @@ export function crearMotorEditorTexto(): EditorTextoEngineAPI {
     return calcularPdfRectDesdeCanvas(rectVisual, ctx.sc, origen.x, origen.y);
   }
 
+  function reproyectarBloquesEditor(): void {
+    if (!leerModoEditorTextoActivoLegacy() || bloquesActuales.length === 0) return;
+    if (!obtenerContextoProyeccion()) return;
+    for (const item of bloquesActuales) {
+      if (item.el.isConnected) {
+        aplicarRectVisualADivBloque(item.el, calcRectCanvas(item.bloque.bbox));
+      }
+    }
+    const editor = document.getElementById('lira-editor-popup');
+    if (editor) {
+      const idStr = editor.dataset.bloqueId;
+      const bloque = bloquesActuales.find((b) => String(b.bloque.id) === idStr)?.bloque ?? null;
+      popup.actualizarEscalaCanvas(calcRectCanvas, bloque);
+    }
+  }
+
+  function desconectarResizeObserver(): void {
+    canvasResizeObserver?.disconnect();
+    canvasResizeObserver = null;
+  }
+
+  function conectarResizeObserver(): void {
+    desconectarResizeObserver();
+    if (typeof ResizeObserver === 'undefined') return;
+    const canvas = resolverElemento(refs.canvas, 'lienzo-pdf');
+    const wrapper = resolverElemento(refs.wrapper, 'pdf-crop-wrapper');
+    if (!canvas && !wrapper) return;
+    canvasResizeObserver = new ResizeObserver(() => {
+      reproyectarBloquesEditor();
+    });
+    if (canvas) canvasResizeObserver.observe(canvas);
+    if (wrapper) canvasResizeObserver.observe(wrapper);
+  }
+
   async function renderizarBloquesEditor(): Promise<void> {
     const { rutaPDFActual, paginaActual } = leerContextoDocumentoEditorLegacy();
     if (!rutaPDFActual) return;
@@ -127,14 +195,21 @@ export function crearMotorEditorTexto(): EditorTextoEngineAPI {
     blocksController?.abort();
     blocksController = new AbortController();
     const { signal } = blocksController;
+    bloquesActuales = [];
     capa.replaceChildren();
 
     const res = await obtenerBloquesTextoPaginaEel(rutaPDFActual, paginaActual);
     if (signal.aborted || !res?.success || !Array.isArray(res.bloques)) return;
-    const nodos = res.bloques.map((b) =>
-      crearDivBloqueEditor(b, calcRectCanvas(b.bbox), signal, popup.abrirEditorTexto)
-    );
-    capa.replaceChildren(...nodos);
+    bloquesActuales = res.bloques.map((bloque) => ({
+      bloque,
+      el: crearDivBloqueEditor(
+        bloque,
+        calcRectCanvas(bloque.bbox),
+        signal,
+        popup.abrirEditorTexto
+      ),
+    }));
+    capa.replaceChildren(...bloquesActuales.map((item) => item.el));
   }
 
   const popup = crearControladorPopupEditor({
@@ -142,6 +217,15 @@ export function crearMotorEditorTexto(): EditorTextoEngineAPI {
     pdfRectFromCanvas,
     onDespuesGuardar: renderizarBloquesEditor,
   });
+
+  function vincularResizeModoEditor(): void {
+    conectarResizeObserver();
+    if (resizeController) return;
+    resizeController = new AbortController();
+    window.addEventListener('resize', () => {
+      reproyectarBloquesEditor();
+    }, { signal: resizeController.signal });
+  }
 
   function toggleModoEditorTexto(activo?: boolean): void {
     const nuevoEstado = typeof activo === 'boolean' ? activo : !leerModoEditorTextoActivoLegacy();
@@ -155,18 +239,11 @@ export function crearMotorEditorTexto(): EditorTextoEngineAPI {
       desactivarOtrosModosEditorLegacy();
       void cargarCatalogoFuentesEditor(false);
       void renderizarBloquesEditor();
-      if (!resizeController) {
-        resizeController = new AbortController();
-        window.addEventListener('resize', () => {
-          if (leerModoEditorTextoActivoLegacy()) {
-            void cargarCatalogoFuentesEditor(false);
-            void renderizarBloquesEditor();
-          }
-        }, { signal: resizeController.signal });
-      }
+      vincularResizeModoEditor();
       return;
     }
 
+    bloquesActuales = [];
     if (capa) {
       capa.classList.remove('activo');
       capa.replaceChildren();
@@ -174,6 +251,7 @@ export function crearMotorEditorTexto(): EditorTextoEngineAPI {
     blocksController?.abort();
     blocksController = null;
     popup.cerrarEditorTexto();
+    desconectarResizeObserver();
     resizeController?.abort();
     resizeController = null;
   }
@@ -254,11 +332,42 @@ export function crearMotorEditorTexto(): EditorTextoEngineAPI {
     toggleModoEditorTexto(false);
   }
 
+  async function ejecutarDeshacerEditorTexto(): Promise<void> {
+    if (deshaciendo) return;
+    const { rutaPDFActual, paginaActual } = leerContextoDocumentoEditorLegacy();
+    if (!rutaPDFActual) return;
+    deshaciendo = true;
+    try {
+      const res = await deshacerEdicionPdfEditorEel(rutaPDFActual);
+      if (res?.success) {
+        await cargarPaginaEditorLegacy(paginaActual);
+        await renderizarBloquesEditor();
+      }
+    } finally {
+      deshaciendo = false;
+    }
+  }
+
+  function puedeDeshacerEditorTexto(e: KeyboardEvent): boolean {
+    if (!esAtajoDeshacerEditorTexto(e)) return false;
+    if (!leerModoEditorTextoActivoLegacy() || hayDialogoActivo()) return false;
+    if (typeof document === 'undefined' || document.getElementById('lira-editor-popup')) return false;
+    return !esNodoEditable(document.activeElement) && !esNodoEditable(e.target);
+  }
+
+  function manejarDeshacerEditorTexto(e: KeyboardEvent): void {
+    if (!puedeDeshacerEditorTexto(e)) return;
+    e.preventDefault();
+    void ejecutarDeshacerEditorTexto();
+  }
+
   function mount(nuevosRefs?: Partial<EditorTextoMountRefs>): void {
     if (nuevosRefs) update(nuevosRefs);
     mountController?.abort();
     mountController = new AbortController();
-    document.addEventListener('keydown', manejarEscapeGlobal, { signal: mountController.signal });
+    const { signal } = mountController;
+    document.addEventListener('keydown', manejarEscapeGlobal, { signal });
+    document.addEventListener('keydown', manejarDeshacerEditorTexto, { signal });
   }
 
   function update(nuevosRefs?: Partial<EditorTextoMountRefs>): void {
@@ -269,17 +378,22 @@ export function crearMotorEditorTexto(): EditorTextoEngineAPI {
       wrapper: resolverRef(nuevosRefs.wrapper, refs.wrapper),
       container: resolverRef(nuevosRefs.container, refs.container),
     };
+    if (leerModoEditorTextoActivoLegacy() && (nuevosRefs.canvas !== undefined || nuevosRefs.wrapper !== undefined)) {
+      conectarResizeObserver();
+    }
   }
 
   function destroy(): void {
     mountController?.abort();
     mountController = null;
+    desconectarResizeObserver();
     resizeController?.abort();
     resizeController = null;
     blocksController?.abort();
     blocksController = null;
     cuadroController?.abort();
     cuadroController = null;
+    bloquesActuales = [];
     modoCuadroTextoActivo = false;
     popup.destroy();
   }

@@ -45,7 +45,7 @@ const CARDS_SOLICITUD: readonly CardSolicitudDef[] = [
         width="22"
         height="22"
         fill="none"
-        stroke="#6366f1"
+        stroke="currentColor"
         strokeWidth="2"
       >
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -68,7 +68,7 @@ const CARDS_SOLICITUD: readonly CardSolicitudDef[] = [
         width="22"
         height="22"
         fill="none"
-        stroke="#10b981"
+        stroke="currentColor"
         strokeWidth="2"
       >
         <circle cx="12" cy="12" r="10" />
@@ -89,7 +89,7 @@ const CARDS_SOLICITUD: readonly CardSolicitudDef[] = [
         width="22"
         height="22"
         fill="none"
-        stroke="#f59e0b"
+        stroke="currentColor"
         strokeWidth="2"
       >
         <path d="M9 18h6" />
@@ -110,7 +110,7 @@ const CARDS_SOLICITUD: readonly CardSolicitudDef[] = [
         width="22"
         height="22"
         fill="none"
-        stroke="#ec4899"
+        stroke="currentColor"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -139,18 +139,18 @@ function ListaPromptsGuardados() {
         <div
           key={`${idx}-${p.titulo}`}
           className="ia-prompt-saved-card"
-          style="background:#fff; border:1px solid #dfe6e9; border-radius:8px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;"
+          style="background:var(--ui-panel); border:1px solid var(--ui-divider); border-radius:var(--ui-radius-sm, 8px); padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;"
         >
           <div style="flex:1; min-width:0;">
             <div
               className="ia-prompt-saved-title"
-              style="font-weight:700; font-size:12px; color:#2c3e50; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
+              style="font-weight:700; font-size:12px; color:var(--ui-ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
             >
               {p.titulo || 'Prompt sin título'}
             </div>
             <div
               className="ia-prompt-saved-desc"
-              style="font-size:11px; color:#636e72; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
+              style="font-size:11px; color:var(--ui-ink-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
             >
               {p.prompt}
             </div>
@@ -160,14 +160,14 @@ function ListaPromptsGuardados() {
               type="button"
               title="Ejecutar este prompt"
               onClick={() => ejecutarPromptGuardado(idx)}
-              style="width:28px; min-width:28px; height:28px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:6px; cursor:pointer; background:#6c5ce7;"
+              style="width:28px; min-width:28px; height:28px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:var(--ui-radius-sm, 6px); cursor:pointer; background:var(--ui-active-bg); color:var(--ui-active-ink);"
             >
               <svg
                 viewBox="0 0 24 24"
                 width="13"
                 height="13"
                 fill="none"
-                stroke="#ffffff"
+                stroke="currentColor"
                 strokeWidth="2.5"
                 style="display:block;pointer-events:none;"
               >
@@ -178,14 +178,14 @@ function ListaPromptsGuardados() {
               type="button"
               title="Editar prompt"
               onClick={() => editarPromptGuardado(idx)}
-              style="width:28px; min-width:28px; height:28px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:6px; cursor:pointer; background:#0984e3;"
+              style="width:28px; min-width:28px; height:28px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:var(--ui-radius-sm, 6px); cursor:pointer; background:var(--ui-control-bg); color:var(--ui-control-ink);"
             >
               <svg
                 viewBox="0 0 24 24"
                 width="13"
                 height="13"
                 fill="none"
-                stroke="#ffffff"
+                stroke="currentColor"
                 strokeWidth="2"
                 style="display:block;pointer-events:none;"
               >
@@ -197,14 +197,14 @@ function ListaPromptsGuardados() {
               type="button"
               title="Eliminar prompt"
               onClick={() => void eliminarPromptGuardado(idx)}
-              style="width:28px; min-width:28px; height:28px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:6px; cursor:pointer; background:#d63031;"
+              style="width:28px; min-width:28px; height:28px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:var(--ui-radius-sm, 6px); cursor:pointer; background:var(--ui-control-bg); color:var(--ui-accent-warm);"
             >
               <svg
                 viewBox="0 0 24 24"
                 width="13"
                 height="13"
                 fill="none"
-                stroke="#ffffff"
+                stroke="currentColor"
                 strokeWidth="2"
                 style="display:block;pointer-events:none;"
               >
@@ -238,7 +238,7 @@ const TarjetaResultadoSolicitud = memo(
               width="14"
               height="14"
               fill="none"
-              stroke="#6366f1"
+              stroke="currentColor"
               strokeWidth="2"
             >
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
@@ -372,11 +372,11 @@ export function LiraAISolicitudesTab({ activo }: LiraAISolicitudesTabProps) {
 
         <div
           className="ia-prompts-box"
-          style="margin-top: 12px; padding: 10px; background: #f8f9fa; border: 1px solid #e4e7eb; border-radius: 10px;"
+          style="margin-top: 12px; padding: 10px; background: var(--ui-card); border: 1px solid var(--ui-divider); border-radius: var(--ui-radius-md, 10px);"
         >
           <label
             className="ia-prompts-label"
-            style="display:flex; align-items:center; gap:5px; font-size: 11px; font-weight: 700; color: #747d8c; margin-bottom: 6px;"
+            style="display:flex; align-items:center; gap:5px; font-size: 11px; font-weight: 700; color: var(--ui-ink-muted); margin-bottom: 6px;"
           >
             <svg
               viewBox="0 0 24 24"
@@ -404,7 +404,7 @@ export function LiraAISolicitudesTab({ activo }: LiraAISolicitudesTabProps) {
               'Nombre del prompt (ej: Resumen Clínico Detallado)...'
             )}
             data-i18n-placeholder="ph-ia-prompt-titulo"
-            style="width:100%; box-sizing:border-box; padding:7px 10px; border:1px solid #ced6e0; border-radius:8px; font-size:12px; margin-bottom:6px;"
+            style="width:100%; box-sizing:border-box; padding:7px 10px; border:1px solid var(--ui-divider); border-radius:var(--ui-radius-sm, 8px); font-size:12px; margin-bottom:6px; background:var(--ui-panel); color:var(--ui-ink);"
           />
           <textarea
             id="ia-input-solicitud-custom"
@@ -414,14 +414,14 @@ export function LiraAISolicitudesTab({ activo }: LiraAISolicitudesTabProps) {
               'Escribe o pega aquí tu prompt largo para reutilizarlo con un clic...'
             )}
             data-i18n-placeholder="ph-ia-prompt-custom"
-            style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #ced6e0; border-radius:8px; font-size:12px; resize:vertical; font-family:inherit;"
+            style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid var(--ui-divider); border-radius:var(--ui-radius-sm, 8px); font-size:12px; resize:vertical; font-family:inherit; background:var(--ui-panel); color:var(--ui-ink);"
           />
           <div style="display:flex; gap:6px; margin-top:6px;">
             <button
               type="button"
               className="btn-accion-ia"
               data-testid="btn-ia-guardar-prompt"
-              style="flex:1; background:#00b894; color:white; border-color:#00b894; padding:7px 12px; justify-content:center;"
+              style="flex:1; background:var(--ui-control-bg); color:var(--ui-control-ink); border-color:var(--ui-divider); padding:7px 12px; justify-content:center;"
               onClick={() => void guardarPromptPersonalizado()}
               data-i18n="btn-ia-guardar-prompt"
             >
@@ -431,7 +431,7 @@ export function LiraAISolicitudesTab({ activo }: LiraAISolicitudesTabProps) {
               type="button"
               className="btn-accion-ia"
               data-testid="btn-ia-ejecutar-ahora"
-              style="flex:1; background:#6c5ce7; color:white; border-color:#6c5ce7; padding:7px 12px; justify-content:center;"
+              style="flex:1; background:var(--ui-active-bg); color:var(--ui-active-ink); border-color:var(--ui-active-bg); padding:7px 12px; justify-content:center;"
               onClick={ejecutarSolicitudPersonalizada}
               data-i18n="btn-ia-ejecutar-ahora"
             >

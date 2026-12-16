@@ -150,7 +150,7 @@ export function LiraAIConfigTab({ activo }: LiraAIConfigTabProps) {
               className="ia-select-proveedor"
               value={configProveedores.proveedorActivo}
               onChange={(e) => validarProveedorIA(e.currentTarget)}
-              style="width:100%; padding:8px 10px; border:1px solid #ced6e0; border-radius:8px; font-size:13px; font-weight:600; background:#f8f9fa; color:#2f3542; cursor:pointer;"
+              style="width:100%; padding:8px 10px; border:1px solid var(--ui-divider); border-radius:var(--ui-radius-sm, 8px); font-size:13px; font-weight:600; background:var(--ui-card); color:var(--ui-ink); cursor:pointer;"
             >
               <option value="ollama" data-i18n="opt-ia-prov-ollama">
                 {traducirTextoLegacy('opt-ia-prov-ollama', '💻 Local')}
@@ -220,7 +220,7 @@ export function LiraAIConfigTab({ activo }: LiraAIConfigTabProps) {
                 cambiarModoSalidaIA(e.currentTarget.value);
                 guardarTodosAjustesLegacy();
               }}
-              style="width:100%; padding:6px 10px; border:1px solid #ced6e0; border-radius:6px; font-size:12px; background:#ffffff; color:#2f3542; cursor:pointer;"
+              style="width:100%; padding:6px 10px; border:1px solid var(--ui-divider); border-radius:var(--ui-radius-sm, 6px); font-size:12px; background:var(--ui-panel); color:var(--ui-ink); cursor:pointer;"
             >
               <option value="trazabilidad" data-i18n="opt-ia-trazabilidad-largo">
                 {traducirTextoLegacy(
@@ -263,7 +263,7 @@ export function LiraAIConfigTab({ activo }: LiraAIConfigTabProps) {
               onChange={(e) =>
                 manejarEspejoLeerBloqueConfig(e.currentTarget.checked)
               }
-              style="cursor:pointer; accent-color:#6c5ce7; width:16px; height:16px;"
+              style="cursor:pointer; accent-color:var(--ui-active-bg); width:16px; height:16px;"
             />
           </div>
         </div>

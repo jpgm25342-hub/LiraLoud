@@ -51,19 +51,30 @@
     cursor: grabbing;
 }
 
-.editor-wrapper .btn-guardar {
+.editor-wrapper .btn-guardar,
+.editor-wrapper .btn-cancelar {
     background: var(--ui-control-bg);
     color: var(--ui-control-ink);
     border: 1px solid var(--ui-divider);
     border-radius: 4px;
+    padding: 2px 10px;
     font-size: 11px;
     font-weight: 600;
-    padding: 2px 10px;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.editor-wrapper .btn-guardar:hover {
-    background: var(--ui-control-hover-bg);
+
+.editor-wrapper .btn-guardar:hover:not(:disabled),
+.editor-wrapper .btn-cancelar:hover:not(:disabled) {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    border-color: var(--ui-border);
+}
+
+.editor-wrapper .btn-guardar:disabled,
+.editor-wrapper .btn-cancelar:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .editor-wrapper .editor-font-family:hover {
@@ -220,10 +231,36 @@
     white-space: pre-wrap;
 }
 
+.editor-font-search-btn {
+    width: 28px;
+    height: 24px;
+    padding: 0;
+    background: var(--ui-elevated);
+    border: 1px solid var(--ui-border);
+    border-radius: 3px;
+    color: var(--ui-ink);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.editor-font-search-btn:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    border-color: var(--ui-border);
+}
+
+.editor-font-search-btn svg {
+    stroke: currentColor;
+    fill: none;
+}
+
 .editor-font-download-btn {
     display: none;
     align-items: center;
-    gap: 3px;
+    gap: 4px;
     height: 24px;
     padding: 0 7px;
     font-size: 10.5px;
@@ -234,16 +271,253 @@
     border-radius: 3px;
     cursor: pointer;
     white-space: nowrap;
-    transition: background 0.15s ease;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .editor-font-download-btn:hover:not(:disabled) {
-    background: var(--ui-control-hover-bg);
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    border-color: var(--ui-border);
 }
 
 .editor-font-download-btn:disabled {
     opacity: 0.7;
     cursor: wait;
+}
+
+.editor-btn-icon {
+    width: 12px;
+    height: 12px;
+    stroke: currentColor;
+    flex-shrink: 0;
+}
+
+.editor-btn-spinner {
+    width: 12px;
+    height: 12px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+    animation: lira-editor-spin 0.75s linear infinite;
+}
+
+@keyframes lira-editor-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ==========================================================================
+   MODAL DE BÚSQUEDA DE TIPOGRAFÍAS (LIRALOUD THEME OVERLAY)
+   ========================================================================== */
+.lira-font-search-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: var(--ui-backdrop);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 106000;
+    backdrop-filter: blur(2px);
+    animation: fadeIn 0.15s ease;
+}
+
+.lira-font-search-card {
+    width: 480px;
+    max-width: 92vw;
+    background: var(--ui-panel);
+    color: var(--ui-ink);
+    border-radius: 12px;
+    border: 1px solid var(--ui-border);
+    box-shadow: var(--ui-shadow-modal);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px;
+    gap: 12px;
+    box-sizing: border-box;
+}
+
+.lira-font-search-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--ui-divider);
+    padding-bottom: 10px;
+}
+
+.lira-font-search-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.lira-font-search-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ui-ink);
+}
+
+.lira-font-search-subtitle {
+    margin: 0;
+    font-size: 11.5px;
+    color: var(--ui-ink-muted);
+}
+
+.lira-font-search-close-btn {
+    background: transparent;
+    border: none;
+    color: var(--ui-ink-muted);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.lira-font-search-close-btn:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.lira-font-search-form {
+    display: flex;
+    gap: 8px;
+}
+
+.lira-font-search-input {
+    flex: 1;
+    background: var(--ui-input-bg);
+    border: 1px solid var(--ui-border);
+    border-radius: 6px;
+    color: var(--ui-ink);
+    padding: 6px 10px;
+    font-size: 12.5px;
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.lira-font-search-input:focus {
+    border-color: var(--ui-accent-warm);
+}
+
+.lira-font-search-submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    border: 1px solid var(--ui-divider);
+    border-radius: 6px;
+    padding: 0 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.lira-font-search-submit:hover:not(:disabled) {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    border-color: var(--ui-border);
+}
+
+.lira-font-search-submit:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.lira-font-search-results {
+    max-height: 260px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border: 1px solid var(--ui-divider);
+    border-radius: 6px;
+    background: var(--ui-card);
+    padding: 6px;
+}
+
+.lira-font-search-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    border-radius: 4px;
+    background: var(--ui-panel);
+    border: 1px solid transparent;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.lira-font-search-item:hover {
+    background: var(--ui-elevated);
+    border-color: var(--ui-border);
+}
+
+.lira-font-search-item-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.lira-font-search-item-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ui-ink);
+}
+
+.lira-font-search-badge.cat {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--ui-elevated);
+    color: var(--ui-ink-muted);
+    border: 1px solid var(--ui-border);
+}
+
+.lira-font-search-item-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    border: 1px solid var(--ui-divider);
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.lira-font-search-item-btn:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    border-color: var(--ui-border);
+}
+
+.lira-font-search-loading,
+.lira-font-search-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px;
+    font-size: 12px;
+    color: var(--ui-ink-muted);
+}
+
+.lira-font-search-empty.error {
+    color: var(--ui-danger);
 }
 
 .editor-contenteditable b,

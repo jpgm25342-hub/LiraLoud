@@ -169,6 +169,10 @@
     gap: 6px;
 }
 
+.tab-item.active .tab-acciones input[type="checkbox"] {
+    accent-color: var(--ui-ink-muted);
+}
+
 .btn-cerrar-bloque {
     cursor: pointer;
     font-size: 12px;

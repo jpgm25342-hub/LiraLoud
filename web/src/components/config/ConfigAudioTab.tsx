@@ -4,6 +4,7 @@ import { restablecerAudioBase } from './configAudioTabStore';
 import { ConfigAudioDuckingCard } from './ConfigAudioDuckingCard';
 import { ConfigAudioEqCard } from './ConfigAudioEqCard';
 import { ConfigAudioLecturaTradCard } from './ConfigAudioLecturaTradCard';
+import { ConfigAudioMicrofonoCard } from './ConfigAudioMicrofonoCard';
 import { ConfigPocketCloneCard } from './ConfigPocketCloneCard';
 import { ConfigVoiceLabCard } from './ConfigVoiceLabCard';
 
@@ -26,6 +27,7 @@ export function ConfigAudioTab({
     <>
       <ConfigAudioEqCard />
       <ConfigAudioDuckingCard />
+      <ConfigAudioMicrofonoCard />
       <ConfigAudioLecturaTradCard />
       <ConfigPocketCloneCard />
       <ConfigVoiceLabCard />

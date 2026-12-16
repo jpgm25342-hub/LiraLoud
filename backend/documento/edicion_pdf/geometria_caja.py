@@ -1,6 +1,7 @@
 # LiraLoud - Detección de celdas contenedoras y cálculo de caja disponible para edición PDF
 import fitz
 
+from .comun import es_linea_diagonal_oblicua
 from .geometria import _extraer_geometria_drawings_detallada
 
 
@@ -100,6 +101,16 @@ def _linea_en_banda_vertical(ly0, ly1, b_top, b_bot, b_centro, b_alto, tamano):
         return True
     return (b_top - 1.0) <= ly_centro <= (b_bot + 1.0) and abs(ly_centro - b_centro) <= max(tamano * 0.55, b_alto * 0.55)
 
+def _es_vecino_vertical_apilado(lx0, ly0, lx1, ly1, rect_original):
+    """True si la línea está apilada arriba o abajo de rect_original (solape X real y centro fuera en Y)."""
+    if rect_original is None:
+        return False
+    ly_centro = (ly0 + ly1) / 2.0
+    if not ((ly_centro < rect_original.y0 + 1.0) or (ly_centro > rect_original.y1 - 1.0)):
+        return False
+    return (min(lx1, rect_original.x1) - max(lx0, rect_original.x0)) > 2.0
+
+
 def _limitar_derecha_por_obstaculos(
     limite_inicial,
     x_start,
@@ -114,6 +125,7 @@ def _limitar_derecha_por_obstaculos(
     verticales,
     text_lines,
     image_rects,
+    rect_original=None,
 ):
     """Recorta el límite derecho contra bordes verticales, líneas de texto e imágenes en la banda vertical."""
     limite = limite_inicial
@@ -121,11 +133,44 @@ def _limitar_derecha_por_obstaculos(
         if vy1 >= y_band_top and vy0 <= y_band_bot and vx > x_start + 5.0:
             limite = min(limite, vx - pad_h)
     for lx0, ly0, lx1, ly1 in text_lines:
+        if _es_vecino_vertical_apilado(lx0, ly0, lx1, ly1, rect_original):
+            continue
         if lx0 > x_start + 5.0 and _linea_en_banda_vertical(ly0, ly1, b_top, b_bot, b_centro, b_alto, tamano):
             limite = min(limite, lx0 - 4.0)
     for ix0, iy0, ix1, iy1 in image_rects:
         if iy1 >= y_band_top and iy0 <= y_band_bot and ix0 > x_start + 5.0:
             limite = min(limite, ix0 - 3.0)
+    return limite
+
+def _limitar_izquierda_por_obstaculos(
+    limite_inicial,
+    x_ref,
+    y_band_top,
+    y_band_bot,
+    b_top,
+    b_bot,
+    b_centro,
+    b_alto,
+    tamano,
+    pad_h,
+    verticales,
+    text_lines,
+    image_rects,
+    rect_original=None,
+):
+    """Recorta el límite izquierdo contra bordes verticales, líneas de texto e imágenes en la banda vertical."""
+    limite = limite_inicial
+    for vx, vy0, vy1 in verticales:
+        if vy1 >= y_band_top and vy0 <= y_band_bot and vx <= x_ref + 0.5:
+            limite = max(limite, vx + pad_h)
+    for lx0, ly0, lx1, ly1 in text_lines:
+        if _es_vecino_vertical_apilado(lx0, ly0, lx1, ly1, rect_original):
+            continue
+        if lx1 <= x_ref + 1.5 and _linea_en_banda_vertical(ly0, ly1, b_top, b_bot, b_centro, b_alto, tamano):
+            limite = max(limite, lx1 + 4.0)
+    for ix0, iy0, ix1, iy1 in image_rects:
+        if iy1 >= y_band_top and iy0 <= y_band_bot and ix1 <= x_ref + 1.5:
+            limite = max(limite, ix1 + 3.0)
     return limite
 
 def _es_subrayado_propio_borde_inferior(hy, hx0, hx1, rect_original, celda_contenedora, verticales):
@@ -189,6 +234,8 @@ def _recopilar_lineas_e_imagenes_pagina(page, rect_original, centro_orig):
             if b.get("type") != 0:
                 continue
             for l in b.get("lines", []):
+                if es_linea_diagonal_oblicua(l):
+                    continue
                 if any((sp.get("text") or "").strip() for sp in l.get("spans", [])):
                     text_lines.append(l.get("bbox"))
     except Exception:
@@ -209,12 +256,17 @@ def _recopilar_lineas_e_imagenes_pagina(page, rect_original, centro_orig):
         pass
     return text_lines, image_rects
 
-def _calcular_caja_disponible(page, rect_original, rect_deseado, origen_original, tamano):
+def _calcular_caja_disponible(
+    page, rect_original, rect_deseado, origen_original, tamano, es_parrafo=False, alineacion="left", caja_redimensionada=False
+):
     """
     Calcula la caja disponible (x_start, y_start, x_max, y_max) respetando bordes de tabla,
     celdas contenedoras, bloques de texto vecinos e imágenes en la página.
     """
-    x_start = float(origen_original[0]) if origen_original else float(rect_original.x0)
+    if es_parrafo:
+        x_start = float(rect_original.x0)
+    else:
+        x_start = float(origen_original[0]) if origen_original else float(rect_original.x0)
     y_start = float(rect_original.y0)
 
     centro_orig = fitz.Point(
@@ -248,6 +300,7 @@ def _calcular_caja_disponible(page, rect_original, rect_deseado, origen_original
         verticales,
         text_lines,
         image_rects,
+        rect_original=rect_original,
     )
     if celda_contenedora is not None:
         limite_der = min(limite_der, celda_contenedora.x1 - pad_h)
@@ -257,7 +310,45 @@ def _calcular_caja_disponible(page, rect_original, rect_deseado, origen_original
         or (rect_deseado.x1 - x_start) < 0.5 * max(1.0, rect_deseado.width)
     )
 
-    if rect_deseado.x1 > rect_original.x1 + 1.0 and not popup_desplazado_izq:
+    es_linea_centrada = (not es_parrafo) and (alineacion == "center")
+    cx_orig = float(centro_orig.x)
+
+    if es_parrafo:
+        if caja_redimensionada:
+            ancho_deseado = max(48.0, float(rect_deseado.width))
+            x_max = min(x_start + ancho_deseado, limite_der)
+        else:
+            # Preservar el ancho de columna/párrafo original ante popups UI inflados (p.ej. 620x200px)
+            # para no desplazar alineaciones center/right/justify ni invadir márgenes.
+            x_max = min(float(rect_original.x1), limite_der)
+    elif es_linea_centrada:
+        limite_izq = _limitar_izquierda_por_obstaculos(
+            page.rect.x0 + 12.0,
+            rect_original.x0,
+            y_band_top,
+            y_band_bot,
+            rect_original.y0,
+            rect_original.y1,
+            y_centro_orig,
+            h_orig,
+            tamano,
+            pad_h,
+            verticales,
+            text_lines,
+            image_rects,
+            rect_original=rect_original,
+        )
+        if celda_contenedora is not None:
+            limite_izq = max(limite_izq, celda_contenedora.x0 + pad_h)
+        if limite_izq < cx_orig < limite_der:
+            half_w = max(6.0, min(cx_orig - limite_izq, limite_der - cx_orig))
+            x_start = cx_orig - half_w
+            x_max = cx_orig + half_w
+        else:
+            x_max = max(float(rect_original.x1), limite_der)
+    elif caja_redimensionada and not popup_desplazado_izq:
+        x_max = min(max(x_start + 24.0, float(rect_deseado.x1)), limite_der)
+    elif rect_deseado.x1 > rect_original.x1 + 1.0 and not popup_desplazado_izq:
         x_max = min(float(rect_deseado.x1), limite_der)
     elif rect_deseado.height > rect_original.height + 4.0 and not popup_desplazado_izq:
         # El llamador especificó un cuadro multilínea acotado: respetar su ancho deseado
@@ -290,17 +381,18 @@ def _calcular_caja_disponible(page, rect_original, rect_deseado, origen_original
     )
 
     y_max_deseado = max(float(rect_original.y1), float(rect_deseado.y1))
-    if celda_contenedora is not None and rect_deseado.y1 <= rect_original.y1 + 1.0:
+    if es_parrafo or caja_redimensionada or (celda_contenedora is not None and rect_deseado.y1 <= rect_original.y1 + 1.0):
         y_max_deseado = max(y_max_deseado, limite_abajo)
     y_max = min(y_max_deseado, limite_abajo)
     y_max = max(y_max, y_start + 4.0)
 
-    # 3. Re-verificar obstáculos derechos en toda la altura [y_start, y_max]
+    # 3. Re-verificar obstáculos horizontales en toda la altura [y_start, y_max]
     y_centro_caja = (y_start + y_max) / 2.0
     h_caja = max(1.0, y_max - y_start)
+    x_ref_der = cx_orig if es_linea_centrada else x_start
     x_max = _limitar_derecha_por_obstaculos(
         x_max,
-        x_start,
+        x_ref_der,
         y_start,
         y_max,
         y_start,
@@ -312,7 +404,31 @@ def _calcular_caja_disponible(page, rect_original, rect_deseado, origen_original
         verticales,
         text_lines,
         image_rects,
+        rect_original=rect_original,
     )
+    if es_linea_centrada:
+        limite_izq_caja = _limitar_izquierda_por_obstaculos(
+            page.rect.x0 + 12.0,
+            rect_original.x0,
+            y_start,
+            y_max,
+            y_start,
+            y_max,
+            y_centro_caja,
+            h_caja,
+            tamano,
+            pad_h,
+            verticales,
+            text_lines,
+            image_rects,
+            rect_original=rect_original,
+        )
+        if celda_contenedora is not None:
+            limite_izq_caja = max(limite_izq_caja, celda_contenedora.x0 + pad_h)
+        if limite_izq_caja < cx_orig < x_max:
+            half_w = max(6.0, min(cx_orig - limite_izq_caja, x_max - cx_orig))
+            x_start = cx_orig - half_w
+            x_max = cx_orig + half_w
 
     x_max = max(x_max, x_start + 12.0)
     return fitz.Rect(x_start, y_start, x_max, y_max)

@@ -3,15 +3,25 @@ import {
   getFontFamilyName,
   limpiarNombreFuenteJS,
   normalizarColorHex,
+  ptAPxVisualEditor,
 } from './editorTextoPure';
 import type { EstiloSegmentoEditor, SegmentoTextoEditor } from './types';
+
+function leerEscalaCanvasEditor(el: HTMLElement | null): number {
+  const area = el?.closest?.('.editor-contenteditable') as HTMLElement | null;
+  const raw = area?.dataset.escalaCanvas || el?.dataset.escalaCanvas;
+  const num = raw ? Number.parseFloat(raw) : 0;
+  return num > 0 ? num : 96 / 72;
+}
 
 export function aplicarEstilosSpanDOM(span: HTMLElement): void {
   const fam = span.dataset.fuente || 'Helvetica';
   const tam = Math.max(4, Number.parseFloat(span.dataset.tamano || '') || 12);
   const col = normalizarColorHex(span.dataset.color || '#000000');
+  const escala = leerEscalaCanvasEditor(span);
+  const tamPx = ptAPxVisualEditor(tam, escala);
   span.style.fontFamily = getFontFamilyName(fam);
-  span.style.fontSize = `${tam}px`;
+  span.style.fontSize = `${tamPx}px`;
   span.style.color = col;
   span.style.fontWeight = span.dataset.negrita === '1' ? '700' : '400';
   span.style.fontStyle = span.dataset.cursiva === '1' ? 'italic' : 'normal';

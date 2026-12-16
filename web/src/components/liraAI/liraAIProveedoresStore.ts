@@ -204,7 +204,7 @@ function notificarResultadoModelosCloud(
     setEstadoModelosCloudUI(
       'exito',
       'var(--ui-success)',
-      `🟢 ${res.modelos.length} modelos actualizados en vivo`,
+      `${res.modelos.length} modelos actualizados en vivo`,
       true
     );
   } else if (res.origen === 'fallback_sin_key') {

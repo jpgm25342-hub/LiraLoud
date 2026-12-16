@@ -44,15 +44,62 @@ export interface AccionIANotaSpec {
   accion: AccionIANota;
   i18nKey: string;
   fallback: string;
-  iconoEmoji: string;
 }
 
 export const ACCIONES_IA_NOTAS: ReadonlyArray<AccionIANotaSpec> = [
-  { accion: 'mejorar', i18nKey: 'btn-ia-mejorar', fallback: 'Mejorar redacción', iconoEmoji: '✍️' },
-  { accion: 'ortografia', i18nKey: 'btn-ia-ortografia', fallback: 'Corregir ortografía', iconoEmoji: '🔤' },
-  { accion: 'expandir', i18nKey: 'btn-ia-expandir', fallback: 'Explicar conceptos', iconoEmoji: '💡' },
-  { accion: 'custom', i18nKey: 'btn-ia-custom', fallback: 'Petición personalizada...', iconoEmoji: '🎯' },
+  { accion: 'mejorar', i18nKey: 'btn-ia-mejorar', fallback: 'Mejorar redacción' },
+  { accion: 'ortografia', i18nKey: 'btn-ia-ortografia', fallback: 'Corregir ortografía' },
+  { accion: 'expandir', i18nKey: 'btn-ia-expandir', fallback: 'Explicar conceptos' },
+  { accion: 'custom', i18nKey: 'btn-ia-custom', fallback: 'Petición personalizada...' },
 ];
+
+function IconoAccionIA({ accion }: { accion: AccionIANota }) {
+  const props = {
+    width: 14,
+    height: 14,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    'stroke-width': 2,
+    'stroke-linecap': 'round' as const,
+    'stroke-linejoin': 'round' as const,
+    'aria-hidden': true,
+    style: 'flex-shrink:0;',
+  };
+  if (accion === 'mejorar') {
+    return (
+      <svg {...props}>
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+      </svg>
+    );
+  }
+  if (accion === 'ortografia') {
+    return (
+      <svg {...props}>
+        <path d="m5 16 4-10 4 10" />
+        <path d="M6.5 12h5" />
+        <path d="m14 14 2 2 4-4" />
+      </svg>
+    );
+  }
+  if (accion === 'expandir') {
+    return (
+      <svg {...props}>
+        <path d="M9 18h6" />
+        <path d="M10 22h4" />
+        <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="12" cy="12" r="1" />
+    </svg>
+  );
+}
 
 function renderEtiquetaFormato(tag: FormatoBtnSpec['tag'], label: string) {
   if (tag === 'b') return <b>{label}</b>;
@@ -194,7 +241,7 @@ export function MenuIANotas({
             onClick={() => void ejecutarAccionIANota(item.accion, editorId, tituloId)}
             style={tipo === 'general' ? 'display:flex; align-items:center; gap:7px;' : undefined}
           >
-            <span>{item.iconoEmoji}</span>{' '}
+            <IconoAccionIA accion={item.accion} />{' '}
             <span data-i18n={item.i18nKey}>
               {traducirTextoLegacy(item.i18nKey, item.fallback)}
             </span>
