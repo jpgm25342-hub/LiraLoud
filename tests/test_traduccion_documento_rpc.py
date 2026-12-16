@@ -143,6 +143,18 @@ class TestGestorDocumentoTraduccionRPC(unittest.TestCase):
     def test_cancelar_traduccion_documento_retorna_true(self):
         self.assertTrue(cancelar_traduccion_documento())
 
+    def test_rpcs_expuestos_en_puente_webview(self):
+        import backend.documento.gestor_documento_rpc  # noqa: F401
+        from backend.core.webview_bridge import puente_webview
+
+        for nombre in (
+            "traducir_documento_pagina",
+            "iniciar_traduccion_documento_batch",
+            "cancelar_traduccion_documento",
+        ):
+            self.assertIn(nombre, puente_webview._funciones_expuestas)
+            self.assertTrue(callable(getattr(puente_webview.api_container, nombre, None)))
+
 
 if __name__ == "__main__":
     unittest.main()

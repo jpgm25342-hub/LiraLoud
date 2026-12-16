@@ -1,9 +1,8 @@
 import threading
 import time
 
-import eel
-
 from backend.core.estado_global import estado_app
+from backend.core.webview_bridge import eel
 from backend.documento.edicion_pdf import _guardar_documento_seguro
 from backend.documento.gestor_documento_edicion_rpc import (
     _asegurar_doc_para_ruta,
