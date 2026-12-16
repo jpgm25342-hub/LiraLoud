@@ -11,6 +11,7 @@ from backend.documento.gestor_documento_traduccion_rpc import (
     cancelar_traduccion_documento,
     formatear_eta_traduccion,
     iniciar_traduccion_documento_batch,
+    obtener_memoria_traduccion_pdf,
     traducir_documento_pagina,
 )
 
@@ -151,9 +152,55 @@ class TestGestorDocumentoTraduccionRPC(unittest.TestCase):
             "traducir_documento_pagina",
             "iniciar_traduccion_documento_batch",
             "cancelar_traduccion_documento",
+            "obtener_memoria_traduccion_pdf",
         ):
             self.assertIn(nombre, puente_webview._funciones_expuestas)
             self.assertTrue(callable(getattr(puente_webview.api_container, nombre, None)))
+
+    def test_memoria_skip_forzar_y_obtener_memoria_rpc(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
+            ruta = os.path.join(tmpdir, "doc.pdf")
+            ruta_mem = os.path.join(tmpdir, "traduccion_doc_memoria.json")
+            _crear_pdf_prueba(ruta, paginas=2)
+            estado_app.ruta_pdf_actual = ruta
+            estado_app.doc = fitz.open(ruta)
+
+            llamadas = []
+
+            def _fake_traducir(txt, o, d, m, traducir_fn=None):
+                llamadas.append(txt)
+                return txt.replace("Sample paragraph", "Párrafo traducido")
+
+            with (
+                patch("backend.documento.traduccion_pdf.memoria.RUTA_MEMORIA_TRADUCCION", ruta_mem),
+                patch("backend.documento.traduccion_pdf.motor._traducir_bloque_texto", side_effect=_fake_traducir),
+            ):
+                res_mem_vacia = obtener_memoria_traduccion_pdf("es")
+                self.assertTrue(res_mem_vacia["success"])
+                self.assertEqual(res_mem_vacia["paginas"], [])
+
+                res1 = traducir_documento_pagina(1, "en", "es", "hibrido", forzar=False)
+                self.assertTrue(res1["success"])
+                self.assertFalse(res1.get("omitida_por_memoria", False))
+                self.assertGreater(len(llamadas), 0)
+                llamadas_antes_skip = len(llamadas)
+
+                # Segunda llamada con forzar=False debe omitirse por memoria sin re-traducir
+                res_skip = traducir_documento_pagina(1, "en", "es", "hibrido", forzar=False)
+                self.assertTrue(res_skip["success"])
+                self.assertTrue(res_skip.get("ya_traducida"))
+                self.assertTrue(res_skip.get("omitida_por_memoria"))
+                self.assertEqual(len(llamadas), llamadas_antes_skip)
+
+                # Con forzar=True debe volver a traducir
+                res_forzar = traducir_documento_pagina(1, "en", "es", "hibrido", forzar=True)
+                self.assertTrue(res_forzar["success"])
+                self.assertFalse(res_forzar.get("omitida_por_memoria", False))
+                self.assertGreater(len(llamadas), llamadas_antes_skip)
+
+                res_mem = obtener_memoria_traduccion_pdf("es")
+                self.assertTrue(res_mem["success"])
+                self.assertEqual(res_mem["paginas"], [1])
 
 
 if __name__ == "__main__":

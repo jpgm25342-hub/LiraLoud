@@ -13,7 +13,13 @@ from backend.documento.gestor_documento_edicion_rpc import (
     _resolver_pdf_path,
 )
 from backend.documento.historial_pdf import registrar_snapshot
-from backend.documento.traduccion_pdf import traducir_pagina_pdf
+from backend.documento.traduccion_pdf import (
+    esta_pagina_traducida_pdf,
+    obtener_paginas_traducidas_pdf,
+    registrar_pagina_traducida_pdf,
+    registrar_paginas_traducidas_pdf,
+    traducir_pagina_pdf,
+)
 
 _evento_cancelar_traduccion_doc = threading.Event()
 _lock_batch_traduccion = threading.Lock()
@@ -90,12 +96,15 @@ def _guardar_y_refrescar_batch(doc, target_path, paginas_tocadas):
         _invalidar_layout(pag_idx)
 
 
-def _traducir_paginas_batch(doc, target_path, inicio, fin, origen, destino, motor, t_inicio):
+def _traducir_paginas_batch(doc, target_path, inicio, fin, origen, destino, motor, t_inicio, forzar=False):
     paginas_tocadas = []
     total = (fin - inicio) + 1
     for idx_rel, pag_num in enumerate(range(inicio, fin + 1), start=1):
         if _evento_cancelar_traduccion_doc.is_set():
             break
+        if not forzar and esta_pagina_traducida_pdf(target_path, pag_num, destino):
+            _emitir_progreso_batch(idx_rel, total, t_inicio, pag_num)
+            continue
         res = traducir_pagina_pdf(
             target_path,
             pag_num - 1,
@@ -112,7 +121,7 @@ def _traducir_paginas_batch(doc, target_path, inicio, fin, origen, destino, moto
     return paginas_tocadas, None
 
 
-def _ejecutar_batch_traduccion(target_path, inicio, fin, origen, destino, motor):
+def _ejecutar_batch_traduccion(target_path, inicio, fin, origen, destino, motor, forzar=False):
     global _batch_traduccion_activo
     paginas_traducidas = 0
     error_msg = None
@@ -125,10 +134,14 @@ def _ejecutar_batch_traduccion(target_path, inicio, fin, origen, destino, motor)
             if doc is None:
                 raise RuntimeError("No se pudo abrir el documento PDF.")
             paginas_tocadas, error_msg = _traducir_paginas_batch(
-                doc, target_path, inicio, fin, origen, destino, motor, t_inicio
+                doc, target_path, inicio, fin, origen, destino, motor, t_inicio, forzar=forzar
             )
             paginas_traducidas = len(paginas_tocadas)
             _guardar_y_refrescar_batch(doc, target_path, paginas_tocadas)
+            if paginas_tocadas:
+                registrar_paginas_traducidas_pdf(
+                    target_path, [p + 1 for p in paginas_tocadas], destino, origen
+                )
         completado = not _evento_cancelar_traduccion_doc.is_set() and error_msg is None
     except Exception as exc:
         error_msg = str(exc)
@@ -139,7 +152,7 @@ def _ejecutar_batch_traduccion(target_path, inicio, fin, origen, destino, motor)
 
 
 @eel.expose
-def traducir_documento_pagina(pagina_num, origen="auto", destino="es", motor="hibrido"):
+def traducir_documento_pagina(pagina_num, origen="auto", destino="es", motor="hibrido", forzar=False):
     """Traduce in-place una única página (1-based) del PDF abierto."""
     target_path, err = _validar_parametros_traduccion(origen, destino)
     if err:
@@ -148,6 +161,16 @@ def traducir_documento_pagina(pagina_num, origen="auto", destino="es", motor="hi
         pagina_idx = int(pagina_num) - 1
     except (TypeError, ValueError):
         return {"success": False, "error": "Número de página inválido."}
+
+    pagina_1based = pagina_idx + 1
+    if not forzar and esta_pagina_traducida_pdf(target_path, pagina_1based, destino):
+        return {
+            "success": True,
+            "pagina": pagina_1based,
+            "bloques_traducidos": 0,
+            "ya_traducida": True,
+            "omitida_por_memoria": True,
+        }
 
     res = _ejecutar_mutacion_con_snapshot(
         target_path,
@@ -163,7 +186,8 @@ def traducir_documento_pagina(pagina_num, origen="auto", destino="es", motor="hi
         reabrir_siempre=True,
     )
     if res.get("success"):
-        res["pagina"] = pagina_idx + 1
+        registrar_pagina_traducida_pdf(target_path, pagina_1based, destino, origen)
+        res["pagina"] = pagina_1based
     return res
 
 
@@ -175,6 +199,7 @@ def iniciar_traduccion_documento_batch(
     motor="hibrido",
     desde=1,
     hasta=None,
+    forzar=False,
 ):
     """Inicia la traducción batch (rango o todas las páginas) en segundo plano."""
     global _batch_traduccion_activo
@@ -199,11 +224,20 @@ def iniciar_traduccion_documento_batch(
 
     hilo = threading.Thread(
         target=_ejecutar_batch_traduccion,
-        args=(target_path, inicio, fin, origen, destino, motor),
+        args=(target_path, inicio, fin, origen, destino, motor, bool(forzar)),
         daemon=True,
     )
     hilo.start()
     return {"success": True, "inicio": inicio, "fin": fin, "total": (fin - inicio) + 1}
+
+
+@eel.expose
+def obtener_memoria_traduccion_pdf(destino="es"):
+    """Devuelve las páginas (1-based) ya traducidas en memoria para el PDF abierto y el idioma destino."""
+    target_path = _resolver_pdf_path("")
+    if not target_path:
+        return {"success": False, "paginas": [], "error": "No hay ningún PDF abierto."}
+    return {"success": True, "paginas": obtener_paginas_traducidas_pdf(target_path, destino)}
 
 
 @eel.expose

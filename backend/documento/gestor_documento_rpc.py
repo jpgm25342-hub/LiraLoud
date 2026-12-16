@@ -504,4 +504,5 @@ from backend.documento.gestor_documento_traduccion_rpc import (  # noqa: E402, F
     traducir_documento_pagina,
     iniciar_traduccion_documento_batch,
     cancelar_traduccion_documento,
+    obtener_memoria_traduccion_pdf,
 )

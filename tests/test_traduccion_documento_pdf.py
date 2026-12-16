@@ -9,8 +9,12 @@ from backend.documento.traduccion_pdf import (
     calcular_caja_segura_bloque,
     calcular_tamano_fuente_adaptado,
     es_bloque_traducible,
+    esta_pagina_traducida_pdf,
     extraer_cortes_x_para_bbox,
+    obtener_paginas_traducidas_pdf,
     preparar_bloques_traduccion_pagina,
+    registrar_pagina_traducida_pdf,
+    registrar_paginas_traducidas_pdf,
     traducir_pagina_pdf,
     traducir_rango_paginas_pdf,
     unir_texto_parrafo_para_traduccion,
@@ -438,6 +442,32 @@ class TestMotorTraduccionPDFRoundTrip(unittest.TestCase):
                     self.assertGreaterEqual(sp["size"], 7.5, f"Texto columna derecha demasiado chico: {sp}")
             finally:
                 doc_out.close()
+
+
+class TestMemoriaTraduccionPDF(unittest.TestCase):
+    def test_memoria_persiste_deduplica_y_aisla_por_idioma(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
+            ruta_mem = os.path.join(tmpdir, "memoria.json")
+            ruta_pdf = os.path.join(tmpdir, "Libro.pdf")
+
+            self.assertEqual(obtener_paginas_traducidas_pdf(ruta_pdf, "es", ruta_memoria=ruta_mem), [])
+            self.assertFalse(esta_pagina_traducida_pdf(ruta_pdf, 1, "es", ruta_memoria=ruta_mem))
+
+            pags_es = registrar_paginas_traducidas_pdf(
+                ruta_pdf, [3, 1, 3, 2, 0, -1], "ES", origen="en", ruta_memoria=ruta_mem
+            )
+            self.assertEqual(pags_es, [1, 2, 3])
+
+            pags_es_extra = registrar_pagina_traducida_pdf(ruta_pdf, 5, " es ", origen="en", ruta_memoria=ruta_mem)
+            self.assertEqual(pags_es_extra, [1, 2, 3, 5])
+            self.assertTrue(esta_pagina_traducida_pdf(ruta_pdf, 2, "es", ruta_memoria=ruta_mem))
+            self.assertFalse(esta_pagina_traducida_pdf(ruta_pdf, 4, "es", ruta_memoria=ruta_mem))
+
+            # Aislamiento por idioma destino
+            self.assertEqual(obtener_paginas_traducidas_pdf(ruta_pdf, "fr", ruta_memoria=ruta_mem), [])
+            registrar_pagina_traducida_pdf(ruta_pdf, 2, "fr", origen="en", ruta_memoria=ruta_mem)
+            self.assertEqual(obtener_paginas_traducidas_pdf(ruta_pdf, "fr", ruta_memoria=ruta_mem), [2])
+            self.assertEqual(obtener_paginas_traducidas_pdf(ruta_pdf, "es", ruta_memoria=ruta_mem), [1, 2, 3, 5])
 
 
 if __name__ == "__main__":
