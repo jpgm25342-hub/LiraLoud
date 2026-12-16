@@ -1,3 +1,4 @@
+import copy
 import json
 import os
 import tempfile
@@ -112,3 +113,30 @@ def registrar_pagina_traducida_pdf(
     return registrar_paginas_traducidas_pdf(
         pdf_path, [pag], destino, origen=origen, ruta_memoria=ruta_memoria
     )
+
+
+def obtener_snapshot_memoria_pdf(pdf_path, ruta_memoria=None) -> dict | None:
+    """Devuelve una copia profunda de la entrada de memoria para pdf_path (o None si no existe)."""
+    if not pdf_path:
+        return None
+    norm_path = os.path.normcase(os.path.abspath(str(pdf_path)))
+    ruta = ruta_memoria or RUTA_MEMORIA_TRADUCCION
+    with _lock_memoria:
+        data = _cargar_memoria(ruta)
+        entrada = data.get(norm_path)
+        return copy.deepcopy(entrada) if isinstance(entrada, dict) else None
+
+
+def restaurar_snapshot_memoria_pdf(pdf_path, snapshot, ruta_memoria=None) -> None:
+    """Restaura la entrada de memoria de pdf_path a snapshot (o la elimina si snapshot es None)."""
+    if not pdf_path:
+        return
+    norm_path = os.path.normcase(os.path.abspath(str(pdf_path)))
+    ruta = ruta_memoria or RUTA_MEMORIA_TRADUCCION
+    with _lock_memoria:
+        data = _cargar_memoria(ruta)
+        if snapshot is None:
+            data.pop(norm_path, None)
+        else:
+            data[norm_path] = copy.deepcopy(snapshot)
+        _guardar_memoria_atomica(ruta, data)

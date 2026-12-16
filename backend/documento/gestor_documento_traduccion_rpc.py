@@ -12,6 +12,10 @@ from backend.documento.gestor_documento_edicion_rpc import (
     _reabrir_estado_doc,
     _resolver_pdf_path,
 )
+from backend.documento.guardado_seguro import (
+    marcar_cambio_irreversible,
+    preparar_respaldo_irreversible,
+)
 from backend.documento.historial_pdf import registrar_snapshot
 from backend.documento.traduccion_pdf import (
     esta_pagina_traducida_pdf,
@@ -142,6 +146,7 @@ def _ejecutar_batch_traduccion(target_path, inicio, fin, origen, destino, motor,
                 registrar_paginas_traducidas_pdf(
                     target_path, [p + 1 for p in paginas_tocadas], destino, origen
                 )
+                marcar_cambio_irreversible(target_path, "traduccion")
         completado = not _evento_cancelar_traduccion_doc.is_set() and error_msg is None
     except Exception as exc:
         error_msg = str(exc)
@@ -172,6 +177,7 @@ def traducir_documento_pagina(pagina_num, origen="auto", destino="es", motor="hi
             "omitida_por_memoria": True,
         }
 
+    preparar_respaldo_irreversible(target_path)
     res = _ejecutar_mutacion_con_snapshot(
         target_path,
         pagina_idx,
@@ -187,6 +193,8 @@ def traducir_documento_pagina(pagina_num, origen="auto", destino="es", motor="hi
     )
     if res.get("success"):
         registrar_pagina_traducida_pdf(target_path, pagina_1based, destino, origen)
+        if res.get("bloques_traducidos", 0) > 0:
+            marcar_cambio_irreversible(target_path, "traduccion")
         res["pagina"] = pagina_1based
     return res
 
@@ -219,6 +227,7 @@ def iniciar_traduccion_documento_batch(
         if err_rango:
             return {"success": False, "error": err_rango}
         _evento_cancelar_traduccion_doc.clear()
+        preparar_respaldo_irreversible(target_path)
         registrar_snapshot(target_path, pagina_idx=inicio - 1)
         _batch_traduccion_activo = True
 

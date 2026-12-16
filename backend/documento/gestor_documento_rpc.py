@@ -73,6 +73,7 @@ from backend.documento.historial_pdf import (
     deshacer_snapshot,
     limpiar_historial_pdf,
 )
+from backend.documento.guardado_seguro import limpiar_respaldo_pdf
 
 
 
@@ -93,6 +94,7 @@ def cargar_documento(ruta, tipo_documento=None):
     """Carga un PDF (o EPUB, Word o Imagen convertidos) directamente desde una ruta, sin diálogo."""
     with estado_app.lock_edicion_pdf:
         limpiar_historial_pdf()
+        limpiar_respaldo_pdf()
         if estado_app.doc:
             try:
                 estado_app.doc.close()
@@ -460,6 +462,10 @@ from backend.documento.gestor_documento_edicion_rpc import (  # noqa: E402, F401
     limpiar_historial_edicion_pdf,
     listar_fuentes_editor,
     descargar_fuente_editor,
+    obtener_estado_cambios_pdf,
+    confirmar_guardado_pdf_rpc,
+    descartar_cambios_pdf_rpc,
+    cerrar_aplicacion_confirmado,
 )
 
 from backend.documento.gestor_documento_layout_rpc import (  # noqa: E402, F401
