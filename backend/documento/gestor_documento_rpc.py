@@ -498,3 +498,10 @@ from backend.documento.gestor_documento_lectura import (  # noqa: E402, F401
     _resolver_layout_pagina_ligera,
     _extraer_y_filtrar_palabras_ligera,
 )
+
+from backend.documento.gestor_documento_traduccion_rpc import (  # noqa: E402, F401
+    formatear_eta_traduccion,
+    traducir_documento_pagina,
+    iniciar_traduccion_documento_batch,
+    cancelar_traduccion_documento,
+)
