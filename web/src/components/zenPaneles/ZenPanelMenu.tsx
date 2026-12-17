@@ -1,4 +1,5 @@
 import {
+  abrirModalBiblioteca,
   cerrarOtrasFuncionesPrincipales,
   toggleZenMenu,
 } from '../../engines/herramientas';
@@ -15,6 +16,7 @@ import {
   ZenDetailsZoom,
 } from './ZenMenuDesplegables';
 import {
+  IconoZenBiblioteca,
   IconoZenBuscar,
   IconoZenCrearNota,
   IconoZenDescarga,
@@ -41,6 +43,13 @@ export function ZenPanelMenu() {
         Funciones Principales
       </h5>
       <div className="zen-grid-menu">
+        <div className="zen-grid-item">
+          <button type="button" className="zen-icon-btn" id="btn-zen-biblioteca" onClick={() => { abrirModalBiblioteca(); cerrarOtrasFuncionesPrincipales('biblioteca'); toggleZenMenu(false); }} title="Abrir Biblioteca de Libros" data-i18n-title="ttl-zen-biblioteca">
+            <IconoZenBiblioteca />
+          </button>
+          <span className="zen-btn-label" data-i18n="lbl-zen-biblioteca">Biblioteca</span>
+        </div>
+
         <div className="zen-grid-item">
           <button type="button" className="zen-icon-btn" id="btn-zen-descarga-mp3" onClick={() => { abrirModalDescarga(); cerrarOtrasFuncionesPrincipales('mp3'); toggleZenMenu(false); }} title="Guardar MP3" data-i18n-title="btn-guardar-mp3">
             <IconoZenDescarga />
