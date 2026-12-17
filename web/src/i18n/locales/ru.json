@@ -1040,5 +1040,10 @@
   "bib-razon-cache": "Из локального кэша",
   "bib-error-descarga": "Не удалось скачать книгу.",
   "bib-carril-anterior": "Назад",
-  "bib-carril-siguiente": "Вперёд"
+  "bib-carril-siguiente": "Вперёд",
+  "bib-carril-catalogo-externo": "Справочный каталог (без прямой загрузки)",
+  "bib-apartado-externo-titulo": "Книги без прямой загрузки",
+  "bib-apartado-externo-sub": "Справочные издания с описанием и внешней ссылкой на Open Library.",
+  "bib-resultados-descargables": "Готово к загрузке и чтению в LiraLoud",
+  "bib-resultados-externos": "Справочный каталог (без прямой загрузки)"
 }

@@ -3,6 +3,7 @@ import {
   abrirDocumentoDesdeRutaHerramientasLegacy,
   obtenerEelHerramientasLegacy,
 } from '../../core/runtime/herramientasRuntime';
+import { _destruirBienvenida, cerrarLanzador } from './webReaderEngine';
 import {
   actualizarLibroEnCatalogo,
   construirFallbackOfflineLocal,
@@ -156,7 +157,9 @@ export async function marcarLibroComoLeido(libro: LibroCatalogo): Promise<void> 
 export async function abrirODescargarLibro(libro: LibroCatalogo): Promise<void> {
   $errorAccionBiblioteca.set(null);
   if (libro.ruta_local) {
-    await abrirDocumentoDesdeRutaHerramientasLegacy(libro.ruta_local, true, false);
+    await abrirDocumentoDesdeRutaHerramientasLegacy(libro.ruta_local, false, false);
+    _destruirBienvenida();
+    cerrarLanzador();
     cerrarModalBiblioteca();
     return;
   }
@@ -175,7 +178,9 @@ export async function abrirODescargarLibro(libro: LibroCatalogo): Promise<void> 
       return;
     }
     sincronizarPatchLibro(libro.id, { ruta_local: res.ruta_local });
-    await abrirDocumentoDesdeRutaHerramientasLegacy(res.ruta_local, true, false);
+    await abrirDocumentoDesdeRutaHerramientasLegacy(res.ruta_local, false, false);
+    _destruirBienvenida();
+    cerrarLanzador();
     cerrarModalBiblioteca();
   } catch (err) {
     $errorAccionBiblioteca.set(err instanceof Error ? err.message : String(err));

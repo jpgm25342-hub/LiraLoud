@@ -1040,5 +1040,10 @@
   "bib-razon-cache": "来自本地缓存",
   "bib-error-descarga": "无法下载该图书。",
   "bib-carril-anterior": "上一页",
-  "bib-carril-siguiente": "下一页"
+  "bib-carril-siguiente": "下一页",
+  "bib-carril-catalogo-externo": "参考目录（无直接下载）",
+  "bib-apartado-externo-titulo": "不支持直接下载的书籍",
+  "bib-apartado-externo-sub": "可在 Open Library 查看详情、简介与外部链接的参考书目。",
+  "bib-resultados-descargables": "可直接在 LiraLoud 下载并阅读",
+  "bib-resultados-externos": "参考目录（无直接下载）"
 }

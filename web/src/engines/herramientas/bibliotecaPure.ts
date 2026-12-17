@@ -35,6 +35,7 @@ export interface CarrilBiblioteca {
   id: string;
   titulo_key: string;
   libros: LibroCatalogo[];
+  solo_referencia?: boolean;
   razon_personalizacion?: RazonPersonalizacion;
 }
 
@@ -90,12 +91,29 @@ export interface EnlaceExternoRespuesta {
   error?: string;
 }
 
+export function esLibroDescargableOLocal(libro: LibroCatalogo): boolean {
+  return Boolean(libro.leible_en_app || libro.ruta_local);
+}
+
+export function separarLibrosDescargables(libros: readonly LibroCatalogo[]): {
+  descargables: LibroCatalogo[];
+  soloReferencia: LibroCatalogo[];
+} {
+  const descargables: LibroCatalogo[] = [];
+  const soloReferencia: LibroCatalogo[] = [];
+  for (const libro of libros) {
+    if (esLibroDescargableOLocal(libro)) descargables.push(libro);
+    else soloReferencia.push(libro);
+  }
+  return { descargables, soloReferencia };
+}
+
 export function filtrarLibrosBiblioteca(
   libros: readonly LibroCatalogo[],
   filtro: FiltroBiblioteca
 ): LibroCatalogo[] {
   if (filtro === 'leibles') {
-    return libros.filter((l) => l.leible_en_app || Boolean(l.ruta_local));
+    return libros.filter(esLibroDescargableOLocal);
   }
   if (filtro === 'favoritos') {
     return libros.filter((l) => l.es_favorito);
@@ -113,6 +131,56 @@ export function filtrarCarrilesBiblioteca(
       libros: filtrarLibrosBiblioteca(carril.libros, filtro),
     }))
     .filter((carril) => carril.libros.length > 0);
+}
+
+function agregarReferenciaAExternos(
+  externos: CarrilBiblioteca[],
+  extraReferencia: readonly LibroCatalogo[]
+): CarrilBiblioteca[] {
+  if (extraReferencia.length === 0) return externos;
+  const idsExistentes = new Set(externos.flatMap((c) => c.libros.map((l) => l.id)));
+  const nuevos = extraReferencia.filter((l) => !idsExistentes.has(l.id));
+  if (nuevos.length === 0) return externos;
+  if (externos.length > 0) {
+    return [{ ...externos[0], libros: [...externos[0].libros, ...nuevos] }, ...externos.slice(1)];
+  }
+  return [
+    {
+      id: 'catalogo_externo',
+      titulo_key: 'bib-carril-catalogo-externo',
+      solo_referencia: true,
+      libros: nuevos,
+    },
+  ];
+}
+
+function esCarrilUsuario(id: string): boolean {
+  return id === 'seguir_leyendo' || id === 'favoritos';
+}
+
+export function separarCarrilesBiblioteca(carriles: readonly CarrilBiblioteca[]): {
+  principales: CarrilBiblioteca[];
+  externos: CarrilBiblioteca[];
+} {
+  const principales: CarrilBiblioteca[] = [];
+  const externos: CarrilBiblioteca[] = [];
+  const extraReferencia: LibroCatalogo[] = [];
+
+  for (const carril of carriles) {
+    if (carril.solo_referencia || carril.id === 'catalogo_externo') {
+      if (carril.libros.length > 0) externos.push(carril);
+      continue;
+    }
+    const { descargables, soloReferencia } = separarLibrosDescargables(carril.libros);
+    if (esCarrilUsuario(carril.id)) {
+      principales.push({ ...carril, libros: [...descargables, ...soloReferencia] });
+      continue;
+    }
+    if (descargables.length > 0) principales.push({ ...carril, libros: descargables });
+    extraReferencia.push(...soloReferencia);
+  }
+
+  return { principales, externos: agregarReferenciaAExternos(externos, extraReferencia) };
 }
 
 function aplicarPatchLista(

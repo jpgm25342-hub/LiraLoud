@@ -100,8 +100,9 @@ export {
   resolverIdSelectTraduccionZen, type ReglaCierreZen,
 } from './zenModePure';
 export {
-  actualizarLibroEnCatalogo, construirFallbackOfflineLocal, extraerIdiomaUiActual,
-  filtrarCarrilesBiblioteca, filtrarLibrosBiblioteca, obtenerInicialesPortada,
+  actualizarLibroEnCatalogo, construirFallbackOfflineLocal, esLibroDescargableOLocal,
+  extraerIdiomaUiActual, filtrarCarrilesBiblioteca, filtrarLibrosBiblioteca,
+  obtenerInicialesPortada, separarCarrilesBiblioteca, separarLibrosDescargables,
   type AlternarFavoritoRespuesta, type BusquedaBibliotecaRespuesta, type CarrilBiblioteca,
   type CatalogoBibliotecaRespuesta, type DescargarLibroRespuesta, type EnlaceExternoRespuesta,
   type FiltroBiblioteca, type FormatoDescargaBiblioteca, type FuenteBiblioteca,

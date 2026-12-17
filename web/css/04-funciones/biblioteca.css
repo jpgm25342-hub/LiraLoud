@@ -3,8 +3,10 @@
 .bib-modal-overlay {
     position: fixed;
     inset: 0;
-    z-index: 9500;
+    z-index: 110000 !important;
     background: var(--ui-backdrop-strong);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     display: flex;
     align-items: stretch;
     justify-content: center;
@@ -139,6 +141,8 @@
 .bib-search-clear svg {
     width: 15px;
     height: 15px;
+    flex-shrink: 0;
+    display: block;
 }
 
 .bib-header-actions {
@@ -150,6 +154,7 @@
 .bib-icon-action {
     width: 38px;
     height: 38px;
+    padding: 0;
     border-radius: 10px;
     border: 1px solid var(--ui-border);
     background: var(--ui-elevated);
@@ -169,6 +174,8 @@
 .bib-icon-action svg {
     width: 18px;
     height: 18px;
+    flex-shrink: 0;
+    display: block;
 }
 
 .bib-toolbar {
@@ -362,6 +369,7 @@
 .bib-scroll-btn {
     width: 32px;
     height: 32px;
+    padding: 0;
     border-radius: 999px;
     border: 1px solid var(--ui-border);
     background: var(--ui-elevated);
@@ -380,6 +388,8 @@
 .bib-scroll-btn svg {
     width: 16px;
     height: 16px;
+    flex-shrink: 0;
+    display: block;
 }
 
 .bib-shelf-track {
@@ -403,6 +413,55 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
     gap: 16px;
+}
+
+.bib-results-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.bib-results-subsection {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.bib-subsection-title {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--ui-ink-muted);
+}
+
+.bib-external-section {
+    margin-top: 8px;
+    padding: 18px;
+    border-radius: 14px;
+    background: var(--ui-canvas);
+    border: 1px dashed var(--ui-border-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.bib-external-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.bib-external-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ui-ink);
+}
+
+.bib-external-sub {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--ui-ink-muted);
 }
 
 /* Tarjeta de libro */
@@ -515,6 +574,7 @@
     top: 8px;
     width: 30px;
     height: 30px;
+    padding: 0;
     border-radius: 999px;
     border: 1px solid var(--ui-border);
     background: var(--ui-panel-glass);
@@ -538,6 +598,8 @@
 .bib-card-fav-btn svg {
     width: 15px;
     height: 15px;
+    flex-shrink: 0;
+    display: block;
 }
 
 .bib-card-meta {
@@ -619,6 +681,8 @@
 .bib-btn-secondary svg {
     width: 16px;
     height: 16px;
+    flex-shrink: 0;
+    display: block;
 }
 
 .bib-chip,
@@ -674,6 +738,7 @@
     right: 14px;
     width: 34px;
     height: 34px;
+    padding: 0;
     border-radius: 999px;
     border: 1px solid var(--ui-border);
     background: var(--ui-elevated);
@@ -692,6 +757,8 @@
 .bib-detail-close svg {
     width: 16px;
     height: 16px;
+    flex-shrink: 0;
+    display: block;
 }
 
 .bib-detail-layout {

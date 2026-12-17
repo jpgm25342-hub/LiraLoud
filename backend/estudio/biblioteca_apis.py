@@ -205,6 +205,26 @@ def obtener_famosos_gutendex(idioma: str = "", pagina: int = 1) -> Tuple[List[Di
     return resultados, None
 
 
+def buscar_por_tema_gutendex(tema: str, idioma: str = "") -> Tuple[List[Dict[str, Any]], Optional[str]]:
+    tema_limpio = (tema or "fiction").strip()
+    params: Dict[str, Any] = {"topic": tema_limpio, "sort": "popular"}
+    if idioma:
+        params["languages"] = idioma[:2].lower()
+    data, err = _get_json(GUTENDEX_BASE, params=params)
+    if err or not data:
+        return [], f"gutendex: {err}" if err else "gutendex: sin datos"
+    resultados = [normalizar_libro_gutendex(r) for r in (data.get("results") or []) if isinstance(r, dict)]
+    if not resultados and idioma:
+        data_global, err_global = _get_json(GUTENDEX_BASE, params={"topic": tema_limpio, "sort": "popular"})
+        if not err_global and data_global:
+            resultados = [
+                normalizar_libro_gutendex(r)
+                for r in (data_global.get("results") or [])
+                if isinstance(r, dict)
+            ]
+    return resultados, None
+
+
 def buscar_gutendex(consulta: str, idioma: str = "", pagina: int = 1) -> Tuple[List[Dict[str, Any]], Optional[str]]:
     params: Dict[str, Any] = {"search": consulta, "page": max(1, int(pagina or 1))}
     if idioma:

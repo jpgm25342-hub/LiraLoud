@@ -150,6 +150,7 @@ class TestGestorBibliotecaUnit(unittest.TestCase):
         self.assertIn("Adventure", res_leido["perfil"]["temas"])
 
         with patch.object(biblioteca_apis, "obtener_famosos_gutendex", return_value=([libro_api], None)), \
+             patch.object(biblioteca_apis, "buscar_por_tema_gutendex", return_value=([libro_api], None)), \
              patch.object(biblioteca_apis, "obtener_trending_openlibrary", return_value=([], None)), \
              patch.object(biblioteca_apis, "buscar_por_tema_openlibrary", return_value=([], None)):
             cat = gestor_biblioteca.obtener_catalogo_biblioteca(idioma_ui="es", forzar_refresco=True)
@@ -167,6 +168,66 @@ class TestGestorBibliotecaUnit(unittest.TestCase):
         # biblioteca.json debe permanecer intacto
         with open(bib_path, "r", encoding="utf-8") as f:
             self.assertEqual(json.load(f), contenido_bib)
+
+    def test_prioriza_descargables_en_carruseles_y_separa_no_descargables_en_apartado(self):
+        descargable = {
+            "id": "gutendex:2000",
+            "fuente": "gutendex",
+            "titulo": "Don Quijote",
+            "autores": ["Cervantes"],
+            "idiomas": ["es"],
+            "temas": ["Fiction"],
+            "portada_url": "",
+            "sinopsis": "",
+            "anio": 1605,
+            "descargas": 9000,
+            "leible_en_app": True,
+            "formato_descarga": "epub",
+            "url_descarga": "https://www.gutenberg.org/ebooks/2000.epub.images",
+            "url_externa": "https://www.gutenberg.org/ebooks/2000",
+            "ruta_local": "",
+            "ultima_pagina": 0,
+            "es_favorito": False,
+            "en_leidos": False,
+        }
+        solo_ficha = {
+            "id": "openlibrary:OL99W",
+            "fuente": "openlibrary",
+            "titulo": "Libro Solo Referencia",
+            "autores": ["Autor Comercial"],
+            "idiomas": ["es"],
+            "temas": ["Fiction"],
+            "portada_url": "",
+            "sinopsis": "",
+            "anio": 2020,
+            "descargas": 50,
+            "leible_en_app": False,
+            "formato_descarga": "",
+            "url_descarga": "",
+            "url_externa": "https://openlibrary.org/works/OL99W",
+            "ruta_local": "",
+            "ultima_pagina": 0,
+            "es_favorito": False,
+            "en_leidos": False,
+        }
+
+        with patch.object(biblioteca_apis, "obtener_famosos_gutendex", return_value=([descargable], None)), \
+             patch.object(biblioteca_apis, "buscar_por_tema_gutendex", return_value=([descargable], None)), \
+             patch.object(biblioteca_apis, "obtener_trending_openlibrary", return_value=([solo_ficha], None)), \
+             patch.object(biblioteca_apis, "buscar_por_tema_openlibrary", return_value=([solo_ficha], None)):
+            cat = gestor_biblioteca.obtener_catalogo_biblioteca(idioma_ui="es", forzar_refresco=True)
+
+        carriles = {c["id"]: c for c in cat["carriles"]}
+        self.assertTrue(all(b["leible_en_app"] for b in carriles["famosos"]["libros"]))
+        self.assertTrue(all(b["leible_en_app"] for b in carriles["sugerencias"]["libros"]))
+        self.assertIn("catalogo_externo", carriles)
+        self.assertEqual([b["id"] for b in carriles["catalogo_externo"]["libros"]], ["openlibrary:OL99W"])
+        self.assertTrue(carriles["catalogo_externo"].get("solo_referencia"))
+        self.assertTrue(cat["destacado"]["leible_en_app"])
+
+        with patch.object(biblioteca_apis, "buscar_en_apis", return_value=([solo_ficha, descargable], [])):
+            busq = gestor_biblioteca.buscar_libros_biblioteca("libro")
+        self.assertEqual([b["id"] for b in busq["libros"]], ["gutendex:2000", "openlibrary:OL99W"])
 
     def test_resiliente_offline_cuando_apis_fallan(self):
         libro_cache = {
@@ -192,6 +253,7 @@ class TestGestorBibliotecaUnit(unittest.TestCase):
         gestor_biblioteca.alternar_favorito_biblioteca(libro_cache)
 
         with patch.object(biblioteca_apis, "obtener_famosos_gutendex", return_value=([], "gutendex: timeout")), \
+             patch.object(biblioteca_apis, "buscar_por_tema_gutendex", return_value=([], "gutendex: timeout")), \
              patch.object(biblioteca_apis, "obtener_trending_openlibrary", return_value=([], "openlibrary: HTTP 500")), \
              patch.object(biblioteca_apis, "buscar_por_tema_openlibrary", return_value=([], "openlibrary: invalid JSON")):
             cat = gestor_biblioteca.obtener_catalogo_biblioteca(idioma_ui="es", forzar_refresco=True)

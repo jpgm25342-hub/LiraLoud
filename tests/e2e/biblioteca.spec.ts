@@ -94,8 +94,14 @@ const CATALOGO_ONLINE: CatalogoBibliotecaRespuesta = {
         idiomas: ['es'],
       },
     },
-    { id: 'famosos', titulo_key: 'bib-carril-famosos', libros: [LIBRO_OPENLIBRARY] },
+    { id: 'famosos', titulo_key: 'bib-carril-famosos', libros: [LIBRO_GUTENDEX] },
     { id: 'dominio_publico', titulo_key: 'bib-carril-dominio-publico', libros: [LIBRO_GUTENDEX] },
+    {
+      id: 'catalogo_externo',
+      titulo_key: 'bib-carril-catalogo-externo',
+      solo_referencia: true,
+      libros: [LIBRO_OPENLIBRARY],
+    },
   ],
   perfil: { temas: ['Classics'], autores: ['Cervantes'], idiomas: ['es'] },
   actualizado_en: '2026-12-16T22:00:00Z',
@@ -122,16 +128,18 @@ function attachListeners(page: Page) {
   return { consoleErrors, pageErrors };
 }
 
-async function prepararAppEnModoZen(page: Page) {
+async function prepararAppEnModoZen(page: Page, mantenerBienvenida = false) {
   await page.goto('/', { waitUntil: 'load' });
   await expect(page.locator('#pantalla-carga')).toHaveCount(0, { timeout: 15_000 });
-  await page.evaluate(() => {
+  await page.evaluate((conBienvenida: boolean) => {
     const app = (window as unknown as { __liraApp: ZenAppWindow }).__liraApp;
-    app._destruirBienvenida?.();
-    document.getElementById('pantalla-bienvenida')?.remove();
+    if (!conBienvenida) {
+      app._destruirBienvenida?.();
+      document.getElementById('pantalla-bienvenida')?.remove();
+    }
     app.toggleModoZen?.(true);
     app.toggleZenMenu?.();
-  });
+  }, mantenerBienvenida);
   await expect(page.locator('#zen-panel-menu')).toBeVisible();
 }
 
@@ -158,22 +166,27 @@ test.describe('LiraLoud v3 — Biblioteca estilo Netflix ([IDEA-001])', () => {
       },
     });
 
-    await prepararAppEnModoZen(page);
+    await prepararAppEnModoZen(page, true);
+    await expect(page.locator('#lira-bienvenida')).toBeVisible();
 
     await page.locator('#btn-zen-biblioteca').click();
     await expect(page.locator('#modal-biblioteca')).toBeVisible();
 
-    // Verifica hero y carriles Netflix
+    // Verifica hero, carriles descargables y apartado separado de libros sin descarga directa
     await expect(page.locator('.bib-hero')).toContainText('Don Quijote de la Mancha');
     await expect(page.locator('[data-shelf-id="seguir_leyendo"]')).toContainText('Mi Libro Local.pdf');
     await expect(page.locator('[data-shelf-id="favoritos"]')).toContainText('Cien años de soledad');
     await expect(page.locator('[data-shelf-id="sugerencias"]')).toContainText('Classics');
     await expect(page.locator('[data-shelf-id="famosos"]')).toBeVisible();
     await expect(page.locator('[data-shelf-id="dominio_publico"]')).toBeVisible();
+    await expect(page.locator('[data-testid="bib-external-section"]')).toContainText(
+      'Cien años de soledad'
+    );
 
-    // Filtro "Leíbles aquí" oculta libros no leíbles
+    // Filtro "Leíbles aquí" oculta libros no leíbles y el apartado externo
     await page.locator('[data-filter="leibles"]').click();
     await expect(page.locator('[data-shelf-id="favoritos"]')).toHaveCount(0);
+    await expect(page.locator('[data-testid="bib-external-section"]')).toHaveCount(0);
     await expect(page.locator('[data-shelf-id="seguir_leyendo"]')).toBeVisible();
     await page.locator('[data-filter="todos"]').click();
 
@@ -181,17 +194,18 @@ test.describe('LiraLoud v3 — Biblioteca estilo Netflix ([IDEA-001])', () => {
     await page.locator('#input-busqueda-biblioteca').fill('quijote');
     await page.locator('#btn-bib-buscar').click();
     await expect(page.locator('[data-testid="bib-search-results"]')).toBeVisible();
-    await expect(page.locator('[data-testid="bib-search-results"]')).toContainText(
+    await expect(page.locator('[data-testid="bib-search-downloadable"]')).toContainText(
       'Don Quijote de la Mancha'
     );
 
-    // Abrir detalle del libro, añadir a favoritos y descargar/abrir en LiraLoud
-    await page.locator('[data-testid="bib-search-results"] .bib-card').first().click();
+    // Abrir detalle del libro, añadir a favoritos y descargar/abrir en LiraLoud (oculta #lira-bienvenida)
+    await page.locator('[data-testid="bib-search-downloadable"] .bib-card').first().click();
     await expect(page.locator('.bib-detail-panel')).toBeVisible();
 
     await page.locator('#btn-bib-detalle-fav').click();
     await page.locator('#btn-bib-descargar-leer').click();
     await expect(page.locator('#modal-biblioteca')).toBeHidden();
+    await expect(page.locator('#lira-bienvenida')).toBeHidden();
 
     const calls = await getEelMockCalls(page);
     expect(calls.some((c) => c.method === 'obtener_catalogo_biblioteca')).toBe(true);
@@ -231,6 +245,84 @@ test.describe('LiraLoud v3 — Biblioteca estilo Netflix ([IDEA-001])', () => {
     await expect(page.locator('[data-testid="bib-offline-banner"]')).toBeVisible();
     await expect(page.locator('[data-shelf-id="seguir_leyendo"]')).toContainText('Mi Libro Local.pdf');
     await expect(page.locator('[data-shelf-id="favoritos"]')).toContainText('Cien años de soledad');
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('se muestra por encima de la barra Zen y controles flotantes con fondo difuminado', async ({
+    page,
+  }) => {
+    const { consoleErrors, pageErrors } = attachListeners(page);
+
+    await installEelMock(page, {
+      obtener_catalogo_biblioteca: CATALOGO_ONLINE,
+    });
+
+    await prepararAppEnModoZen(page);
+    await page.locator('#btn-zen-biblioteca').click();
+    await expect(page.locator('#modal-biblioteca')).toBeVisible();
+
+    const estilos = await page.evaluate(() => {
+      const modal = document.getElementById('modal-biblioteca');
+      const config = document.getElementById('modalConfig');
+      const input = document.getElementById('input-busqueda-biblioteca');
+      if (!modal || !config || !input) return null;
+
+      const modalStyle = window.getComputedStyle(modal);
+      const configStyle = window.getComputedStyle(config);
+      const rect = input.getBoundingClientRect();
+      const topEl = document.elementFromPoint(
+        rect.left + rect.width / 2,
+        rect.top + rect.height / 2,
+      );
+
+      return {
+        modalZIndex: Number(modalStyle.zIndex),
+        configZIndex: Number(configStyle.zIndex),
+        modalBackdropFilter: modalStyle.backdropFilter,
+        configBackdropFilter: configStyle.backdropFilter,
+        inputCubiertoPorModal: Boolean(topEl && modal.contains(topEl)),
+      };
+    });
+
+    expect(estilos).not.toBeNull();
+    expect(estilos!.modalZIndex).toBeGreaterThanOrEqual(estilos!.configZIndex);
+    expect(estilos!.modalBackdropFilter).toBe(estilos!.configBackdropFilter);
+    expect(estilos!.modalBackdropFilter).toContain('blur(8px)');
+    expect(estilos!.inputCubiertoPorModal).toBe(true);
+
+    // Verificar que los botones de icono (refrescar, cerrar, flechas de carril, favorito)
+    // no colapsen sus SVGs por el padding global de button.
+    const tamaniosIconos = await page.evaluate(() => {
+      const selectores = [
+        '#btn-bib-refrescar svg',
+        '#btn-bib-cerrar svg',
+        '.bib-scroll-btn svg',
+        '.bib-card-fav-btn svg',
+      ];
+      return selectores.map((selector) => {
+        const el = document.querySelector(selector);
+        const rect = el?.getBoundingClientRect();
+        return {
+          selector,
+          width: rect ? Math.round(rect.width) : 0,
+          height: rect ? Math.round(rect.height) : 0,
+        };
+      });
+    });
+
+    for (const icono of tamaniosIconos) {
+      expect(icono.width, `${icono.selector} width`).toBeGreaterThanOrEqual(14);
+      expect(icono.height, `${icono.selector} height`).toBeGreaterThanOrEqual(14);
+    }
+
+    // También verificar el botón de cerrar del detalle del libro
+    await page.locator('.bib-card').first().click();
+    await expect(page.locator('.bib-detail-panel')).toBeVisible();
+    const detalleCloseRect = await page.locator('.bib-detail-close svg').boundingBox();
+    expect(detalleCloseRect?.width ?? 0).toBeGreaterThanOrEqual(14);
+    expect(detalleCloseRect?.height ?? 0).toBeGreaterThanOrEqual(14);
+
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);
   });

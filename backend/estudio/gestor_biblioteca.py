@@ -5,6 +5,7 @@
 """Gestor RPC de Biblioteca estilo Netflix (catálogo unificado, caché offline y descarga segura)."""
 
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import hashlib
 import ipaddress
@@ -189,6 +190,16 @@ def _calcular_perfil(estado: Dict[str, Any], idioma_ui: str = "es", modo_offline
     }
 
 
+def _es_descargable_o_local(libro: Dict[str, Any]) -> bool:
+    return bool(libro.get("ruta_local") or libro.get("leible_en_app"))
+
+
+def _priorizar_descargables(libros: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    descargables = [b for b in libros if _es_descargable_o_local(b)]
+    referencia = [b for b in libros if not _es_descargable_o_local(b)]
+    return descargables + referencia
+
+
 def _enriquecer_flags(libros: List[Dict[str, Any]], estado: Dict[str, Any]) -> List[Dict[str, Any]]:
     fav_ids = {str(x.get("id")) for x in estado.get("favoritos") or [] if isinstance(x, dict)}
     leidos_ids = {str(x.get("id")) for x in estado.get("leidos") or [] if isinstance(x, dict)}
@@ -248,46 +259,68 @@ def obtener_catalogo_biblioteca(idioma_ui: str = "es", forzar_refresco: bool = F
         estado = _cargar_estado()
         errores_api: List[str] = []
         cache = dict(estado.get("cache_catalogo") or {})
-        tiene_cache = bool(cache.get("famosos") or cache.get("dominio_publico") or cache.get("sugerencias"))
+        tiene_cache = bool(
+            cache.get("famosos")
+            or cache.get("dominio_publico")
+            or cache.get("sugerencias")
+            or cache.get("catalogo_externo")
+        )
 
-        famosos_ol: List[Dict[str, Any]] = []
+        famosos_desc: List[Dict[str, Any]] = []
         dominio_pub: List[Dict[str, Any]] = []
-        sugerencias: List[Dict[str, Any]] = []
+        sugerencias_desc: List[Dict[str, Any]] = []
+        catalogo_externo: List[Dict[str, Any]] = []
 
         if forzar_refresco or not tiene_cache:
             perfil_previo = _calcular_perfil(estado, idioma_ui=idioma_ui)
             tema_pref = (perfil_previo["temas"][0] if perfil_previo["temas"] else "fiction")
 
-            dominio_pub, err_gut = biblioteca_apis.obtener_famosos_gutendex(idioma=idioma_ui)
-            if err_gut:
-                errores_api.append(err_gut)
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                fut_gut_pop = pool.submit(biblioteca_apis.obtener_famosos_gutendex, idioma_ui)
+                fut_gut_sug = pool.submit(biblioteca_apis.buscar_por_tema_gutendex, tema_pref, idioma_ui)
+                fut_ol_trend = pool.submit(biblioteca_apis.obtener_trending_openlibrary)
+                fut_ol_sug = pool.submit(biblioteca_apis.buscar_por_tema_openlibrary, tema_pref)
 
-            famosos_ol, err_ol = biblioteca_apis.obtener_trending_openlibrary()
-            if err_ol:
-                errores_api.append(err_ol)
+                gut_pop, err_gut = fut_gut_pop.result()
+                gut_sug, err_gut_sug = fut_gut_sug.result()
+                ol_trend, err_ol = fut_ol_trend.result()
+                ol_sug, err_sug = fut_ol_sug.result()
 
-            sugerencias, err_sug = biblioteca_apis.buscar_por_tema_openlibrary(tema_pref)
-            if err_sug:
-                errores_api.append(err_sug)
+            for err in (err_gut, err_gut_sug, err_ol, err_sug):
+                if err:
+                    errores_api.append(err)
 
-            if dominio_pub or famosos_ol or sugerencias:
+            pool_descargables = biblioteca_apis.deduplicar_libros(
+                [b for b in (gut_pop + gut_sug + ol_trend + ol_sug) if _es_descargable_o_local(b)]
+            )
+            famosos_desc = [b for b in gut_pop if _es_descargable_o_local(b)]
+            sugerencias_desc = [b for b in gut_sug if _es_descargable_o_local(b)] or list(famosos_desc)
+            dominio_pub = list(famosos_desc[10:]) or list(pool_descargables)
+            catalogo_externo = biblioteca_apis.deduplicar_libros(
+                [b for b in (ol_trend + ol_sug + gut_pop + gut_sug) if not _es_descargable_o_local(b)]
+            )
+
+            if pool_descargables or catalogo_externo:
                 estado["cache_catalogo"] = {
-                    "famosos": famosos_ol,
+                    "famosos": famosos_desc,
                     "dominio_publico": dominio_pub,
-                    "sugerencias": sugerencias,
+                    "sugerencias": sugerencias_desc,
+                    "catalogo_externo": catalogo_externo,
                 }
                 estado["actualizado_en"] = datetime.now(timezone.utc).isoformat()
             else:
-                famosos_ol = list(cache.get("famosos") or [])
-                dominio_pub = list(cache.get("dominio_publico") or [])
-                sugerencias = list(cache.get("sugerencias") or [])
+                famosos_desc = [b for b in (cache.get("famosos") or []) if _es_descargable_o_local(b)]
+                dominio_pub = [b for b in (cache.get("dominio_publico") or []) if _es_descargable_o_local(b)]
+                sugerencias_desc = [b for b in (cache.get("sugerencias") or []) if _es_descargable_o_local(b)]
+                catalogo_externo = list(cache.get("catalogo_externo") or [])
         else:
-            famosos_ol = list(cache.get("famosos") or [])
-            dominio_pub = list(cache.get("dominio_publico") or [])
-            sugerencias = list(cache.get("sugerencias") or [])
+            famosos_desc = [b for b in (cache.get("famosos") or []) if _es_descargable_o_local(b)]
+            dominio_pub = [b for b in (cache.get("dominio_publico") or []) if _es_descargable_o_local(b)]
+            sugerencias_desc = [b for b in (cache.get("sugerencias") or []) if _es_descargable_o_local(b)]
+            catalogo_externo = list(cache.get("catalogo_externo") or [])
 
-        modo_offline = bool(errores_api) and not (dominio_pub or famosos_ol or sugerencias)
-        if errores_api and len(errores_api) >= 3:
+        modo_offline = bool(errores_api) and not (famosos_desc or dominio_pub or sugerencias_desc or catalogo_externo)
+        if len(errores_api) >= 3 and not (famosos_desc or sugerencias_desc):
             modo_offline = True
 
         perfil = _calcular_perfil(estado, idioma_ui=idioma_ui, modo_offline=modo_offline)
@@ -296,19 +329,22 @@ def obtener_catalogo_biblioteca(idioma_ui: str = "es", forzar_refresco: bool = F
 
         locales = _leer_libros_locales_solo_lectura()
         leidos_online = list(estado.get("leidos") or [])
-        seguir_leyendo = _enriquecer_flags(
-            biblioteca_apis.deduplicar_libros(leidos_online + locales), estado
+        seguir_leyendo = _priorizar_descargables(
+            _enriquecer_flags(biblioteca_apis.deduplicar_libros(leidos_online + locales), estado)
         )
-        favoritos = _enriquecer_flags(list(estado.get("favoritos") or []), estado)
-        famosos_enr = _enriquecer_flags(famosos_ol, estado)
+        favoritos = _priorizar_descargables(_enriquecer_flags(list(estado.get("favoritos") or []), estado))
+        famosos_enr = _enriquecer_flags(famosos_desc, estado)
         dominio_enr = _enriquecer_flags(dominio_pub, estado)
-        sugerencias_enr = _enriquecer_flags(sugerencias or dominio_pub, estado)
+        sugerencias_enr = _enriquecer_flags(sugerencias_desc or famosos_desc, estado)
+        externo_enr = _enriquecer_flags(catalogo_externo, estado)
 
         destacado = (
-            (dominio_enr[0] if dominio_enr else None)
-            or (famosos_enr[0] if famosos_enr else None)
-            or (favoritos[0] if favoritos else None)
+            (famosos_enr[0] if famosos_enr else None)
+            or (sugerencias_enr[0] if sugerencias_enr else None)
+            or (dominio_enr[0] if dominio_enr else None)
             or (seguir_leyendo[0] if seguir_leyendo else None)
+            or (favoritos[0] if favoritos else None)
+            or (externo_enr[0] if externo_enr else None)
         )
 
         carriles = [
@@ -337,6 +373,12 @@ def obtener_catalogo_biblioteca(idioma_ui: str = "es", forzar_refresco: bool = F
                 "id": "dominio_publico",
                 "titulo_key": "bib-carril-dominio-publico",
                 "libros": dominio_enr,
+            },
+            {
+                "id": "catalogo_externo",
+                "titulo_key": "bib-carril-catalogo-externo",
+                "solo_referencia": True,
+                "libros": externo_enr,
             },
         ]
 
@@ -389,7 +431,7 @@ def buscar_libros_biblioteca(
             ]
             libros = biblioteca_apis.deduplicar_libros(coincidencias)
 
-        enriquecidos = _enriquecer_flags(libros, estado)
+        enriquecidos = _priorizar_descargables(_enriquecer_flags(libros, estado))
 
     return {
         "ok": True,

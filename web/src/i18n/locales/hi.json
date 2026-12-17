@@ -1014,5 +1014,10 @@
   "bib-razon-cache": "आपके स्थानीय कैश से",
   "bib-error-descarga": "पुस्तक डाउनलोड नहीं हो सकी।",
   "bib-carril-anterior": "पिछला",
-  "bib-carril-siguiente": "अगला"
+  "bib-carril-siguiente": "अगला",
+  "bib-carril-catalogo-externo": "संदर्भ कैटलॉग (सीधे डाउनलोड के बिना)",
+  "bib-apartado-externo-titulo": "सीधे डाउनलोड के बिना पुस्तकें",
+  "bib-apartado-externo-sub": "Open Library पर विवरण और बाहरी लिंक देखने के लिए संदर्भ पुस्तकें।",
+  "bib-resultados-descargables": "LiraLoud में डाउनलोड और पढ़ने के लिए तैयार",
+  "bib-resultados-externos": "संदर्भ कैटलॉग (सीधे डाउनलोड के बिना)"
 }

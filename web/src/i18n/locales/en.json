@@ -1086,5 +1086,10 @@
   "bib-razon-cache": "From your local cache",
   "bib-error-descarga": "Could not download the book.",
   "bib-carril-anterior": "Previous",
-  "bib-carril-siguiente": "Next"
+  "bib-carril-siguiente": "Next",
+  "bib-carril-catalogo-externo": "Reference Catalog (No Direct Download)",
+  "bib-apartado-externo-titulo": "Books Without Direct Download",
+  "bib-apartado-externo-sub": "Reference titles available for details, synopsis, and external links on Open Library.",
+  "bib-resultados-descargables": "Ready to Download and Read in LiraLoud",
+  "bib-resultados-externos": "Reference Catalog (No Direct Download)"
 }

@@ -22,6 +22,10 @@ import {
   limpiarBusquedaBiblioteca,
   obtenerInicialesPortada,
   seleccionarLibroBiblioteca,
+  separarCarrilesBiblioteca,
+  separarLibrosDescargables,
+  type BusquedaBibliotecaRespuesta,
+  type CatalogoBibliotecaRespuesta,
   type FiltroBiblioteca,
   type LibroCatalogo,
 } from '../../engines/herramientas';
@@ -45,31 +49,40 @@ const FILTROS: readonly { id: FiltroBiblioteca; key: string }[] = [
   { id: 'favoritos', key: 'bib-filtro-favoritos' },
 ];
 
+function obtenerTextoCtaHero(libro: LibroCatalogo, descargando: boolean): string {
+  if (descargando) return t('bib-descargando');
+  return libro.ruta_local ? t('bib-btn-leer-local') : t('bib-btn-descargar-leer');
+}
+
+function BibliotecaHeroPortada({ libro }: { libro: LibroCatalogo }) {
+  const [imgFallida, setImgFallida] = useState(false);
+  if (libro.portada_url && !imgFallida) {
+    return (
+      <div className="bib-hero-cover">
+        <img src={libro.portada_url} alt={libro.titulo} onError={() => setImgFallida(true)} />
+      </div>
+    );
+  }
+  return (
+    <div className="bib-hero-cover">
+      <div className="bib-card-cover-fallback bib-hero-fallback">
+        <span className="bib-cover-icon">
+          <IconoBibliotecaLibro />
+        </span>
+        <span className="bib-cover-initials">{obtenerInicialesPortada(libro.titulo)}</span>
+      </div>
+    </div>
+  );
+}
+
 function BibliotecaHero({ libro }: { libro: LibroCatalogo }) {
   const descargandoId = useStore($descargandoLibroId);
-  const [imgFallida, setImgFallida] = useState(false);
   const descargando = descargandoId === libro.id;
   const esLeible = Boolean(libro.ruta_local || (libro.leible_en_app && libro.url_descarga));
 
   return (
     <section className="bib-hero" data-book-id={libro.id}>
-      <div className="bib-hero-cover">
-        {libro.portada_url && !imgFallida ? (
-          <img
-            src={libro.portada_url}
-            alt={libro.titulo}
-            onError={() => setImgFallida(true)}
-          />
-        ) : (
-          <div className="bib-card-cover-fallback bib-hero-fallback">
-            <span className="bib-cover-icon">
-              <IconoBibliotecaLibro />
-            </span>
-            <span className="bib-cover-initials">{obtenerInicialesPortada(libro.titulo)}</span>
-          </div>
-        )}
-      </div>
-
+      <BibliotecaHeroPortada libro={libro} />
       <div className="bib-hero-content">
         <div className="bib-hero-badges">
           <span className="bib-chip">{libro.fuente}</span>
@@ -84,7 +97,7 @@ function BibliotecaHero({ libro }: { libro: LibroCatalogo }) {
         {libro.sinopsis && <p className="bib-hero-synopsis">{libro.sinopsis}</p>}
 
         <div className="bib-hero-actions">
-          {esLeible ? (
+          {esLeible && (
             <button
               type="button"
               className="bib-btn-primary"
@@ -92,16 +105,9 @@ function BibliotecaHero({ libro }: { libro: LibroCatalogo }) {
               onClick={() => void abrirODescargarLibro(libro)}
             >
               {libro.ruta_local ? <IconoBibliotecaLibro /> : <IconoBibliotecaDescarga />}
-              <span>
-                {descargando
-                  ? t('bib-descargando')
-                  : libro.ruta_local
-                    ? t('bib-btn-leer-local')
-                    : t('bib-btn-descargar-leer')}
-              </span>
+              <span>{obtenerTextoCtaHero(libro, descargando)}</span>
             </button>
-          ) : null}
-
+          )}
           <button
             type="button"
             className="bib-btn-secondary"
@@ -109,7 +115,6 @@ function BibliotecaHero({ libro }: { libro: LibroCatalogo }) {
           >
             <span>{t('bib-btn-ver-detalle')}</span>
           </button>
-
           <button
             type="button"
             className={`bib-btn-secondary${libro.es_favorito ? ' activo' : ''}`}
@@ -126,6 +131,157 @@ function BibliotecaHero({ libro }: { libro: LibroCatalogo }) {
   );
 }
 
+function BibliotecaResultadosVista({
+  resultados,
+  filtro,
+  onLimpiar,
+}: {
+  resultados: BusquedaBibliotecaRespuesta;
+  filtro: FiltroBiblioteca;
+  onLimpiar: () => void;
+}) {
+  const filtrados = filtrarLibrosBiblioteca(resultados.libros, filtro);
+  const { descargables, soloReferencia } = separarLibrosDescargables(filtrados);
+
+  return (
+    <section className="bib-search-section" data-testid="bib-search-results">
+      <div className="bib-shelf-header">
+        <h3 className="bib-shelf-title">
+          {t('bib-resultados-titulo')}: “{resultados.consulta}” ({filtrados.length})
+        </h3>
+        <button type="button" className="bib-btn-secondary" onClick={onLimpiar}>
+          {t('bib-btn-limpiar')}
+        </button>
+      </div>
+      {filtrados.length === 0 ? (
+        <p className="bib-empty">{t('bib-sin-resultados')}</p>
+      ) : (
+        <div className="bib-results-groups">
+          {descargables.length > 0 && (
+            <div className="bib-results-subsection" data-testid="bib-search-downloadable">
+              <h4 className="bib-subsection-title">
+                {t('bib-resultados-descargables')} ({descargables.length})
+              </h4>
+              <div className="bib-results-grid">
+                {descargables.map((libro) => (
+                  <BibliotecaTarjeta key={`res-d-${libro.id}`} libro={libro} />
+                ))}
+              </div>
+            </div>
+          )}
+          {soloReferencia.length > 0 && (
+            <div className="bib-results-subsection bib-external-section" data-testid="bib-search-external">
+              <h4 className="bib-subsection-title">
+                {t('bib-resultados-externos')} ({soloReferencia.length})
+              </h4>
+              <div className="bib-results-grid">
+                {soloReferencia.map((libro) => (
+                  <BibliotecaTarjeta key={`res-e-${libro.id}`} libro={libro} />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function BibliotecaCatalogoVista({
+  catalogo,
+  filtro,
+}: {
+  catalogo: CatalogoBibliotecaRespuesta | null;
+  filtro: FiltroBiblioteca;
+}) {
+  const filtrados = catalogo ? filtrarCarrilesBiblioteca(catalogo.carriles, filtro) : [];
+  const { principales, externos } = separarCarrilesBiblioteca(filtrados);
+  const sinResultados = principales.length === 0 && externos.length === 0;
+
+  return (
+    <>
+      {catalogo?.destacado && filtro === 'todos' && <BibliotecaHero libro={catalogo.destacado} />}
+      {principales.map((carril) => (
+        <BibliotecaCarril key={carril.id} carril={carril} />
+      ))}
+      {externos.length > 0 && (
+        <div className="bib-external-section" data-testid="bib-external-section">
+          <div className="bib-external-header">
+            <h3 className="bib-external-title">{t('bib-apartado-externo-titulo')}</h3>
+            <p className="bib-external-sub">{t('bib-apartado-externo-sub')}</p>
+          </div>
+          {externos.map((carril) => (
+            <BibliotecaCarril key={carril.id} carril={carril} />
+          ))}
+        </div>
+      )}
+      {sinResultados && <p className="bib-empty">{t('bib-sin-resultados')}</p>}
+    </>
+  );
+}
+
+function hayAvisoOffline(
+  catalogo: CatalogoBibliotecaRespuesta | null,
+  resultados: BusquedaBibliotecaRespuesta | null
+): boolean {
+  const errRes = Boolean(resultados && (resultados.modo_offline || resultados.errores_api.length > 0));
+  const errCat = Boolean(catalogo && (catalogo.modo_offline || catalogo.errores_api.length > 0));
+  return errRes || errCat;
+}
+
+function useEscapeBiblioteca(abierta: boolean): void {
+  useEffect(() => {
+    if (!abierta) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      if ($libroSeleccionado.get()) seleccionarLibroBiblioteca(null);
+      else cerrarModalBiblioteca();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [abierta]);
+}
+
+function BibliotecaCuerpoContenido({
+  buscando,
+  cargando,
+  catalogo,
+  resultados,
+  filtro,
+  onLimpiar,
+}: {
+  buscando: boolean;
+  cargando: boolean;
+  catalogo: CatalogoBibliotecaRespuesta | null;
+  resultados: BusquedaBibliotecaRespuesta | null;
+  filtro: FiltroBiblioteca;
+  onLimpiar: () => void;
+}) {
+  if (buscando) {
+    return (
+      <div className="bib-loading" role="status">
+        <div className="bib-spinner" />
+        <span>{t('bib-buscando')}</span>
+      </div>
+    );
+  }
+  if (resultados) {
+    return (
+      <BibliotecaResultadosVista resultados={resultados} filtro={filtro} onLimpiar={onLimpiar} />
+    );
+  }
+  if (cargando && !catalogo) {
+    return (
+      <div className="bib-loading" role="status">
+        <div className="bib-spinner" />
+        <span>{t('bib-cargando')}</span>
+      </div>
+    );
+  }
+  return <BibliotecaCatalogoVista catalogo={catalogo} filtro={filtro} />;
+}
+
 export function BibliotecaModal() {
   useStore($idiomaActual);
   const abierta = useStore($bibliotecaAbierta);
@@ -137,40 +293,19 @@ export function BibliotecaModal() {
   const cargando = useStore($cargandoCatalogo);
   const buscando = useStore($buscandoLibros);
   const errorAccion = useStore($errorAccionBiblioteca);
-
   const [inputBusqueda, setInputBusqueda] = useState('');
 
-  useEffect(() => {
-    if (!abierta) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      e.preventDefault();
-      if ($libroSeleccionado.get()) {
-        seleccionarLibroBiblioteca(null);
-      } else {
-        cerrarModalBiblioteca();
-      }
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [abierta]);
+  useEscapeBiblioteca(abierta);
 
   if (!abierta) {
     return <div id="modal-biblioteca" style={{ display: 'none' }} aria-hidden="true" />;
   }
 
-  const carrilesVisibles = catalogo ? filtrarCarrilesBiblioteca(catalogo.carriles, filtro) : [];
-  const resultadosFiltrados = resultados ? filtrarLibrosBiblioteca(resultados.libros, filtro) : [];
-  const modoOffline = Boolean(
-    (resultados && (resultados.modo_offline || resultados.errores_api.length > 0)) ||
-      (catalogo && (catalogo.modo_offline || catalogo.errores_api.length > 0))
-  );
-
-  const manejarSubmitBusqueda = (e: Event) => {
+  const modoOffline = hayAvisoOffline(catalogo, resultados);
+  const manejarSubmit = (e: Event) => {
     e.preventDefault();
     void buscarEnBiblioteca(inputBusqueda);
   };
-
   const manejarLimpiar = () => {
     setInputBusqueda('');
     limpiarBusquedaBiblioteca();
@@ -198,7 +333,7 @@ export function BibliotecaModal() {
             </div>
           </div>
 
-          <form className="bib-search-form" onSubmit={manejarSubmitBusqueda}>
+          <form className="bib-search-form" onSubmit={manejarSubmit}>
             <div className="bib-search-input-wrap">
               <span className="bib-search-icon">
                 <IconoBibliotecaBuscar />
@@ -277,57 +412,19 @@ export function BibliotecaModal() {
               <span>{t('bib-offline-aviso')}</span>
             </div>
           )}
-
           {errorAccion && (
             <div className="bib-banner bib-banner-error" role="alert">
               <span>{errorAccion}</span>
             </div>
           )}
-
-          {buscando ? (
-            <div className="bib-loading" role="status">
-              <div className="bib-spinner" />
-              <span>{t('bib-buscando')}</span>
-            </div>
-          ) : resultados ? (
-            <section className="bib-search-section" data-testid="bib-search-results">
-              <div className="bib-shelf-header">
-                <h3 className="bib-shelf-title">
-                  {t('bib-resultados-titulo')}: “{resultados.consulta}” ({resultadosFiltrados.length})
-                </h3>
-                <button type="button" className="bib-btn-secondary" onClick={manejarLimpiar}>
-                  {t('bib-btn-limpiar')}
-                </button>
-              </div>
-              {resultadosFiltrados.length > 0 ? (
-                <div className="bib-results-grid">
-                  {resultadosFiltrados.map((libro) => (
-                    <BibliotecaTarjeta key={`res-${libro.id}`} libro={libro} />
-                  ))}
-                </div>
-              ) : (
-                <p className="bib-empty">{t('bib-sin-resultados')}</p>
-              )}
-            </section>
-          ) : cargando && !catalogo ? (
-            <div className="bib-loading" role="status">
-              <div className="bib-spinner" />
-              <span>{t('bib-cargando')}</span>
-            </div>
-          ) : (
-            <>
-              {catalogo?.destacado && filtro === 'todos' && (
-                <BibliotecaHero libro={catalogo.destacado} />
-              )}
-              {carrilesVisibles.length > 0 ? (
-                carrilesVisibles.map((carril) => (
-                  <BibliotecaCarril key={carril.id} carril={carril} />
-                ))
-              ) : (
-                <p className="bib-empty">{t('bib-sin-resultados')}</p>
-              )}
-            </>
-          )}
+          <BibliotecaCuerpoContenido
+            buscando={buscando}
+            cargando={cargando}
+            catalogo={catalogo}
+            resultados={resultados}
+            filtro={filtro}
+            onLimpiar={manejarLimpiar}
+          />
         </main>
 
         {seleccionado && <BibliotecaDetalle libro={seleccionado} />}

@@ -94,6 +94,27 @@ test('bibliotecaPure: filtrarCarrilesBiblioteca filtra libros y omite carriles v
   assert.equal(filtrados[0].libros.length, 1);
 });
 
+test('bibliotecaPure: separarLibrosDescargables y separarCarrilesBiblioteca priorizan descargables y apartan referencia', async () => {
+  const m = await bibPureMod;
+  const { descargables, soloReferencia } = m.separarLibrosDescargables([
+    LIBROS_MUESTRA[1],
+    LIBROS_MUESTRA[0],
+  ]);
+  assert.deepEqual(descargables.map((l) => l.id), ['gutendex:1']);
+  assert.deepEqual(soloReferencia.map((l) => l.id), ['openlibrary:/works/OL1W']);
+
+  const carriles = [
+    { id: 'famosos', titulo_key: 'bib-carril-famosos', libros: [LIBROS_MUESTRA[1], LIBROS_MUESTRA[0]] },
+    { id: 'catalogo_externo', titulo_key: 'bib-carril-catalogo-externo', solo_referencia: true, libros: [LIBROS_MUESTRA[1]] },
+  ];
+  const { principales, externos } = m.separarCarrilesBiblioteca(carriles);
+  assert.equal(principales.length, 1);
+  assert.deepEqual(principales[0].libros.map((l) => l.id), ['gutendex:1']);
+  assert.equal(externos.length, 1);
+  assert.equal(externos[0].id, 'catalogo_externo');
+  assert.deepEqual(externos[0].libros.map((l) => l.id), ['openlibrary:/works/OL1W']);
+});
+
 test('bibliotecaPure: actualizarLibroEnCatalogo actualiza sin mutar y sincroniza favoritos', async () => {
   const m = await bibPureMod;
   const catalogo = {
@@ -161,13 +182,15 @@ test('bibliotecaPure: extraerIdiomaUiActual retorna código de idioma válido en
   assert.ok(lang.length >= 2);
 });
 
-test('biblioteca i18n: las 49 claves existen y no están vacías en los 10 idiomas', () => {
+test('biblioteca i18n: las 54 claves existen y no están vacías en los 10 idiomas', () => {
   const claves = [
     'lbl-zen-biblioteca', 'ttl-zen-biblioteca', 'bib-titulo', 'bib-subtitulo',
     'bib-buscar-placeholder', 'bib-btn-buscar', 'bib-btn-limpiar', 'bib-btn-refrescar',
     'bib-btn-cerrar', 'bib-filtro-todos', 'bib-filtro-leibles', 'bib-filtro-favoritos',
     'bib-carril-seguir-leyendo', 'bib-carril-favoritos', 'bib-carril-sugerencias',
-    'bib-carril-famosos', 'bib-carril-dominio-publico', 'bib-resultados-titulo',
+    'bib-carril-famosos', 'bib-carril-dominio-publico', 'bib-carril-catalogo-externo',
+    'bib-apartado-externo-titulo', 'bib-apartado-externo-sub',
+    'bib-resultados-descargables', 'bib-resultados-externos', 'bib-resultados-titulo',
     'bib-sin-resultados', 'bib-cargando', 'bib-buscando', 'bib-descargando',
     'bib-offline-aviso', 'bib-badge-local', 'bib-badge-leible', 'bib-badge-catalogo',
     'bib-badge-pagina', 'bib-btn-leer-local', 'bib-btn-descargar-leer',
@@ -179,7 +202,7 @@ test('biblioteca i18n: las 49 claves existen y no están vacías en los 10 idiom
     'bib-razon-idioma', 'bib-razon-cache', 'bib-error-descarga',
     'bib-carril-anterior', 'bib-carril-siguiente',
   ];
-  assert.equal(claves.length, 49);
+  assert.equal(claves.length, 54);
 
   const locales = ['ar', 'bn', 'de', 'en', 'es', 'fr', 'hi', 'pt', 'ru', 'zh'];
   for (const loc of locales) {

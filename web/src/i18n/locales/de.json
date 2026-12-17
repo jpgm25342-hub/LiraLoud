@@ -1040,5 +1040,10 @@
   "bib-razon-cache": "Aus Ihrem lokalen Cache",
   "bib-error-descarga": "Das Buch konnte nicht heruntergeladen werden.",
   "bib-carril-anterior": "Zurück",
-  "bib-carril-siguiente": "Weiter"
+  "bib-carril-siguiente": "Weiter",
+  "bib-carril-catalogo-externo": "Referenzkatalog (ohne direkten Download)",
+  "bib-apartado-externo-titulo": "Bücher ohne direkten Download",
+  "bib-apartado-externo-sub": "Referenztitel mit Details, Inhaltsangabe und externem Link auf Open Library.",
+  "bib-resultados-descargables": "Bereit zum Herunterladen und Lesen in LiraLoud",
+  "bib-resultados-externos": "Referenzkatalog (ohne direkten Download)"
 }

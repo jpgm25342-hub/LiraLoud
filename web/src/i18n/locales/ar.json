@@ -1040,5 +1040,10 @@
   "bib-razon-cache": "من ذاكرة التخزين المحلية",
   "bib-error-descarga": "تعذر تنزيل الكتاب.",
   "bib-carril-anterior": "السابق",
-  "bib-carril-siguiente": "التالي"
+  "bib-carril-siguiente": "التالي",
+  "bib-carril-catalogo-externo": "فهرس مرجعي (بدون تنزيل مباشر)",
+  "bib-apartado-externo-titulo": "كتب بدون تنزيل مباشر",
+  "bib-apartado-externo-sub": "عناوين مرجعية متاحة لعرض التفاصيل والرابط الخارجي على Open Library.",
+  "bib-resultados-descargables": "جاهزة للتنزيل والقراءة في LiraLoud",
+  "bib-resultados-externos": "فهرس مرجعي (بدون تنزيل مباشر)"
 }

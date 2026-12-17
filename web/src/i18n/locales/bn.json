@@ -1007,5 +1007,10 @@
   "bib-razon-cache": "আপনার স্থানীয় ক্যাশ থেকে",
   "bib-error-descarga": "বইটি ডাউনলোড করা যায়নি।",
   "bib-carril-anterior": "পূর্ববর্তী",
-  "bib-carril-siguiente": "পরবর্তী"
+  "bib-carril-siguiente": "পরবর্তী",
+  "bib-carril-catalogo-externo": "রেফারেন্স ক্যাটালগ (সরাসরি ডাউনলোড ছাড়া)",
+  "bib-apartado-externo-titulo": "সরাসরি ডাউনলোড ছাড়া বই",
+  "bib-apartado-externo-sub": "Open Library-তে বিবরণ ও বাহ্যিক লিঙ্ক দেখার জন্য রেফারেন্স বই।",
+  "bib-resultados-descargables": "LiraLoud-এ ডাউনলোড ও পড়ার জন্য প্রস্তুত",
+  "bib-resultados-externos": "রেফারেন্স ক্যাটালগ (সরাসরি ডাউনলোড ছাড়া)"
 }
