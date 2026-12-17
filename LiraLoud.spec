@@ -93,6 +93,13 @@ hiddenimports += [
     'backend.documento.ocr_modelos',
     'backend.documento.historial_pdf',
     'backend.documento.gestor_fuentes',
+    'backend.documento.guardado_seguro',
+    'backend.documento.gestor_documento_traduccion_rpc',
+    'backend.documento.traduccion_pdf',
+    'backend.documento.traduccion_pdf.motor',
+    'backend.documento.traduccion_pdf.contexto',
+    'backend.documento.traduccion_pdf.geometria',
+    'backend.documento.traduccion_pdf.memoria',
     'backend.ia.fts_store',
 ]
 
