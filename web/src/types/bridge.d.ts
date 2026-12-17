@@ -295,6 +295,15 @@ export interface EelRpcSignatures {
   abrir_enlace_externo_biblioteca(
     url: string
   ): import('../engines/herramientas/bibliotecaPure').EnlaceExternoRespuesta;
+  obtener_capitulos_mangadex_biblioteca(
+    mangaId: string,
+    idiomaUi?: string
+  ): import('../engines/herramientas/bibliotecaPure').CapitulosMangaRespuesta;
+  descargar_capitulo_mangadex_biblioteca(
+    libro: import('../engines/herramientas/bibliotecaPure').LibroCatalogo,
+    capituloId: string,
+    capituloLabel?: string
+  ): import('../engines/herramientas/bibliotecaPure').DescargarCapituloRespuesta;
   obtener_estado_cambios_pdf(): { pendiente: boolean; ruta: string; cantidad: number; tipos: string[] };
   confirmar_guardado_pdf_rpc(): { success: boolean; error?: string };
   descartar_cambios_pdf_rpc(): { success: boolean; restaurado?: boolean; error?: string };

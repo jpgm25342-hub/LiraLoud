@@ -1,11 +1,14 @@
-export type FuenteBiblioteca = 'gutendex' | 'openlibrary' | 'local';
-export type FormatoDescargaBiblioteca = 'epub' | 'pdf' | 'txt' | 'local' | '';
+export type FuenteBiblioteca = 'gutendex' | 'openlibrary' | 'local' | 'archive' | 'mangadex';
+export type FormatoDescargaBiblioteca = 'epub' | 'pdf' | 'txt' | 'local' | 'mangadex_capitulos' | '';
 export type FiltroBiblioteca = 'todos' | 'leibles' | 'favoritos';
 export type TipoRazonPersonalizacion = 'actividad' | 'idioma' | 'cache';
+export type CategoriaLibroBiblioteca = 'libro' | 'comic' | 'manga' | 'manhwa';
+export type TabFormatoBiblioteca = 'todos' | 'libro' | 'comic' | 'manga';
 
 export interface LibroCatalogo {
   id: string;
   fuente: FuenteBiblioteca;
+  categoria?: CategoriaLibroBiblioteca;
   titulo: string;
   autores: string[];
   idiomas: string[];
@@ -34,6 +37,7 @@ export interface RazonPersonalizacion {
 export interface CarrilBiblioteca {
   id: string;
   titulo_key: string;
+  categoria?: TabFormatoBiblioteca;
   libros: LibroCatalogo[];
   solo_referencia?: boolean;
   razon_personalizacion?: RazonPersonalizacion;
@@ -89,6 +93,70 @@ export interface DescargarLibroRespuesta {
 export interface EnlaceExternoRespuesta {
   ok: boolean;
   error?: string;
+}
+
+export interface CapituloMangaBiblioteca {
+  id: string;
+  capitulo: string;
+  volumen: string;
+  titulo: string;
+  idioma: string;
+  paginas: number;
+  es_externo: boolean;
+  url_externa: string;
+}
+
+export interface CapitulosMangaRespuesta {
+  ok: boolean;
+  manga_id: string;
+  capitulos: CapituloMangaBiblioteca[];
+  error?: string;
+}
+
+export interface DescargarCapituloRespuesta {
+  ok: boolean;
+  ruta_local: string;
+  formato: FormatoDescargaBiblioteca;
+  id: string;
+  paginas?: number;
+  error?: string;
+}
+
+export function coincideCategoriaLibro(libro: LibroCatalogo, tab: TabFormatoBiblioteca): boolean {
+  if (tab === 'todos') return true;
+  const cat = libro.categoria || 'libro';
+  if (tab === 'manga') return cat === 'manga' || cat === 'manhwa';
+  if (tab === 'comic') return cat === 'comic';
+  return cat === 'libro';
+}
+
+export function filtrarLibrosPorTabYFiltro(
+  libros: readonly LibroCatalogo[],
+  tab: TabFormatoBiblioteca,
+  filtro: FiltroBiblioteca
+): LibroCatalogo[] {
+  const porTab = tab === 'todos' ? libros : libros.filter((l) => coincideCategoriaLibro(l, tab));
+  return filtrarLibrosBiblioteca(porTab, filtro);
+}
+
+export function filtrarCarrilesPorTabYFiltro(
+  carriles: readonly CarrilBiblioteca[],
+  tab: TabFormatoBiblioteca,
+  filtro: FiltroBiblioteca
+): CarrilBiblioteca[] {
+  return carriles
+    .map((carril) => ({
+      ...carril,
+      libros: filtrarLibrosPorTabYFiltro(carril.libros, tab, filtro),
+    }))
+    .filter((carril) => carril.libros.length > 0);
+}
+
+export function extraerMangaIdDesdeLibro(libro: LibroCatalogo): string | null {
+  if (libro.fuente !== 'mangadex') return null;
+  if (!libro.id.startsWith('mangadex:')) return null;
+  const id = libro.id.slice('mangadex:'.length).trim();
+  return id.length > 0 ? id : null;
 }
 
 export function esLibroDescargableOLocal(libro: LibroCatalogo): boolean {

@@ -8,10 +8,13 @@ import {
   actualizarLibroEnCatalogo,
   construirFallbackOfflineLocal,
   extraerIdiomaUiActual,
+  extraerMangaIdDesdeLibro,
   type BusquedaBibliotecaRespuesta,
+  type CapituloMangaBiblioteca,
   type CatalogoBibliotecaRespuesta,
   type FiltroBiblioteca,
   type LibroCatalogo,
+  type TabFormatoBiblioteca,
 } from './bibliotecaPure';
 
 export const $bibliotecaAbierta = atom<boolean>(false);
@@ -19,7 +22,11 @@ export const $catalogoBiblioteca = atom<CatalogoBibliotecaRespuesta | null>(null
 export const $resultadosBusqueda = atom<BusquedaBibliotecaRespuesta | null>(null);
 export const $consultaBusqueda = atom<string>('');
 export const $filtroBiblioteca = atom<FiltroBiblioteca>('todos');
+export const $tabFormatoBiblioteca = atom<TabFormatoBiblioteca>('todos');
 export const $libroSeleccionado = atom<LibroCatalogo | null>(null);
+export const $capitulosManga = atom<CapituloMangaBiblioteca[]>([]);
+export const $cargandoCapitulos = atom<boolean>(false);
+export const $descargandoCapituloId = atom<string | null>(null);
 export const $cargandoCatalogo = atom<boolean>(false);
 export const $buscandoLibros = atom<boolean>(false);
 export const $descargandoLibroId = atom<string | null>(null);
@@ -104,8 +111,73 @@ export function establecerFiltroBiblioteca(filtro: FiltroBiblioteca): void {
   $filtroBiblioteca.set(filtro);
 }
 
+export function establecerTabFormatoBiblioteca(tab: TabFormatoBiblioteca): void {
+  $tabFormatoBiblioteca.set(tab);
+}
+
 export function seleccionarLibroBiblioteca(libro: LibroCatalogo | null): void {
   $libroSeleccionado.set(libro);
+  $capitulosManga.set([]);
+  if (libro && libro.fuente === 'mangadex') {
+    void cargarCapitulosManga(libro);
+  }
+}
+
+export async function cargarCapitulosManga(libro: LibroCatalogo): Promise<void> {
+  $capitulosManga.set([]);
+  const mangaId = extraerMangaIdDesdeLibro(libro);
+  if (!mangaId) return;
+
+  const eel = obtenerEelHerramientasLegacy();
+  if (!eel?.obtener_capitulos_mangadex_biblioteca) {
+    $errorAccionBiblioteca.set('Bridge no disponible');
+    return;
+  }
+
+  $cargandoCapitulos.set(true);
+  $errorAccionBiblioteca.set(null);
+  try {
+    const res = await eel.obtener_capitulos_mangadex_biblioteca(mangaId, extraerIdiomaUiActual())();
+    if (!res.ok) {
+      $errorAccionBiblioteca.set(res.error || 'Error al cargar capítulos');
+      return;
+    }
+    $capitulosManga.set(res.capitulos || []);
+  } catch (err) {
+    $errorAccionBiblioteca.set(err instanceof Error ? err.message : String(err));
+  } finally {
+    $cargandoCapitulos.set(false);
+  }
+}
+
+export async function descargarYAbrirCapituloManga(
+  libro: LibroCatalogo,
+  capitulo: CapituloMangaBiblioteca
+): Promise<void> {
+  const eel = obtenerEelHerramientasLegacy();
+  if (!eel?.descargar_capitulo_mangadex_biblioteca) {
+    $errorAccionBiblioteca.set('Bridge no disponible');
+    return;
+  }
+
+  $descargandoCapituloId.set(capitulo.id);
+  $errorAccionBiblioteca.set(null);
+  try {
+    const label = capitulo.capitulo || capitulo.id;
+    const res = await eel.descargar_capitulo_mangadex_biblioteca(libro, capitulo.id, label)();
+    if (!res.ok || !res.ruta_local) {
+      $errorAccionBiblioteca.set(res.error || 'Error al descargar capítulo');
+      return;
+    }
+    await abrirDocumentoDesdeRutaHerramientasLegacy(res.ruta_local, false, false);
+    _destruirBienvenida();
+    cerrarLanzador();
+    cerrarModalBiblioteca();
+  } catch (err) {
+    $errorAccionBiblioteca.set(err instanceof Error ? err.message : String(err));
+  } finally {
+    $descargandoCapituloId.set(null);
+  }
 }
 
 function sincronizarPatchLibro(bookId: string, patch: Partial<LibroCatalogo>): void {

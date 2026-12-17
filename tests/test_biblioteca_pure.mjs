@@ -182,7 +182,140 @@ test('bibliotecaPure: extraerIdiomaUiActual retorna código de idioma válido en
   assert.ok(lang.length >= 2);
 });
 
-test('biblioteca i18n: las 54 claves existen y no están vacías en los 10 idiomas', () => {
+const LIBROS_FORMATOS = [
+  ...LIBROS_MUESTRA,
+  {
+    id: 'archive:comic-1',
+    fuente: 'archive',
+    categoria: 'comic',
+    titulo: 'Classic Comic #1',
+    autores: ['Artist'],
+    idiomas: ['en'],
+    temas: ['Comics'],
+    portada_url: 'https://archive.org/services/img/comic-1',
+    sinopsis: '',
+    anio: 1950,
+    descargas: 50,
+    leible_en_app: true,
+    formato_descarga: 'pdf',
+    url_descarga: 'archive_id:comic-1',
+    url_externa: 'https://archive.org/details/comic-1',
+    ruta_local: '',
+    ultima_pagina: 0,
+    es_favorito: true,
+    en_leidos: false,
+  },
+  {
+    id: 'mangadex:11111111-2222-3333-4444-555555555555',
+    fuente: 'mangadex',
+    categoria: 'manga',
+    titulo: 'Sample Manga',
+    autores: ['Mangaka'],
+    idiomas: ['ja', 'es'],
+    temas: ['Action'],
+    portada_url: '',
+    sinopsis: '',
+    anio: 2020,
+    descargas: 0,
+    leible_en_app: true,
+    formato_descarga: 'mangadex_capitulos',
+    url_descarga: '',
+    url_externa: 'https://mangadex.org/title/11111111-2222-3333-4444-555555555555',
+    ruta_local: '',
+    ultima_pagina: 0,
+    es_favorito: false,
+    en_leidos: false,
+  },
+  {
+    id: 'mangadex:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
+    fuente: 'mangadex',
+    categoria: 'manhwa',
+    titulo: 'Sample Manhwa',
+    autores: ['Author'],
+    idiomas: ['ko', 'en'],
+    temas: ['Fantasy'],
+    portada_url: '',
+    sinopsis: '',
+    anio: 2021,
+    descargas: 0,
+    leible_en_app: true,
+    formato_descarga: 'mangadex_capitulos',
+    url_descarga: '',
+    url_externa: 'https://mangadex.org/title/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
+    ruta_local: '',
+    ultima_pagina: 0,
+    es_favorito: false,
+    en_leidos: false,
+  },
+];
+
+test('bibliotecaPure: coincideCategoriaLibro clasifica todos, libro, comic y manga/manhwa', async () => {
+  const m = await bibPureMod;
+  const libroSinCat = LIBROS_FORMATOS[0];
+  const comic = LIBROS_FORMATOS[2];
+  const manga = LIBROS_FORMATOS[3];
+  const manhwa = LIBROS_FORMATOS[4];
+
+  assert.equal(m.coincideCategoriaLibro(libroSinCat, 'todos'), true);
+  assert.equal(m.coincideCategoriaLibro(comic, 'todos'), true);
+  assert.equal(m.coincideCategoriaLibro(libroSinCat, 'libro'), true);
+  assert.equal(m.coincideCategoriaLibro(comic, 'libro'), false);
+  assert.equal(m.coincideCategoriaLibro(comic, 'comic'), true);
+  assert.equal(m.coincideCategoriaLibro(manga, 'comic'), false);
+  assert.equal(m.coincideCategoriaLibro(manga, 'manga'), true);
+  assert.equal(m.coincideCategoriaLibro(manhwa, 'manga'), true);
+  assert.equal(m.coincideCategoriaLibro(libroSinCat, 'manga'), false);
+});
+
+test('bibliotecaPure: filtrarLibrosPorTabYFiltro combina tab de formato y filtro', async () => {
+  const m = await bibPureMod;
+  assert.equal(m.filtrarLibrosPorTabYFiltro(LIBROS_FORMATOS, 'todos', 'todos').length, 5);
+  assert.deepEqual(
+    m.filtrarLibrosPorTabYFiltro(LIBROS_FORMATOS, 'comic', 'favoritos').map((l) => l.id),
+    ['archive:comic-1']
+  );
+  assert.deepEqual(
+    m.filtrarLibrosPorTabYFiltro(LIBROS_FORMATOS, 'manga', 'todos').map((l) => l.id),
+    [
+      'mangadex:11111111-2222-3333-4444-555555555555',
+      'mangadex:aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
+    ]
+  );
+  assert.deepEqual(
+    m.filtrarLibrosPorTabYFiltro(LIBROS_FORMATOS, 'libro', 'leibles').map((l) => l.id),
+    ['gutendex:1']
+  );
+});
+
+test('bibliotecaPure: filtrarCarrilesPorTabYFiltro filtra carriles, mantiene orden y omite vacíos', async () => {
+  const m = await bibPureMod;
+  const carriles = [
+    { id: 'famosos', titulo_key: 'bib-carril-famosos', categoria: 'libro', libros: [LIBROS_FORMATOS[0], LIBROS_FORMATOS[1]] },
+    { id: 'comics_gratis', titulo_key: 'bib-carril-comics', categoria: 'comic', libros: [LIBROS_FORMATOS[2]] },
+    { id: 'manga_manhwa', titulo_key: 'bib-carril-manga-manhwa', categoria: 'manga', libros: [LIBROS_FORMATOS[3], LIBROS_FORMATOS[4]] },
+  ];
+
+  const soloManga = m.filtrarCarrilesPorTabYFiltro(carriles, 'manga', 'todos');
+  assert.equal(soloManga.length, 1);
+  assert.equal(soloManga[0].id, 'manga_manhwa');
+  assert.equal(soloManga[0].libros.length, 2);
+
+  const todosLeibles = m.filtrarCarrilesPorTabYFiltro(carriles, 'todos', 'leibles');
+  assert.deepEqual(todosLeibles.map((c) => c.id), ['famosos', 'comics_gratis', 'manga_manhwa']);
+  assert.equal(todosLeibles[0].libros.length, 1);
+});
+
+test('bibliotecaPure: extraerMangaIdDesdeLibro extrae UUID solo para fuente mangadex', async () => {
+  const m = await bibPureMod;
+  assert.equal(
+    m.extraerMangaIdDesdeLibro(LIBROS_FORMATOS[3]),
+    '11111111-2222-3333-4444-555555555555'
+  );
+  assert.equal(m.extraerMangaIdDesdeLibro(LIBROS_FORMATOS[0]), null);
+  assert.equal(m.extraerMangaIdDesdeLibro(LIBROS_FORMATOS[2]), null);
+});
+
+test('biblioteca i18n: las 74 claves existen y no están vacías en los 10 idiomas', () => {
   const claves = [
     'lbl-zen-biblioteca', 'ttl-zen-biblioteca', 'bib-titulo', 'bib-subtitulo',
     'bib-buscar-placeholder', 'bib-btn-buscar', 'bib-btn-limpiar', 'bib-btn-refrescar',
@@ -201,8 +334,15 @@ test('biblioteca i18n: las 54 claves existen y no están vacías en los 10 idiom
     'bib-detalle-formato', 'bib-detalle-anio', 'bib-razon-actividad',
     'bib-razon-idioma', 'bib-razon-cache', 'bib-error-descarga',
     'bib-carril-anterior', 'bib-carril-siguiente',
+    'bib-tab-todos', 'bib-tab-libros', 'bib-tab-comics', 'bib-tab-manga',
+    'bib-carril-accion-aventura', 'bib-carril-misterio', 'bib-carril-terror',
+    'bib-carril-superacion', 'bib-carril-comics', 'bib-carril-manga-manhwa',
+    'bib-badge-comic', 'bib-badge-manga', 'bib-badge-manhwa',
+    'bib-capitulos-titulo', 'bib-capitulos-cargando', 'bib-capitulos-vacio',
+    'bib-capitulo-leer', 'bib-capitulo-descargando', 'bib-capitulo-externo',
+    'bib-capitulo-paginas',
   ];
-  assert.equal(claves.length, 54);
+  assert.equal(claves.length, 74);
 
   const locales = ['ar', 'bn', 'de', 'en', 'es', 'fr', 'hi', 'pt', 'ru', 'zh'];
   for (const loc of locales) {

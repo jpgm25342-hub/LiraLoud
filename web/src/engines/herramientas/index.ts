@@ -100,21 +100,26 @@ export {
   resolverIdSelectTraduccionZen, type ReglaCierreZen,
 } from './zenModePure';
 export {
-  actualizarLibroEnCatalogo, construirFallbackOfflineLocal, esLibroDescargableOLocal,
-  extraerIdiomaUiActual, filtrarCarrilesBiblioteca, filtrarLibrosBiblioteca,
-  obtenerInicialesPortada, separarCarrilesBiblioteca, separarLibrosDescargables,
-  type AlternarFavoritoRespuesta, type BusquedaBibliotecaRespuesta, type CarrilBiblioteca,
-  type CatalogoBibliotecaRespuesta, type DescargarLibroRespuesta, type EnlaceExternoRespuesta,
+  actualizarLibroEnCatalogo, coincideCategoriaLibro, construirFallbackOfflineLocal,
+  esLibroDescargableOLocal, extraerIdiomaUiActual, extraerMangaIdDesdeLibro,
+  filtrarCarrilesBiblioteca, filtrarCarrilesPorTabYFiltro, filtrarLibrosBiblioteca,
+  filtrarLibrosPorTabYFiltro, obtenerInicialesPortada, separarCarrilesBiblioteca,
+  separarLibrosDescargables, type AlternarFavoritoRespuesta, type BusquedaBibliotecaRespuesta,
+  type CapituloMangaBiblioteca, type CapitulosMangaRespuesta, type CarrilBiblioteca,
+  type CatalogoBibliotecaRespuesta, type CategoriaLibroBiblioteca,
+  type DescargarCapituloRespuesta, type DescargarLibroRespuesta, type EnlaceExternoRespuesta,
   type FiltroBiblioteca, type FormatoDescargaBiblioteca, type FuenteBiblioteca,
   type LibroCatalogo, type MarcarLeidoRespuesta, type PerfilBiblioteca,
-  type RazonPersonalizacion, type TipoRazonPersonalizacion,
+  type RazonPersonalizacion, type TabFormatoBiblioteca, type TipoRazonPersonalizacion,
 } from './bibliotecaPure';
 export {
-  $bibliotecaAbierta, $buscandoLibros, $cargandoCatalogo, $catalogoBiblioteca,
-  $consultaBusqueda, $descargandoLibroId, $errorAccionBiblioteca, $filtroBiblioteca,
-  $libroSeleccionado, $resultadosBusqueda, abrirEnlaceExternoLibro, abrirModalBiblioteca,
-  abrirODescargarLibro, alternarFavoritoLibro, buscarEnBiblioteca, cargarCatalogoBiblioteca,
-  cerrarModalBiblioteca, establecerFiltroBiblioteca, limpiarBusquedaBiblioteca,
+  $bibliotecaAbierta, $buscandoLibros, $capitulosManga, $cargandoCapitulos,
+  $cargandoCatalogo, $catalogoBiblioteca, $consultaBusqueda, $descargandoCapituloId,
+  $descargandoLibroId, $errorAccionBiblioteca, $filtroBiblioteca, $libroSeleccionado,
+  $resultadosBusqueda, $tabFormatoBiblioteca, abrirEnlaceExternoLibro, abrirModalBiblioteca,
+  abrirODescargarLibro, alternarFavoritoLibro, buscarEnBiblioteca, cargarCapitulosManga,
+  cargarCatalogoBiblioteca, cerrarModalBiblioteca, descargarYAbrirCapituloManga,
+  establecerFiltroBiblioteca, establecerTabFormatoBiblioteca, limpiarBusquedaBiblioteca,
   marcarLibroComoLeido, seleccionarLibroBiblioteca,
 } from './bibliotecaEngine';
 export {
