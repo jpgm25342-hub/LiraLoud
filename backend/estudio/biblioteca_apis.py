@@ -84,6 +84,7 @@ def normalizar_libro_gutendex(raw: Dict[str, Any]) -> Dict[str, Any]:
     return {
         "id": f"gutendex:{gid}",
         "fuente": "gutendex",
+        "categoria": "libro",
         "titulo": titulo,
         "autores": autores or ["Autor desconocido"],
         "idiomas": idiomas,
@@ -131,6 +132,7 @@ def normalizar_libro_openlibrary(raw: Dict[str, Any]) -> Dict[str, Any]:
     return {
         "id": f"openlibrary:{work_id}",
         "fuente": "openlibrary",
+        "categoria": "libro",
         "titulo": titulo,
         "autores": autores or ["Autor desconocido"],
         "idiomas": idiomas,
@@ -273,16 +275,22 @@ def buscar_en_apis(
     fuente: str = "todas",
     pagina: int = 1,
 ) -> Tuple[List[Dict[str, Any]], List[str]]:
+    from backend.estudio import biblioteca_apis_extra
+
     errores: List[str] = []
     libros: List[Dict[str, Any]] = []
     fuente_norm = (fuente or "todas").lower()
 
     tareas = []
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         if fuente_norm in ("todas", "gutendex"):
             tareas.append(pool.submit(buscar_gutendex, consulta, idioma, pagina))
         if fuente_norm in ("todas", "openlibrary"):
             tareas.append(pool.submit(buscar_openlibrary, consulta, idioma, pagina))
+        if fuente_norm in ("todas", "archive"):
+            tareas.append(pool.submit(biblioteca_apis_extra.buscar_comics_archive, consulta))
+        if fuente_norm in ("todas", "mangadex"):
+            tareas.append(pool.submit(biblioteca_apis_extra.buscar_mangadex, consulta, idioma or "es"))
 
         for fut in tareas:
             res, err = fut.result()

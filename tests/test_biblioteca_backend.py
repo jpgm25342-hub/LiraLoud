@@ -6,8 +6,9 @@ from unittest.mock import MagicMock, patch
 
 import requests
 
+import fitz
 from backend.core.estado_global import estado_app
-from backend.estudio import biblioteca_apis, gestor_biblioteca
+from backend.estudio import biblioteca_apis, biblioteca_apis_extra, gestor_biblioteca
 
 
 class TestBibliotecaApisUnit(unittest.TestCase):
@@ -340,6 +341,195 @@ class TestBibliotecaLiveApis(unittest.TestCase):
         self.assertIsNone(ol_err, f"Open Library error: {ol_err}")
         self.assertGreater(len(ol_libros), 0)
         self.assertIn("titulo", ol_libros[0])
+
+    def test_live_archive_comics_y_mangadex_devuelven_items_normalizados(self):
+        comics, err_arc = biblioteca_apis_extra.obtener_comics_archive(pagina=1, limite=3)
+        self.assertIsNone(err_arc, f"Archive.org error: {err_arc}")
+        self.assertGreater(len(comics), 0)
+        self.assertEqual(comics[0]["fuente"], "archive")
+        self.assertEqual(comics[0]["categoria"], "comic")
+
+        mangas, err_md = biblioteca_apis_extra.obtener_mangadex_populares(idioma_ui="es", limite=3)
+        self.assertIsNone(err_md, f"MangaDex error: {err_md}")
+        self.assertGreater(len(mangas), 0)
+        self.assertEqual(mangas[0]["fuente"], "mangadex")
+        self.assertIn(mangas[0]["categoria"], ("manga", "manhwa"))
+
+
+class TestBibliotecaExtraUnit(unittest.TestCase):
+    def test_normalizar_archive_y_resolver_pdf_valida_identificador(self):
+        url_bad, err_bad = biblioteca_apis_extra.resolver_url_pdf_archive("../etc/passwd")
+        self.assertIsNone(url_bad)
+        self.assertIsNotNone(err_bad)
+
+        mock_meta = {
+            "result": [
+                {"name": "comic_huge.pdf", "format": "Image Container PDF", "size": str(80 * 1024 * 1024)},
+                {"name": "comic_clean.pdf", "format": "Text PDF", "size": str(5 * 1024 * 1024)},
+            ]
+        }
+        with patch("backend.estudio.biblioteca_apis_extra._get_json", return_value=(mock_meta, None)):
+            url_ok, err_ok = biblioteca_apis_extra.resolver_url_pdf_archive("batman_1940")
+        self.assertIsNone(err_ok)
+        self.assertEqual(url_ok, "https://archive.org/download/batman_1940/comic_clean.pdf")
+
+    def test_normalizar_mangadex_detecta_manhwa_y_manga(self):
+        raw_ko = {
+            "id": "11111111-1111-1111-1111-111111111111",
+            "attributes": {
+                "title": {"en": "Solo Leveling Test"},
+                "originalLanguage": "ko",
+                "tags": [{"attributes": {"name": {"en": "Action"}}}],
+            },
+            "relationships": [
+                {"type": "cover_art", "attributes": {"fileName": "cover.jpg"}},
+                {"type": "author", "attributes": {"name": "Chugong"}},
+            ],
+        }
+        raw_ja = {
+            "id": "22222222-2222-2222-2222-222222222222",
+            "attributes": {
+                "title": {"en": "One Piece Test"},
+                "originalLanguage": "ja",
+                "tags": [],
+            },
+            "relationships": [],
+        }
+        with patch("backend.estudio.biblioteca_apis_extra._get_json", return_value=({"data": [raw_ko, raw_ja]}, None)):
+            items, err = biblioteca_apis_extra.obtener_mangadex_populares(idioma_ui="es", limite=5)
+        self.assertIsNone(err)
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0]["categoria"], "manhwa")
+        self.assertEqual(items[0]["formato_descarga"], "mangadex_capitulos")
+        self.assertIn("cover.jpg.256.jpg", items[0]["portada_url"])
+        self.assertEqual(items[1]["categoria"], "manga")
+
+    def test_capitulos_y_paginas_mangadex_validan_uuid(self):
+        caps, err = biblioteca_apis_extra.obtener_capitulos_mangadex("not-a-uuid")
+        self.assertEqual(caps, [])
+        self.assertIsNotNone(err)
+
+        base, ch_hash, files, mode, err_p = biblioteca_apis_extra.obtener_paginas_capitulo_mangadex("bad-uuid")
+        self.assertEqual(files, [])
+        self.assertIsNotNone(err_p)
+
+
+class TestGestorBibliotecaPhase2(unittest.TestCase):
+    def setUp(self):
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self._orig_base_dir = estado_app.base_dir
+        estado_app.base_dir = self._tmpdir.name
+
+    def tearDown(self):
+        estado_app.base_dir = self._orig_base_dir
+        self._tmpdir.cleanup()
+
+    def test_catalogo_incluye_4_generos_comics_manga_y_categorias(self):
+        libro_demo = {
+            "id": "gutendex:1",
+            "fuente": "gutendex",
+            "categoria": "libro",
+            "titulo": "Dracula",
+            "autores": ["Stoker"],
+            "idiomas": ["en"],
+            "temas": ["Horror"],
+            "portada_url": "",
+            "sinopsis": "",
+            "anio": 1897,
+            "descargas": 1000,
+            "leible_en_app": True,
+            "formato_descarga": "epub",
+            "url_descarga": "https://www.gutenberg.org/ebooks/1.epub.images",
+            "url_externa": "https://www.gutenberg.org/ebooks/1",
+            "ruta_local": "",
+            "ultima_pagina": 0,
+            "es_favorito": False,
+            "en_leidos": False,
+        }
+        with patch.object(biblioteca_apis, "obtener_famosos_gutendex", return_value=([libro_demo], None)), \
+             patch.object(biblioteca_apis, "buscar_por_tema_gutendex", return_value=([libro_demo], None)), \
+             patch.object(biblioteca_apis, "obtener_trending_openlibrary", return_value=([], None)), \
+             patch.object(biblioteca_apis, "buscar_por_tema_openlibrary", return_value=([], None)), \
+             patch.object(biblioteca_apis_extra, "obtener_comics_archive", return_value=([], None)), \
+             patch.object(biblioteca_apis_extra, "obtener_mangadex_populares", return_value=([], None)):
+            cat = gestor_biblioteca.obtener_catalogo_biblioteca(idioma_ui="es", forzar_refresco=True)
+
+        self.assertTrue(cat["ok"])
+        carriles = {c["id"]: c for c in cat["carriles"]}
+        for cid in (
+            "genero_accion_aventura",
+            "genero_misterio",
+            "genero_terror",
+            "genero_superacion",
+            "comics_gratis",
+            "manga_manhwa",
+        ):
+            self.assertIn(cid, carriles)
+            self.assertIn("categoria", carriles[cid])
+        self.assertEqual(carriles["comics_gratis"]["categoria"], "comic")
+        self.assertEqual(carriles["manga_manhwa"]["categoria"], "manga")
+        self.assertEqual(carriles["seguir_leyendo"]["categoria"], "todos")
+
+    def test_descargar_capitulo_mangadex_seguridad_y_compilacion_pymupdf(self):
+        cap_uuid = "33333333-3333-3333-3333-333333333333"
+        libro = {"id": "mangadex:11111111-1111-1111-1111-111111111111", "titulo": "Manga Test"}
+
+        # 1. Rechaza UUID inválido
+        res_bad_id = gestor_biblioteca.descargar_capitulo_mangadex_biblioteca(libro, "invalid-id", "1")
+        self.assertFalse(res_bad_id["ok"])
+
+        # 2. Rechaza SSRF en base_url de MangaDex@Home
+        with patch.object(
+            biblioteca_apis_extra,
+            "obtener_paginas_capitulo_mangadex",
+            return_value=("https://evil.example", "hash123", ["1.png"], "data-saver", None),
+        ):
+            res_ssrf = gestor_biblioteca.descargar_capitulo_mangadex_biblioteca(libro, cap_uuid, "1")
+        self.assertFalse(res_ssrf["ok"])
+        self.assertIn("permitido", res_ssrf["error"].lower())
+
+        # 3. Rechaza más de 120 páginas
+        with patch.object(
+            biblioteca_apis_extra,
+            "obtener_paginas_capitulo_mangadex",
+            return_value=("https://uploads.mangadex.org", "hash123", [f"{i}.png" for i in range(125)], "data-saver", None),
+        ):
+            res_cap = gestor_biblioteca.descargar_capitulo_mangadex_biblioteca(libro, cap_uuid, "1")
+        self.assertFalse(res_cap["ok"])
+        self.assertIn("120", res_cap["error"])
+
+        # 4. Compila PDF real con PyMuPDF a partir de PNG válido
+        doc_img = fitz.open()
+        page = doc_img.new_page(width=100, height=120)
+        pix = page.get_pixmap()
+        png_bytes = pix.tobytes("png")
+        doc_img.close()
+
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.headers = {"Content-Length": str(len(png_bytes))}
+        mock_resp.iter_content.return_value = [png_bytes]
+
+        with patch.object(
+            biblioteca_apis_extra,
+            "obtener_paginas_capitulo_mangadex",
+            return_value=("https://uploads.mangadex.org", "hash123", ["p1.png", "p2.png"], "data-saver", None),
+        ), patch("backend.estudio.gestor_biblioteca.requests.get", return_value=mock_resp):
+            res_ok = gestor_biblioteca.descargar_capitulo_mangadex_biblioteca(libro, cap_uuid, "1")
+
+        self.assertTrue(res_ok["ok"], f"Error inesperado: {res_ok}")
+        self.assertEqual(res_ok["formato"], "pdf")
+        self.assertEqual(res_ok["paginas"], 2)
+        self.assertTrue(os.path.isfile(res_ok["ruta_local"]))
+        pdf_doc = fitz.open(res_ok["ruta_local"])
+        self.assertEqual(len(pdf_doc), 2)
+        pdf_doc.close()
+
+    def test_abrir_enlace_externo_permite_mangadex(self):
+        with patch("backend.estudio.gestor_biblioteca.webbrowser.open", return_value=True) as mock_open:
+            res = gestor_biblioteca.abrir_enlace_externo_biblioteca("https://mangadex.org/title/11111111-1111-1111-1111-111111111111")
+            self.assertTrue(res["ok"])
+            mock_open.assert_called_once()
 
 
 if __name__ == "__main__":
