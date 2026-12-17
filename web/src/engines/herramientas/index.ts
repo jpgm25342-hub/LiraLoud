@@ -100,6 +100,23 @@ export {
   resolverIdSelectTraduccionZen, type ReglaCierreZen,
 } from './zenModePure';
 export {
+  actualizarLibroEnCatalogo, construirFallbackOfflineLocal, extraerIdiomaUiActual,
+  filtrarCarrilesBiblioteca, filtrarLibrosBiblioteca, obtenerInicialesPortada,
+  type AlternarFavoritoRespuesta, type BusquedaBibliotecaRespuesta, type CarrilBiblioteca,
+  type CatalogoBibliotecaRespuesta, type DescargarLibroRespuesta, type EnlaceExternoRespuesta,
+  type FiltroBiblioteca, type FormatoDescargaBiblioteca, type FuenteBiblioteca,
+  type LibroCatalogo, type MarcarLeidoRespuesta, type PerfilBiblioteca,
+  type RazonPersonalizacion, type TipoRazonPersonalizacion,
+} from './bibliotecaPure';
+export {
+  $bibliotecaAbierta, $buscandoLibros, $cargandoCatalogo, $catalogoBiblioteca,
+  $consultaBusqueda, $descargandoLibroId, $errorAccionBiblioteca, $filtroBiblioteca,
+  $libroSeleccionado, $resultadosBusqueda, abrirEnlaceExternoLibro, abrirModalBiblioteca,
+  abrirODescargarLibro, alternarFavoritoLibro, buscarEnBiblioteca, cargarCatalogoBiblioteca,
+  cerrarModalBiblioteca, establecerFiltroBiblioteca, limpiarBusquedaBiblioteca,
+  marcarLibroComoLeido, seleccionarLibroBiblioteca,
+} from './bibliotecaEngine';
+export {
   cerrarOtrasFuncionesPrincipales, destruirZenModeListeners, inicializarZenModeListeners,
   sincronizarSelectTraduccion, sincronizarTraduccionDesdeZen, toggleEtiquetasZen,
   toggleModoZen, toggleUnirSoloLecturaZen, toggleZenMenu, toggleZenVoz,

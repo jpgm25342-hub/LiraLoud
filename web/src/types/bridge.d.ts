@@ -273,6 +273,28 @@ export interface SystemMediaStatus {
 // ============================================================================
 
 export interface EelRpcSignatures {
+  obtener_catalogo_biblioteca(
+    idiomaUi?: string,
+    forzarRefresco?: boolean
+  ): import('../engines/herramientas/bibliotecaPure').CatalogoBibliotecaRespuesta;
+  buscar_libros_biblioteca(
+    consulta: string,
+    idioma?: string,
+    fuente?: string,
+    pagina?: number
+  ): import('../engines/herramientas/bibliotecaPure').BusquedaBibliotecaRespuesta;
+  alternar_favorito_biblioteca(
+    libro: import('../engines/herramientas/bibliotecaPure').LibroCatalogo
+  ): import('../engines/herramientas/bibliotecaPure').AlternarFavoritoRespuesta;
+  marcar_libro_leido_biblioteca(
+    libro: import('../engines/herramientas/bibliotecaPure').LibroCatalogo
+  ): import('../engines/herramientas/bibliotecaPure').MarcarLeidoRespuesta;
+  descargar_y_preparar_libro_biblioteca(
+    libro: import('../engines/herramientas/bibliotecaPure').LibroCatalogo
+  ): import('../engines/herramientas/bibliotecaPure').DescargarLibroRespuesta;
+  abrir_enlace_externo_biblioteca(
+    url: string
+  ): import('../engines/herramientas/bibliotecaPure').EnlaceExternoRespuesta;
   obtener_estado_cambios_pdf(): { pendiente: boolean; ruta: string; cantidad: number; tipos: string[] };
   confirmar_guardado_pdf_rpc(): { success: boolean; error?: string };
   descartar_cambios_pdf_rpc(): { success: boolean; restaurado?: boolean; error?: string };

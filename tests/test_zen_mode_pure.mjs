@@ -36,21 +36,25 @@ test('zenModePure: resolverIdSelectTraduccionZen mapea tipos válidos y retorna 
 
 test('zenModePure: REGLAS_CIERRE_ZEN y obtenerReglasCierreParaExcepto excluyen correctamente', async () => {
   const m = await zenPureMod;
-  assert.equal(m.REGLAS_CIERRE_ZEN.length, 9);
+  assert.equal(m.REGLAS_CIERRE_ZEN.length, 10);
 
   const todas = m.obtenerReglasCierreParaExcepto('');
-  assert.equal(todas.length, 9);
+  assert.equal(todas.length, 10);
 
   const sinOcr = m.obtenerReglasCierreParaExcepto('ocr');
-  assert.equal(sinOcr.length, 8);
+  assert.equal(sinOcr.length, 9);
   assert.equal(sinOcr.some((r) => r.claves.includes('ocr')), false);
 
+  const sinBiblioteca = m.obtenerReglasCierreParaExcepto('biblioteca');
+  assert.equal(sinBiblioteca.length, 9);
+  assert.equal(sinBiblioteca.some((r) => r.claves.includes('biblioteca')), false);
+
   const sinNotas = m.obtenerReglasCierreParaExcepto('notas');
-  assert.equal(sinNotas.length, 8);
+  assert.equal(sinNotas.length, 9);
   assert.equal(sinNotas.some((r) => r.claves.includes('notas')), false);
 
   const sinNotaRapida = m.obtenerReglasCierreParaExcepto('nota_rapida');
-  assert.equal(sinNotaRapida.length, 8);
+  assert.equal(sinNotaRapida.length, 9);
   assert.equal(sinNotaRapida.some((r) => r.claves.includes('nota_rapida')), false);
 
   const sinTraduccion = m.obtenerReglasCierreParaExcepto('traduccion');
