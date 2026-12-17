@@ -4,10 +4,14 @@ owner: TBD
 sources:
   - backend/ia/traductor.py
   - backend/estudio/servicios_rpc/traduccion_busqueda.py
+  - backend/documento/traduccion_pdf/**
+  - backend/documento/gestor_documento_traduccion_rpc.py
   - backend/core/gestor_archivos.py
   - backend/documento/procesador_texto.py
   - web/src/components/diccionario/**
   - web/src/components/teatro/**
+  - web/src/components/traduccion/**
+  - web/src/core/runtime/traduccionDocRuntime.ts
   - web/src/engines/audio/karaokeTraduccion.ts
   - web/src/components/config/configTraduccionStore.ts
 verified: 347c70e
@@ -21,6 +25,7 @@ The Translation, Dictionary & Theater Mode feature provides bilingual learning o
 ## Purpose & Users
 
 - **Bilingual Readers & Language Learners**: Read foreign language documents with live translated subtitles synchronized with audio playback, or hear dual-readings (original sentence followed by translated sentence) with instant cloud or offline neural translation.
+- **Document Translators (In-Place PDF)**: Translate PDF pages directly inside the document (single page, custom page range, or all pages) while preserving original typography, color palette, and multi-column layout via DocLayout-YOLO and the PDF editor.
 - **Academic, Technical & Domain Specialists**: Expand domain-specific acronyms, technical terms, and complex abbreviations into phonetic or descriptive spoken forms before TTS synthesis runs, scoped globally or per-book.
 - **Audiobook & Play Enthusiasts**: Assign distinctive synthetic character voices to detected dramatis personae (e.g., `Hamlet:`, `Narrador:`), dynamically switching TTS voice profiles, speed, and pitch as characters speak.
 
@@ -34,10 +39,12 @@ flowchart TB
         DiccStore["diccionarioStore.ts & UI<br/>(Acronyms & Sections)"]
         TeatroStore["teatroStore.ts & UI<br/>(Casting & Book Compilation)"]
         TeatroEngine["teatroLibroEngine.ts<br/>(Dialogue & Character Parser)"]
+        TradDocUI["traduccionDocStore.ts & UI<br/>(In-Place PDF Translation)"]
     end
 
     subgraph BackendBridge["Eel RPC Layer (backend)"]
         TradRPC["traduccion_busqueda.py<br/>(traducir_texto_backend,<br/>pretraducir_bloque_paginas)"]
+        DocTradRPC["gestor_documento_traduccion_rpc.py<br/>(traducir_documento_pagina,<br/>iniciar_traduccion_documento_batch)"]
         GestorArchivos["gestor_archivos.py<br/>(cargar/guardar diccionario,<br/>teatro, reglas_libro)"]
         TextoProc["procesador_texto.py<br/>(aplicar_reemplazos,<br/>_aplicar_teatro_a_texto)"]
     end
@@ -46,6 +53,11 @@ flowchart TB
         GestorTrad["GestorTraduccionHibrida<br/>(Memory Cache & Pacing)"]
         ArgosEngine["Argos Translate<br/>(Local CTranslate2 / Stanza)"]
         CloudFallbacks["Cloud APIs<br/>(Google GTX / Dict / MyMemory)"]
+    end
+
+    subgraph PDFTranslation["In-Place PDF Engine (backend/documento/traduccion_pdf)"]
+        TradPDFMotor["motor.py<br/>(Two-Phase Atomic Mutation)"]
+        TradPDFCtx["contexto.py & geometria.py<br/>(YOLO Layout & Adaptive Font)"]
     end
 
     subgraph Storage["Persistent Files (.json)"]
@@ -62,8 +74,12 @@ flowchart TB
     TeatroStore --> TeatroEngine
     TeatroStore -->|"Eel RPC"| GestorArchivos
     TeatroEngine --> TextoProc
+    TradDocUI -->|"Eel RPC"| DocTradRPC
 
     TradRPC --> GestorTrad
+    DocTradRPC --> TradPDFMotor
+    TradPDFMotor --> TradPDFCtx
+    TradPDFMotor --> GestorTrad
     GestorArchivos --> TeatroDB
     GestorArchivos --> AbrevDB
     GestorArchivos --> LibrosReglas
@@ -86,12 +102,17 @@ flowchart TB
 | `teatroStore.ts` & `teatroLibroEngine.ts` | Dramatic script compiler detecting dialogue prefixes (e.g. `Character: dialogue`), mapping characters to voice models and pitch/rate parameters, and compiling page-level theatrical interventions. | `web/src/components/teatro/teatroStore.ts:compilarLibroTeatroPagina`, `web/src/components/teatro/teatroLibroEngine.ts:detectarPersonajeEnTextoTeatro` |
 | `procesador_texto.py` | Server-side text normalizer applying structural filtering, abbreviation expansion, and theatrical character voice detection (`_aplicar_teatro_a_texto`) before TTS synthesis. | `backend/documento/procesador_texto.py:aplicar_reemplazos` |
 | `gestor_archivos.py` | Persistent storage bridge for reading and saving `abreviaturas.json`, `teatro.json`, and `libros_reglas.json`. | `backend/core/gestor_archivos.py:cargar_diccionario`, `backend/core/gestor_archivos.py:cargar_diccionario_teatro` |
+| `traduccion_pdf/` (`contexto.py`, `geometria.py`, `motor.py`) | In-place PDF translation engine: paragraph context reconstruction, DocLayout-YOLO column/exclusion filtering, anti-overlap bounding box & bidirectional adaptive font sizing, and two-phase atomic page mutation via `edicion_pdf`. | `backend/documento/traduccion_pdf/motor.py:traducir_pagina_pdf`, `backend/documento/traduccion_pdf/motor.py:traducir_rango_paginas_pdf` |
+| `gestor_documento_traduccion_rpc.py` | Exposes Eel RPCs `traducir_documento_pagina`, `iniciar_traduccion_documento_batch` (range/all in background thread with undo snapshot), and `cancelar_traduccion_documento`. | `backend/documento/gestor_documento_traduccion_rpc.py:traducir_documento_pagina` |
+| `TraduccionDocumentoSeccion.tsx` & `traduccionDocStore.ts` | Sidebar (`#details-traduccion-main`) and Zen (`#zen-details-traduccion`) UI separated from Real-Time Translation by a `--ui-accent-warm` divider, with page, range (`TraduccionRangoModal.tsx`), and all-pages (`TraduccionProgresoModal.tsx`) controls, wired via `traduccionDocRuntime.ts` and `traduccionDocPure.ts` (23 `trad-doc-*` i18n keys across 10 locales). | `web/src/components/traduccion/TraduccionDocumentoSeccion.tsx`, `web/src/components/traduccion/traduccionDocStore.ts:$traduccionDocState` |
 
 ## Depends on / used by
 
 - **Uses**:
   - [Audio & TTS Playback](../audio-tts/README.md): Receives synthesized voice assignments from Theater mode and coordinates translated subtitle timing with `dspAudioPiper`.
   - [Document Viewer](../document-viewer/README.md): Supplies active document page text and triggers pre-translation background threads upon page turns.
+  - `backend/documento/edicion_pdf`: Reused for paragraph grouping, font metrics, text reflow, surgical redaction, and safe PDF saving during in-place document translation.
+  - `backend/documento/layout_engine.py`: Provides DocLayout-YOLO ONNX page layout analysis (columns `cortesV` and excluded figure/formula zones) with safe fallback.
   - `backend/core/estado_global.py`: Shared app state (`estado_app`) for `modo_privacidad_estricta` and `abortar_pretraduccion`.
   - `argostranslate` & `stanza`: Local neural machine translation using CTranslate2 models.
 - **Used by**:

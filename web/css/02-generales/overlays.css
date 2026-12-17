@@ -1273,6 +1273,7 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
 #modal-ocr-decision,
 #modal-ocr-progreso,
 #modal-ocr-rango,
+#modal-guardar-cambios-pdf,
 #modal-guardar-captura,
 #modal-ver-captura {
     backdrop-filter: blur(5px);
@@ -1527,4 +1528,74 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
 .lira-dialog-input:focus {
     border-color: var(--ui-accent-warm);
     box-shadow: var(--ui-focus-ring);
+}
+
+/* Modal Guardado Seguro PDF */
+.modal-guardado-pdf-card {
+    max-width: 480px;
+}
+
+.pdf-guard-lista-tipos {
+    list-style: none;
+    margin: 0 0 18px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--ui-surface-alt);
+    border: 1px solid var(--ui-divider);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pdf-guard-tipo-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ui-ink);
+}
+
+.pdf-guard-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.pdf-guard-btn-guardar,
+.pdf-guard-btn-descartar {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.pdf-guard-btn-guardar {
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+}
+
+.pdf-guard-btn-guardar:hover:not(:disabled) {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.pdf-guard-btn-descartar {
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+
+}
+
+.pdf-guard-btn-descartar:hover:not(:disabled) {
+    background: var(--ui-danger-tint);
+    color: var(--ui-danger);
+}
+
+.pdf-guard-btn-guardar:disabled,
+.pdf-guard-btn-descartar:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }

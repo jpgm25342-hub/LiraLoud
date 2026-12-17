@@ -158,9 +158,10 @@ function ListaPromptsGuardados() {
           <div style="display:flex; gap:4px; flex-shrink:0;">
             <button
               type="button"
+              className="ia-prompt-action-btn"
               title="Ejecutar este prompt"
               onClick={() => ejecutarPromptGuardado(idx)}
-              style="width:28px; min-width:28px; height:28px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:var(--ui-radius-sm, 6px); cursor:pointer; background:var(--ui-active-bg); color:var(--ui-active-ink);"
+              style="width:28px; min-width:28px; height:28px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border-radius:var(--ui-radius-sm, 6px); cursor:pointer;"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -176,9 +177,10 @@ function ListaPromptsGuardados() {
             </button>
             <button
               type="button"
+              className="ia-prompt-action-btn"
               title="Editar prompt"
               onClick={() => editarPromptGuardado(idx)}
-              style="width:28px; min-width:28px; height:28px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:var(--ui-radius-sm, 6px); cursor:pointer; background:var(--ui-control-bg); color:var(--ui-control-ink);"
+              style="width:28px; min-width:28px; height:28px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border-radius:var(--ui-radius-sm, 6px); cursor:pointer;"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -195,9 +197,10 @@ function ListaPromptsGuardados() {
             </button>
             <button
               type="button"
+              className="ia-prompt-action-btn"
               title="Eliminar prompt"
               onClick={() => void eliminarPromptGuardado(idx)}
-              style="width:28px; min-width:28px; height:28px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:var(--ui-radius-sm, 6px); cursor:pointer; background:var(--ui-control-bg); color:var(--ui-accent-warm);"
+              style="width:28px; min-width:28px; height:28px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border-radius:var(--ui-radius-sm, 6px); cursor:pointer;"
             >
               <svg
                 viewBox="0 0 24 24"

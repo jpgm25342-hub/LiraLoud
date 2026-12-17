@@ -4,7 +4,11 @@ owner: TBD
 sources:
   - backend/ia/traductor.py
   - backend/estudio/servicios_rpc/traduccion_busqueda.py
+  - backend/documento/traduccion_pdf/**
+  - backend/documento/gestor_documento_traduccion_rpc.py
   - backend/documento/procesador_texto.py
+  - web/src/components/traduccion/**
+  - web/src/core/runtime/traduccionDocRuntime.ts
   - web/src/engines/audio/karaokeTraduccion.ts
   - web/src/components/config/configTraduccionStore.ts
   - web/src/components/diccionario/diccionarioStore.ts
@@ -165,3 +169,53 @@ sequenceDiagram
 
 - If a character has no configured voice in `teatro.json` or `libros_reglas.json`, the resolver defaults to `vozDefault` (narrator voice).
 - If a custom voice is toggled off (`actor.on === false`), the actor's line is read using the default reader voice without stripping dialogue cues.
+
+---
+
+## 4. In-Place PDF Document Translation Flow
+
+This flow illustrates in-place PDF translation for a single page or a batch of pages (range / all), using DocLayout-YOLO layout detection, two-phase atomic page mutation, and `edicion_pdf` reflow.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant UI as TraduccionDocumentoSeccion / Modals
+    participant Store as traduccionDocStore.ts
+    participant Runtime as traduccionDocRuntime.ts
+    participant RPC as gestor_documento_traduccion_rpc.py
+    participant Motor as traduccion_pdf/motor.py
+    participant CtxGeo as contexto.py & geometria.py
+    participant Editor as edicion_pdf & GestorTrad
+
+    User->>UI: Click Page / Range (TraduccionRangoModal) / All Pages
+    UI->>Store: traducirPaginaActualDoc() / confirmarRangoTraduccion() / iniciarTodasPaginasTraduccion()
+    Store->>Runtime: Invoke Eel RPC
+    alt Single Page
+        Runtime->>RPC: eel.traducir_documento_pagina(pagina, origen, destino, motor)
+        RPC->>RPC: _ejecutar_mutacion_con_snapshot() (undo snapshot + lock)
+        RPC->>Motor: traducir_pagina_pdf()
+    else Batch (Range / All)
+        Runtime->>RPC: eel.iniciar_traduccion_documento_batch(modo, desde, hasta, origen, destino, motor)
+        RPC->>RPC: Capture undo snapshot & spawn background thread
+        RPC-->>Store: Return {exito: true} immediately
+        loop For each page in range (unless cancelled)
+            RPC->>Motor: traducir_pagina_pdf()
+            RPC-->>Store: eel.actualizar_progreso_traduccion_doc(actual, total, eta, pagina)
+        end
+        RPC-->>Store: eel.finalizar_traduccion_documento(completado, paginas, error)
+    end
+
+    Note over Motor,Editor: Two-Phase Atomic Page Mutation:
+    Motor->>CtxGeo: Phase A: preparar_bloques_traduccion_pagina() (YOLO layout + paragraph context)
+    CtxGeo->>Editor: Translate full paragraphs via GestorTraduccionHibrida
+    Motor->>CtxGeo: calcular_caja_segura_bloque() & calcular_tamano_fuente_adaptado()
+    Motor->>Editor: Phase B1: Redact all original text blocks first
+    Motor->>Editor: Phase B2: Inject all translated paragraphs preserving palette & typography
+    Motor->>Editor: Update OCR cache & _guardar_documento_seguro()
+```
+
+### Cancellation & Undo
+
+- **Cancellation**: Clicking cancel in `TraduccionProgresoModal` calls `cancelar_traduccion_documento()`, setting the cancellation flag checked between pages in `_traducir_paginas_batch`.
+- **Undo**: Both single-page and batch flows capture a `historial_pdf` snapshot before mutating the PDF so the user can revert changes.

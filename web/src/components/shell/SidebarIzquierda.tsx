@@ -10,6 +10,7 @@ import {
   toggleMenuOCR, toggleOcrAltaPrecisionClic,
 } from '../ocr';
 import { abrirTeatro } from '../teatro';
+import { TraduccionDocumentoSeccion } from '../traduccion';
 import { IDIOMAS_TRADUCCION_ZEN } from '../zenPaneles';
 import {
   IconoDiccionario, IconoFlechaDropdownOcr, IconoFlechaSidebar, IconoLiraAI, IconoMp3,
@@ -165,6 +166,13 @@ export function SidebarIzquierda() {
               <option value="aprendizaje" data-i18n="opt-modo-aprendizaje-corto">🎓 Modo Aprendizaje</option>
             </select>
           </div>
+          <TraduccionDocumentoSeccion
+            prefijoId="main"
+            onAccion={() => {
+              const det = document.getElementById('details-traduccion-main');
+              if (det instanceof HTMLDetailsElement) det.open = false;
+            }}
+          />
         </div>
       </details>
 

@@ -1,4 +1,5 @@
 # LiraLoud - Orquestador de traducción in-place de páginas y rangos de PDF
+import html
 import os
 import fitz
 
@@ -17,7 +18,11 @@ from backend.documento.edicion_pdf.layout_texto import _ajustar_y_renderizar_tex
 from backend.ia.traductor import traductor_global
 
 from .contexto import preparar_bloques_traduccion_pagina
-from .geometria import calcular_caja_segura_bloque, calcular_tamano_fuente_adaptado
+from .geometria import (
+    calcular_ajuste_texto_adaptado,
+    calcular_caja_segura_bloque,
+    calcular_tamano_fuente_adaptado,
+)
 
 
 def _extraer_texto_traduccion(respuesta):
@@ -28,9 +33,9 @@ def _extraer_texto_traduccion(respuesta):
         if respuesta.get("exito") is False:
             return ""
         valor = respuesta.get("texto_traducido") or respuesta.get("traducido") or ""
-        return str(valor).strip() if isinstance(valor, str) else ""
+        return html.unescape(str(valor)).strip() if isinstance(valor, str) else ""
     if isinstance(respuesta, str):
-        return respuesta.strip()
+        return html.unescape(respuesta).strip()
     return ""
 
 
@@ -102,7 +107,7 @@ def _planificar_bloque_pagina(doc, page, bloque, todos_bloques, layout_info, tex
     fuente_info = resolver_fuente_completa(
         doc, page, prep["fuente_original"], prep["flags_original"], texto=texto_traducido
     )
-    tam_adaptado, _ = calcular_tamano_fuente_adaptado(
+    tam_adaptado, inter_adaptado, _ = calcular_ajuste_texto_adaptado(
         texto_traducido,
         fuente_info,
         prep["tamano"],
@@ -114,6 +119,7 @@ def _planificar_bloque_pagina(doc, page, bloque, todos_bloques, layout_info, tex
         longitud_original=len(bloque.get("texto_contexto", "")),
     )
     prep["tamano"] = tam_adaptado
+    prep["interlineado"] = inter_adaptado
     if isinstance(prep.get("raw_spans"), list):
         for sp in prep["raw_spans"]:
             sp["tamano"] = tam_adaptado

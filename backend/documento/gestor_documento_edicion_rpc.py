@@ -524,6 +524,7 @@ def recortar_zona_como_imagen_rpc(pdf_path, pagina_idx, x0, y0, x1, y1, duplicar
         float(x1),
         float(y1),
         bool(duplicar),
+        tipo_irreversible="elemento",
     )
 
 @eel.expose

@@ -72,7 +72,7 @@
 
 /* Ícono de Brillos / Inteligencia Artificial (LiraAI) */
 .svg-icon-ia {
-    fill: var(--ui-accent-warm);
+    fill: var(--ui-control-ink);
     width: 18px;
     height: 18px;
     vertical-align: middle;
@@ -582,12 +582,17 @@
     gap: 16px;
 }
 
+.ia-config-scroll {
+    color: var(--ui-ink);
+}
+
 .ia-config-card {
     background: var(--ui-card);
     border: 1px solid var(--ui-divider);
     border-radius: 12px;
     padding: 16px;
     box-shadow: var(--ui-shadow-xs);
+    color: var(--ui-ink);
 }
 
 .ia-config-card h4 {
@@ -604,6 +609,7 @@
     justify-content: space-between;
     align-items: center;
     font-size: 12px;
+    color: var(--ui-ink);
     padding: 6px 0;
     border-bottom: 1px solid var(--ui-divider);
 }
@@ -1231,3 +1237,14 @@ body.ui-dark-mode #ia-resultado-cuerpo mark {
 
 
 
+
+.ia-prompt-action-btn {
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+}
+
+.ia-prompt-action-btn:hover {
+    background: var(--ui-control-hover-bg);
+    color: var(--ui-control-ink);
+    border-color: var(--ui-control-hover-bg);
+}

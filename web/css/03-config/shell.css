@@ -49,12 +49,6 @@
     transition: background-color 0.2s ease, transform 0.12s ease;
 }
 
-#modalConfig .modal-footer .btn-principal:hover,
-#modalConfig .btn-listo-config:hover {
-    background: var(--ui-control-hover-bg) !important;
-    color: var(--ui-active-ink) !important;
-}
-
 .grupo-calibracion {
     border: 1px solid var(--ui-divider);
     background: var(--ui-canvas);
@@ -163,7 +157,6 @@
 #modalConfig .grupo-calibracion h4 svg,
 #modalConfig .grupo-calibracion h5 svg {
     color: var(--ui-svg-main);
-    filter: grayscale(100%) sepia(18%) contrast(95%);
 }
 
 #modalConfig input[type="range"] {

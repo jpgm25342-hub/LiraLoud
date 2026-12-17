@@ -273,6 +273,10 @@ export interface SystemMediaStatus {
 // ============================================================================
 
 export interface EelRpcSignatures {
+  obtener_estado_cambios_pdf(): { pendiente: boolean; ruta: string; cantidad: number; tipos: string[] };
+  confirmar_guardado_pdf_rpc(): { success: boolean; error?: string };
+  descartar_cambios_pdf_rpc(): { success: boolean; restaurado?: boolean; error?: string };
+  cerrar_aplicacion_confirmado(): boolean;
   // --- Core, Archivos y Persistencia ---
   abrir_archivo_legal(nombre_archivo: string): RpcStatusResponse;
   abrir_documento_legal(nombre_archivo: string): RpcStatusResponse;
@@ -724,6 +728,7 @@ export interface EelRpcSignatures {
 // ============================================================================
 
 export interface EelJsCallbacks {
+  solicitar_confirmacion_cierre_pdf?(info: { pendiente: boolean; ruta: string; cantidad: number; tipos: string[] }): void;
   abrir_desde_extension(ruta: string, tipo?: string): void;
   actualizarProgresoOllama(datos: Record<string, unknown>): void;
   actualizarProgresoVozTienda(datos: Record<string, unknown>): void;
@@ -731,6 +736,18 @@ export interface EelJsCallbacks {
   actualizar_progreso_modal(paso: number, total: number): void;
   actualizar_progreso_ocr_batch(actual: number, total: number, mensaje?: string): void;
   finalizar_batch_ocr(resultado?: Record<string, unknown>): void;
+  actualizar_progreso_traduccion_doc(
+    actual: number,
+    total: number,
+    porcentaje: number,
+    tiempoEstimado?: string,
+    paginaActual?: number
+  ): void;
+  finalizar_traduccion_documento(
+    completado: boolean,
+    paginasTraducidas?: number,
+    errorMsg?: string
+  ): void;
   notificar_fin_ocr_pagina(num_pagina: number, exito?: boolean): void;
   notificar_inicio_ocr_pagina(num_pagina: number): void;
   recibirStreamIA(chunk: string, finalizado?: boolean): void;

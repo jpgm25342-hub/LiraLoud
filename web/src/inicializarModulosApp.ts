@@ -65,6 +65,11 @@ import {
   toggleModalNotas, togglePanelNotaRapida, type NotaRegistro,
 } from './components/notas';
 import * as ocr from './components/ocr';
+import * as traduccionDoc from './components/traduccion/traduccionDocStore';
+import {
+  registrarBridgeGuardadoSeguro,
+  solicitar_confirmacion_cierre_pdf,
+} from './components/editor/guardadoSeguroStore';
 import {
   abrirTeatro, agregarActorTeatro, borrarActorTeatro, cargarIdiomasTeatroDesdeDOM,
   cerrarTeatro, compilarLibroTeatroPagina, crearObraTeatro, eliminarObraTeatro,
@@ -238,6 +243,8 @@ function inicializarExportadorBuscadorOcrCaptura(): void {
     cancelarBatchOCRYLeer: ocr.cancelarBatchOCRYLeer, cerrarModalOCRProgreso: ocr.cerrarModalOCRProgreso,
     notificar_inicio_ocr_pagina: ocr.notificar_inicio_ocr_pagina, notificar_fin_ocr_pagina: ocr.notificar_fin_ocr_pagina,
     actualizar_progreso_ocr_batch: ocr.actualizar_progreso_ocr_batch, finalizar_batch_ocr: ocr.finalizar_batch_ocr,
+    actualizar_progreso_traduccion_doc: traduccionDoc.actualizar_progreso_traduccion_doc,
+    finalizar_traduccion_documento: traduccionDoc.finalizar_traduccion_documento,
     abrir_desde_extension: ocr.abrir_desde_extension, toggleMenuOCR: ocr.toggleMenuOCR,
     cerrarMenuOCR: ocr.cerrarMenuOCR, ejecutarOpcionOCRMenu: ocr.ejecutarOpcionOCRMenu,
     forzarOCRPaginaActual: ocr.forzarOCRPaginaActual,
@@ -256,8 +263,11 @@ function inicializarExportadorBuscadorOcrCaptura(): void {
     toggleFmtUnderline, actualizarAjustesCuadroTexto, eliminarCuadroTextoActual,
     guardarCuadroTextoActual, abrirMenuContextualElemento, cerrarMenuContextualElementos,
     obtenerElementoContextualActual,
+    solicitar_confirmacion_cierre_pdf,
   });
   ocr.inicializarOcrListeners();
+  traduccionDoc.registrarCallbacksTraduccionDoc();
+  registrarBridgeGuardadoSeguro();
   inicializarCuadroTextoListeners();
 }
 

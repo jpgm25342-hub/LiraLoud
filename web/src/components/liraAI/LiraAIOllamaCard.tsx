@@ -30,7 +30,7 @@ function EstadoOllamaTexto({ estado }: { estado: EstadoOllamaUIIA }) {
       <>
         <span style="color:#e74c3c; font-weight:bold;">🔴 Desconectado</span>
         <br />
-        <small style="color:#7f8c8d;">{estado.detalle}</small>
+        <small style="color:var(--ui-ink-muted);">{estado.detalle}</small>
       </>
     );
   }
@@ -134,7 +134,7 @@ export function LiraAIOllamaCard() {
             void seleccionarModeloChatOllama(e.currentTarget.value);
             guardarTodosAjustesLegacy();
           }}
-          style="width:100%; padding:6px; border:1px solid var(--ui-border); border-radius:6px; font-size:12px;"
+          style="width:100%; padding:6px; border:1px solid var(--ui-divider); background:var(--ui-input-bg); color:var(--ui-ink); border-radius:6px; font-size:12px;"
         >
           {hayModelosLocal ? (
             estadoIA.modelosChat.map((m) => (
@@ -165,7 +165,7 @@ export function LiraAIOllamaCard() {
             className="btn-accion-ia"
             id="btn-tienda-ollama"
             onClick={() => void abrirTiendaOllama()}
-            style="padding:8px 12px; display:flex; align-items:center; gap:6px; background:#00b894; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:600;"
+            style="padding:8px 12px; display:flex; align-items:center; gap:6px; background:var(--ui-active-bg); color:var(--ui-active-ink); border:none; border-radius:6px; cursor:pointer; font-weight:600;"
           >
             <svg
               viewBox="0 0 24 24"
@@ -187,7 +187,7 @@ export function LiraAIOllamaCard() {
           </button>
         </div>
 
-        <label style="display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer; color:#2c3e50;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer; color:var(--ui-ink);">
           <input
             type="checkbox"
             id="chk-ollama-auto-inicio"
@@ -201,7 +201,7 @@ export function LiraAIOllamaCard() {
           </span>
         </label>
 
-        <label style="display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer; color:#2c3e50;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer; color:var(--ui-ink);">
           <input
             type="checkbox"
             id="chk-ollama-auto-solicitud"
@@ -217,7 +217,7 @@ export function LiraAIOllamaCard() {
 
         <div
           id="ollama-descargas-panel"
-          style="margin-top:4px; padding:8px 10px; background:#f8f9fa; border:1px solid #e9ecef; border-radius:8px; font-size:12px; color:#636e72;"
+          style="margin-top:4px; padding:8px 10px; background:var(--ui-elevated); border:1px solid var(--ui-divider); border-radius:8px; font-size:12px; color:var(--ui-ink-muted);"
         >
           <OllamaDescargasPanel />
         </div>

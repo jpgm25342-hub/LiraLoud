@@ -709,7 +709,7 @@ body:not(.ui-dark-mode) .tool-svg {
 
 .mover-el-box.manipulando {
     border-style: dashed;
-    background-color: var(--ui-transparent);
+    background-color: color-mix(in srgb, var(--ui-accent-warm) 14%, transparent);
     cursor: grabbing;
 }
 
@@ -1115,7 +1115,7 @@ body.manipulando-elemento .popover-estilo-figura {
 }
 
 #figura-recien-creada-box.manipulando {
-    opacity: 0.45 !important;
+    opacity: 1 !important;
 }
 
 .popover-fig-header {
@@ -1757,7 +1757,7 @@ body.dark-mode .popover-estilo-figura {
 
 /* === OCR SCANNER OVERLAY (extraído de config-modal.css) === */
 /* ========================================== */
-#ocr-scanner-overlay {
+#ocr-scanner-overlay, #trad-doc-scanner-overlay {
     display: none;
     position: fixed;
     top: 0;

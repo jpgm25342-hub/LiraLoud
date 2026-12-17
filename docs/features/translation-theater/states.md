@@ -4,8 +4,11 @@ owner: TBD
 sources:
   - backend/ia/traductor.py
   - backend/estudio/servicios_rpc/traduccion_busqueda.py
+  - backend/documento/traduccion_pdf/**
+  - backend/documento/gestor_documento_traduccion_rpc.py
   - web/src/components/config/configTraduccionStore.ts
   - web/src/components/teatro/teatroStore.ts
+  - web/src/components/traduccion/traduccionDocStore.ts
   - web/src/engines/audio/karaokeTraduccion.ts
 verified: 347c70e
 status: current
@@ -140,6 +143,48 @@ stateDiagram-v2
 | `DetectCharacters` | `MapVoices` | Match found in casting mapping | `actor.on === true` | `web/src/components/teatro/teatroLibroEngine.ts:detectarPersonajeEnTextoTeatro` |
 | `DetectCharacters` | `AssignNarrator` | No character cue prefix detected | Keeps preceding character or defaults to `Narrador:` | `web/src/components/teatro/teatroLibroEngine.ts:construirIntervencionOracion` |
 | `InterventionsReady` | `VoiceSwitch` | Audio runtime encounters sentence with new character voice | Sentence contains distinct voice ID | `backend/documento/procesador_texto.py:_aplicar_teatro_a_texto` |
+
+---
+
+## 4. In-Place PDF Document Translation Lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Idle: $traduccionDocState.enProceso == false
+    Idle --> SelectingRange: abrirModalRangoTraduccion()
+    SelectingRange --> Idle: cerrarModalRangoTraduccion()
+    SelectingRange --> RunningBatch: confirmarRangoTraduccion()
+    Idle --> RunningSingle: traducirPaginaActualDoc()
+    Idle --> RunningBatch: iniciarTodasPaginasTraduccion()
+
+    state RunningSingle {
+        [*] --> SnapshotSingle: _ejecutar_mutacion_con_snapshot()
+        SnapshotSingle --> PhaseA_Analyze: preparar_bloques_traduccion_pagina()
+        PhaseA_Analyze --> PhaseB_Mutate: Redact all + Inject all via edicion_pdf
+        PhaseB_Mutate --> [*]: Save & refresh page
+    }
+
+    state RunningBatch {
+        [*] --> SnapshotBatch: Capture undo snapshot & spawn thread
+        SnapshotBatch --> TranslatingPage: traducir_pagina_pdf()
+        TranslatingPage --> EmitProgress: actualizar_progreso_traduccion_doc()
+        EmitProgress --> TranslatingPage: Next page in range
+        EmitProgress --> Cancelling: cancelar_traduccion_documento()
+        TranslatingPage --> Finalizing: All pages done
+        Cancelling --> Finalizing: Loop aborted
+    }
+
+    RunningSingle --> Idle: Translation complete or error
+    RunningBatch --> Idle: finalizar_traduccion_documento()
+```
+
+| From | To | Trigger | Guard | Code |
+|---|---|---|---|---|
+| `Idle` | `SelectingRange` | User clicks range button | Document open | `web/src/components/traduccion/traduccionDocStore.ts:abrirModalRangoTraduccion` |
+| `Idle` | `RunningSingle` | User clicks current page button | `enProceso == false` | `web/src/components/traduccion/traduccionDocStore.ts:traducirPaginaActualDoc` |
+| `Idle` | `RunningBatch` | User confirms range or clicks all pages | `enProceso == false` | `backend/documento/gestor_documento_traduccion_rpc.py:iniciar_traduccion_documento_batch` |
+| `EmitProgress` | `Cancelling` | User clicks cancel in `TraduccionProgresoModal` | Batch thread active | `backend/documento/gestor_documento_traduccion_rpc.py:cancelar_traduccion_documento` |
+| `RunningBatch` | `Idle` | Batch finishes or is cancelled | `finalizar_traduccion_documento` received | `web/src/components/traduccion/traduccionDocStore.ts:finalizar_traduccion_documento` |
 
 ## Findings
 

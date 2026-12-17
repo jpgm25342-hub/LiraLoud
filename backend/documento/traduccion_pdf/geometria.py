@@ -55,8 +55,8 @@ def limites_columna_para_bloque(bbox, page_rect, cortes_v, margen_col=_MARGEN_CO
         elif corte >= bx1 - 8.0:
             x_max = min(x_max, corte - margen_col)
 
-    x_min = min(x_min, bx0)
-    x_max = max(x_max, bx1)
+    x_min = max(float(page_rect.x0) + margen_pag, min(x_min, bx0))
+    x_max = min(float(page_rect.x1) - margen_pag, x_max)
     return x_min, x_max
 
 
@@ -132,7 +132,8 @@ def calcular_caja_segura_bloque(bloque, todos_bloques, page_rect, layout_info=No
     col_x0, col_x1 = limites_columna_para_bloque(bloque["bbox"], page_rect, cortes_v)
 
     x0 = max(col_x0, r_orig.x0)
-    x1 = min(col_x1, max(r_orig.x1, min(col_x1, r_orig.x1 + min(24.0, r_orig.width * 0.15))))
+    respiro_x = min(4.0, r_orig.width * 0.03)
+    x1 = min(col_x1, float(page_rect.x1) - _MARGEN_PAGINA, r_orig.x1 + respiro_x)
     y0 = max(float(page_rect.y0) + _MARGEN_PAGINA, r_orig.y0)
     y1 = min(float(page_rect.y1) - _MARGEN_PAGINA, r_orig.y1 + max(4.0, min(18.0, r_orig.height * 0.35)))
 
@@ -140,7 +141,7 @@ def calcular_caja_segura_bloque(bloque, todos_bloques, page_rect, layout_info=No
     x0, x1 = _acotar_horizontal_por_obstaculos(x0, x1, y0, y1, r_orig, obstaculos)
     y0, y1 = _acotar_vertical_por_obstaculos(x0, x1, y0, y1, r_orig, obstaculos)
 
-    x1 = max(x1, min(col_x1, r_orig.x0 + max(8.0, r_orig.width)))
+    x1 = min(col_x1, float(page_rect.x1) - _MARGEN_PAGINA, max(x1, r_orig.x0 + max(8.0, min(r_orig.width, col_x1 - r_orig.x0))))
     y1 = max(y1, r_orig.y0 + max(6.0, min(r_orig.height, y1 - r_orig.y0 + 6.0)))
     if x1 <= x0 + 4.0:
         x0, x1 = r_orig.x0, max(r_orig.x1, r_orig.x0 + 8.0)
@@ -255,3 +256,56 @@ def calcular_tamano_fuente_adaptado(
         )
         return tam_crecido, True
     return round(tam_base, 2), True
+
+
+def calcular_ajuste_texto_adaptado(
+    texto,
+    fuente_info,
+    tamano_original,
+    rect,
+    interlineado=1.18,
+    alineacion="left",
+    sangria_primera_linea=0.0,
+    sangria_francesa=0.0,
+    longitud_original=0,
+):
+    """Preserva el tamaño original compactando primero interlineado antes de reducir fuente."""
+    tam_base = max(3.0, float(tamano_original or 10.0))
+    inter_orig = clamp_interlineado(interlineado)
+    ancho = max(8.0, rect.width)
+    sangria_p = _normalizar_sangria_efectiva(sangria_primera_linea, ancho, alineacion)
+    sangria_f = _normalizar_sangria_francesa_efectiva(sangria_francesa, ancho, alineacion)
+
+    cabe_base, _ = _cabe_texto_en_rect(
+        texto, fuente_info, tam_base, rect, inter_orig, sangria_p, sangria_f, permitir_corte=False
+    )
+    if cabe_base:
+        tam, cabe = calcular_tamano_fuente_adaptado(
+            texto,
+            fuente_info,
+            tam_base,
+            rect,
+            interlineado=inter_orig,
+            alineacion=alineacion,
+            sangria_primera_linea=sangria_primera_linea,
+            sangria_francesa=sangria_francesa,
+            longitud_original=longitud_original,
+        )
+        return tam, inter_orig, cabe
+
+    inter_min = max(1.04, round(inter_orig - 0.12, 2))
+    inter_probado = round(inter_orig - 0.03, 2)
+    inter_mejor = inter_orig
+    while inter_probado >= inter_min - 1e-6:
+        inter_mejor = inter_probado
+        cabe_inter, _ = _cabe_texto_en_rect(
+            texto, fuente_info, tam_base, rect, inter_probado, sangria_p, sangria_f, permitir_corte=False
+        )
+        if cabe_inter:
+            return round(tam_base, 2), inter_probado, True
+        inter_probado = round(inter_probado - 0.03, 2)
+
+    tam_red, cabe_red = _buscar_reduccion_fuente(
+        texto, fuente_info, tam_base, rect, inter_mejor, sangria_p, sangria_f
+    )
+    return tam_red, inter_mejor, cabe_red

@@ -8,6 +8,7 @@ import {
 import {
   cambiarIdiomaOCR, ejecutarOpcionOCRMenu, toggleAutoOCRClic, toggleOcrAltaPrecisionClic,
 } from '../ocr';
+import { TraduccionDocumentoSeccion } from '../traduccion';
 import {
   IDIOMAS_TRADUCCION_ZEN, IconoZenFiltros, IconoZenLimites, IconoZenOcr, IconoZenOcrAuto,
   IconoZenOcrForzar, IconoZenOcrPrecision, IconoZenOcrRango, IconoZenOcrTodo,
@@ -104,6 +105,13 @@ export function ZenDetailsTraduccion() {
               <option value="aprendizaje" data-i18n="opt-modo-aprendizaje-corto">🎓 Modo Aprendizaje</option>
             </select>
           </div>
+          <TraduccionDocumentoSeccion
+            prefijoId="zen"
+            onAccion={() => {
+              const det = document.getElementById('zen-details-traduccion');
+              if (det instanceof HTMLDetailsElement) det.open = false;
+            }}
+          />
         </div>
       </details>
       <span className="zen-btn-label" data-i18n="btn-traduccion">Traductor</span>

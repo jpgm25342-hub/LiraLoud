@@ -1,4 +1,5 @@
 import { cerrarSubtituloTraduccion } from '../config';
+import { TraduccionScannerHud } from '../traduccion';
 import {
   IconoOcrLupa,
   IconoOcrRayo,
@@ -34,6 +35,8 @@ export function CuerpoPrincipal() {
             </div>
           </div>
         </div>
+
+        <TraduccionScannerHud />
       </div>
 
       <div id="subtitulo-traduccion-flotante" className="subtitulo-traduccion-overlay" style={{ display: 'none' }}>

@@ -4,8 +4,10 @@ owner: TBD
 sources:
   - backend/ia/traductor.py
   - backend/core/gestor_archivos.py
+  - backend/documento/traduccion_pdf/**
   - web/src/components/diccionario/types.ts
   - web/src/components/teatro/types.ts
+  - web/src/components/traduccion/traduccionDocStore.ts
   - web/src/components/config/types.ts
 verified: 347c70e
 status: current
@@ -128,6 +130,20 @@ In-memory state managed by `teatroLibroEngine.ts` and `$libroTeatro` nanostore.
 | `intervencion.personaje` | string | Detected character speaking the line | Character name (e.g. `Narrador:`, `Romeo:`) | String token | `detectarPersonajeEnTextoTeatro` |
 | `intervencion.motor` | string | TTS voice engine classification | `kokoro`, `pocket`, `piper`, `edge`, `navegador` | Enum | `detectarMotorVozTeatro` |
 | `intervencion.voz` | string | Resolved voice model ID | Voice name | String identifier | `resolverVozParaActor` |
+
+### 5. In-Place PDF Document Translation State (`EstadoTraduccionDoc`)
+
+In-memory client state managed by `$traduccionDocState` in `web/src/components/traduccion/traduccionDocStore.ts` and pure helpers in `traduccionDocPure.ts`.
+
+| Entity.field | Type | Meaning | Valid values | Units / precision | Written by |
+|---|---|---|---|---|---|
+| `EstadoTraduccionDoc.enProceso` | boolean | Whether a single-page or batch PDF translation is active | `true`, `false` | Boolean flag | `traduccionDocStore.ts` |
+| `EstadoTraduccionDoc.modo` | string \| null | Active translation mode | `'pagina'`, `'rango'`, `'todas'`, `null` | Enum | `traduccionDocStore.ts` |
+| `EstadoTraduccionDoc.modalRangoAbierto` | boolean | Visibility of `TraduccionRangoModal` | `true`, `false` | Boolean flag | `abrirModalRangoTraduccion` |
+| `EstadoTraduccionDoc.modalProgresoAbierto` | boolean | Visibility of `TraduccionProgresoModal` | `true`, `false` | Boolean flag | `iniciarTodasPaginasTraduccion` |
+| `EstadoTraduccionDoc.progresoActual` | number | Pages translated so far in batch | `>= 0` | Integer count | `actualizar_progreso_traduccion_doc` |
+| `EstadoTraduccionDoc.progresoTotal` | number | Total pages scheduled in batch | `>= 0` | Integer count | `actualizar_progreso_traduccion_doc` |
+| `EstadoTraduccionDoc.etaTexto` | string | Formatted remaining time estimate | e.g. `"~12s"` | Display string | `formatear_eta_traduccion` |
 
 ## Retention & Privacy
 

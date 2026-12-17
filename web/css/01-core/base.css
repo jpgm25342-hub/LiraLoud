@@ -133,7 +133,6 @@ select:focus {
 .panel-flotante-ovalado .svg-btn-main {
     background-color: var(--ui-control-bg);
     color: var(--ui-control-ink);
-    border: 1px solid var(--ui-divider);
 }
 
 .panel-flotante-ovalado .svg-btn:hover,
@@ -185,12 +184,6 @@ body.ui-dark-mode .icon-tema-sol {
 
 body.ui-dark-mode .icon-tema-luna {
     display: inline-block !important;
-}
-
-/* Filtrado de SVGs de configuración para que se adapten al modo oscuro */
-body.ui-dark-mode .grupo-calibracion h4 .svg-icon {
-    filter: grayscale(100%) invert(80%) brightness(150%) !important;
-    opacity: 0.85;
 }
 
 body.modo-pdf #btn-reparto-teatro,

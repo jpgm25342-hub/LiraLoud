@@ -53,11 +53,17 @@
 }
 
 /* color verde sólido al estar seleccionado (Activo) */
-.tab-btn.active {
+.tab-btn.active,
+.tab-btn.active:hover {
     background: var(--ui-active-bg) !important;
     color: var(--ui-active-ink) !important;
     opacity: 1;
     box-shadow: var(--ui-shadow-active);
+}
+
+.tab-btn.active svg.svg-icon,
+.tab-btn.active:hover svg.svg-icon {
+    color: var(--ui-active-ink) !important;
 }
 
 /* Colores SVG dinámicos [cambia de color los iconos y letras a blanco] (Activo) */
@@ -636,7 +642,14 @@ body.modo-minimalista.teatro-activo .btn-zen-teatro-aviso {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
+    background-color: var(--bg-secundario)!important;
 }
+
+#btn-gestor-extraccion {
+  color: var(--ui-ink);
+}
+
+
 
 /* Paginación container standard alignment and sizing */
 .fila-top .paginacion-container {
@@ -729,7 +742,6 @@ body.modo-minimalista.teatro-activo .btn-zen-teatro-aviso {
     background: var(--ui-active-bg) !important;
     color: var(--ui-active-ink) !important;
     border-color: var(--ui-active-bg) !important;
-    box-shadow: var(--ui-active-glow) !important;
 }
 
 .tool-active-auto-layout svg line {

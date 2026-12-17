@@ -8,10 +8,12 @@
     margin-bottom: 12px;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--ui-divider);
+    color: var(--ui-ink);
 }
 
 .atajo-row svg.svg-icon {
     fill: none;
+    color: var(--ui-svg-main);
     stroke: currentColor;
     stroke-width: 24;
     stroke-linecap: round;
@@ -31,8 +33,8 @@
 }
 
 .btn-binder:hover {
-    border-color: transparent;
     background: var(--ui-hover-bg);
+    color: var(--ui-active-bg);
 }
 
 /* Animación de escucha */

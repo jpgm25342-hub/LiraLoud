@@ -124,7 +124,7 @@ export function LiraAIConfigTab({ activo }: LiraAIConfigTabProps) {
             </span>
           </h4>
           <p
-            style="font-size:12px; color:#57606f; margin:0 0 10px 0; line-height:1.4;"
+            style="font-size:12px; color:var(--ui-ink-muted); margin:0 0 10px 0; line-height:1.4;"
             data-i18n="lbl-ia-motor-desc"
           >
             {traducirTextoLegacy(
@@ -137,7 +137,7 @@ export function LiraAIConfigTab({ activo }: LiraAIConfigTabProps) {
             style="flex-direction: column; align-items: flex-start; gap: 6px;"
           >
             <label
-              style="font-weight:600; font-size:12px; color:#2f3542;"
+              style="font-weight:600; font-size:12px; color:var(--ui-ink);"
               data-i18n="lbl-ia-proveedor-activo"
             >
               {traducirTextoLegacy(
@@ -204,7 +204,7 @@ export function LiraAIConfigTab({ activo }: LiraAIConfigTabProps) {
             style="flex-direction:column; align-items:flex-start; gap:4px; margin-bottom:10px;"
           >
             <label
-              style="font-weight:600; font-size:12px; color:#2f3542;"
+              style="font-weight:600; font-size:12px; color:var(--ui-ink);"
               data-i18n="lbl-ia-modo-salida"
             >
               {traducirTextoLegacy(
@@ -290,7 +290,7 @@ export function LiraAIConfigTab({ activo }: LiraAIConfigTabProps) {
             </span>
           </h4>
           <p
-            style="font-size:12px; color:#57606f; margin:0 0 10px 0; line-height:1.4;"
+            style="font-size:12px; color:var(--ui-ink-muted); margin:0 0 10px 0; line-height:1.4;"
             data-i18n="lbl-ia-memoria-vectorial-desc"
           >
             {traducirTextoLegacy(

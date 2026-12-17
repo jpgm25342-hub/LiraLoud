@@ -144,7 +144,11 @@ def al_intentar_cerrar_ventana_webview():
         info = tiene_cambios_sin_guardar_pdf()
         if not info.get("pendiente"):
             return True
-        eel.solicitar_confirmacion_cierre_pdf(info)()
+        import threading
+        threading.Thread(
+            target=lambda: eel.solicitar_confirmacion_cierre_pdf(info)(),
+            daemon=True,
+        ).start()
         return False
     except Exception as exc:
         logger.error(f"Error verificando cambios pendientes al cerrar: {exc}")
@@ -155,9 +159,11 @@ def al_cerrar_ventana_webview():
     logger.info("🔌 [PYWEBVIEW] Cerrando ventana principal de LiraLoud...")
     try:
         from backend.documento.historial_pdf import limpiar_historial_pdf
-        from backend.documento.guardado_seguro import limpiar_respaldo_pdf
+        from backend.documento.guardado_seguro import restaurar_respaldos_sin_confirmar
         limpiar_historial_pdf()
-        limpiar_respaldo_pdf()
+        restaurados = restaurar_respaldos_sin_confirmar()
+        if restaurados:
+            logger.info(f"🛡️ [GUARDADO SEGURO] Se restauraron {restaurados} PDF(s) sin confirmar al cerrar.")
     except Exception as e:
         logger.error(f"Error limpiando historial PDF al cerrar: {e}")
     try:
@@ -166,7 +172,18 @@ def al_cerrar_ventana_webview():
         logger.error(f"Error restaurando volúmenes al cerrar: {e}")
 
 
-from backend.documento.guardado_seguro import registrar_ventana_principal
+from backend.documento.guardado_seguro import (
+    recuperar_respaldos_pendientes_en_disco,
+    registrar_ventana_principal,
+)
+try:
+    _pdf_recuperados_inicio = recuperar_respaldos_pendientes_en_disco()
+    if _pdf_recuperados_inicio:
+        logger.info(
+            f"🛡️ [GUARDADO SEGURO] Recuperados {_pdf_recuperados_inicio} PDF(s) tras cierre inesperado previo."
+        )
+except Exception as _e_rec:
+    logger.error(f"Error recuperando respaldos de guardado seguro al iniciar: {_e_rec}")
 registrar_ventana_principal(ventana_principal)
 ventana_principal.events.shown += al_mostrar_ventana_webview
 ventana_principal.events.closing += al_intentar_cerrar_ventana_webview

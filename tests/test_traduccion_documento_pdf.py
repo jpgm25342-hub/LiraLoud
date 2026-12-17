@@ -195,6 +195,47 @@ class TestGeometriaYAdaptacionFuente(unittest.TestCase):
         finally:
             doc.close()
 
+    def test_caja_segura_no_invade_margen_derecho_ni_corte_columna(self):
+        page_rect = fitz.Rect(0, 0, 595, 842)
+        b_der = {"id": "b_der", "bbox": [320, 100, 540, 160]}
+        caja = calcular_caja_segura_bloque(b_der, [b_der], page_rect, {"cortesV": [300.0]})
+        # No debe expandirse +24pt hacia el borde derecho de la hoja
+        self.assertLessEqual(caja.x1, 544.0)
+        self.assertGreaterEqual(caja.x0, 304.0)
+
+    def test_ajuste_compacta_interlineado_antes_de_achicar_fuente(self):
+        from backend.documento.traduccion_pdf.geometria import calcular_ajuste_texto_adaptado
+        from backend.documento.edicion_pdf.fuentes import resolver_fuente_completa
+
+        doc = fitz.open()
+        page = doc.new_page(width=595, height=842)
+        try:
+            fuente_info = resolver_fuente_completa(doc, page, "Helvetica", 0, texto="Texto")
+            texto = "Uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce."
+            # 3 líneas a 10pt: con interlineado 1.25 requiere (2*1.25+1.12)*10 = 36.2pt;
+            # con interlineado 1.13 requiere (2*1.13+1.12)*10 = 33.8pt -> cabe en 34pt sin achicar fuente
+            rect = fitz.Rect(50, 100, 200, 134)
+            tam, inter, cabe = calcular_ajuste_texto_adaptado(
+                texto, fuente_info, 10.0, rect, interlineado=1.25
+            )
+            self.assertTrue(cabe)
+            self.assertEqual(tam, 10.0)
+            self.assertLess(inter, 1.25)
+        finally:
+            doc.close()
+
+    def test_extraer_texto_traduccion_decodifica_entidades_html(self):
+        from backend.documento.traduccion_pdf.motor import _extraer_texto_traduccion
+
+        self.assertEqual(
+            _extraer_texto_traduccion({"exito": True, "texto_traducido": "Taylor &amp; Francis (&lt; 120 ms)"}),
+            "Taylor & Francis (< 120 ms)",
+        )
+        self.assertEqual(
+            _extraer_texto_traduccion("Clínica &amp; Fonética"),
+            "Clínica & Fonética",
+        )
+
 
 class TestMotorTraduccionPDFRoundTrip(unittest.TestCase):
     def test_traduccion_pagina_dos_columnas_preserva_paleta_y_no_solapa(self):

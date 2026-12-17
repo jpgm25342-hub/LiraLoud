@@ -73,7 +73,10 @@ from backend.documento.historial_pdf import (
     deshacer_snapshot,
     limpiar_historial_pdf,
 )
-from backend.documento.guardado_seguro import limpiar_respaldo_pdf
+from backend.documento.guardado_seguro import (
+    recuperar_respaldos_pendientes_en_disco,
+    restaurar_respaldos_sin_confirmar,
+)
 
 
 
@@ -89,12 +92,22 @@ def obtener_archivo_inicial():
 # ==========================================
 # 2. CARGA Y SELECCIÓN DE DOCUMENTOS (PDF / EPUB / WORD / IMÁGENES)
 # ==========================================
+def _sincronizar_guardado_seguro_al_cargar(ruta):
+    ruta_actual = getattr(estado_app, "ruta_pdf_actual", "") or ""
+    if ruta and ruta_actual:
+        if os.path.normcase(os.path.abspath(str(ruta))) != os.path.normcase(os.path.abspath(str(ruta_actual))):
+            restaurar_respaldos_sin_confirmar()
+    if ruta:
+        recuperar_respaldos_pendientes_en_disco(ruta_objetivo=ruta)
+
+
 @eel.expose
 def cargar_documento(ruta, tipo_documento=None):
     """Carga un PDF (o EPUB, Word o Imagen convertidos) directamente desde una ruta, sin diálogo."""
+    _sincronizar_guardado_seguro_al_cargar(ruta)
+
     with estado_app.lock_edicion_pdf:
         limpiar_historial_pdf()
-        limpiar_respaldo_pdf()
         if estado_app.doc:
             try:
                 estado_app.doc.close()
@@ -154,22 +167,22 @@ def _dialogo_archivo_nativo():
 
 @eel.expose
 def seleccionar_archivo():
-    with estado_app.lock_edicion_pdf:
-        limpiar_historial_pdf()
-        if estado_app.doc:
-            try:
-                estado_app.doc.close()
-            except Exception:
-                pass
-            estado_app.doc = None
-            gc.collect()
-
     ruta = _dialogo_archivo_nativo()
 
     if ruta and os.path.exists(ruta):
+        with estado_app.lock_edicion_pdf:
+            limpiar_historial_pdf()
+            if estado_app.doc:
+                try:
+                    estado_app.doc.close()
+                except Exception:
+                    pass
+                estado_app.doc = None
+                gc.collect()
         try:
             asegurar_permiso_escritura(ruta)
             ruta_pdf = preparar_documento_como_pdf(ruta)
+            recuperar_respaldos_pendientes_en_disco(ruta_objetivo=ruta_pdf)
             asegurar_permiso_escritura(ruta_pdf)
             estado_app.doc = fitz.open(ruta_pdf)
             estado_app.ruta_pdf_actual = ruta_pdf

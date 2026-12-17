@@ -580,3 +580,65 @@ details[open] > summary.zen-icon-btn svg,
     color: var(--ui-ink);
     box-sizing: border-box;
 }
+
+/* Traducción del Documento (Sidebar + Zen) */
+.trad-doc-seccion {
+    margin-top: 10px;
+    text-align: left;
+}
+
+.trad-doc-divider {
+    border: none;
+    border-top: 2px solid var(--ui-accent-warm);
+    border-radius: 2px;
+    margin: 10px 0;
+}
+
+.trad-doc-heading {
+    margin: 0 0 8px 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ui-ink);
+}
+
+.trad-doc-acciones {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.trad-doc-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: var(--ui-radius-sm);
+
+    background: var(--ui-card);
+    color: var(--ui-ink);
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.trad-doc-btn:hover:not(:disabled) {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    border-color: var(--ui-hover-ink);
+}
+
+.trad-doc-btn.activo,
+.trad-doc-btn.activo:hover:not(:disabled) {
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    border-color: var(--ui-active-bg);
+    box-shadow: var(--ui-active-glow);
+}
+
+.trad-doc-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
