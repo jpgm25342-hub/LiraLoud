@@ -75,6 +75,7 @@ import backend.documento.gestor_documento_rpc
 import backend.audio.motor_audio
 import backend.audio.motor_audio_tutorial
 import backend.estudio.servicios_rpc
+import backend.estudio.gestor_biblioteca
 import backend.audio.media_control
 from backend.audio.motor_audio import iniciar_fuerza_laboral
 from backend.estudio.servidor_extension import iniciar_servidor_extension
