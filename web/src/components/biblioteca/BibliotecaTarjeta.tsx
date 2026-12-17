@@ -16,6 +16,15 @@ function obtenerTextoBadge(libro: LibroCatalogo): { clase: string; texto: string
   if (libro.ruta_local) {
     return { clase: 'bib-badge bib-badge-local', texto: t('bib-badge-local') };
   }
+  if (libro.categoria === 'comic') {
+    return { clase: 'bib-badge bib-badge-leible', texto: t('bib-badge-comic') };
+  }
+  if (libro.categoria === 'manhwa') {
+    return { clase: 'bib-badge bib-badge-leible', texto: t('bib-badge-manhwa') };
+  }
+  if (libro.categoria === 'manga') {
+    return { clase: 'bib-badge bib-badge-leible', texto: t('bib-badge-manga') };
+  }
   if (libro.leible_en_app) {
     return { clase: 'bib-badge bib-badge-leible', texto: t('bib-badge-leible') };
   }

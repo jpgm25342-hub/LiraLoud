@@ -182,6 +182,41 @@
     padding: 10px 20px;
     background: var(--ui-panel);
     border-bottom: 1px solid var(--ui-border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.bib-format-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.bib-tab-btn {
+    padding: 7px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-card);
+    color: var(--ui-ink);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.bib-tab-btn:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.bib-tab-btn.activo {
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    border-color: var(--ui-control-bg);
 }
 
 .bib-filters {
@@ -830,6 +865,68 @@
     flex-wrap: wrap;
     gap: 10px;
     margin-top: 8px;
+}
+
+/* Selector de capítulos MangaDex */
+.bib-chapters-box {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ui-border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.bib-chapters-status {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--ui-ink-muted);
+}
+
+.bib-chapters-scroll {
+    max-height: 230px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 4px;
+}
+
+.bib-chapter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-border-subtle);
+}
+
+.bib-chapter-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.bib-chapter-num {
+    font-size: 0.86rem;
+    color: var(--ui-ink);
+}
+
+.bib-chapter-sub {
+    font-size: 0.76rem;
+    color: var(--ui-ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bib-chapter-btn {
+    padding: 6px 11px;
+    font-size: 0.78rem;
+    flex-shrink: 0;
 }
 
 /* Estados carga y vacío */

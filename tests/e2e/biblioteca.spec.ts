@@ -326,4 +326,125 @@ test.describe('LiraLoud v3 — Biblioteca estilo Netflix ([IDEA-001])', () => {
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);
   });
+
+  test('filtra por pestañas de formato (Libros, Cómics, Manga/Manhwa), muestra géneros y abre capítulo MangaDex en PDF', async ({
+    page,
+  }) => {
+    const { consoleErrors, pageErrors } = attachListeners(page);
+
+    const comicArchive: LibroCatalogo = {
+      id: 'archive:comic-01',
+      fuente: 'archive',
+      categoria: 'comic',
+      titulo: 'Golden Age Hero #1',
+      autores: ['Public Domain Comics'],
+      idiomas: ['en'],
+      temas: ['Comics', 'Action'],
+      portada_url: '',
+      sinopsis: 'Cómic clásico de dominio público en PDF.',
+      anio: 1945,
+      descargas: 3500,
+      leible_en_app: true,
+      formato_descarga: 'pdf',
+      url_descarga: 'archive_id:comic-01',
+      url_externa: 'https://archive.org/details/comic-01',
+      ruta_local: '',
+      ultima_pagina: 0,
+      es_favorito: false,
+      en_leidos: false,
+    };
+
+    const mangaItem: LibroCatalogo = {
+      id: 'mangadex:11111111-2222-3333-4444-555555555555',
+      fuente: 'mangadex',
+      categoria: 'manhwa',
+      titulo: 'Cazador de Sombras',
+      autores: ['Autor Corea'],
+      idiomas: ['es'],
+      temas: ['Action', 'Adventure'],
+      portada_url: '',
+      sinopsis: 'Manhwa de acción disponible por capítulos.',
+      anio: 2022,
+      descargas: 0,
+      leible_en_app: true,
+      formato_descarga: 'mangadex_capitulos',
+      url_descarga: '',
+      url_externa: 'https://mangadex.org/title/11111111-2222-3333-4444-555555555555',
+      ruta_local: '',
+      ultima_pagina: 0,
+      es_favorito: false,
+      en_leidos: false,
+    };
+
+    const catalogoFase2: CatalogoBibliotecaRespuesta = {
+      ok: true,
+      modo_offline: false,
+      errores_api: [],
+      destacado: LIBRO_GUTENDEX,
+      carriles: [
+        { id: 'genero_accion_aventura', titulo_key: 'bib-carril-accion-aventura', categoria: 'libro', libros: [LIBRO_GUTENDEX] },
+        { id: 'comics_gratis', titulo_key: 'bib-carril-comics', categoria: 'comic', libros: [comicArchive] },
+        { id: 'manga_manhwa', titulo_key: 'bib-carril-manga-manhwa', categoria: 'manga', libros: [mangaItem] },
+      ],
+      perfil: { temas: ['Adventure'], autores: [], idiomas: ['es'] },
+      actualizado_en: '2026-12-16T23:00:00Z',
+    };
+
+    await installEelMock(page, {
+      obtener_catalogo_biblioteca: catalogoFase2,
+      obtener_capitulos_mangadex_biblioteca: {
+        ok: true,
+        manga_id: '11111111-2222-3333-4444-555555555555',
+        capitulos: [
+          {
+            id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
+            capitulo: '1',
+            volumen: '1',
+            titulo: 'El despertar',
+            idioma: 'es',
+            paginas: 18,
+            es_externo: false,
+            url_externa: '',
+          },
+        ],
+      },
+      descargar_capitulo_mangadex_biblioteca: {
+        ok: true,
+        ruta_local: 'C:/libros_biblioteca/mangadex_cap_1.pdf',
+        formato: 'pdf',
+        id: mangaItem.id,
+        paginas: 18,
+      },
+    });
+
+    await prepararAppEnModoZen(page, true);
+    await expect(page.locator('#lira-bienvenida')).toBeVisible();
+
+    await page.locator('#btn-zen-biblioteca').click();
+    await expect(page.locator('[data-testid="bib-format-tabs"]')).toBeVisible();
+
+    // Pestaña Cómics muestra solo cómics
+    await page.locator('[data-tab-format="comic"]').click();
+    await expect(page.locator('[data-shelf-id="comics_gratis"]')).toContainText('Golden Age Hero #1');
+    await expect(page.locator('[data-shelf-id="manga_manhwa"]')).toHaveCount(0);
+
+    // Pestaña Manga y Manhwa muestra solo manga/manhwa y abre selector de capítulos
+    await page.locator('[data-tab-format="manga"]').click();
+    await expect(page.locator('[data-shelf-id="manga_manhwa"]')).toContainText('Cazador de Sombras');
+    await page.locator('[data-shelf-id="manga_manhwa"] .bib-card').first().click();
+
+    await expect(page.locator('[data-testid="bib-chapters-list"]')).toBeVisible();
+    await expect(page.locator('[data-testid="bib-chapters-list"]')).toContainText('Cap. 1');
+
+    // Descargar capítulo compila PDF, cierra modal y oculta #lira-bienvenida
+    await page.locator('[data-chapter-id="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"] button').click();
+    await expect(page.locator('#modal-biblioteca')).toBeHidden();
+    await expect(page.locator('#lira-bienvenida')).toBeHidden();
+
+    const calls = await getEelMockCalls(page);
+    expect(calls.some((c) => c.method === 'obtener_capitulos_mangadex_biblioteca')).toBe(true);
+    expect(calls.some((c) => c.method === 'descargar_capitulo_mangadex_biblioteca')).toBe(true);
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+  });
 });

@@ -11,14 +11,16 @@ import {
   $filtroBiblioteca,
   $libroSeleccionado,
   $resultadosBusqueda,
+  $tabFormatoBiblioteca,
   abrirODescargarLibro,
   alternarFavoritoLibro,
   buscarEnBiblioteca,
   cargarCatalogoBiblioteca,
   cerrarModalBiblioteca,
   establecerFiltroBiblioteca,
-  filtrarCarrilesBiblioteca,
-  filtrarLibrosBiblioteca,
+  establecerTabFormatoBiblioteca,
+  filtrarCarrilesPorTabYFiltro,
+  filtrarLibrosPorTabYFiltro,
   limpiarBusquedaBiblioteca,
   obtenerInicialesPortada,
   seleccionarLibroBiblioteca,
@@ -28,6 +30,7 @@ import {
   type CatalogoBibliotecaRespuesta,
   type FiltroBiblioteca,
   type LibroCatalogo,
+  type TabFormatoBiblioteca,
 } from '../../engines/herramientas';
 import { $idiomaActual, t } from '../../i18n';
 import { BibliotecaCarril } from './BibliotecaCarril';
@@ -42,6 +45,13 @@ import {
   IconoBibliotecaRefrescar,
 } from './BibliotecaIconos';
 import { BibliotecaTarjeta } from './BibliotecaTarjeta';
+
+const TABS_FORMATO: readonly { id: TabFormatoBiblioteca; key: string }[] = [
+  { id: 'todos', key: 'bib-tab-todos' },
+  { id: 'libro', key: 'bib-tab-libros' },
+  { id: 'comic', key: 'bib-tab-comics' },
+  { id: 'manga', key: 'bib-tab-manga' },
+];
 
 const FILTROS: readonly { id: FiltroBiblioteca; key: string }[] = [
   { id: 'todos', key: 'bib-filtro-todos' },
@@ -133,14 +143,16 @@ function BibliotecaHero({ libro }: { libro: LibroCatalogo }) {
 
 function BibliotecaResultadosVista({
   resultados,
+  tabFormato,
   filtro,
   onLimpiar,
 }: {
   resultados: BusquedaBibliotecaRespuesta;
+  tabFormato: TabFormatoBiblioteca;
   filtro: FiltroBiblioteca;
   onLimpiar: () => void;
 }) {
-  const filtrados = filtrarLibrosBiblioteca(resultados.libros, filtro);
+  const filtrados = filtrarLibrosPorTabYFiltro(resultados.libros, tabFormato, filtro);
   const { descargables, soloReferencia } = separarLibrosDescargables(filtrados);
 
   return (
@@ -189,18 +201,23 @@ function BibliotecaResultadosVista({
 
 function BibliotecaCatalogoVista({
   catalogo,
+  tabFormato,
   filtro,
 }: {
   catalogo: CatalogoBibliotecaRespuesta | null;
+  tabFormato: TabFormatoBiblioteca;
   filtro: FiltroBiblioteca;
 }) {
-  const filtrados = catalogo ? filtrarCarrilesBiblioteca(catalogo.carriles, filtro) : [];
+  const filtrados = catalogo
+    ? filtrarCarrilesPorTabYFiltro(catalogo.carriles, tabFormato, filtro)
+    : [];
   const { principales, externos } = separarCarrilesBiblioteca(filtrados);
   const sinResultados = principales.length === 0 && externos.length === 0;
+  const mostrarHero = Boolean(catalogo?.destacado && filtro === 'todos' && tabFormato === 'todos');
 
   return (
     <>
-      {catalogo?.destacado && filtro === 'todos' && <BibliotecaHero libro={catalogo.destacado} />}
+      {mostrarHero && catalogo?.destacado && <BibliotecaHero libro={catalogo.destacado} />}
       {principales.map((carril) => (
         <BibliotecaCarril key={carril.id} carril={carril} />
       ))}
@@ -248,6 +265,7 @@ function BibliotecaCuerpoContenido({
   cargando,
   catalogo,
   resultados,
+  tabFormato,
   filtro,
   onLimpiar,
 }: {
@@ -255,6 +273,7 @@ function BibliotecaCuerpoContenido({
   cargando: boolean;
   catalogo: CatalogoBibliotecaRespuesta | null;
   resultados: BusquedaBibliotecaRespuesta | null;
+  tabFormato: TabFormatoBiblioteca;
   filtro: FiltroBiblioteca;
   onLimpiar: () => void;
 }) {
@@ -268,7 +287,12 @@ function BibliotecaCuerpoContenido({
   }
   if (resultados) {
     return (
-      <BibliotecaResultadosVista resultados={resultados} filtro={filtro} onLimpiar={onLimpiar} />
+      <BibliotecaResultadosVista
+        resultados={resultados}
+        tabFormato={tabFormato}
+        filtro={filtro}
+        onLimpiar={onLimpiar}
+      />
     );
   }
   if (cargando && !catalogo) {
@@ -279,7 +303,7 @@ function BibliotecaCuerpoContenido({
       </div>
     );
   }
-  return <BibliotecaCatalogoVista catalogo={catalogo} filtro={filtro} />;
+  return <BibliotecaCatalogoVista catalogo={catalogo} tabFormato={tabFormato} filtro={filtro} />;
 }
 
 export function BibliotecaModal() {
@@ -288,6 +312,7 @@ export function BibliotecaModal() {
   const catalogo = useStore($catalogoBiblioteca);
   const resultados = useStore($resultadosBusqueda);
   const consultaActiva = useStore($consultaBusqueda);
+  const tabFormato = useStore($tabFormatoBiblioteca);
   const filtro = useStore($filtroBiblioteca);
   const seleccionado = useStore($libroSeleccionado);
   const cargando = useStore($cargandoCatalogo);
@@ -388,13 +413,28 @@ export function BibliotecaModal() {
         </header>
 
         <div className="bib-toolbar">
-          <div className="bib-filters" role="tablist" aria-label={t('bib-titulo')}>
+          <div className="bib-format-tabs" role="tablist" data-testid="bib-format-tabs">
+            {TABS_FORMATO.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={tabFormato === tab.id}
+                className={`bib-tab-btn${tabFormato === tab.id ? ' activo' : ''}`}
+                data-tab-format={tab.id}
+                onClick={() => establecerTabFormatoBiblioteca(tab.id)}
+              >
+                {t(tab.key)}
+              </button>
+            ))}
+          </div>
+
+          <div className="bib-filters" role="group" aria-label={t('bib-titulo')}>
             {FILTROS.map((f) => (
               <button
                 key={f.id}
                 type="button"
-                role="tab"
-                aria-selected={filtro === f.id}
+                aria-pressed={filtro === f.id}
                 className={`bib-filter-pill${filtro === f.id ? ' activo' : ''}`}
                 data-filter={f.id}
                 onClick={() => establecerFiltroBiblioteca(f.id)}
@@ -422,6 +462,7 @@ export function BibliotecaModal() {
             cargando={cargando}
             catalogo={catalogo}
             resultados={resultados}
+            tabFormato={tabFormato}
             filtro={filtro}
             onLimpiar={manejarLimpiar}
           />
