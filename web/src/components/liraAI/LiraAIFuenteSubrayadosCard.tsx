@@ -82,7 +82,7 @@ export function LiraAIFuenteSubrayadosCard({
             height="18"
             fill="currentColor"
             xmlns="http://www.w3.org/2000/svg"
-            style="color:#f59e0b; flex-shrink:0;"
+            style="color:var(--ui-accent-warm); flex-shrink:0;"
           >
             <path d="M957.6 507.4L603.2 158.2a7.9 7.9 0 0 0-11.2 0L353.3 393.4a8.03 8.03 0 0 0-.1 11.3l.1.1 40 39.4-117.2 115.3a8.03 8.03 0 0 0-.1 11.3l.1.1 39.5 38.9-189.1 187H72.1c-4.4 0-8.1 3.6-8.1 8V860c0 4.4 3.6 8 8 8h344.9c2.1 0 4.1-.8 5.6-2.3l76.1-75.6 40.4 39.8a7.9 7.9 0 0 0 11.2 0l117.1-115.6 40.1 39.5a7.9 7.9 0 0 0 11.2 0l238.7-235.2c3.4-3 3.4-8 .3-11.2zM389.8 796.2H229.6l134.4-133 80.1 78.9-54.3 54.1zm154.8-62.1L373.2 565.2l68.6-67.6 171.4 168.9-68.6 67.6zM713.1 658L450.3 399.1 597.6 254l262.8 259-147.3 145z" />
           </svg>
@@ -97,7 +97,7 @@ export function LiraAIFuenteSubrayadosCard({
               )}
             </h4>
             <span
-              style="font-size:11px; color:#64748b;"
+              style="font-size:11px; color:var(--ui-ink-muted);"
               data-i18n="lbl-ia-fuente-sub-desc"
             >
               {traducirTextoLegacy(
@@ -121,10 +121,10 @@ export function LiraAIFuenteSubrayadosCard({
 
       <div
         id="ia-sub-opciones-subrayados"
-        style={`display:${mostrarOpciones ? 'block' : 'none'}; margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1;`}
+        style={`display:${mostrarOpciones ? 'block' : 'none'}; margin-top:12px; padding-top:10px; border-top:1px dashed var(--ui-border);`}
       >
         <div style="margin-bottom:10px;">
-          <label style="font-size:11.5px; font-weight:700; color:#475569; display:flex; align-items:center; gap:5px; margin-bottom:4px;">
+          <label style="font-size:11.5px; font-weight:700; color:var(--ui-ink-muted); display:flex; align-items:center; gap:5px; margin-bottom:4px;">
             <svg
               viewBox="0 0 24 24"
               width="13"
@@ -148,7 +148,7 @@ export function LiraAIFuenteSubrayadosCard({
             id="sel-ia-sub-alcance"
             defaultValue="libro_actual"
             onChange={sincronizarFuentesYGuardar}
-            style="width:100%; padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px; background:#ffffff; color:#334155;"
+            style="width:100%; padding:6px 10px; border:1px solid var(--ui-divider); border-radius:var(--ui-radius-sm, 6px); font-size:12px; background:var(--ui-input-bg); color:var(--ui-ink);"
           >
             <option value="libro_actual" data-i18n="opt-ia-solo-este-libro">
               {traducirTextoLegacy(
@@ -166,7 +166,7 @@ export function LiraAIFuenteSubrayadosCard({
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <label style="font-size:11.5px; font-weight:700; color:#475569; display:flex; align-items:center; gap:5px;">
+          <label style="font-size:11.5px; font-weight:700; color:var(--ui-ink-muted); display:flex; align-items:center; gap:5px;">
             <svg
               viewBox="0 0 24 24"
               width="13"
@@ -193,17 +193,17 @@ export function LiraAIFuenteSubrayadosCard({
               type="button"
               className="btn-link-key"
               onClick={() => seleccionarTodosColoresSubrayados(true)}
-              style="background:none; border:none; color:#6366f1; font-size:11px; font-weight:600; cursor:pointer;"
+              style="background:none; border:none; color:var(--ui-control-bg); font-size:11px; font-weight:600; cursor:pointer;"
               data-i18n="btn-todos"
             >
               {traducirTextoLegacy('btn-todos', 'Todos')}
             </button>
-            <span style="color:#cbd5e1;">|</span>
+            <span style="color:var(--ui-divider);">|</span>
             <button
               type="button"
               className="btn-link-key"
               onClick={() => seleccionarTodosColoresSubrayados(false)}
-              style="background:none; border:none; color:#64748b; font-size:11px; font-weight:600; cursor:pointer;"
+              style="background:none; border:none; color:var(--ui-ink-muted); font-size:11px; font-weight:600; cursor:pointer;"
               data-i18n="btn-ninguno"
             >
               {traducirTextoLegacy('btn-ninguno', 'Ninguno')}
@@ -215,7 +215,7 @@ export function LiraAIFuenteSubrayadosCard({
           {COLORES_MARCATEXTOS.map((c) => (
             <label
               key={c.id}
-              style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:#334155; cursor:pointer; background:#f8fafc; padding:4px 8px; border-radius:6px; border:1px solid #e2e8f0;"
+              style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--ui-ink); cursor:pointer; background:var(--ui-elevated); padding:4px 8px; border-radius:6px; border:1px solid var(--ui-border);"
             >
               <input
                 type="checkbox"
@@ -234,7 +234,7 @@ export function LiraAIFuenteSubrayadosCard({
         </div>
 
         <div style="margin-top:8px;">
-          <label style="font-size:11.5px; font-weight:700; color:#475569; display:flex; align-items:center; gap:5px; margin-bottom:4px;">
+          <label style="font-size:11.5px; font-weight:700; color:var(--ui-ink-muted); display:flex; align-items:center; gap:5px; margin-bottom:4px;">
             <svg
               viewBox="0 0 24 24"
               width="13"
@@ -263,7 +263,7 @@ export function LiraAIFuenteSubrayadosCard({
             )}
             data-i18n-placeholder="ph-ia-rango-pags"
             onInput={sincronizarFuentesYGuardar}
-            style="width:100%; padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;"
+            style="width:100%; padding:6px 10px; border:1px solid var(--ui-border); border-radius:6px; font-size:12px;"
           />
         </div>
       </div>

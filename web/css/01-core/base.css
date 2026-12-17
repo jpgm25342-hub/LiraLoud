@@ -1,0 +1,352 @@
+/* Enlaces del pie de Configuración Avanzada */
+.link-footer-config {
+    color: var(--ui-ink);
+    font-size: 12px;
+    font-family: sans-serif;
+    text-decoration: underline;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: opacity 0.2s ease;
+}
+
+.link-footer-config:hover {
+    opacity: 0.7;
+}
+
+body.ui-dark-mode .link-footer-config,
+body.ui-dark-mode .link-footer-config span {
+    color: var(--ui-ink-muted) !important;
+}
+
+body.ui-dark-mode .link-footer-config:hover,
+body.ui-dark-mode .link-footer-config:hover span {
+    color: var(--ui-ink) !important;
+    opacity: 1;
+}
+
+/* --- TRANSICIONES GLOBALES --- */
+body,
+#banner-container,
+.fila-ajustes,
+.modal-content,
+.modal-header,
+.modal-footer,
+.grupo-calibracion,
+input,
+select,
+.tab-btn,
+.btn-reset-sector,
+#panel-busqueda,
+.btn-secundario,
+.btn-kofi,
+#btn-abrir-descarga,
+#panel-teatro,
+#panel-descarga,
+#panel-diccionario,
+.idioma-opcion,
+.header-dicc,
+.tabs-secciones,
+.tab-item,
+.contenido-terminos,
+.add-termino-box,
+.fila-termino,
+#lista-obras-teatro,
+.cuerpo-teatro,
+.footer-teatro,
+.seccion-input-group {
+    transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+        color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+        border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Base modal / inputs / selects / controles con tokens semánticos */
+.modal-content {
+    background-color: var(--ui-panel);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-divider);
+}
+
+.grupo-calibracion {
+    background-color: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-md, 8px);
+}
+
+.grupo-calibracion h4 {
+    color: var(--ui-ink);
+    border-bottom: 1px solid var(--ui-divider);
+}
+
+.grupo-calibracion h5 {
+    color: var(--ui-ink-muted);
+}
+
+.grupo-calibracion label {
+    color: var(--ui-ink);
+}
+
+input[type="text"],
+input[type="number"],
+select,
+.select-mover {
+    background-color: var(--ui-input-bg);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-divider);
+}
+
+input:focus,
+select:focus {
+    border-color: var(--ui-control-bg);
+    box-shadow: var(--ui-focus-ring);
+    outline: none;
+}
+
+.paginacion-container {
+    color: var(--ui-ink);
+}
+
+/* Panel Flotante Ovalado (Audio Ducking) */
+.panel-flotante-ovalado {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--ui-panel);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-divider);
+    border-radius: 25px;
+    padding: 15px 20px;
+    box-shadow: var(--ui-shadow-modal);
+    z-index: 1500;
+    transition: opacity 0.4s ease, transform 0.4s ease, background-color 0.4s ease, border-color 0.4s ease;
+    opacity: 0.15;
+    display: flex;
+    flex-direction: column;
+    width: 226px;
+    box-sizing: border-box;
+    backdrop-filter: blur(5px);
+}
+
+.panel-flotante-ovalado .svg-btn,
+.panel-flotante-ovalado .svg-btn-main {
+    background-color: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+}
+
+.panel-flotante-ovalado .svg-btn:hover,
+.panel-flotante-ovalado .svg-btn-main:hover {
+    background-color: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    border-color: var(--ui-hover-ink);
+}
+
+.panel-flotante-ovalado .svg-btn svg,
+.panel-flotante-ovalado .svg-btn-main svg {
+    fill: currentColor;
+    color: inherit;
+}
+
+.panel-flotante-ovalado span,
+.panel-flotante-ovalado label,
+#lbl-ducking-flotante-nivel,
+#lbl-ducking-nivel {
+    color: var(--ui-ink);
+}
+
+/* Canvas modo oscuro (Filtro sepia de lectura Windows Night Light) */
+canvas.canvas-dark-mode {
+    filter: invert(0.93) hue-rotate(180deg) sepia(0.35) contrast(0.95) brightness(0.95);
+    box-shadow: var(--ui-shadow-page) !important;
+}
+
+/* Reglas genuinas de Dark Mode */
+body.ui-dark-mode {
+    background-color: var(--ui-canvas) !important;
+    color-scheme: dark;
+}
+
+body.ui-dark-mode .fila-filtros {
+    color: var(--ui-svg-main) !important;
+}
+
+/* 1. Cambia el corazón rojo (#FF5A16) a negro en modo oscuro */
+/* 2. Cambia el borde blanco del corazón (el path con la clase kofi-heart) a gris */
+/* Alternancia de Iconos de Tema (Sol/Luna) en Configuración Avanzada */
+.icon-tema-luna {
+    display: none !important;
+}
+
+body.ui-dark-mode .icon-tema-sol {
+    display: none !important;
+}
+
+body.ui-dark-mode .icon-tema-luna {
+    display: inline-block !important;
+}
+
+body.modo-pdf #btn-reparto-teatro,
+body.modo-pdf #btn-nuevo-reparto {
+    display: none !important;
+}
+
+/* ========================================== */
+/* SUBTÍTULOS DE TRADUCCIÓN FLOTANTES         */
+/* ========================================== */
+.subtitulo-traduccion-overlay {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 85%;
+    min-width: 320px;
+    background: var(--ui-panel);
+    color: var(--ui-ink);
+    padding: 12px 20px;
+    border-radius: 12px;
+    box-shadow: var(--ui-shadow-modal);
+    z-index: 6000;
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--ui-divider);
+    transition: all 0.3s ease;
+    animation: fadeInSubtitulo 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeInSubtitulo {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+.subtitulo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--ui-divider);
+    padding-bottom: 4px;
+}
+
+.subtitulo-badge {
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.8px;
+    color: var(--ui-accent-warm);
+    text-transform: uppercase;
+}
+
+.subtitulo-lang {
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--ui-ink);
+    margin-left: 6px;
+}
+
+.btn-cerrar-subtitulo {
+    background: none;
+    border: none;
+    color: var(--ui-ink-muted);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+    transition: color 0.2s;
+}
+
+.btn-cerrar-subtitulo:hover {
+    color: var(--ui-hover-ink);
+}
+
+.subtitulo-cuerpo {
+    font-size: 15px;
+    line-height: 1.2;
+    font-weight: 500;
+    color: var(--ui-ink);
+    word-break: break-word;
+    user-select: text;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0px 2px;
+}
+
+.sub-palabra {
+    display: inline-block;
+    padding: 1px 3px;
+    border-radius: 4px;
+    transition: color 0.12s ease, background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    color: var(--ui-ink-muted);
+    background: transparent;
+}
+
+.sub-palabra.sub-leida {
+    color: var(--ui-ink);
+    opacity: 0.95;
+    font-weight: 500;
+}
+
+.sub-palabra.sub-activa {
+    color: var(--ui-active-ink) !important;
+    font-weight: 700 !important;
+    background: var(--ui-active-bg);
+    border: 1px solid var(--ui-divider);
+    box-shadow: var(--ui-focus-ring);
+    transform: scale(1.04) translateY(-0.5px);
+    text-shadow: none;
+    opacity: 1 !important;
+}
+
+/* =====================================================
+   SCROLLBARS PERSONALIZADAS — LiraLoud
+   Modo claro y modo oscuro vinculados a tokens semánticos
+   ===================================================== */
+
+/* Firefox */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-control-bg) var(--ui-elevated);
+}
+
+/* Chrome, Edge, Safari */
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--ui-elevated);
+    border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--ui-control-bg);
+    border-radius: 99px;
+    border: 2px solid var(--ui-elevated);
+    transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--ui-control-hover-bg);
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* --- Layout Base (absorbido de layout.css) --- */
+/* LiraLoud
+ * Copyright 2026 José Pablo González Macías
+ * Licensed under the Apache License, Version 2.0
+ */
+
+/* --- VISOR --- */
+#visor-container { flex: 1; overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: 20px; position: relative; }
+#pdf-crop-wrapper { overflow: hidden; display: inline-block; position: relative; transition: width 0.15s ease, height 0.15s ease; }
+canvas { background: var(--ui-pdf-page-bg); box-shadow: var(--ui-shadow-page); display: block; }

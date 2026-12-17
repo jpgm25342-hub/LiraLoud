@@ -94,7 +94,7 @@ function TiendaVocesLista({ textos }: { textos: TiendaVocesCardTextos }) {
     return (
       <div
         data-testid="tienda-voces-privacidad-bloqueo"
-        style="font-size:12px; color:#d97706; padding:12px; border:1px solid rgba(217,119,6,0.35); border-radius:8px; background:rgba(245,158,11,0.08);"
+        style="font-size:12px; color:var(--ui-accent-warm); padding:12px; border:1px solid var(--ui-divider); border-radius:var(--ui-radius-md, 8px); background:var(--ui-accent-warm-tint);"
       >
         Modo privacidad activo (100% offline): la consulta y descarga de voces desde Hugging Face está bloqueada.
       </div>
@@ -103,7 +103,7 @@ function TiendaVocesLista({ textos }: { textos: TiendaVocesCardTextos }) {
 
   if (filtradas.length === 0) {
     return (
-      <div style="padding:12px; color:#64748b;">
+      <div style="padding:12px; color:var(--ui-ink-muted);">
         {getEmptyMessage(tab, query)}
       </div>
     );
@@ -275,7 +275,7 @@ export function TiendaVocesModal() {
               onChange={(e) =>
                 actualizarFiltroMotorTiendaVoces(e.currentTarget.value)
               }
-              style="padding:6px 10px; border-radius:6px; border:1px solid rgba(148,163,184,0.3); background:var(--bg-panel, #1e293b); color:inherit; font-size:13px;"
+              style="padding:6px 10px; border-radius:var(--ui-radius-sm, 6px); border:1px solid var(--ui-divider); background:var(--ui-input-bg); color:var(--ui-ink); font-size:13px;"
             >
               {OPCIONES_FILTRO_MOTOR_TIENDA.map((opc) => (
                 <option key={opc.valor} value={opc.valor}>

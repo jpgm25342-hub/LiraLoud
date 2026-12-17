@@ -124,7 +124,7 @@ export function LiraAIConfigTab({ activo }: LiraAIConfigTabProps) {
             </span>
           </h4>
           <p
-            style="font-size:12px; color:#57606f; margin:0 0 10px 0; line-height:1.4;"
+            style="font-size:12px; color:var(--ui-ink-muted); margin:0 0 10px 0; line-height:1.4;"
             data-i18n="lbl-ia-motor-desc"
           >
             {traducirTextoLegacy(
@@ -137,7 +137,7 @@ export function LiraAIConfigTab({ activo }: LiraAIConfigTabProps) {
             style="flex-direction: column; align-items: flex-start; gap: 6px;"
           >
             <label
-              style="font-weight:600; font-size:12px; color:#2f3542;"
+              style="font-weight:600; font-size:12px; color:var(--ui-ink);"
               data-i18n="lbl-ia-proveedor-activo"
             >
               {traducirTextoLegacy(
@@ -150,7 +150,7 @@ export function LiraAIConfigTab({ activo }: LiraAIConfigTabProps) {
               className="ia-select-proveedor"
               value={configProveedores.proveedorActivo}
               onChange={(e) => validarProveedorIA(e.currentTarget)}
-              style="width:100%; padding:8px 10px; border:1px solid #ced6e0; border-radius:8px; font-size:13px; font-weight:600; background:#f8f9fa; color:#2f3542; cursor:pointer;"
+              style="width:100%; padding:8px 10px; border:1px solid var(--ui-divider); border-radius:var(--ui-radius-sm, 8px); font-size:13px; font-weight:600; background:var(--ui-card); color:var(--ui-ink); cursor:pointer;"
             >
               <option value="ollama" data-i18n="opt-ia-prov-ollama">
                 {traducirTextoLegacy('opt-ia-prov-ollama', '💻 Local')}
@@ -204,7 +204,7 @@ export function LiraAIConfigTab({ activo }: LiraAIConfigTabProps) {
             style="flex-direction:column; align-items:flex-start; gap:4px; margin-bottom:10px;"
           >
             <label
-              style="font-weight:600; font-size:12px; color:#2f3542;"
+              style="font-weight:600; font-size:12px; color:var(--ui-ink);"
               data-i18n="lbl-ia-modo-salida"
             >
               {traducirTextoLegacy(
@@ -220,7 +220,7 @@ export function LiraAIConfigTab({ activo }: LiraAIConfigTabProps) {
                 cambiarModoSalidaIA(e.currentTarget.value);
                 guardarTodosAjustesLegacy();
               }}
-              style="width:100%; padding:6px 10px; border:1px solid #ced6e0; border-radius:6px; font-size:12px; background:#ffffff; color:#2f3542; cursor:pointer;"
+              style="width:100%; padding:6px 10px; border:1px solid var(--ui-divider); border-radius:var(--ui-radius-sm, 6px); font-size:12px; background:var(--ui-panel); color:var(--ui-ink); cursor:pointer;"
             >
               <option value="trazabilidad" data-i18n="opt-ia-trazabilidad-largo">
                 {traducirTextoLegacy(
@@ -263,7 +263,7 @@ export function LiraAIConfigTab({ activo }: LiraAIConfigTabProps) {
               onChange={(e) =>
                 manejarEspejoLeerBloqueConfig(e.currentTarget.checked)
               }
-              style="cursor:pointer; accent-color:#6c5ce7; width:16px; height:16px;"
+              style="cursor:pointer; accent-color:var(--ui-active-bg); width:16px; height:16px;"
             />
           </div>
         </div>
@@ -290,7 +290,7 @@ export function LiraAIConfigTab({ activo }: LiraAIConfigTabProps) {
             </span>
           </h4>
           <p
-            style="font-size:12px; color:#57606f; margin:0 0 10px 0; line-height:1.4;"
+            style="font-size:12px; color:var(--ui-ink-muted); margin:0 0 10px 0; line-height:1.4;"
             data-i18n="lbl-ia-memoria-vectorial-desc"
           >
             {traducirTextoLegacy(
@@ -321,7 +321,7 @@ export function LiraAIConfigTab({ activo }: LiraAIConfigTabProps) {
           </div>
           <p
             id="ia-txt-progreso-index"
-            style="font-size:11px; margin-top:8px; color:#747d8c; min-height:15px;"
+            style="font-size:11px; margin-top:8px; color:var(--ui-ink-muted); min-height:15px;"
           >
             <ProgresoIndexacionTexto progreso={progreso} />
           </p>

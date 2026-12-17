@@ -52,6 +52,52 @@ class PuenteWebview:
             return _decorador(func_or_name)
         return _decorador
 
+    @staticmethod
+    def _configurar_permisos_webview2_async(ventana):
+        """Programa de forma no bloqueante el permiso automático de micrófono en WebView2."""
+        import threading
+
+        def _worker():
+            try:
+                from System import Action
+                from Microsoft.Web.WebView2.Core import (
+                    CoreWebView2PermissionKind,
+                    CoreWebView2PermissionState,
+                )
+
+                native = getattr(ventana, "native", None)
+                wv = getattr(native, "webview", None)
+                if wv is None:
+                    return
+
+                def _registrar():
+                    try:
+                        core = getattr(wv, "CoreWebView2", None)
+                        if core is None:
+                            return
+
+                        def _on_permission_requested(_sender, args):
+                            try:
+                                if args.PermissionKind == CoreWebView2PermissionKind.Microphone:
+                                    args.State = CoreWebView2PermissionState.Allow
+                            except Exception:
+                                pass
+
+                        core.PermissionRequested += _on_permission_requested
+                    except Exception as exc:
+                        logger.debug(f"[PuenteWebview] No se pudo registrar PermissionRequested: {exc}")
+
+                if getattr(wv, "InvokeRequired", False):
+                    wv.BeginInvoke(Action(_registrar))
+                else:
+                    _registrar()
+            except Exception as exc:
+                logger.debug(f"[PuenteWebview] Permisos WebView2 omitidos: {exc}")
+
+        timer = threading.Timer(1.5, _worker)
+        timer.daemon = True
+        timer.start()
+
     def vincular_ventana(self, ventana):
         """Asocia la instancia activa de la ventana de pywebview y protege evaluate_js contra callbacks obsoletos."""
         if ventana is not None and hasattr(ventana, "evaluate_js") and not getattr(ventana, "_lira_eval_protegido", False):
@@ -77,6 +123,12 @@ class PuenteWebview:
             except Exception:
                 pass
         self.ventana = ventana
+        if ventana is not None and not getattr(ventana, "_lira_permisos_wv2", False):
+            try:
+                ventana._lira_permisos_wv2 = True
+            except Exception:
+                pass
+            self._configurar_permisos_webview2_async(ventana)
 
     def evaluar_js_seguro(self, nombre_fn: str, *args):
         """

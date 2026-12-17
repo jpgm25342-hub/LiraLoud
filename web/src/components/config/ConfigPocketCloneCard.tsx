@@ -22,14 +22,14 @@ function resolverUiGrabacionPocket(estado: EstadoPocketCloneConfig): {
   estiloBtn: Record<string, string> | undefined;
 } {
   if (estado.grabando) {
-    return { textoBtn: estado.textoBtnGrabar, colorIcon: '#ffffff', estiloBtn: { background: '#c0392b' } };
+    return { textoBtn: estado.textoBtnGrabar, colorIcon: 'var(--ui-active-ink)', estiloBtn: { background: 'var(--ui-accent-warm)', color: 'var(--ui-active-ink)' } };
   }
   if (estado.procesandoGrabacion) {
-    return { textoBtn: estado.textoBtnGrabar, colorIcon: '#e74c3c', estiloBtn: { background: '#2c3e50' } };
+    return { textoBtn: estado.textoBtnGrabar, colorIcon: 'var(--ui-control-ink)', estiloBtn: { background: 'var(--ui-control-bg)', color: 'var(--ui-control-ink)' } };
   }
   return {
     textoBtn: traducirTextoLegacy('btn-grabar-voz', estado.textoBtnGrabar),
-    colorIcon: '#7e7b74',
+    colorIcon: 'currentColor',
     estiloBtn: undefined,
   };
 }
@@ -38,8 +38,8 @@ function PocketCloneItemRow({ clon }: { clon: PocketCloneItem }) {
   return (
     <div class="voz-lab-item" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
       <div style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginRight: '8px' }}>
-        <span style={{ fontSize: '12px', fontWeight: 600, color: '#333333' }}>{clon.nombreSimple}</span>
-        <span style={{ fontSize: '10px', color: '#7f8c8d', marginLeft: '6px' }}>(Clon Zero-Shot · Pocket AI)</span>
+        <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ui-ink)' }}>{clon.nombreSimple}</span>
+        <span style={{ fontSize: '10px', color: 'var(--ui-ink-muted)', marginLeft: '6px' }}>(Clon Zero-Shot · Pocket AI)</span>
       </div>
       <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
         <button
@@ -94,11 +94,11 @@ export function ConfigPocketCloneCard({ soloContenido = false }: ConfigPocketClo
         </svg>
         <span data-i18n="lbl-pocket-clone-titulo">Clonación de Voz (Pocket AI)</span>
       </h4>
-      <div class="ayuda-text" style={{ fontSize: '11px', color: '#576574', marginBottom: '12px' }} data-i18n="lbl-pocket-clone-desc">
+      <div class="ayuda-text" style={{ fontSize: '11px', color: 'var(--ui-ink-muted)', marginBottom: '12px' }} data-i18n="lbl-pocket-clone-desc">
         Clona cualquier voz real (incluso susurros, textura vocal y respiración) a partir de una grabación de 5 a 15 segundos mediante Pocket-TTS.
       </div>
       <div style={{ marginBottom: '10px' }}>
-        <label style={{ fontSize: '12px', fontWeight: 600, color: '#2c3e50', display: 'block', marginBottom: '4px' }} data-i18n="lbl-pocket-clone-nombre">
+        <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ui-ink)', display: 'block', marginBottom: '4px' }} data-i18n="lbl-pocket-clone-nombre">
           Nombre de la voz clonada:
         </label>
         <input
@@ -114,13 +114,13 @@ export function ConfigPocketCloneCard({ soloContenido = false }: ConfigPocketClo
       </div>
       <div class="subcard-dashed">
         <div style={{ flex: 1, minWidth: '200px' }}>
-          <div style={{ fontSize: '12px', fontWeight: 600, color: '#2c3e50', display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ui-ink)', display: 'flex', alignItems: 'center', gap: '6px' }}>
             <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: '14px', height: '14px' }}>
               <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z" />
             </svg>
             <span data-i18n="lbl-muestra-audio-clon">Muestra de Audio para Clonación</span>
           </div>
-          <div style={{ fontSize: '11px', color: '#576574', marginTop: '2px' }} data-i18n="lbl-muestra-audio-clon-desc">
+          <div style={{ fontSize: '11px', color: 'var(--ui-ink-muted)', marginTop: '2px' }} data-i18n="lbl-muestra-audio-clon-desc">
             Habla o carga un audio de 5 a 15 segundos para clonar el timbre exacto.
           </div>
         </div>
@@ -140,19 +140,19 @@ export function ConfigPocketCloneCard({ soloContenido = false }: ConfigPocketClo
             </svg>
             <span id="lbl-btn-grabar-clon-pocket">{uiGrab.textoBtn}</span>
           </button>
-          <span id="lbl-tiempo-grabacion-pocket" style={{ fontSize: '11px', fontWeight: 'bold', color: '#e74c3c', display: estado.grabando ? 'inline' : 'none' }}>
+          <span id="lbl-tiempo-grabacion-pocket" style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--ui-accent-warm)', display: estado.grabando ? 'inline' : 'none' }}>
             {estado.tiempoGrabacion}
           </span>
         </div>
       </div>
-      <div style={{ borderTop: '1px dashed #b2bec3', paddingTop: '10px' }}>
-        <div style={{ fontSize: '12px', fontWeight: 600, color: '#2c3e50', marginBottom: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ borderTop: '1px dashed var(--ui-divider)', paddingTop: '10px' }}>
+        <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ui-ink)', marginBottom: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span data-i18n="lbl-voces-clonadas">Tus Voces Clonadas:</span>
-          <span id="lbl-total-clones-pocket-count" style={{ fontSize: '11px', color: '#636e72' }}>({clones.length})</span>
+          <span id="lbl-total-clones-pocket-count" style={{ fontSize: '11px', color: 'var(--ui-ink-muted)' }}>({clones.length})</span>
         </div>
         <div id="lista-clones-pocket-items" style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '160px', overflowY: 'auto', paddingRight: '4px' }}>
           {clones.length === 0 ? (
-            <div key="empty" style={{ fontSize: '11px', color: '#95a5a6', fontStyle: 'italic', padding: '6px 0' }} data-i18n="lbl-sin-voces-clonadas">
+            <div key="empty" style={{ fontSize: '11px', color: 'var(--ui-ink-muted)', fontStyle: 'italic', padding: '6px 0' }} data-i18n="lbl-sin-voces-clonadas">
               No has clonado ninguna voz aún.
             </div>
           ) : (

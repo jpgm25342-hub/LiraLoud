@@ -4,6 +4,7 @@ import { restablecerAudioBase } from './configAudioTabStore';
 import { ConfigAudioDuckingCard } from './ConfigAudioDuckingCard';
 import { ConfigAudioEqCard } from './ConfigAudioEqCard';
 import { ConfigAudioLecturaTradCard } from './ConfigAudioLecturaTradCard';
+import { ConfigAudioMicrofonoCard } from './ConfigAudioMicrofonoCard';
 import { ConfigPocketCloneCard } from './ConfigPocketCloneCard';
 import { ConfigVoiceLabCard } from './ConfigVoiceLabCard';
 
@@ -26,10 +27,11 @@ export function ConfigAudioTab({
     <>
       <ConfigAudioEqCard />
       <ConfigAudioDuckingCard />
+      <ConfigAudioMicrofonoCard />
       <ConfigAudioLecturaTradCard />
       <ConfigPocketCloneCard />
       <ConfigVoiceLabCard />
-      <div class="control-group" style={{ marginTop: '25px', borderTop: '1px solid #eee', paddingTop: '15px' }}>
+      <div class="control-group" style={{ marginTop: '25px', borderTop: '1px solid var(--ui-divider)', paddingTop: '15px' }}>
         <button type="button" class="btn-reset-sector" onClick={() => void restablecerAudioBase()}>
           <span data-i18n="lbl-reset-audio">RESTABLECER VALORES DE AUDIO</span>
         </button>

@@ -1,5 +1,7 @@
 import type { PdfBBox } from '../../types/bridge';
 
+export type AlineacionTextoPdf = 'left' | 'center' | 'right' | 'justify';
+
 export interface SpanTextoPdf {
   texto?: string;
   fuente?: string;
@@ -17,10 +19,20 @@ export interface BloqueTextoPdf {
   texto?: string;
   fuente?: string;
   fuente_limpia?: string;
+  fuente_sugerida?: string | null;
   tamano?: number;
   color?: number | number[] | string;
   flags?: number;
+  negrita?: boolean;
+  cursiva?: boolean;
   spans?: SpanTextoPdf[];
+  is_ocr?: boolean;
+  es_parrafo?: boolean;
+  interlineado?: number;
+  alineacion?: AlineacionTextoPdf;
+  sangria_primera_linea?: number;
+  sangria_francesa?: number;
+  lineas?: BloqueTextoPdf[];
 }
 
 export interface EstiloSegmentoEditor {
@@ -75,6 +87,7 @@ export interface EditorPopupDOMRefs {
   editor: HTMLDivElement;
   handle: HTMLDivElement;
   selFuente: HTMLSelectElement;
+  btnBuscarFuente: HTMLButtonElement;
   btnDescargarFuente: HTMLButtonElement;
   inpTamano: HTMLInputElement;
   inpColor: HTMLInputElement;
@@ -86,6 +99,7 @@ export interface EditorPopupDOMRefs {
   btnCancel: HTMLButtonElement;
   editorArea: HTMLDivElement;
   tooltip: HTMLDivElement;
+  resizeHandle: HTMLDivElement;
   familiasEnBloque: string[];
 }
 
@@ -95,6 +109,8 @@ export interface EditorPopupContext extends EditorPopupDOMRefs {
   tamanoInicial: number;
   colorInicial: string;
   spansIniciales: SegmentoTextoEditor[];
+  escalaCanvas?: number;
+  cajaRedimensionada: boolean;
   hasUnsavedChanges: boolean;
   sincronizandoToolbar: boolean;
   ultimoRangoSeleccion: Range | null;

@@ -10,7 +10,7 @@ import {
 } from './tiendaOllamaStore';
 
 const BTN_CONSULTAR_STYLE =
-  'display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:6px; border:1px solid #6366f1; background:rgba(99,102,241,0.1); color:#4f46e5; font-size:11.5px; font-weight:700; cursor:pointer;';
+  'display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:var(--ui-radius-sm, 6px); border:1px solid var(--ui-divider); background:var(--ui-accent-warm-tint); color:var(--ui-ink); font-size:11.5px; font-weight:700; cursor:pointer;';
 
 function BotonConsultarModelos() {
   return (
@@ -114,7 +114,7 @@ export function OllamaHardwareBanner() {
             width="13"
             height="13"
             fill="none"
-            stroke="#f39c12"
+            stroke="var(--ui-accent-warm)"
             strokeWidth="2"
             style="vertical-align:-2px;"
             aria-hidden="true"
@@ -160,7 +160,7 @@ export function OllamaHardwareBanner() {
 
       <div
         id="tienda-ollama-recom-panel"
-        style={`display:${recomPanelAbierto ? 'block' : 'none'}; margin-bottom:10px; padding:12px 14px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; font-size:12px; line-height:1.5; color:#1e293b;`}
+        style={`display:${recomPanelAbierto ? 'block' : 'none'}; margin-bottom:10px; padding:12px 14px; border-radius:var(--ui-radius-md, 8px); border:1px solid var(--ui-divider); background:var(--ui-card); font-size:12px; line-height:1.5; color:var(--ui-ink);`}
       >
         {recomPanelAbierto ? (
           <>
@@ -213,7 +213,7 @@ export function OllamaHardwareBanner() {
                 type="button"
                 data-testid="btn-filtro-q4"
                 onClick={() => aplicarFiltroCuantizacionHF('Q4_K_M')}
-                style="padding:4px 10px; border-radius:6px; border:1px solid #6366f1; background:#6366f1; color:#fff; font-size:11px; font-weight:600; cursor:pointer;"
+                style="padding:4px 10px; border-radius:var(--ui-radius-sm, 6px); border:1px solid var(--ui-control-bg); background:var(--ui-control-bg); color:var(--ui-control-ink); font-size:11px; font-weight:600; cursor:pointer;"
               >
                 Buscar Q4_K_M
               </button>
@@ -221,7 +221,7 @@ export function OllamaHardwareBanner() {
                 type="button"
                 data-testid="btn-filtro-q8"
                 onClick={() => aplicarFiltroCuantizacionHF('Q8_0')}
-                style="padding:4px 10px; border-radius:6px; border:1px solid #64748b; background:transparent; color:inherit; font-size:11px; font-weight:600; cursor:pointer;"
+                style="padding:4px 10px; border-radius:var(--ui-radius-sm, 6px); border:1px solid var(--ui-divider); background:transparent; color:inherit; font-size:11px; font-weight:600; cursor:pointer;"
               >
                 Buscar Q8_0
               </button>

@@ -104,15 +104,15 @@ function obtenerColoresBadgeFuentes(usaPdf: boolean): {
 } {
   if (!usaPdf) {
     return {
-      background: '#fef3c7',
-      color: '#92400e',
-      borderColor: '#fde68a',
+      background: 'var(--ui-accent-warm-tint)',
+      color: 'var(--ui-warning)',
+      borderColor: 'var(--ui-border)',
     };
   }
   return {
-    background: '#e0e7ff',
-    color: '#3730a3',
-    borderColor: '#c7d2fe',
+    background: 'var(--ui-accent-warm-tint)',
+    color: 'var(--ui-accent-warm)',
+    borderColor: 'var(--ui-divider)',
   };
 }
 
@@ -142,7 +142,7 @@ export function LiraAIChatTab({ activo }: LiraAIChatTabProps) {
     >
       <div
         className="ia-chat-doc-header"
-        style="display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; background: rgba(241, 242, 246, 0.7); border-bottom: 1px solid #e1e8ed; font-size: 11.5px; color: #57606f;"
+        style="display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; background: var(--ui-card); border-bottom: 1px solid var(--ui-divider); font-size: 11.5px; color: var(--ui-ink-muted);"
       >
         <div style="display:flex; align-items:center; gap:8px; overflow:hidden; max-width:55%;">
           <span
@@ -150,7 +150,11 @@ export function LiraAIChatTab({ activo }: LiraAIChatTabProps) {
             title={docNombre}
             style="display:flex; align-items:center; gap:5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
           >
-            {`📄 ${docNombre}`}
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+            {docNombre}
           </span>
           <span
             id="ia-badge-fuentes-activas"
@@ -205,7 +209,7 @@ export function LiraAIChatTab({ activo }: LiraAIChatTabProps) {
               'Estilo de respuesta del RAG: Trazabilidad 1:1 o Prosa Fluida'
             )}
             data-i18n-title="ttl-ia-modo-salida"
-            style="padding:2px 6px; border:1px solid #ced6e0; border-radius:6px; font-size:11px; font-weight:600; background:#ffffff; color:#2f3542; cursor:pointer;"
+            style="padding:2px 6px; border:1px solid var(--ui-divider); border-radius:var(--ui-radius-sm, 6px); font-size:11px; font-weight:600; background:var(--ui-input-bg); color:var(--ui-ink); cursor:pointer;"
           >
             <option value="trazabilidad" data-i18n="opt-ia-trazabilidad-corto">
               {traducirTextoLegacy(
@@ -227,7 +231,7 @@ export function LiraAIChatTab({ activo }: LiraAIChatTabProps) {
             )}
             data-i18n-title="ttl-ia-mini-tokens"
             onClick={() => cambiarTabIA('config')}
-            style="cursor:pointer; display:flex; align-items:center; gap:5px; background:#ffffff; border:1px solid #ced6e0; padding:2px 8px; border-radius:12px; font-size:11px; font-weight:600; color:#4b6584; transition:all 0.2s;"
+            style="cursor:pointer; display:flex; align-items:center; gap:5px; background:var(--ui-card); border:1px solid var(--ui-divider); padding:2px 8px; border-radius:12px; font-size:11px; font-weight:600; color:var(--ui-ink-muted); transition:all 0.2s;"
           >
             <span
               className="ia-mini-dot"
@@ -253,7 +257,7 @@ export function LiraAIChatTab({ activo }: LiraAIChatTabProps) {
               'Reiniciar chat y borrar memoria de este documento'
             )}
             data-i18n-title="ttl-ia-reiniciar-chat"
-            style="background: #ffffff; border: 1px solid #ced6e0; padding: 3px 8px; border-radius: 6px; font-size: 11px; color: #57606f; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s;"
+            style="background: var(--ui-card); border: 1px solid var(--ui-divider); padding: 3px 8px; border-radius: var(--ui-radius-sm, 6px); font-size: 11px; color: var(--ui-ink-muted); cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s;"
           >
             <svg
               viewBox="0 0 24 24"

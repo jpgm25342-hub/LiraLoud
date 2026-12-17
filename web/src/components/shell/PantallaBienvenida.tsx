@@ -19,15 +19,15 @@ export function PantallaBienvenida() {
       className="overlay-bloqueante"
       style={{
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-        backgroundColor: '#f4f6f8', zIndex: 1000, position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
+        backgroundColor: 'var(--ui-canvas)', zIndex: 1000, position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
       }}
     >
       <div style={{ textAlign: 'center', marginBottom: '30px' }}>
-        <h1 style={{ color: '#2c3e50', fontSize: '28px', margin: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+        <h1 style={{ color: 'var(--ui-ink)', fontSize: '28px', margin: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
           <IconoLibroBienvenida />
           LiraLoud
         </h1>
-        <p style={{ color: '#7f8c8d', fontSize: '14px', marginTop: '8px' }} data-i18n="bienvenida-subtitulo">
+        <p style={{ color: 'var(--ui-ink-muted)', fontSize: '14px', marginTop: '8px' }} data-i18n="bienvenida-subtitulo">
           ¿Qué te gustaría escuchar hoy?
         </p>
       </div>

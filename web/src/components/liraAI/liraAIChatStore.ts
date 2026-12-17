@@ -93,7 +93,7 @@ export function agregarMensajeUsuarioChat(texto: string): void {
   if (!historial) return;
   const div = document.createElement('div');
   div.className = 'ia-mensaje user';
-  div.innerHTML = `<div class="ia-avatar">👤</div><div class="ia-burbuja"><p>${escaparHTML(texto)}</p></div>`;
+  div.innerHTML = `<div class="ia-avatar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div><div class="ia-burbuja"><p>${escaparHTML(texto)}</p></div>`;
   historial.appendChild(div);
   historial.scrollTop = historial.scrollHeight;
 }
@@ -121,10 +121,10 @@ function construirHtmlFuentesLista(
       return `
         <div class="ia-fuente-item">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <span style="font-weight:700; color:#4338ca;">📑 [F${i + 1} | ${escaparHTML(tagPag)}]</span>
-            <span style="font-size:10px; color:#747d8c; font-weight:600;">${relevTxt}</span>
+            <span style="font-weight:700; color:var(--ui-accent-warm);">📑 [F${i + 1} | ${escaparHTML(tagPag)}]</span>
+            <span style="font-size:10px; color:var(--ui-ink-muted); font-weight:600;">${relevTxt}</span>
           </div>
-          <div style="color:#2f3542; font-size:11.5px; line-height:1.4; margin-bottom:6px;">
+          <div style="color:var(--ui-ink); font-size:11.5px; line-height:1.4; margin-bottom:6px;">
             ${escaparHTML(f.texto || '')}
           </div>
           <button type="button" class="ia-btn-ir-fuente" data-ia-action="navegar-fuente" data-ia-pag="${Number.parseInt(String(numPag), 10) || 1}" data-ia-snip="${escaparAttr(snipKey)}">

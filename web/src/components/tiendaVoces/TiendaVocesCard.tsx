@@ -190,10 +190,10 @@ export function TiendaVocesCard({
     <div
       id={`tienda-voz-${voz.id}`}
       className={resolveCardClass(estadoEliminacion)}
-      style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid #e2e8f0; border-radius:8px; gap:10px; background:#fff;"
+      style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid var(--ui-divider); border-radius:var(--ui-radius-md, 8px); gap:10px; background:var(--ui-card);"
     >
       <div style="flex:1; min-width:0;">
-        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-weight:600; font-size:14px; color:#1e293b;">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-weight:600; font-size:14px; color:var(--ui-ink);">
           <span>{voz.nombre}</span>
           <div className="tienda-voces-badge-container" style="display:inline-flex; align-items:center; gap:4px;">
             {compatMeta && voz.compatibilidad ? (
@@ -226,7 +226,7 @@ export function TiendaVocesCard({
             ) : null}
           </div>
         </div>
-        <div style="font-size:12px; color:#64748b;">
+        <div style="font-size:12px; color:var(--ui-ink-muted);">
           {voz.idioma} · <b>{voz.peso}</b>
           {typeof voz.descargas === 'number' ? (
             <>
@@ -239,11 +239,11 @@ export function TiendaVocesCard({
         </div>
         <div
           id={`prog-wrap-${voz.id}`}
-          style={`display:${enDescarga ? 'block' : 'none'}; margin-top:6px; background:#e2e8f0; border-radius:4px; height:6px; overflow:hidden;`}
+          style={`display:${enDescarga ? 'block' : 'none'}; margin-top:6px; background:var(--ui-subcard); border-radius:4px; height:6px; overflow:hidden;`}
         >
           <div
             id={`prog-bar-${voz.id}`}
-            style={`width:${pct}%; height:100%; background:#22c55e; transition:width 0.15s;`}
+            style={`width:${pct}%; height:100%; background:var(--ui-active-bg); transition:width 0.15s;`}
           />
         </div>
       </div>

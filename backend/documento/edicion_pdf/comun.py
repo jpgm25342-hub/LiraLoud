@@ -107,6 +107,19 @@ FLAG_MONO    = 1 << 3
 FLAG_NEGRITA = 1 << 4
 
 
+def es_linea_diagonal_oblicua(linea_dict):
+    """True si una línea dict/rawdict tiene vector de dirección oblicuo/diagonal (p.ej. marca de agua rotada)."""
+    if not isinstance(linea_dict, dict):
+        return False
+    d_vec = linea_dict.get("dir", (1.0, 0.0))
+    if not d_vec or len(d_vec) < 2:
+        return False
+    try:
+        return abs(float(d_vec[0])) < 0.85 and abs(float(d_vec[1])) < 0.85
+    except (TypeError, ValueError):
+        return False
+
+
 def _guardar_documento_seguro(doc, pdf_path, doc_obj):
     """Guarda incrementalmente o ejecuta guardado completo seguro según propiedad de doc_obj."""
     def _hacer_full_save_propio():

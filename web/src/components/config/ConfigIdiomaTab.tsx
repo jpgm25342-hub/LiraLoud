@@ -37,13 +37,13 @@ export function ConfigIdiomaTab({
   const contenido = (
     <div style={{ paddingTop: '5px' }}>
       <h4
-        style={{ marginTop: 0, color: '#2c3e50', borderBottom: '1px solid #e0dacc', paddingBottom: '6px' }}
+        style={{ marginTop: 0, color: 'var(--ui-ink)', borderBottom: '1px solid var(--ui-divider)', paddingBottom: '6px' }}
         data-i18n="lbl-idioma-titulo"
       >
         Idioma de la Interfaz
       </h4>
       <p
-        style={{ fontSize: '11px', color: '#7f8c8d', lineHeight: 1.4, marginBottom: '15px' }}
+        style={{ fontSize: '11px', color: 'var(--ui-ink-muted)', lineHeight: 1.4, marginBottom: '15px' }}
         data-i18n="lbl-idioma-desc"
       >
         Selecciona el idioma con el que deseas utilizar la aplicación.

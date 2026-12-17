@@ -1,3 +1,4 @@
+import base64
 import io
 import os
 import re
@@ -14,6 +15,7 @@ from backend.documento.edicion_pdf import (
     invalidar_cache_fuentes,
     normalizar_clave_familia,
     obtener_indice_fuentes,
+    EQUIVALENCIAS_METRICAS,
 )
 
 _USER_AGENT_STATIC_TTF = "Python-urllib/3.11"
@@ -22,6 +24,7 @@ _LIBERATION_TARBALL_URL = (
     "liberation-fonts-ttf-2.1.5.tar.gz"
 )
 _MAGIC_HEADERS = (b"\x00\x01\x00\x00", b"OTTO", b"true", b"ttcf")
+_NOMBRE_FAMILIA_SEGURO_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 \-]{0,63}$")
 
 _DEFINICION_CATALOGO = [
     ("Roboto", "sans", "google_css2"),
@@ -45,6 +48,37 @@ _DEFINICION_CATALOGO = [
     ("Liberation Mono", "mono", "liberation_tarball"),
     ("Carlito", "sans", "google_css2"),
     ("Caladea", "serif", "google_css2"),
+    # Familias métricas, editoriales y condensadas añadidas
+    ("Inter", "sans", "google_css2"),
+    ("Arimo", "sans", "google_css2"),
+    ("Tinos", "serif", "google_css2"),
+    ("Cousine", "mono", "google_css2"),
+    ("Gelasio", "serif", "google_css2"),
+    ("Source Sans 3", "sans", "google_css2"),
+    ("Source Serif 4", "serif", "google_css2"),
+    ("Noto Sans", "sans", "google_css2"),
+    ("Noto Serif", "serif", "google_css2"),
+    ("PT Sans", "sans", "google_css2"),
+    ("PT Serif", "serif", "google_css2"),
+    ("Crimson Pro", "serif", "google_css2"),
+    ("Fira Sans", "sans", "google_css2"),
+    ("Fira Code", "mono", "google_css2"),
+    ("JetBrains Mono", "mono", "google_css2"),
+    ("IBM Plex Sans", "sans", "google_css2"),
+    ("IBM Plex Serif", "serif", "google_css2"),
+    ("IBM Plex Mono", "mono", "google_css2"),
+    ("Barlow Condensed", "sans", "google_css2"),
+    ("Roboto Condensed", "sans", "google_css2"),
+    ("DM Sans", "sans", "google_css2"),
+    ("Rubik", "sans", "google_css2"),
+    ("Cabin", "sans", "google_css2"),
+    ("Bitter", "serif", "google_css2"),
+    ("Newsreader", "serif", "google_css2"),
+    ("Comic Neue", "handwriting", "google_css2"),
+    ("Anton", "sans", "google_css2"),
+    ("Plus Jakarta Sans", "sans", "google_css2"),
+    ("Spectral", "serif", "google_css2"),
+    ("DejaVu Sans", "sans", "google_css2"),
 ]
 
 CATALOGO_FUENTES = {}
@@ -118,7 +152,7 @@ def _variante_desde_css_y_font(style_str, weight_str, font_obj):
 
 
 def _extraer_descargas_google_css2(css_text):
-    """Extrae tuplas deduplicadas (style, weight, url) de bloques @font-face .ttf/.otf."""
+    """Extrae tuplas deduplicadas (style, weight, url) de bloques @font-face .ttf/.otf validadas contra fonts.gstatic.com."""
     bloques = re.findall(r"@font-face\s*\{([^}]+)\}", css_text, flags=re.IGNORECASE | re.DOTALL)
     descargas = []
     vistas = set()
@@ -128,6 +162,9 @@ def _extraer_descargas_google_css2(css_text):
             continue
         font_url = m_url.group(1).strip("'\" ")
         if font_url in vistas:
+            continue
+        # Validación de seguridad estricta: sólo https://fonts.gstatic.com/ y terminadas en .ttf/.otf
+        if not font_url.startswith("https://fonts.gstatic.com/") or not font_url.lower().endswith((".ttf", ".otf")):
             continue
         vistas.add(font_url)
 
@@ -295,19 +332,34 @@ def listar_fuentes_editor():
 
 def descargar_fuente_editor(nombre_familia):
     """
-    Descarga e instala en recursos/fuentes/ una familia del catálogo oficial,
+    Descarga e instala en recursos/fuentes/ una familia del catálogo oficial o dinámicamente de Google Fonts,
     valida los binarios .ttf/.otf con fitz.Font e invalida la caché de edicion_pdf.
     """
     if not nombre_familia or not str(nombre_familia).strip():
         return {"success": False, "error": "Debe especificar el nombre de la familia tipográfica."}
 
-    clave = normalizar_clave_familia(str(nombre_familia))
-    entry = CATALOGO_FUENTES.get(clave)
-    if entry is None:
+    nombre_limpio = str(nombre_familia).strip()
+    if not _NOMBRE_FAMILIA_SEGURO_RE.match(nombre_limpio):
         return {
             "success": False,
-            "error": f"La familia '{nombre_familia}' no está en el catálogo oficial descargable.",
+            "error": f"Nombre de familia '{nombre_familia}' contiene caracteres no permitidos o formato inválido.",
         }
+
+    clave = normalizar_clave_familia(nombre_limpio)
+    entry = CATALOGO_FUENTES.get(clave)
+    origen_descarga = "catalogo"
+
+    if entry is None:
+        # Descarga dinámica de Google Fonts
+        slug = re.sub(r"[^a-z0-9]+", "_", nombre_limpio.lower()).strip("_")
+        entry = {
+            "familia": nombre_limpio,
+            "clave": clave,
+            "slug": slug,
+            "categoria": clasificar_familia(nombre_limpio, 0),
+            "fuente_descarga": "google_css2",
+        }
+        origen_descarga = "google_dinamico"
 
     archivos_escritos = []
     cache_actualizada = False
@@ -327,9 +379,277 @@ def descargar_fuente_editor(nombre_familia):
             "clave": clave,
             "archivos": archivos,
             "variantes_disponibles": variantes,
+            "origen_descarga": origen_descarga,
         }
     except Exception as exc:
         return {"success": False, "error": str(exc)}
     finally:
         if archivos_escritos and not cache_actualizada:
             invalidar_cache_fuentes()
+
+
+def buscar_fuentes_editor(consulta, limite=12):
+    """
+    Busca tipografías instaladas localmente/sistema y en el catálogo ampliado de Google Fonts.
+    Si consulta >= 3 caracteres sin coincidencia local o de catálogo, sondea Google Fonts CSS2 dinámicamente.
+    """
+    texto_q = str(consulta or "").strip()
+    if not texto_q:
+        return {"success": True, "resultados": []}
+
+    clave_q = normalizar_clave_familia(texto_q)
+    limite = max(1, min(50, int(limite or 12)))
+
+    indice = obtener_indice_fuentes()
+    familias_idx = indice.get("familias", {})
+    coincidencias = {}
+
+    # 1. Coincidencias en fuentes instaladas
+    for clave, f_info in familias_idx.items():
+        fam_nom = f_info["familia"]
+        if clave_q in clave or clave in clave_q or texto_q.lower() in fam_nom.lower():
+            origenes = sorted(f_info.get("origenes", set()))
+            coincidencias[clave] = {
+                "familia": fam_nom,
+                "clave": clave,
+                "instalada": True,
+                "descargable": False,
+                "variantes_disponibles": sorted(f_info.get("variantes", {}).keys()),
+                "origen": "+".join(origenes) if origenes else "sistema",
+                "categoria": clasificar_familia(fam_nom, 0),
+            }
+
+    # 2. Coincidencias en CATALOGO_FUENTES
+    for clave, c_info in CATALOGO_FUENTES.items():
+        fam_nom = c_info["familia"]
+        if clave_q in clave or clave in clave_q or texto_q.lower() in fam_nom.lower():
+            if clave in coincidencias:
+                coincidencias[clave]["descargable"] = True
+                continue
+            coincidencias[clave] = {
+                "familia": fam_nom,
+                "clave": clave,
+                "instalada": False,
+                "descargable": True,
+                "variantes_disponibles": [],
+                "origen": "catalogo",
+                "categoria": c_info["categoria"],
+            }
+
+    # 3. Sondeo dinámico de Google Fonts CSS2 si la consulta es >= 3 caracteres y no hubo match exacto
+    if len(texto_q) >= 3 and clave_q not in coincidencias and _NOMBRE_FAMILIA_SEGURO_RE.match(texto_q):
+        q = urllib.parse.quote_plus(texto_q)
+        css_url = f"https://fonts.googleapis.com/css2?family={q}"
+        try:
+            css_bytes = _http_get_bytes(css_url, timeout=5)
+            if b"@font-face" in css_bytes and b"fonts.gstatic.com" in css_bytes:
+                coincidencias[clave_q] = {
+                    "familia": texto_q,
+                    "clave": clave_q,
+                    "instalada": False,
+                    "descargable": True,
+                    "variantes_disponibles": [],
+                    "origen": "google_dinamico",
+                    "categoria": clasificar_familia(texto_q, 0),
+                }
+        except Exception:
+            pass
+
+    # Ordenar: exactos primero, instaladas primero, luego alfabéticamente
+    def _criterio_orden(item):
+        exacta = 0 if item["clave"] == clave_q else 1
+        inst = 0 if item["instalada"] else 1
+        return (exacta, inst, item["familia"].lower())
+
+    resultados = sorted(coincidencias.values(), key=_criterio_orden)[:limite]
+    return {"success": True, "resultados": resultados}
+
+
+def sugerir_equivalente_descargable_editor(nombre_familia, flags=0):
+    """
+    Indica si una familia está instalada, o sugiere una alternativa métrica / descargable
+    del catálogo para el editor de PDF.
+    """
+    if not nombre_familia or not str(nombre_familia).strip():
+        return {"success": False, "error": "Debe especificar el nombre de la familia tipográfica."}
+
+    nom_limpio = str(nombre_familia).strip()
+    clave = normalizar_clave_familia(nom_limpio)
+    indice = obtener_indice_fuentes()
+    familias_idx = indice.get("familias", {})
+
+    # 1. ¿Está ya instalada?
+    if clave in familias_idx:
+        f_info = familias_idx[clave]
+        origenes = sorted(f_info.get("origenes", set()))
+        return {
+            "success": True,
+            "fuente_original": nom_limpio,
+            "instalada": True,
+            "sugerencia": {
+                "familia": f_info["familia"],
+                "clave": clave,
+                "instalada": True,
+                "descargable": clave in CATALOGO_FUENTES,
+                "variantes_disponibles": sorted(f_info.get("variantes", {}).keys()),
+                "origen": "+".join(origenes) if origenes else "sistema",
+                "categoria": clasificar_familia(f_info["familia"], flags),
+            },
+        }
+
+    # 2. Si no está instalada pero ella misma está en el catálogo, sugerir descargarla
+    if clave in CATALOGO_FUENTES:
+        c_info = CATALOGO_FUENTES[clave]
+        return {
+            "success": True,
+            "fuente_original": nom_limpio,
+            "instalada": False,
+            "sugerencia": {
+                "familia": c_info["familia"],
+                "clave": clave,
+                "instalada": False,
+                "descargable": True,
+                "variantes_disponibles": [],
+                "origen": "catalogo",
+                "categoria": c_info["categoria"],
+                "motivo": "misma_familia_en_catalogo",
+            },
+        }
+
+    # 3. Buscar equivalencias métricas en EQUIVALENCIAS_METRICAS
+    candidatos_metricos = EQUIVALENCIAS_METRICAS.get(clave, [])
+    for cand in candidatos_metricos:
+        cand_clave = normalizar_clave_familia(cand)
+        # Si el candidato ya está instalado
+        if cand_clave in familias_idx:
+            f_info = familias_idx[cand_clave]
+            origenes = sorted(f_info.get("origenes", set()))
+            return {
+                "success": True,
+                "fuente_original": nom_limpio,
+                "instalada": False,
+                "sugerencia": {
+                    "familia": f_info["familia"],
+                    "clave": cand_clave,
+                    "instalada": True,
+                    "descargable": cand_clave in CATALOGO_FUENTES,
+                    "variantes_disponibles": sorted(f_info.get("variantes", {}).keys()),
+                    "origen": "+".join(origenes) if origenes else "sistema",
+                    "categoria": clasificar_familia(f_info["familia"], flags),
+                    "motivo": "equivalente_metrico_instalado",
+                },
+            }
+        # Si el candidato está en CATALOGO_FUENTES para descargar
+        if cand_clave in CATALOGO_FUENTES:
+            c_info = CATALOGO_FUENTES[cand_clave]
+            return {
+                "success": True,
+                "fuente_original": nom_limpio,
+                "instalada": False,
+                "sugerencia": {
+                    "familia": c_info["familia"],
+                    "clave": cand_clave,
+                    "instalada": False,
+                    "descargable": True,
+                    "variantes_disponibles": [],
+                    "origen": "catalogo",
+                    "categoria": c_info["categoria"],
+                    "motivo": "equivalente_metrico_descargable",
+                },
+            }
+
+    # 4. Fallback por categoría
+    cat = clasificar_familia(nom_limpio, flags)
+    fallback_fam = "Inter" if cat == "sans" else "Tinos" if cat == "serif" else "Cousine"
+    cand_clave = normalizar_clave_familia(fallback_fam)
+    c_info = CATALOGO_FUENTES.get(cand_clave)
+    instalada_fb = cand_clave in familias_idx
+
+    return {
+        "success": True,
+        "fuente_original": nom_limpio,
+        "instalada": False,
+        "sugerencia": {
+            "familia": c_info["familia"] if c_info else fallback_fam,
+            "clave": cand_clave,
+            "instalada": instalada_fb,
+            "descargable": True,
+            "variantes_disponibles": sorted(familias_idx[cand_clave].get("variantes", {}).keys()) if instalada_fb else [],
+            "origen": "catalogo",
+            "categoria": cat,
+            "motivo": "fallback_categoria",
+        },
+    }
+
+
+def obtener_fuente_local_css(nombre_familia):
+    """
+    Busca variantes de fuente para nombre_familia ÚNICAMENTE dentro de _dir_fuentes_locales()
+    (recursos/fuentes/), garantizando confinamiento estricto de rutas.
+    Retorna data URLs base64 para inyección de @font-face en el popup webview.
+    """
+    if not nombre_familia or not str(nombre_familia).strip():
+        return {"success": False, "error": "Debe especificar el nombre de la familia tipográfica."}
+
+    nom_limpio = str(nombre_familia).strip()
+    clave = normalizar_clave_familia(nom_limpio)
+    base_dir = os.path.abspath(_dir_fuentes_locales())
+
+    indice = obtener_indice_fuentes()
+    familias_idx = indice.get("familias", {})
+    f_info = familias_idx.get(clave)
+
+    if not f_info or "local" not in f_info.get("origenes", set()):
+        return {
+            "success": False,
+            "error": f"La familia '{nombre_familia}' no se encuentra instalada en el directorio local de fuentes.",
+        }
+
+    variantes_salida = []
+    variantes_dict = f_info.get("variantes", {})
+
+    for var_nom, var_data in variantes_dict.items():
+        ruta = os.path.abspath(var_data.get("ruta", ""))
+        # Seguridad: verificar confinamiento estricto dentro de base_dir
+        try:
+            if os.path.commonpath([base_dir, ruta]) != base_dir or not os.path.isfile(ruta):
+                continue
+        except Exception:
+            continue
+
+        ext = os.path.splitext(ruta)[1].lower()
+        mime = "font/otf" if ext == ".otf" else "font/ttf"
+        try:
+            with open(ruta, "rb") as fh:
+                buf = fh.read()
+            b64_str = base64.b64encode(buf).decode("ascii")
+            data_url = f"data:{mime};base64,{b64_str}"
+
+            negrita = bool(var_data.get("negrita", False))
+            cursiva = bool(var_data.get("cursiva", False))
+            style = "italic" if cursiva else "normal"
+            weight = 700 if negrita else 400
+
+            variantes_salida.append({
+                "variante": var_nom,
+                "style": style,
+                "weight": weight,
+                "mime": mime,
+                "format": "opentype" if ext == ".otf" else "truetype",
+                "data_url": data_url,
+            })
+        except Exception:
+            continue
+
+    if not variantes_salida:
+        return {
+            "success": False,
+            "error": f"No se pudieron leer archivos locales válidos para la familia '{nombre_familia}'.",
+        }
+
+    return {
+        "success": True,
+        "familia": f_info["familia"],
+        "clave": clave,
+        "variantes": variantes_salida,
+    }

@@ -1,4 +1,8 @@
 import {
+  asegurarCambiosGuardadosAntesDeCambiarPdf,
+  consumirUltimoDescartePdf,
+} from '../../components/editor/guardadoSeguroStore';
+import {
   abrirLanzadorLegacy, abrirModalOCRDecisionLegacy, cargarHistorialChatDocumentoLegacy,
   cerrarEditorTextoLegacy, cerrarLanzadorLegacy, destruirBienvenidaLegacy, detenerLecturaLegacy,
   iniciarBatchOCRLegacy, leerEstadoPdfLegacy, leerModoSoloLecturaLegacy,
@@ -183,6 +187,8 @@ export function crearPdfDocumentoEngine(
   const abrirDocumentoDesdeRuta = async (
     ruta: string, esTemporal = false, esCaptura = false, opciones: OpcionesAbrirDocumento = {}
   ): Promise<void> => {
+    const puedeContinuar = await asegurarCambiosGuardadosAntesDeCambiarPdf(ruta);
+    if (!puedeContinuar) return;
     const tipoDoc = opciones.tipoDocumento || (esCaptura ? 'captura' : 'pdf');
     limpiarAntesAbrirDocumento(state, tipoDoc);
     const fnCargarDoc = typeof window !== 'undefined' ? window.eel?.cargar_documento : undefined;
@@ -199,22 +205,31 @@ export function crearPdfDocumentoEngine(
     await onCargarPagina(state.getPaginaActual());
   };
 
+  const mostrarBienvenidaOLanzadorSiVacio = (): void => {
+    if (state.getRutaPDFActual()) return;
+    const bienvenida = typeof document !== 'undefined' ? document.getElementById('lira-bienvenida') : null;
+    if (bienvenida) mostrarBienvenidaLegacy();
+    else abrirLanzadorLegacy();
+  };
+
   const abrirBuscador = async (): Promise<boolean> => {
+    const puedeContinuar = await asegurarCambiosGuardadosAntesDeCambiarPdf();
+    if (!puedeContinuar) return false;
     detenerLecturaLegacy();
     if (state.getRutaPDFActual()) guardarEstadoPaginaActual();
     const fnSel = typeof window !== 'undefined' ? window.eel?.seleccionar_archivo : undefined;
     const ruta = typeof fnSel === 'function' ? await fnSel()() : null;
     if (ruta && typeof ruta === 'string') {
+      consumirUltimoDescartePdf();
       destruirBienvenidaLegacy();
       cerrarLanzadorLegacy();
       await abrirDocumentoDesdeRuta(ruta);
       return true;
     }
-    if (!state.getRutaPDFActual()) {
-      const bienvenida = typeof document !== 'undefined' ? document.getElementById('lira-bienvenida') : null;
-      if (bienvenida) mostrarBienvenidaLegacy();
-      else abrirLanzadorLegacy();
+    if (consumirUltimoDescartePdf() && state.getRutaPDFActual()) {
+      await onCargarPagina(state.getPaginaActual());
     }
+    mostrarBienvenidaOLanzadorSiVacio();
     return false;
   };
 

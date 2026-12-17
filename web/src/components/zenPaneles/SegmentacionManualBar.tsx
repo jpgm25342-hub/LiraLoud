@@ -15,7 +15,7 @@ function sincronizarEtiquetasSensibilidad(valor: string): void {
 export function SegmentacionManualBar() {
   return (
     <div id="barra-segmentacion-manual-main" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', marginLeft: '10px' }}>
-      <span style={{ color: '#555' }} data-i18n="lbl-interlineado-main">interlineado</span>
+      <span style={{ color: 'var(--ui-ink-muted)' }} data-i18n="lbl-interlineado-main">interlineado</span>
       <input
         type="range"
         id="rng-sensibilidad-salto-main"
@@ -30,7 +30,7 @@ export function SegmentacionManualBar() {
         }}
         style={{ width: '60px', height: '10px' }}
       />
-      <span id="lbl-sensibilidad-main" style={{ width: '15px', color: '#555' }}>0.9</span>
+      <span id="lbl-sensibilidad-main" style={{ width: '15px', color: 'var(--ui-ink-muted)' }}>0.9</span>
     </div>
   );
 }

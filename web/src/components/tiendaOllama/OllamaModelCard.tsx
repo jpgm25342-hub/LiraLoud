@@ -107,7 +107,7 @@ export function OllamaModelCard({
               width="12"
               height="12"
               fill="none"
-              stroke="#e84393"
+              stroke="var(--ui-svg-main)"
               strokeWidth="2"
               aria-hidden="true"
             >

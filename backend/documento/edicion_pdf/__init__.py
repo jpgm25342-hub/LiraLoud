@@ -25,6 +25,7 @@ from .fuentes import (
     normalizar_clave_familia,
     detectar_negrita_cursiva,
     clasificar_familia,
+    extraer_descriptor_fuente_pdf,
     _cargar_objeto_fuente_ruta,
     _escanear_directorio_fuentes,
     obtener_indice_fuentes,
@@ -37,6 +38,8 @@ from .fuentes import (
     resolver_fuente_completa,
     _dividir_runs_mixtos,
     medir_texto,
+    calcular_factor_escala_metrica,
+    necesita_negrita_sintetica,
     _parchear_tounicode_espacio,
     _registrar_fuente_en_pagina,
     insertar_texto_con_fuente,
@@ -70,6 +73,12 @@ from .layout_texto import (
     _normalizar_spans_entrada,
     _envolver_spans,
     _ajustar_y_renderizar_texto,
+)
+from .parrafos import (
+    clamp_interlineado,
+    normalizar_alineacion,
+    dividir_raw_lines_por_columnas,
+    agrupar_bloques_en_parrafos,
 )
 from .editor import (
     _construir_bloque_ocr,

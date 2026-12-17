@@ -52,6 +52,7 @@ export interface LimitesVisiblesRecorte {
 
 export interface EstadoEstiloConfig {
   temaOscuro: boolean;
+  paletaColor: string;
   colorResaltado: string;
   padKaraoke: number;
   colorGuia: string;

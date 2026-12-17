@@ -66,7 +66,7 @@ export function ZenPanelVoz() {
 
   return (
     <div id="zen-panel-voz" className="zen-panel" style={{ display: 'none' }}>
-      <h5 style={{ margin: '0 0 10px 0', color: '#34495e', borderBottom: '1px solid #eee', paddingBottom: '5px' }} data-i18n="lbl-ajustes-voz">
+      <h5 style={{ margin: '0 0 10px 0', color: 'var(--ui-ink)', borderBottom: '1px solid var(--ui-divider)', paddingBottom: '5px' }} data-i18n="lbl-ajustes-voz">
         Ajustes de Voz
       </h5>
 
@@ -97,7 +97,7 @@ export function ZenPanelVoz() {
       <div id="zen-velocidad-container" style={{ marginBottom: '15px' }} />
 
       <details style={{ marginBottom: '5px' }}>
-        <summary style={{ fontSize: '12px', fontWeight: 'bold', color: '#2980b9', cursor: 'pointer', padding: '5px 0' }} data-i18n="lbl-avanzados">
+        <summary style={{ fontSize: '12px', fontWeight: 'bold', color: 'var(--ui-accent-warm)', cursor: 'pointer', padding: '5px 0' }} data-i18n="lbl-avanzados">
           Avanzados
         </summary>
         <div style={{ paddingTop: '5px' }}>

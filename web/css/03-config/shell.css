@@ -1,0 +1,170 @@
+/* 03-config/shell.css — Marco del modal de Configuración Avanzada, tabs, combos y footer */
+
+/* ESTILOS INTERNOS DE MODAL CONFIGURACIÓN */
+.modal-content {
+    background: var(--ui-panel);
+    width: fit-content;
+    max-width: 90vw;
+    border-radius: var(--ui-radius-md, 8px);
+    box-shadow: var(--ui-shadow-modal);
+    overflow: hidden;
+}
+
+.modal-header {
+    background: var(--ui-panel);
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--ui-divider);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-body {
+    padding: 20px;
+    max-height: 60vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    width: 0;
+    min-width: 100%;
+    box-sizing: border-box;
+}
+
+.modal-footer {
+    padding: 15px;
+    background: var(--ui-elevated);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--ui-divider);
+}
+
+/* ==========================================================================
+   PALETA CAFÉ / CREMA — MODAL CONFIGURACIÓN AVANZADA (#modalConfig)
+   ========================================================================== */
+#modalConfig .modal-footer .btn-principal,
+#modalConfig .btn-listo-config {
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    border: none;
+    transition: background-color 0.2s ease, transform 0.12s ease;
+}
+
+.grupo-calibracion {
+    border: 1px solid var(--ui-divider);
+    background: var(--ui-canvas);
+    padding: 15px;
+    border-radius: var(--ui-radius-md, 8px);
+    margin-top: 15px;
+}
+
+/* Combos / Selects en Modal de Configuración (Armonizados con la paleta café/crema) */
+#modalConfig select.combo-config,
+.combo-config {
+    background-color: var(--ui-input-bg);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-sm, 6px);
+    padding: 6px 10px;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+#modalConfig select.combo-config:hover,
+.combo-config:hover {
+    background-color: var(--ui-canvas);
+}
+
+#modalConfig select.combo-config:focus,
+.combo-config:focus {
+    border-color: var(--ui-control-bg);
+    background-color: var(--ui-card);
+    box-shadow: var(--ui-focus-ring);
+}
+
+#modalConfig select.combo-config optgroup,
+.combo-config optgroup {
+    background-color: var(--ui-elevated);
+    color: var(--ui-ink);
+    font-weight: 700;
+}
+
+#modalConfig select.combo-config option,
+.combo-config option {
+    background-color: var(--ui-input-bg);
+    color: var(--ui-ink);
+}
+
+#modalConfig select.combo-config option:checked,
+.combo-config option:checked {
+    background-color: var(--ui-elevated);
+    color: var(--ui-ink);
+}
+
+#modalConfig .grupo-calibracion h4 {
+    margin-top: 0;
+    color: var(--ui-ink-muted);
+    border-bottom: 1px solid var(--ui-divider);
+    padding-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#modalConfig .grupo-calibracion h5 {
+    margin-top: 0;
+    color: var(--ui-ink-muted);
+    border-bottom: 1px solid var(--ui-divider);
+    padding-bottom: 5px;
+}
+
+.subcard-dashed {
+    background: var(--ui-card);
+    border: 1px dashed var(--ui-card);
+    border-radius: var(--ui-radius-sm, 6px);
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.subcard-dashed > div:first-child > div:first-child {
+    color: var(--ui-ink-muted) !important;
+}
+
+.subcard-dashed > div:first-child > div:nth-child(2) {
+    color: var(--ui-ink-muted) !important;
+}
+
+.detalles-kokoro-lab {
+    background: var(--ui-subcard);
+    border: none;
+    border-radius: var(--ui-radius-sm, 6px);
+    padding: 8px 12px;
+    margin-bottom: 14px;
+}
+
+.voz-lab-item {
+    background: var(--ui-subcard);
+    border: 1px solid var(--ui-divider);
+    border-radius: 5px;
+    padding: 6px 10px;
+}
+
+#modalConfig .grupo-calibracion h4 svg,
+#modalConfig .grupo-calibracion h5 svg {
+    color: var(--ui-svg-main);
+}
+
+#modalConfig input[type="range"] {
+    accent-color: var(--ui-accent-warm);
+    background-color: var(--ui-border-strong);
+}
+
+#modalConfig .switch-individual:checked {
+    background: var(--ui-accent-warm);
+    box-shadow: var(--ui-shadow-sm);
+}

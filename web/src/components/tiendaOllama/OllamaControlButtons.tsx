@@ -10,10 +10,10 @@ export interface OllamaControlButtonsProps {
 }
 
 const BTN_PAUSA_STYLE =
-  'width:30px; min-width:30px; height:30px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:6px; cursor:pointer; background:#f39c12; color:#fff; flex-shrink:0;';
+  'width:30px; min-width:30px; height:30px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:6px; cursor:pointer; background:var(--ui-warning); color:var(--ui-control-ink); flex-shrink:0;';
 
 const BTN_CANCELAR_STYLE =
-  'width:30px; min-width:30px; height:30px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:6px; cursor:pointer; background:#d63031; color:#fff; flex-shrink:0;';
+  'width:30px; min-width:30px; height:30px; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:6px; cursor:pointer; background:var(--ui-danger); color:var(--ui-control-ink); flex-shrink:0;';
 
 const SVG_ICON_STYLE =
   'display:block;min-width:16px;min-height:16px;flex-shrink:0;pointer-events:none;';
@@ -45,7 +45,7 @@ export function OllamaControlButtons({
             width="16"
             height="16"
             fill="none"
-            stroke="#ffffff"
+            stroke="currentColor"
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -60,7 +60,7 @@ export function OllamaControlButtons({
             width="16"
             height="16"
             fill="none"
-            stroke="#ffffff"
+            stroke="currentColor"
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -85,7 +85,7 @@ export function OllamaControlButtons({
           width="16"
           height="16"
           fill="none"
-          stroke="#ffffff"
+          stroke="currentColor"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"

@@ -58,7 +58,7 @@ export function obtenerIdiomaUIActivoIA(): string {
 }
 
 export function construirSvgAvatarIA(): string {
-  return '<div class="ia-avatar"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" class="ia-avatar-svg" aria-hidden="true" role="img"><path fill="#FFAC33" d="M34.347 16.893l-8.899-3.294l-3.323-10.891a1 1 0 0 0-1.912 0l-3.322 10.891l-8.9 3.294a1 1 0 0 0 0 1.876l8.895 3.293l3.324 11.223a1 1 0 0 0 1.918-.001l3.324-11.223l8.896-3.293a.998.998 0 0 0-.001-1.875z"></path><path fill="#FFCC4D" d="M14.347 27.894l-2.314-.856l-.9-3.3a.998.998 0 0 0-1.929-.001l-.9 3.3l-2.313.856a1 1 0 0 0 0 1.876l2.301.853l.907 3.622a1 1 0 0 0 1.94-.001l.907-3.622l2.301-.853a.997.997 0 0 0 0-1.874zM10.009 6.231l-2.364-.875l-.876-2.365a.999.999 0 0 0-1.876 0l-.875 2.365l-2.365.875a1 1 0 0 0 0 1.876l2.365.875l.875 2.365a1 1 0 0 0 1.876 0l.875-2.365l2.365-.875a1 1 0 0 0 0-1.876z"></path></svg></div>';
+  return '<div class="ia-avatar"><svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" class="ia-avatar-svg" aria-hidden="true" role="img"><path fill="var(--ui-control-ink)" d="M34.347 16.893l-8.899-3.294l-3.323-10.891a1 1 0 0 0-1.912 0l-3.322 10.891l-8.9 3.294a1 1 0 0 0 0 1.876l8.895 3.293l3.324 11.223a1 1 0 0 0 1.918-.001l3.324-11.223l8.896-3.293a.998.998 0 0 0-.001-1.875z"></path><path fill="var(--ui-svg-ter)" d="M14.347 27.894l-2.314-.856l-.9-3.3a.998.998 0 0 0-1.929-.001l-.9 3.3l-2.313.856a1 1 0 0 0 0 1.876l2.301.853l.907 3.622a1 1 0 0 0 1.94-.001l.907-3.622l2.301-.853a.997.997 0 0 0 0-1.874zM10.009 6.231l-2.364-.875l-.876-2.365a.999.999 0 0 0-1.876 0l-.875 2.365l-2.365.875a1 1 0 0 0 0 1.876l2.365.875l.875 2.365a1 1 0 0 0 1.876 0l.875-2.365l2.365-.875a1 1 0 0 0 0-1.876z"></path></svg></div>';
 }
 
 function normalizarSnippetFuente(
@@ -190,7 +190,7 @@ function renderizarBadgeFragmento(
     const pagFinAttr = fData.paginaFin ? ` data-ia-pag-fin="${fData.paginaFin}"` : '';
     return `<button type="button" class="ia-cite-badge" data-ia-action="navegar-fuente" data-ia-pag="${fData.pagina}" data-ia-snip="${escaparAttr(snipKey)}"${pagFinAttr} title="${escaparAttr(title)}">${label}</button>`;
   }
-  return `<span style="display:inline-flex; align-items:center; background:#eef2ff; color:#4338ca; border-radius:4px; padding:0 5px; font-size:11px; font-weight:600;">${fallbackTexto}</span>`;
+  return `<span style="display:inline-flex; align-items:center; background:var(--ui-card); color:var(--ui-accent-warm); border:1px solid var(--ui-divider); border-radius:4px; padding:0 5px; font-size:11px; font-weight:600;">${fallbackTexto}</span>`;
 }
 
 function reemplazarCitasMarkdown(
@@ -271,15 +271,15 @@ export function formatearMarkdown(
 
   html = html.replace(
     /^### (.*$)/gim,
-    '<h4 class="ia-bloque-texto" title="🖱️ Clic para escuchar este encabezado" style="color:#2c3e50; margin:14px 0 6px 0; font-size:14px; font-weight:700; border-bottom:1px solid #dfe4ea; padding-bottom:3px;">$1</h4>'
+    '<h4 class="ia-bloque-texto" title="🖱️ Clic para escuchar este encabezado" style="color:var(--ui-ink); margin:14px 0 6px 0; font-size:14px; font-weight:700; border-bottom:1px solid var(--ui-divider); padding-bottom:3px;">$1</h4>'
   );
   html = html.replace(
     /^## (.*$)/gim,
-    '<h3 class="ia-bloque-texto" title="🖱️ Clic para escuchar este encabezado" style="color:#2c3e50; margin:16px 0 8px 0; font-size:15px; font-weight:700;">$1</h3>'
+    '<h3 class="ia-bloque-texto" title="🖱️ Clic para escuchar este encabezado" style="color:var(--ui-ink); margin:16px 0 8px 0; font-size:15px; font-weight:700;">$1</h3>'
   );
   html = html.replace(
     /^# (.*$)/gim,
-    '<h2 class="ia-bloque-texto" title="🖱️ Clic para escuchar este título" style="color:#2c3e50; margin:18px 0 10px 0; font-size:16px; font-weight:800;">$1</h2>'
+    '<h2 class="ia-bloque-texto" title="🖱️ Clic para escuchar este título" style="color:var(--ui-ink); margin:18px 0 10px 0; font-size:16px; font-weight:800;">$1</h2>'
   );
   html = html.replace(/^\s*---+\s*$/gm, '<hr class="ia-hr">');
   html = html.replace(/^&gt;\s?(.*)$/gm, '<blockquote class="ia-blockquote">$1</blockquote>');
@@ -291,5 +291,5 @@ export function formatearMarkdown(
     '<li class="ia-bloque-texto" title="🖱️ Clic para escuchar este punto" style="margin-bottom:4px; margin-left: 15px;">$1</li>'
   );
 
-  return `<div style="line-height:1.6; font-size:13.5px; color:#2c3e50;">${envolverParrafosMarkdown(html)}</div>`;
+  return `<div style="line-height:1.6; font-size:13.5px; color:var(--ui-ink);">${envolverParrafosMarkdown(html)}</div>`;
 }

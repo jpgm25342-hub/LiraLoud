@@ -112,6 +112,9 @@ function construirAjustesHerramientasYPrivacidad(): Partial<AjustesConfigSalida>
     modo_privacidad: leerDomCheck('chk-modo-privacidad', $modoPrivacidad.get()),
     alto_rendimiento: leerDomCheck('chk-alto-rendimiento', false),
     tema_oscuro: leerDomCheck('btn-tema-config', false),
+    paleta_color: typeof document !== 'undefined' && document.documentElement.dataset.theme && document.documentElement.dataset.theme !== 'oscuro'
+      ? document.documentElement.dataset.theme
+      : 'cafe',
     buffer_extendido: leerDomCheck('chk-buffer-extendido', false),
     teatro_activo: leerDomCheck('chk-teatro-global', false),
     precargaRAM: leerDomCheck('chk-precarga-ram', false),

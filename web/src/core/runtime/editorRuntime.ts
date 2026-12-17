@@ -10,6 +10,47 @@ import type {
   RespuestaListarFuentesEditor,
 } from './editorRuntimeTypes';
 
+export interface ResultadoBusquedaFuente {
+  familia: string;
+  clave: string;
+  instalada: boolean;
+  descargable: boolean;
+  categoria?: string;
+  origen?: string;
+}
+
+export interface RespuestaBuscarFuentesEditor extends RpcStatusResponse {
+  resultados?: ResultadoBusquedaFuente[];
+}
+
+export interface SugerenciaFuenteEquivalente {
+  familia: string;
+  clave: string;
+  instalada: boolean;
+  descargable: boolean;
+  razon?: string;
+}
+
+export interface RespuestaSugerirEquivalenteEditor extends RpcStatusResponse {
+  fuente_original?: string;
+  instalada?: boolean;
+  sugerencia?: SugerenciaFuenteEquivalente | null;
+}
+
+export interface VarianteFuenteLocalCss {
+  variante: string;
+  weight?: number | string;
+  style?: string;
+  mime?: string;
+  format?: string;
+  data_url: string;
+}
+
+export interface RespuestaObtenerFuenteLocalCss extends RpcStatusResponse {
+  familia?: string;
+  variantes?: VarianteFuenteLocalCss[];
+}
+
 const runtimeView = crearVistaRuntime<EditorTextoLegacyWindowView>();
 function getWin(): EditorTextoLegacyWindowView | null {
   return runtimeView;
@@ -184,6 +225,21 @@ export async function crearCuadroTextoPdfEel(
   }
 }
 
+export async function deshacerEdicionPdfEditorEel(
+  rutaPDF: string
+): Promise<{ success?: boolean; puede_deshacer?: boolean; error?: string } | null> {
+  const fn = getWin()?.eel?.deshacer_edicion_pdf;
+  if (typeof fn !== 'function') return null;
+  try {
+    const res = await fn(rutaPDF)();
+    return res && typeof res === 'object'
+      ? (res as { success?: boolean; puede_deshacer?: boolean; error?: string })
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function listarFuentesEditorEel(): Promise<RespuestaListarFuentesEditor | null> {
   const fn = getWin()?.eel?.listar_fuentes_editor;
   if (typeof fn !== 'function') return null;
@@ -208,5 +264,49 @@ export async function descargarFuenteEditorEel(
     return res && typeof res === 'object' ? (res as RespuestaDescargarFuenteEditor) : null;
   } catch {
     return null;
+  }
+}
+
+export async function buscarFuentesEditorEel(
+  consulta: string,
+  limite?: number
+): Promise<RespuestaBuscarFuentesEditor | null> {
+  if (esPrivacidadActivaEditorLegacy()) {
+    return { success: false, error: 'Búsqueda de fuentes bloqueada en modo privacidad.' };
+  }
+  const fn = (getWin()?.eel as Record<string, unknown> | undefined)?.buscar_fuentes_editor;
+  if (typeof fn !== 'function') return { success: false };
+  try {
+    const res = await (fn as (q: string, l?: number) => () => Promise<unknown>)(consulta, limite)();
+    return res && typeof res === 'object' ? (res as RespuestaBuscarFuentesEditor) : { success: false };
+  } catch {
+    return { success: false };
+  }
+}
+
+export async function sugerirEquivalenteDescargableEditorEel(
+  nombreFamilia: string,
+  flags?: number
+): Promise<RespuestaSugerirEquivalenteEditor | null> {
+  const fn = (getWin()?.eel as Record<string, unknown> | undefined)?.sugerir_equivalente_descargable_editor;
+  if (typeof fn !== 'function') return { success: false };
+  try {
+    const res = await (fn as (f: string, fl?: number) => () => Promise<unknown>)(nombreFamilia, flags)();
+    return res && typeof res === 'object' ? (res as RespuestaSugerirEquivalenteEditor) : { success: false };
+  } catch {
+    return { success: false };
+  }
+}
+
+export async function obtenerFuenteLocalCssEel(
+  nombreFamilia: string
+): Promise<RespuestaObtenerFuenteLocalCss | null> {
+  const fn = (getWin()?.eel as Record<string, unknown> | undefined)?.obtener_fuente_local_css;
+  if (typeof fn !== 'function') return { success: false };
+  try {
+    const res = await (fn as (f: string) => () => Promise<unknown>)(nombreFamilia)();
+    return res && typeof res === 'object' ? (res as RespuestaObtenerFuenteLocalCss) : { success: false };
+  } catch {
+    return { success: false };
   }
 }

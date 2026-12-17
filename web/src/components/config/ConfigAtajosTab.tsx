@@ -70,7 +70,7 @@ export function ConfigAtajosTab({
       </div>
       <div
         class="control-group"
-        style={{ marginTop: '25px', borderTop: '1px solid #eee', paddingTop: '15px' }}
+        style={{ marginTop: '25px', borderTop: '1px solid var(--ui-divider)', paddingTop: '15px' }}
       >
         <button
           type="button"

@@ -40,17 +40,17 @@ const ESTILOS_SELECTOR_IDIOMA = `
     to { opacity: 1; transform: scale(1); }
   }
   .lira-idioma-card {
-    width: 500px; max-width: calc(100vw - 32px); background: #ffffff; color: #1e293b;
+    width: 500px; max-width: calc(100vw - 32px); background: #ffffff; color: var(--ui-ink);
     border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     padding: 24px; display: flex; flex-direction: column; gap: 16px;
   }
   .lira-idioma-header { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; }
-  .lira-idioma-icon { width: 40px; height: 40px; border-radius: 10px; background: #f1f5f9; color: #334155; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .lira-idioma-title { margin: 0; font-size: 17px; font-weight: 700; color: #0f172a; }
-  .lira-idioma-desc { margin: 3px 0 0 0; font-size: 12px; color: #64748b; line-height: 1.4; }
+  .lira-idioma-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--ui-subcard); color: var(--ui-ink); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .lira-idioma-title { margin: 0; font-size: 17px; font-weight: 700; color: var(--ui-ink); }
+  .lira-idioma-desc { margin: 3px 0 0 0; font-size: 12px; color: var(--ui-ink-muted); line-height: 1.4; }
   .lira-idioma-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 310px; overflow-y: auto; padding-right: 2px; }
-  .lira-idioma-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.16s ease; user-select: none; }
-  .lira-idioma-item:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .lira-idioma-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: var(--ui-card); color: var(--ui-ink); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.16s ease; user-select: none; }
+  .lira-idioma-item:hover { background: var(--ui-subcard); border-color: var(--ui-ink-muted); }
   .lira-idioma-item.activo { background: #eff6ff; border-color: #3b82f6; color: #1d4ed8; box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25); }
   .lira-idioma-radio-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #94a3b8; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .lira-idioma-item.activo .lira-idioma-radio-dot { border-color: #2563eb; }

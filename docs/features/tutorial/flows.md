@@ -1,0 +1,113 @@
+---
+title: Tutorial & Onboarding Guide — Flows
+owner: TBD
+sources:
+  - backend/audio/motor_audio_tutorial.py
+  - backend/core/gestor_archivos.py
+  - web/src/engines/tutorial/tutorialCicloVida.ts
+  - web/src/engines/tutorial/tutorialMotor.ts
+  - web/src/engines/tutorial/tutorialNavegacion.ts
+  - web/src/engines/tutorial/tutorialAudio.ts
+verified: 347c70e
+status: current
+---
+
+# Flows
+
+## 1. First-Launch Onboarding & Tutorial Startup
+
+Shows the initial language selection modal on first boot, initializes mock demonstration state, and displays the onboarding guide overlay.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant Shell as App Shell (main.tsx)
+    participant Lifecycle as tutorialCicloVida.ts
+    participant Selector as tutorialSelectorIdioma.ts
+    participant Archivos as gestor_archivos.py (Eel RPC)
+    participant DOM as Browser DOM / Overlay
+
+    Shell->>Archivos: cargar_estado_tutorial()
+    Archivos-->>Shell: {"completado": false}
+    Shell->>Lifecycle: abrirTutorial(0, {auto: true})
+    Lifecycle->>Selector: mostrarSelectorIdiomaInicial(abrirTutorial)
+    Selector->>DOM: Render #lira-modal-idioma-inicial
+    User->>Selector: Selects language & clicks Continue
+    Selector->>Shell: sincronizarVozConIdiomaUI(lang)
+    Selector->>Lifecycle: abrirTutorial(0, {auto: false, desdeSelectorIdioma: true})
+    Lifecycle->>DOM: Add class "tour-guia-activo" & display #tour-guia-overlay
+    Lifecycle->>DOM: Render Step 0 (Bienvenida)
+```
+
+## 2. Step Advance, DOM Spotlight & Localized Audio Narration
+
+Advances through tour steps, calculates target DOM element coordinates, positions spotlight boxes, and narrates step instructions using cached or synthesized MP3 speech.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant Engine as tutorialMotor.ts
+    participant Nav as tutorialNavegacion.ts
+    participant Hints as tutorialHints.ts
+    participant Audio as tutorialAudio.ts
+    participant Backend as motor_audio_tutorial.py (Eel RPC)
+    participant Disk as cache_tutorial_audio/
+
+    User->>Nav: Clicks "Siguiente" or performs action
+    Nav->>Engine: avanzarPasoTour()
+    Engine->>Engine: Resolve step targets (DOM bounding rect)
+    Engine->>Hints: Update spotlight rect & animated click hints
+    Engine->>Audio: narrarPasoTutorial(locucion, autoAvanzar)
+    
+    alt Edge-TTS Available & Online
+        Audio->>Backend: sintetizar_audio_tutorial(texto, voz, lang)
+        Backend->>Disk: Check cache_tutorial_audio/{lang}/{sha1}.mp3
+        alt Cache Hit
+            Disk-->>Backend: Return cached MP3 bytes
+            Backend-->>Audio: {"ok": true, "audio_b64": "...", "cached": true}
+        else Cache Miss
+            Backend->>Backend: edge_tts.Communicate.stream()
+            Backend->>Disk: Write new .mp3 to cache dir
+            Backend-->>Audio: {"ok": true, "audio_b64": "...", "cached": false}
+        end
+        Audio->>Audio: HTMLAudioElement.play(data:audio/mpeg;base64)
+    else Privacy Mode Active or Edge-TTS Fails
+        Audio->>Audio: window.speechSynthesis.speak(utterance)
+    end
+
+    alt autoAvanzarTrasLectura is True
+        Audio->>Nav: audio.onended -> avanzarPasoTutorial()
+    end
+```
+
+## 3. Early Exit, Skip Confirmation & Teardown Cleanup
+
+Handles user cancellation via the skip button or final step completion, removing demo items, persisting completed status to disk, and restarting the window cleanly.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant TourCard as TourGuia.tsx
+    participant Lifecycle as tutorialCicloVida.ts
+    participant Hooks as tutorialHooks.ts
+    participant Archivos as gestor_archivos.py (Eel RPC)
+    participant Audio as motor_audio_tutorial.py
+
+    User->>TourCard: Clicks "Saltar Guía"
+    TourCard->>Lifecycle: saltarTutorial()
+    Lifecycle->>User: liraConfirm("¿Deseas salir del tour guiado?")
+    User-->>Lifecycle: Confirmed
+    Lifecycle->>Hooks: detenerAudioTutorial()
+    Lifecycle->>Hooks: Remove hints & spotlight classes
+    Lifecycle->>Hooks: Clean sample abbreviations from dbDiccionario
+    Lifecycle->>Hooks: Clean sample roles from dbTeatro
+    Lifecycle->>Archivos: guardar_estado_tutorial(completado=true)
+    Archivos->>Archivos: Write BASE_DIR/tutorial_estado.json
+    Archivos-->>Lifecycle: {"ok": true, "completado": true}
+    Lifecycle->>Lifecycle: localStorage.setItem("liraloud_tutorial_completado", "true")
+    Lifecycle->>Lifecycle: setTimeout(reload, 120ms)
+    Lifecycle->>User: window.location.reload()
+```

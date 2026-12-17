@@ -30,11 +30,11 @@ import type {
 } from './types';
 
 const COLORES_POR_TONO: Record<EstadoMensajeUIIA['tono'], string> = {
-  info: '#747d8c',
-  exito: '#27ae60',
-  advertencia: '#e67e22',
-  error: '#e74c3c',
-  neutral: '#747d8c',
+  info: 'var(--ui-ink-muted)',
+  exito: 'var(--ui-active-bg)',
+  advertencia: 'var(--ui-accent-warm)',
+  error: 'var(--ui-ink-muted)',
+  neutral: 'var(--ui-ink-muted)',
 };
 
 function obtenerColorPorTono(tono: EstadoMensajeUIIA['tono']): string {
@@ -168,7 +168,7 @@ export function LiraAICloudConfigCard() {
           width="16"
           height="16"
           fill="none"
-          stroke="#6366f1"
+          stroke="currentColor"
           strokeWidth="2"
         >
           <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
@@ -176,13 +176,13 @@ export function LiraAICloudConfigCard() {
         <span>{meta.info.cardTitulo}</span>
       </h4>
 
-      <div style="background: rgba(108, 92, 231, 0.08); border-left: 3px solid #6c5ce7; padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; font-size: 11.5px; color: #2f3542; line-height: 1.4; display:flex; align-items:flex-start; gap:6px;">
+      <div style="background: var(--ui-card); border-left: 3px solid var(--ui-accent-warm); padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; font-size: 11.5px; color: var(--ui-ink); line-height: 1.4; display:flex; align-items:flex-start; gap:6px;">
         <svg
           viewBox="0 0 24 24"
           width="15"
           height="15"
           fill="none"
-          stroke="#6c5ce7"
+          stroke="currentColor"
           strokeWidth="2"
           style="flex-shrink:0; margin-top:1px;"
         >
@@ -201,7 +201,7 @@ export function LiraAICloudConfigCard() {
       >
         <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
           <label
-            style="font-weight:600; font-size:12px; color:#2f3542;"
+            style="font-weight:600; font-size:12px; color:var(--ui-ink);"
             id="lbl-ia-api-key"
             data-i18n="lbl-ia-api-key"
           >
@@ -216,7 +216,7 @@ export function LiraAICloudConfigCard() {
             id="btn-ia-obtener-key"
             onClick={abrirConsolaProveedorActual}
             title={`Abrir consola oficial de ${meta.info.nombre}`}
-            style="background:none; border:none; color:#6c5ce7; font-size:11px; font-weight:600; cursor:pointer; text-decoration:underline; display:flex; align-items:center; gap:4px;"
+            style="background:none; border:none; color:var(--ui-accent-warm); font-size:11px; font-weight:600; cursor:pointer; text-decoration:underline; display:flex; align-items:center; gap:4px;"
           >
             {meta.info.linkTexto}
           </button>
@@ -237,7 +237,7 @@ export function LiraAICloudConfigCard() {
               guardarTodosAjustesLegacy();
             }}
             onBlur={() => guardarTodosAjustesLegacy()}
-            style="flex:1; padding:8px 10px; border:1px solid #ced6e0; border-radius:6px; font-size:12px; font-family:monospace;"
+            style="flex:1; padding:8px 10px; border:1px solid var(--ui-divider); background:var(--ui-input-bg); color:var(--ui-ink); border-radius:6px; font-size:12px; font-family:monospace;"
           />
           <button
             type="button"
@@ -248,7 +248,7 @@ export function LiraAICloudConfigCard() {
               'Mostrar/Ocultar clave'
             )}
             data-i18n-title="ttl-mostrar-ocultar-key"
-            style="padding:0 10px; border:1px solid #ced6e0; background:#f1f2f6; border-radius:6px; cursor:pointer;"
+            style="padding:0 10px; border:1px solid var(--ui-divider); background:var(--ui-elevated); color:var(--ui-ink); border-radius:6px; cursor:pointer;"
           >
             <svg
               viewBox="0 0 24 24"
@@ -271,7 +271,7 @@ export function LiraAICloudConfigCard() {
       >
         <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
           <span
-            style="font-weight:600; font-size:12px; color:#2f3542;"
+            style="font-weight:600; font-size:12px; color:var(--ui-ink);"
             data-i18n="lbl-ia-modelo-nube"
           >
             {traducirTextoLegacy('lbl-ia-modelo-nube', 'Modelo en la Nube:')}
@@ -285,7 +285,7 @@ export function LiraAICloudConfigCard() {
               'Consultar modelos disponibles en tiempo real desde la API oficial'
             )}
             data-i18n-title="ttl-refrescar-modelos-cloud"
-            style="background:none; border:none; color:#6c5ce7; font-size:11.5px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:4px;"
+            style="background:none; border:none; color:var(--ui-accent-warm); font-size:11.5px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:4px;"
           >
             <ContenidoRefrescarModelos cargando={refrescandoModelos} />
           </button>
@@ -298,7 +298,7 @@ export function LiraAICloudConfigCard() {
             void actualizarModeloCloudActual(e.currentTarget.value);
             guardarTodosAjustesLegacy();
           }}
-          style="width:100%; padding:6px; border:1px solid #ced6e0; border-radius:6px; font-size:12px; font-weight:500;"
+          style="width:100%; padding:6px; border:1px solid var(--ui-divider); background:var(--ui-input-bg); color:var(--ui-ink); border-radius:6px; font-size:12px; font-weight:500;"
         >
           {meta.opciones.map((m) => (
             <option key={m.id} value={m.id}>
@@ -312,7 +312,7 @@ export function LiraAICloudConfigCard() {
 
         <small
           id="lbl-info-modelos-cloud"
-          style="font-size:11px; color:#747d8c; margin-top:2px;"
+          style="font-size:11px; color:var(--ui-ink-muted); margin-top:2px;"
         >
           <MensajeEstadoCloud
             estado={estadoModelos}

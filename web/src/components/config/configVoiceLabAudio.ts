@@ -1,3 +1,4 @@
+import { solicitarStreamMicrofono } from '../../core/dialogos/selectorMicrofono';
 import {
   cambiarVozLiveLegacy, leerMasterGainLegacy, liraAlertLegacy, obtenerAudioContextCtorLegacy,
 } from '../../core/runtime/configRuntime';
@@ -199,7 +200,9 @@ export async function iniciarODetenerGrabacionGenerica(
     await liraAlertLegacy('Tu navegador no soporta grabación de audio desde micrófono.', 'advertencia'); return;
   }
   try {
-    estado.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const stream = await solicitarStreamMicrofono();
+    if (!stream) return;
+    estado.stream = stream;
     estado.chunks = []; estado.segundos = 0;
     estado.recorder = crearMediaRecorderVoiceLab(estado, cfg);
     estado.recorder.start();

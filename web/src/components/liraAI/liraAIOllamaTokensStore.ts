@@ -120,7 +120,7 @@ export function marcarIAOffline(errorMsg: string): void {
   actualizarEstadoOllamaUI(
     'offline',
     errorMsg,
-    `<span style="color:#e74c3c; font-weight:bold;">🔴 Desconectado</span> <br><small style="color:#7f8c8d;">${safeMsg}</small>`
+    `<span style="color:var(--ui-accent-warm); font-weight:bold;">🔴 Desconectado</span> <br><small style="color:var(--ui-ink-muted);">${safeMsg}</small>`
   );
 }
 
@@ -181,7 +181,7 @@ function aplicarEstadoOllamaOnline(res: Record<string, unknown>): void {
   actualizarEstadoOllamaUI(
     'online',
     detalle,
-    `<span style="color:#27ae60; font-weight:bold;">🟢 Conectado</span> (${detalle})`
+    `<span style="color:var(--ui-success); font-weight:bold;"><svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg>Conectado</span> (${detalle})`
   );
   poblarSelectoresModelos(modelos);
 }
@@ -247,7 +247,7 @@ function aplicarResultadoIndexacion(
 
   const msgErr =
     typeof res?.error === 'string' && res.error ? res.error : 'Desconocido';
-  const errHtml = `❌ <span style="color:#e74c3c;">Error al indexar: ${escaparHtmlBasico(msgErr)}</span>`;
+  const errHtml = `❌ <span style="color:var(--ui-accent-warm);">Error al indexar: ${escaparHtmlBasico(msgErr)}</span>`;
   $progresoIndexacion.set({
     visible: true,
     porcentaje: 0,
@@ -283,7 +283,7 @@ export async function indexarDocumentoActualIA(): Promise<void> {
   } catch (err) {
     console.error('❌ [LiraAI] Error indexando documento:', err);
     const msg = err instanceof Error ? err.message : String(err);
-    const errHtml = `❌ <span style="color:#e74c3c;">Excepción: ${escaparHtmlBasico(msg)}</span>`;
+    const errHtml = `❌ <span style="color:var(--ui-accent-warm);">Excepción: ${escaparHtmlBasico(msg)}</span>`;
     $progresoIndexacion.set({
       visible: true,
       porcentaje: 0,

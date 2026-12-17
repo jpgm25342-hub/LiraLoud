@@ -85,7 +85,7 @@ export function actualizarIconoDuckingDinamico(val: number | string): void {
   const num = clampearDucking(val, 0);
   const contenedor = document.getElementById('contenedor-icono-ducking-flotante');
   if (contenedor instanceof HTMLElement) {
-    contenedor.style.color = num === 0 ? '#e74c3c' : '#7f8c8d';
+    contenedor.style.color = num === 0 ? 'var(--ui-accent-warm)' : 'var(--ui-ink-muted)';
   }
   aplicarVisibilidadOndasDucking(
     oBaja as unknown as HTMLElement,

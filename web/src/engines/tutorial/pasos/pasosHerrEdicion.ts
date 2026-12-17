@@ -66,7 +66,7 @@ function accionPaso10k(siguiente: () => void): void {
   };
   const finalizar = (): void => {
     tutorialHooks.removerMouseHintPaso3();
-    actualizarBurbujaCardTour(`<div>${cfg.exito}</div><button id="btn-tour-trad-continuar" class="btn-tour-accion" style="margin-top:10px; width:100%; background:linear-gradient(135deg, #10b981, #059669); color:white; border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer;">Continuar a Extracción y Apuntes ➔</button>`);
+    actualizarBurbujaCardTour(`<div>${cfg.exito}</div><button id="btn-tour-trad-continuar" class="btn-tour-accion tour-btn tour-btn-primary" style="margin-top:10px; width:100%; border:none; padding:8px 12px; border-radius:var(--ui-radius-sm, 6px); font-weight:600; cursor:pointer;">Continuar a Extracción y Apuntes ➔</button>`);
     const btnCont = document.getElementById('btn-tour-trad-continuar');
     if (btnCont) btnCont.onclick = avanzar;
     setBotonSiguienteHabilitadoTour(true);
@@ -209,7 +209,7 @@ export const PASOS_HERR_EDICION: PasoTour[] = [
     getInstruccion: () => getTourText('tour-traductor-demo-instruccion', cfgTrad().instPaso2),
     getDetalleExtra: () => {
       const cfg = cfgTrad();
-      return `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${cfg.detallePaso2}</div><button id="btn-tour-probar-traduccion" class="btn-tour-accion" style="margin-top:6px; width:100%; background:linear-gradient(135deg, #0284c7, #2563eb); color:white; border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${cfg.btnDemo}</button></div>`;
+      return `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${cfg.detallePaso2}</div><button id="btn-tour-probar-traduccion" class="btn-tour-accion tour-btn tour-btn-primary" style="margin-top:6px; width:100%; border:none; padding:8px 12px; border-radius:var(--ui-radius-sm, 6px); font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${cfg.btnDemo}</button></div>`;
     },
     accionCondicional: accionPaso10k,
   },
@@ -230,7 +230,7 @@ export const PASOS_HERR_EDICION: PasoTour[] = [
     },
     getDetalleExtra: () => {
       const cfg = cfgExtr();
-      return `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${cfg.detalleSubrayadoAzul}</div><button id="btn-tour-subrayar-azul" class="btn-tour-accion" style="margin-top:6px; width:100%; background:linear-gradient(135deg, #0284c7, #06b6d4); color:white; border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${cfg.btnSubrayarAzul}</button></div>`;
+      return `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${cfg.detalleSubrayadoAzul}</div><button id="btn-tour-subrayar-azul" class="btn-tour-accion tour-btn tour-btn-primary" style="margin-top:6px; width:100%; border:none; padding:8px 12px; border-radius:var(--ui-radius-sm, 6px); font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${cfg.btnSubrayarAzul}</button></div>`;
     },
     accionCondicional: (siguiente) => {
       document.body.classList.remove('tour-traductor-abierto', 'tour-ia-abierto');
@@ -268,7 +268,7 @@ export const PASOS_HERR_EDICION: PasoTour[] = [
     },
     getDetalleExtra: () => {
       const cfg = cfgExtr();
-      return `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${cfg.detalleSubrayadoRosa}</div><button id="btn-tour-subrayar-rosa" class="btn-tour-accion" style="margin-top:6px; width:100%; background:linear-gradient(135deg, #ec4899, #d946ef); color:white; border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${cfg.btnSubrayarRosa}</button></div>`;
+      return `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${cfg.detalleSubrayadoRosa}</div><button id="btn-tour-subrayar-rosa" class="btn-tour-accion tour-btn tour-btn-primary" style="margin-top:6px; width:100%; border:none; padding:8px 12px; border-radius:var(--ui-radius-sm, 6px); font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${cfg.btnSubrayarRosa}</button></div>`;
     },
     accionCondicional: (siguiente) => {
       document.body.classList.add('tour-paso-lectura');

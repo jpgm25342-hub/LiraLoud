@@ -267,6 +267,13 @@ export function crearPdfCargaEngine(state: PdfEngineState, onGuardarEstado: () =
     state.obtenerCanvas()?.classList.remove('canvas-procesando-layout');
     ocultarHUDScannerOCRLegacy();
     bloquearControlesNavegacion(false);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('lira:pagina-cargada', {
+          detail: { pagina: state.getPaginaActual(), ruta: state.getRutaPDFActual() || '' },
+        })
+      );
+    }
     if (leerAutoContinuarLecturaLegacy()) {
       state.setEstado({ autoContinuarLectura: false });
       state.setTimerAutoContinuar(setTimeout(() => {

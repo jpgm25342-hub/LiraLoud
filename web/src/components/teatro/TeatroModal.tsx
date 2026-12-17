@@ -102,7 +102,7 @@ export function TeatroModal() {
         <TeatroActores />
 
         <div className="footer-teatro">
-          <label style="font-size: 13px; font-weight: 700; color: #0984e3; display: flex; align-items: center; gap: 8px; cursor: pointer;">
+          <label style="font-size: 13px; font-weight: 700; color: var(--ui-mode-teatro); display: flex; align-items: center; gap: 8px; cursor: pointer;">
             <input
               type="checkbox"
               id="chk-teatro-global"

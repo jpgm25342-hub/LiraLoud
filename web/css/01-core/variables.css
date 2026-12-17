@@ -1,0 +1,388 @@
+/* LiraLoud - Paleta global y sistema semántico de tokens CSS (60-30-10 & data-theme) */
+
+/* -------------------------------------------------------------------------
+   TEMA CLARO / WARM CAFÉ (:root, [data-theme="cafe"])
+   ------------------------------------------------------------------------- */
+:root,
+[data-theme="cafe"] {
+    /* --- 60% Superficies Warm Café (Tonalidad sin líneas divisorias duras) --- */
+    --ui-canvas: #f3ebda;           /* Fondo lienzo / canvas agrupado */
+    --ui-panel: #fdf6e3;            /* Superficie principal modal/tiendas (nunca blanco frío) */
+    --ui-card: #ebe3d3;             /* Tarjetas internas, bloques de lectura, card legal */
+    --ui-elevated: #e6dfd0;         /* Pestañas inactivas, btn-binder, info suave */
+    --ui-subcard: #d3cec2;          /* Subtarjetas anidadas (.voz-lab-item), track de switches */
+    --ui-input-bg: #ebe3d3;         /* Inputs cálidos, combos de configuración */
+
+    /* --- 30% Tintas espresso, controles y capas SVG --- */
+    --ui-ink: #3a2d24;              /* Tinta principal espresso para títulos y texto */
+    --ui-ink-muted: #6b584b;        /* Tinta secundaria café suave para subtítulos */
+    --ui-control-bg: #5c5a56;       /* Controles café grafito, sliders, switches activos */
+    --ui-control-hover-bg: #484848; /* Hover de controles primarios */
+    --ui-control-ink: #fdf6e3;      /* Texto/icono sobre control primario */
+    --ui-accent-warm: #7c563c;      /* Acento café intenso, badges, avisos de hardware */
+    --ui-accent-warm-tint: rgba(124, 86, 60, 0.1);
+    --ui-divider: rgb(92 90 86 / 0%); /* Divisores tonales sutiles */
+    --ui-svg-main: #5c5a56;         /* Iconos SVG: Capa estructural primaria */
+    --ui-svg-sec: #fdf6e3;          /* Iconos SVG: Capa de profundidad secundaria */
+    --ui-svg-ter: #e6dfd0;          /* Iconos SVG: Capa de fondo terciaria */
+    --ui-svg-bg: #f5efe0;           /* Iconos SVG: Relleno interno claro (4ta capa) */
+    --ui-svg-accent: #3a2d24;       /* Iconos SVG: Capa de acento sutil (5ta capa) */
+
+    /* --- 10% Interactivo (Hover menta/salvia & Active esmeralda) --- */
+    --ui-hover-bg: #d1f2eb;         /* Fondo hover interactivo (mint-sage) */
+    --ui-hover-ink: #0f766e;        /* Texto/tinta hover interactivo */
+    --ui-hover-svg-main: #0f766e;   /* Capa SVG principal en hover */
+    --ui-hover-svg-sec: #5ea8a2;    /* Capa SVG secundaria opaca en hover */
+    --ui-hover-svg-ter: #d1f2eb;    /* Capa SVG terciaria opaca en hover */
+    --ui-hover-svg-bg: #e8f8f5;     /* Capa SVG relleno claro en hover */
+    --ui-hover-svg-accent: #9ed7d0; /* Capa SVG acento sutil en hover */
+    --ui-active-bg: #15803d;        /* Fondo activo / seleccionado (forest emerald) */
+    --ui-active-ink: #ffffff;       /* Texto/tinta sobre superficie activa */
+    --ui-focus-ring: 0 0 0 2px rgba(92, 90, 86, 0.2);
+
+    /* --- 10% Marcadores de Modo Funcional (Estrictamente 10%, ej: Modo Teatro / IA) --- */
+    --ui-mode-teatro: #5c5a56;      /* Barra superior / badge Modo Teatro (Warm Café) */
+    --ui-mode-teatro-hover: #d1f2eb;/* Hover Modo Teatro (Global 10% green) */
+    --ui-mode-ia: #5c5a56;          /* Distintivo módulo IA (Warm Café) */
+
+    /* --- Bordes, Overlays y Transparencias Semánticas --- */
+    --ui-border: #cfc5b0;
+    --ui-border-strong: #b8ae99;
+    --ui-border-subtle: rgba(58, 45, 36, 0.12);
+    --ui-transparent: transparent;
+    --ui-backdrop: rgba(0, 0, 0, 0.55);
+    --ui-backdrop-strong: rgba(0, 0, 0, 0.72);
+    --ui-backdrop-subtle: rgba(0, 0, 0, 0.35);
+    --ui-panel-glass: rgba(253, 246, 227, 0.94);
+    --ui-surface-tint: rgba(0, 0, 0, 0.05);
+    --ui-surface-tint-strong: rgba(0, 0, 0, 0.12);
+    --ui-on-accent-tint: rgba(255, 255, 255, 0.16);
+    --ui-on-accent-tint-hover: rgba(255, 255, 255, 0.28);
+    --ui-on-accent-muted: rgba(255, 255, 255, 0.65);
+    --ui-on-accent-subtle: rgba(255, 255, 255, 0.35);
+
+    /* --- Tintes Interactivos, Estados y Acentos de Lectura --- */
+    --ui-active-tint: rgba(21, 128, 61, 0.1);
+    --ui-active-border: rgba(21, 128, 61, 0.35);
+    --ui-active-glow: 0 0 8px rgba(21, 128, 61, 0.35);
+    --ui-accent-pulse-start: 0 0 0 0 rgba(124, 86, 60, 0.55);
+    --ui-accent-pulse-mid: 0 0 0 8px rgba(124, 86, 60, 0);
+    --ui-accent-pulse-end: 0 0 0 0 rgba(124, 86, 60, 0);
+    --ui-highlight-line-bg: #f5edd6;
+    --ui-spinner-track: rgba(92, 90, 86, 0.18);
+    --ui-scrollbar-thumb: rgba(92, 90, 86, 0.28);
+
+    /* --- Estados Semánticos y Favoritos --- */
+    --ui-danger: #b91c1c;
+    --ui-danger-tint: rgba(185, 28, 28, 0.1);
+    --ui-warning: #b45309;
+    --ui-success: #15803d;
+    --ui-star: #c28d0e;
+    --ui-star-muted: #d4b96a;
+    --ui-star-hover: #d9a116;
+    --ui-star-glow: drop-shadow(0 0 2px rgba(194, 141, 14, 0.45));
+
+    /* --- Lienzo PDF --- */
+    --ui-pdf-viewer-bg: #525659;
+    --ui-pdf-page-bg: #ffffff;
+
+    /* --- Sombras y Filtros --- */
+    --ui-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.06);
+    --ui-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.12);
+    --ui-shadow-md: 0 4px 14px rgba(0, 0, 0, 0.16);
+    --ui-shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.22);
+    --ui-shadow-inset: inset 0 2px 4px rgba(0, 0, 0, 0.08);
+    --ui-shadow-control: 0 2px 6px rgba(92, 90, 86, 0.35);
+    --ui-shadow-active: 0 2px 5px rgba(21, 128, 61, 0.25);
+    --ui-shadow-drawer: -8px 0 28px rgba(0, 0, 0, 0.35);
+    --ui-shadow-page: 0 0 20px rgba(0, 0, 0, 0.45);
+    --ui-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.1);
+    --ui-shadow-modal: 0 24px 60px rgba(32, 22, 16, 0.32);
+    --ui-shadow-menu: 0 4px 16px rgba(0, 0, 0, 0.15);
+    --ui-ring-light: 0 0 0 1px rgba(255, 255, 255, 0.55);
+    --ui-glow-light: 0 0 6px rgba(255, 255, 255, 0.85);
+    --ui-drop-shadow-sm: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.18));
+    --ui-drop-shadow-glow: drop-shadow(0 0 3px rgba(255, 255, 255, 0.6));
+
+    /* --- Radios canónicos --- */
+    --ui-radius-sm: 6px;
+    --ui-radius-md: 8px;
+    --ui-radius-lg: 16px;
+    --ui-radius-pill: 999px;
+
+    /* --- Compatibilidad hacia atrás (7 variables legadas derivadas de --ui-*) --- */
+    --bg-panel: var(--ui-panel);
+    --bg-secundario: var(--ui-card);
+    --bg-elevado: var(--ui-elevated);
+    --texto-principal: var(--ui-ink);
+    --texto-secundario: var(--ui-ink-muted);
+    --borde-suave: var(--ui-border);
+    --acento-primario: var(--ui-accent-warm);
+}
+
+/* -------------------------------------------------------------------------
+   TEMA PIZARRA & BLANCO ([data-theme="pizarra"])
+   ------------------------------------------------------------------------- */
+[data-theme="pizarra"] {
+    --ui-canvas: #eef2f6;
+    --ui-panel: #ffffff;
+    --ui-card: #f5f7fa;
+    --ui-elevated: #e8eef4;
+    --ui-subcard: #dce4ec;
+    --ui-input-bg: #f5f7fa;
+
+    --ui-ink: #2c3e50;
+    --ui-ink-muted: #5c6f82;
+    --ui-control-bg: #5d80a6;
+    --ui-control-hover-bg: #48688c;
+    --ui-control-ink: #ffffff;
+    --ui-accent-warm: #2c3e50;
+    --ui-accent-warm-tint: rgba(44, 62, 80, 0.08);
+    --ui-svg-main: #2c3e50;
+    --ui-svg-sec: #ffffff;
+    --ui-svg-ter: #dce4ec;
+    --ui-svg-bg: #f5f7fa;
+    --ui-svg-accent: #1a252f;
+
+    --ui-hover-bg: #dde8f3;
+    --ui-hover-ink: #2c5282;
+    --ui-hover-svg-main: #2c5282;
+    --ui-hover-svg-sec: #5d80a6;
+    --ui-hover-svg-ter: #dde8f3;
+    --ui-hover-svg-bg: #eef4fa;
+    --ui-hover-svg-accent: #a8c3de;
+    --ui-active-bg: #2c5282;
+    --ui-active-ink: #ffffff;
+
+    --ui-mode-teatro: #5d80a6;
+    --ui-mode-teatro-hover: #dde8f3;
+    --ui-mode-ia: #5d80a6;
+
+    --ui-border: #cbd5e1;
+    --ui-border-strong: #94a3b8;
+    --ui-panel-glass: rgba(255, 255, 255, 0.94);
+    --ui-highlight-line-bg: #eaf1f8;
+}
+
+/* -------------------------------------------------------------------------
+   TEMA SALVIA & PAPEL ([data-theme="salvia"])
+   ------------------------------------------------------------------------- */
+[data-theme="salvia"] {
+    --ui-canvas: #edf2ee;
+    --ui-panel: #f9fbf9;
+    --ui-card: #e5ede7;
+    --ui-elevated: #dce6df;
+    --ui-subcard: #ccd9d0;
+    --ui-input-bg: #eef4f0;
+
+    --ui-ink: #1e3329;
+    --ui-ink-muted: #4b6358;
+    --ui-control-bg: #3b6b58;
+    --ui-control-hover-bg: #2c5444;
+    --ui-control-ink: #f9fbf9;
+    --ui-accent-warm: #2d5a47;
+    --ui-accent-warm-tint: rgba(45, 90, 71, 0.1);
+    --ui-svg-main: #2d4a3e;
+    --ui-svg-sec: #f9fbf9;
+    --ui-svg-ter: #dce6df;
+    --ui-svg-bg: #edf2ee;
+    --ui-svg-accent: #1e3329;
+
+    --ui-hover-bg: #d4ebe0;
+    --ui-hover-ink: #14532d;
+    --ui-hover-svg-main: #14532d;
+    --ui-hover-svg-sec: #4f8a6e;
+    --ui-hover-svg-ter: #d4ebe0;
+    --ui-hover-svg-bg: #eaf6f0;
+    --ui-hover-svg-accent: #9bcab4;
+    --ui-active-bg: #15803d;
+    --ui-active-ink: #ffffff;
+
+    --ui-mode-teatro: #3b6b58;
+    --ui-mode-teatro-hover: #d4ebe0;
+    --ui-mode-ia: #3b6b58;
+
+    --ui-border: #c2d1c7;
+    --ui-border-strong: #94ad9d;
+    --ui-panel-glass: rgba(249, 251, 249, 0.94);
+    --ui-highlight-line-bg: #e2efe7;
+}
+
+/* -------------------------------------------------------------------------
+   TEMA TINTA & LAVANDA ([data-theme="tinta"])
+   ------------------------------------------------------------------------- */
+[data-theme="tinta"] {
+    --ui-canvas: #f2f0f7;
+    --ui-panel: #fbfafd;
+    --ui-card: #e9e6f2;
+    --ui-elevated: #e1dceb;
+    --ui-subcard: #d2cbe0;
+    --ui-input-bg: #efecf6;
+
+    --ui-ink: #2a2438;
+    --ui-ink-muted: #5c5470;
+    --ui-control-bg: #5c5470;
+    --ui-control-hover-bg: #463f57;
+    --ui-control-ink: #fbfafd;
+    --ui-accent-warm: #4c3f6e;
+    --ui-accent-warm-tint: rgba(76, 63, 110, 0.1);
+    --ui-svg-main: #3e3752;
+    --ui-svg-sec: #fbfafd;
+    --ui-svg-ter: #e1dceb;
+    --ui-svg-bg: #f2f0f7;
+    --ui-svg-accent: #2a2438;
+
+    --ui-hover-bg: #e3dbf4;
+    --ui-hover-ink: #4c1d95;
+    --ui-hover-svg-main: #4c1d95;
+    --ui-hover-svg-sec: #7c6ba3;
+    --ui-hover-svg-ter: #e3dbf4;
+    --ui-hover-svg-bg: #f1ecfb;
+    --ui-hover-svg-accent: #b8a8dc;
+    --ui-active-bg: #5b21b6;
+    --ui-active-ink: #ffffff;
+
+    --ui-mode-teatro: #5c5470;
+    --ui-mode-teatro-hover: #e3dbf4;
+    --ui-mode-ia: #5c5470;
+
+    --ui-border: #cbc4da;
+    --ui-border-strong: #a399ba;
+    --ui-panel-glass: rgba(251, 250, 253, 0.94);
+    --ui-highlight-line-bg: #ebe6f5;
+}
+
+/* -------------------------------------------------------------------------
+   TEMA OSCURO / ESCALA DE GRISES 100% ACROMÁTICA
+   (:root[data-theme="oscuro"], [data-theme="oscuro"], body.ui-dark-mode)
+   ------------------------------------------------------------------------- */
+:root[data-theme="oscuro"],
+[data-theme="oscuro"],
+body.ui-dark-mode {
+    /* --- 60% Superficies Oscuras Neutrales --- */
+    --ui-canvas: #0d1117;           /* Lienzo / fondo profundo de la app */
+    --ui-panel: #161b22;            /* Superficie principal de paneles y modales */
+    --ui-card: #1c222b;             /* Tarjetas internas elevadas */
+    --ui-elevated: #222833;         /* Elementos y filas elevadas */
+    --ui-subcard: #28303c;          /* Subtarjetas y tracks de controles */
+    --ui-input-bg: #0d1117;         /* Fondo de inputs y combos */
+
+    /* --- 30% Tintas neutras, controles y capas SVG --- */
+    --ui-ink: #f0f6fc;              /* Tinta primaria de alto contraste */
+    --ui-ink-muted: #c2cbd6;        /* Tinta secundaria de apoyo */
+    --ui-control-bg: #323a46;       /* Control neutro en reposo */
+    --ui-control-hover-bg: #454f5e; /* Hover de control */
+    --ui-control-ink: #f0f6fc;      /* Texto/icono sobre control */
+    --ui-accent-warm: #d0d7de;      /* Acento neutro de contraste */
+    --ui-accent-warm-tint: #21262d; /* Tinte de aviso neutro */
+    --ui-divider: #3a4350;          /* Divisor neutro */
+    --ui-svg-main: #aeb8c4;         /* SVG neutro primario */
+    --ui-svg-sec: #1b2028;          /* SVG neutro secundario */
+    --ui-svg-ter: #30363d;          /* SVG neutro terciario */
+    --ui-svg-bg: #1b2028;           /* SVG relleno interno oscuro (4ta capa) */
+    --ui-svg-accent: #3d444d;       /* SVG capa de acento sutil (5ta capa) */
+
+    /* --- 10% Interactivo (100% Acromático: Cero verde, cero azul, cero cian) --- */
+    --ui-hover-bg: #30363d;         /* Fondo de hover neutral */
+    --ui-hover-ink: #ffffff;        /* Texto en hover */
+    --ui-hover-svg-main: #c9d1d9;   /* SVG capa 1 en hover */
+    --ui-hover-svg-sec: #b1bac4;    /* SVG capa 2 en hover */
+    --ui-hover-svg-ter: #8b949e;    /* SVG capa 3 en hover */
+    --ui-hover-svg-bg: #21262d;     /* SVG capa 4 relleno en hover */
+    --ui-hover-svg-accent: #484f58; /* SVG capa 5 acento en hover */
+    --ui-active-bg: #3d444d;        /* Fondo activo neutro */
+    --ui-active-ink: #ffffff;       /* Texto en activo */
+    --ui-focus-ring: 0 0 0 3px rgba(201, 209, 217, 0.25);
+
+    /* --- 10% Marcadores de Modo Funcional (Estrictamente Acromático) --- */
+    --ui-mode-teatro: #30363d;      /* Barra neutra sin morado */
+    --ui-mode-teatro-hover: #484f58;
+    --ui-mode-ia: #30363d;          /* Badge neutro sin morado */
+
+    /* --- Bordes, Overlays y Transparencias Semánticas (Acromático) --- */
+    --ui-border: #3a4350;
+    --ui-border-strong: #556070;
+    --ui-border-subtle: rgba(255, 255, 255, 0.12);
+    --ui-backdrop: rgba(0, 0, 0, 0.65);
+    --ui-backdrop-strong: rgba(0, 0, 0, 0.8);
+    --ui-backdrop-subtle: rgba(0, 0, 0, 0.45);
+    --ui-panel-glass: rgba(22, 26, 30, 0.94);
+    --ui-surface-tint: rgba(255, 255, 255, 0.08);
+    --ui-surface-tint-strong: rgba(255, 255, 255, 0.14);
+    --ui-on-accent-tint: rgba(255, 255, 255, 0.14);
+    --ui-on-accent-tint-hover: rgba(255, 255, 255, 0.24);
+    --ui-on-accent-muted: rgba(255, 255, 255, 0.65);
+    --ui-on-accent-subtle: rgba(255, 255, 255, 0.35);
+
+    /* --- Tintes Interactivos, Estados y Acentos de Lectura (Acromático) --- */
+    --ui-active-tint: rgba(201, 209, 217, 0.12);
+    --ui-active-border: rgba(201, 209, 217, 0.35);
+    --ui-active-glow: 0 0 8px rgba(201, 209, 217, 0.35);
+    --ui-accent-pulse-start: 0 0 0 0 rgba(201, 209, 217, 0.55);
+    --ui-accent-pulse-mid: 0 0 0 8px rgba(201, 209, 217, 0);
+    --ui-accent-pulse-end: 0 0 0 0 rgba(201, 209, 217, 0);
+    --ui-highlight-line-bg: #1f242c;
+    --ui-spinner-track: rgba(255, 255, 255, 0.12);
+    --ui-scrollbar-thumb: rgba(201, 209, 217, 0.25);
+
+    /* --- Estados Semánticos y Favoritos (Acromático) --- */
+    --ui-danger: #e6edf3;
+    --ui-danger-tint: rgba(255, 255, 255, 0.12);
+    --ui-warning: #c9d1d9;
+    --ui-success: #e6edf3;
+    --ui-star: #c9d1d9;
+    --ui-star-muted: #8b949e;
+    --ui-star-hover: #ffffff;
+    --ui-star-glow: drop-shadow(0 0 2px rgba(201, 209, 217, 0.45));
+
+    /* --- Lienzo PDF --- */
+    --ui-pdf-viewer-bg: #0d1117;
+    --ui-pdf-page-bg: #ffffff;
+
+    /* --- Sombras y Filtros --- */
+    --ui-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --ui-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+    --ui-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
+    --ui-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+    --ui-shadow-inset: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+    --ui-shadow-control: 0 2px 6px rgba(0, 0, 0, 0.4);
+    --ui-shadow-active: 0 2px 5px rgba(201, 209, 217, 0.25);
+    --ui-shadow-drawer: -8px 0 28px rgba(0, 0, 0, 0.6);
+    --ui-shadow-page: 0 0 20px rgba(255, 255, 255, 0.1);
+    --ui-shadow-card: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --ui-shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.55);
+    --ui-shadow-menu: 0 4px 16px rgba(0, 0, 0, 0.4);
+    --ui-ring-light: 0 0 0 1px rgba(255, 255, 255, 0.55);
+    --ui-glow-light: 0 0 6px rgba(255, 255, 255, 0.85);
+    --ui-drop-shadow-sm: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+    --ui-drop-shadow-glow: drop-shadow(0 0 3px rgba(255, 255, 255, 0.65));
+
+    /* --- Radios canónicos --- */
+    --ui-radius-sm: 6px;
+    --ui-radius-md: 8px;
+    --ui-radius-lg: 16px;
+    --ui-radius-pill: 999px;
+
+    /* --- Compatibilidad hacia atrás (7 variables legadas derivadas de --ui-*) --- */
+    --bg-panel: var(--ui-panel);
+    --bg-secundario: var(--ui-canvas);
+    --bg-elevado: var(--ui-elevated);
+    --texto-principal: var(--ui-ink);
+    --texto-secundario: var(--ui-ink-muted);
+    --borde-suave: var(--ui-border);
+    --acento-primario: var(--ui-accent-warm);
+}
+
+/* -------------------------------------------------------------------------
+   Accesibilidad y Reducción de Movimiento
+   ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

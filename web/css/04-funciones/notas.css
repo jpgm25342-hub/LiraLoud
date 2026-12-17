@@ -1,0 +1,928 @@
+/* ==========================================================================
+   LIRALOUD - SISTEMA DE NOTAS (MARKDOWN / OBSIDIAN / IA)
+   ========================================================================== */
+
+/* 1. MODAL GENERAL: GESTOR DE TODAS LAS NOTAS (3 COLUMNAS) */
+#modal-notas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: var(--ui-backdrop);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 999999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 20px;
+    pointer-events: auto;
+}
+
+#panel-notas {
+    background: var(--ui-panel);
+    width: 95vw;
+    max-width: 1200px;
+    height: 88vh;
+    max-height: 850px;
+    border-radius: var(--ui-radius-lg);
+    box-shadow: var(--ui-shadow-modal);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--ui-divider);
+    transition: background 0.25s ease, border-color 0.25s ease;
+    box-sizing: border-box;
+    pointer-events: auto;
+}
+
+
+
+/* Header del Gestor General de Notas */
+.notas-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: var(--ui-card);
+    border-bottom: 1px solid var(--ui-divider);
+    flex-shrink: 0;
+}
+
+
+
+.notas-header-titulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ui-ink);
+}
+
+
+
+.notas-header-acciones {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.notas-btn-sec {
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-sm);
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ui-ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.notas-btn-sec:hover {
+    background: var(--ui-hover-bg);
+    border-color: var(--ui-divider);
+    color: var(--ui-hover-ink);
+}
+
+.notas-btn-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: var(--ui-ink-muted);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: var(--ui-radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.notas-btn-close:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+
+
+
+
+/* Cuerpo Principal: 3 Columnas (Sidebar Filtros, Lista de Notas, Editor) */
+.notas-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    background: var(--ui-panel);
+}
+
+
+
+/* COLUMNA 1: SIDEBAR DE FILTROS */
+.notas-sidebar {
+    width: 240px;
+    background: var(--ui-canvas);
+    border-right: 1px solid var(--ui-divider);
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+    gap: 14px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+
+
+.notas-scope-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.notas-scope-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--ui-radius-sm);
+    padding: 7px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ui-ink);
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.15s ease;
+}
+
+.notas-scope-btn:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.notas-scope-btn.activo {
+    background: var(--ui-active-bg);
+    border-color: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    font-weight: 600;
+}
+
+.notas-seccion-titulo {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--ui-ink-muted);
+    margin-top: 6px;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+
+
+.notas-clasif-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.notas-clasif-item {
+    background: transparent;
+    border: none;
+    border-radius: var(--ui-radius-sm);
+    padding: 6px 8px;
+    font-size: 12px;
+    color: var(--ui-ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    transition: all 0.15s ease;
+}
+
+.notas-clasif-item:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.notas-clasif-item.activo {
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    font-weight: 600;
+}
+
+.notas-badge {
+    background: var(--ui-divider);
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    color: inherit;
+}
+
+
+
+/* COLUMNA 2: LISTA DE NOTAS */
+.notas-list-col {
+    width: 320px;
+    border-right: 1px solid var(--ui-divider);
+    display: flex;
+    flex-direction: column;
+    background: var(--ui-panel);
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+
+
+
+.notas-search-bar {
+    padding: 12px;
+    border-bottom: 1px solid var(--ui-divider);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: var(--ui-card);
+}
+
+
+
+.notas-search-input {
+    flex: 1;
+    padding: 6px 10px;
+    font-size: 12px;
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-sm);
+    outline: none;
+    background: var(--ui-input-bg);
+    color: var(--ui-ink);
+    transition: all 0.2s ease;
+}
+
+.notas-search-input:focus {
+    border-color: var(--ui-control-bg);
+    box-shadow: var(--ui-focus-ring);
+}
+
+
+
+.notas-btn-crear {
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    border: none;
+    border-radius: var(--ui-radius-sm);
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s ease;
+}
+
+.notas-btn-crear:hover {
+    background: var(--ui-control-hover-bg);
+    transform: translateY(-1px);
+}
+
+
+
+
+
+.notas-cards-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nota-card {
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-md);
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.nota-card:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    border-color: var(--ui-divider);
+    transform: translateY(-1px);
+}
+
+.nota-card.activa {
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    border-color: var(--ui-active-bg);
+    box-shadow: var(--ui-shadow-card);
+}
+
+.nota-card.activa .nota-card-titulo,
+.nota-card.activa .nota-card-snippet,
+.nota-card.activa .nota-card-meta {
+    color: var(--ui-active-ink);
+}
+
+
+
+
+
+
+
+.nota-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.nota-card-titulo {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ui-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+
+.nota-card-snippet {
+    font-size: 11px;
+    color: var(--ui-ink-muted);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+
+
+.nota-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--ui-ink-muted);
+}
+
+
+
+.nota-pill {
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+/* COLUMNA 3: EDITOR DE NOTA */
+.notas-editor-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--ui-panel);
+    box-sizing: border-box;
+    pointer-events: auto;
+}
+
+
+
+.notas-editor-top {
+    padding: 12px 18px 6px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-bottom: 1px solid var(--ui-divider);
+}
+
+
+
+.notas-editor-titulo-input {
+    width: 100%;
+    font-size: 18px;
+    font-weight: 700;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--ui-ink);
+    box-sizing: border-box;
+    cursor: text;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+
+
+.notas-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 12px;
+}
+
+.notas-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ui-ink-muted);
+}
+
+
+
+.notas-meta-input {
+    padding: 3px 6px;
+    font-size: 11px;
+    border: 1px solid var(--ui-divider);
+    border-radius: 4px;
+    background: var(--ui-input-bg);
+    color: var(--ui-ink);
+    outline: none;
+    cursor: text;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+
+
+/* Barra de Herramientas de Formato del Editor */
+.notas-format-toolbar {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 12px;
+    background: var(--ui-card);
+    border-bottom: 1px solid var(--ui-divider);
+    flex-wrap: wrap;
+    overflow: visible;
+}
+
+
+
+.notas-fmt-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ui-ink);
+    transition: all 0.15s ease;
+}
+
+.notas-fmt-btn:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.notas-fmt-btn.activo {
+    background: var(--ui-active-bg) !important;
+    border-color: var(--ui-active-bg) !important;
+    color: var(--ui-active-ink) !important;
+    box-shadow: var(--ui-shadow-active);
+}
+
+
+
+
+
+
+
+.notas-fmt-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--ui-divider);
+    margin: 0 4px;
+}
+
+
+
+.notas-btn-ia {
+    background: var(--ui-mode-ia);
+    color: var(--ui-control-ink);
+    border: none;
+    border-radius: var(--ui-radius-sm);
+    padding: 5.3px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+    box-shadow: var(--ui-shadow-card);
+    position: relative;
+}
+
+.notas-btn-ia:hover {
+    background: var(--ui-ink-muted);
+    color: var(--ui-control-ink);
+}
+
+.notas-btn-ia:hover svg {
+    color: var(--ui-control-ink) !important;
+}
+
+
+/* Menú Emergente de Acciones de IA para Notas */
+.menu-ia-nota-popup {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    width: 250px;
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-md);
+    box-shadow: var(--ui-shadow-menu);
+    display: none;
+    flex-direction: column;
+    padding: 6px;
+    gap: 3px;
+    z-index: 1000000;
+    animation: fadeInNotaMenu 0.15s ease-out;
+}
+
+@keyframes fadeInNotaMenu {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+
+
+.menu-ia-nota-item {
+    background: transparent;
+    border: none;
+    border-radius: var(--ui-radius-sm);
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ui-ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+    transition: all 0.15s ease;
+}
+
+.menu-ia-nota-item:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+
+
+
+
+/* Botón de Dictado por Voz (Micrófono) */
+.notas-btn-mic {
+    background: transparent;
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-sm);
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ui-ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.notas-btn-mic svg {
+    transition: transform 0.2s ease, fill 0.15s ease;
+}
+
+.notas-btn-mic:hover {
+    background: var(--ui-hover-bg);
+    border-color: var(--ui-divider);
+    color: var(--ui-hover-ink);
+}
+
+.notas-btn-mic:hover svg {
+    transform: scale(1.15);
+}
+
+/* Estado Grabando / Escuchando (Pulsación Roja) */
+.notas-btn-mic.grabando {
+    background: var(--ui-accent-warm) !important;
+    border-color: var(--ui-accent-warm) !important;
+    color: var(--ui-control-ink) !important;
+    animation: pulseMic 1.2s infinite ease-in-out;
+}
+
+.notas-btn-mic.grabando svg {
+    fill: var(--ui-control-ink) !important;
+    animation: micWave 0.8s infinite alternate ease-in-out;
+}
+
+@keyframes pulseMic {
+    0% {
+        box-shadow: var(--ui-accent-pulse-start);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: var(--ui-accent-pulse-mid);
+        transform: scale(1.05);
+    }
+    100% {
+        box-shadow: var(--ui-accent-pulse-end);
+        transform: scale(1);
+    }
+}
+
+@keyframes micWave {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.2); }
+}
+
+/* Área Editable de Texto */
+.notas-content-editable {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    padding: 16px 20px;
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ui-ink);
+    outline: none;
+    background: transparent;
+    box-sizing: border-box;
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    cursor: text !important;
+    pointer-events: auto !important;
+}
+
+.notas-content-editable[placeholder]:empty:before {
+    content: attr(placeholder);
+    color: var(--ui-ink-muted);
+}
+
+
+
+.notas-content-editable h1,
+.notas-content-editable h2,
+.notas-content-editable h3 {
+    font-weight: 700;
+    color: var(--ui-ink);
+}
+.notas-content-editable h1 {
+    font-size: 1.6em;
+    line-height: 1.25;
+    margin: 0.45em 0 0.25em;
+}
+.notas-content-editable h2 {
+    font-size: 1.35em;
+    line-height: 1.3;
+    margin: 0.4em 0 0.2em;
+}
+.notas-content-editable h3 {
+    font-size: 1.15em;
+    line-height: 1.35;
+    margin: 0.35em 0 0.15em;
+}
+.notas-content-editable p {
+    margin: 0.25em 0;
+}
+
+
+
+
+
+/* Footer del Editor (Guardar, Eliminar) */
+.notas-editor-footer {
+    padding: 10px 18px;
+    border-top: 1px solid var(--ui-divider);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--ui-card);
+}
+
+
+
+.notas-btn-delete {
+    background: transparent;
+    border: 1px solid var(--ui-divider);
+    color: var(--ui-ink-muted);
+    padding: 5px 12px;
+    border-radius: var(--ui-radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.notas-btn-delete:hover {
+    background: var(--ui-hover-bg);
+    border-color: var(--ui-hover-ink);
+    color: var(--ui-hover-ink);
+}
+
+
+
+
+
+.notas-btn-save {
+    background: var(--ui-control-bg);
+    border: none;
+    color: var(--ui-control-ink);
+    padding: 6px 16px;
+    border-radius: var(--ui-radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.notas-btn-save:hover {
+    background: var(--ui-control-hover-bg);
+    transform: translateY(-1px);
+}
+
+
+
+
+
+/* ==========================================================================
+   2. PANEL FLOTANTE / COMPACTO: CREAR NOTA RÁPIDA (SIN TAPAR EL VISOR)
+   ========================================================================== */
+#panel-nota-rapida {
+    position: fixed;
+    right: 24px;
+    top: 75px;
+    width: 380px;
+    height: 530px;
+    max-height: calc(100vh - 100px);
+    background: var(--ui-panel);
+    border-radius: var(--ui-radius-md);
+    box-shadow: var(--ui-shadow-modal);
+    border: 1px solid var(--ui-divider);
+    display: none;
+    flex-direction: column;
+    z-index: 999998;
+    overflow: hidden;
+    box-sizing: border-box;
+    pointer-events: auto !important;
+    animation: fadeInNotaRapida 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeInNotaRapida {
+    from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+
+.nota-rapida-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--ui-card);
+    border-bottom: 1px solid var(--ui-divider);
+    cursor: default;
+}
+
+
+
+.nota-rapida-titulo {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ui-ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+
+
+.nota-rapida-controles {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nota-rapida-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 10px 14px;
+    gap: 8px;
+    background: var(--ui-panel);
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+
+
+.nota-rapida-input-titulo {
+    width: 100%;
+    font-size: 14px;
+    font-weight: 700;
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-sm);
+    padding: 6px 10px;
+    outline: none;
+    background: var(--ui-input-bg);
+    color: var(--ui-ink);
+    box-sizing: border-box;
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    cursor: text !important;
+}
+
+.nota-rapida-input-titulo:focus {
+    border-color: var(--ui-control-bg);
+    background: var(--ui-panel);
+    box-shadow: var(--ui-focus-ring);
+}
+
+
+
+.nota-rapida-row-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+}
+
+.nota-rapida-editor {
+    flex: 1;
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-md);
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ui-ink);
+    outline: none;
+    overflow-y: auto;
+    background: var(--ui-input-bg);
+    box-sizing: border-box;
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    cursor: text !important;
+    pointer-events: auto !important;
+}
+
+.nota-rapida-editor[placeholder]:empty:before {
+    content: attr(placeholder);
+    color: var(--ui-ink-muted);
+}
+
+
+
+
+
+.nota-rapida-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background: var(--ui-card);
+    border-top: 1px solid var(--ui-divider);
+}
+
+

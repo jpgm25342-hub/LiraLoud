@@ -37,7 +37,7 @@ function abrirBuscadorDesdeZen(): void {
 export function ZenPanelMenu() {
   return (
     <div id="zen-panel-menu" className="zen-panel" style={{ display: 'none', padding: '15px' }}>
-      <h5 data-i18n="lbl-funciones-principales" style={{ margin: '0 0 15px 0', color: '#34495e', borderBottom: '1px solid #eee', paddingBottom: '5px', textAlign: 'center' }}>
+      <h5 data-i18n="lbl-funciones-principales" style={{ margin: '0 0 15px 0', color: 'var(--ui-ink)', borderBottom: '1px solid var(--ui-divider)', paddingBottom: '5px', textAlign: 'center' }}>
         Funciones Principales
       </h5>
       <div className="zen-grid-menu">

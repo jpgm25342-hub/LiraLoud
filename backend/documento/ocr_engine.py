@@ -35,6 +35,7 @@ import hashlib
 import logging
 
 import threading
+import statistics
 
 from typing import List, Tuple, Dict, Any, Optional
 
@@ -295,19 +296,144 @@ def guardar_palabras_cache_ocr(
         return False
 
 
+def _normalizar_rect_tuple(bb) -> Optional[Tuple[float, float, float, float]]:
+    if not bb or len(bb) != 4:
+        return None
+    x0, y0, x1, y1 = float(bb[0]), float(bb[1]), float(bb[2]), float(bb[3])
+    return (min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
+
+
+def _parsear_indice_ocr_line(id_linea: str) -> Optional[int]:
+    if isinstance(id_linea, str) and id_linea.startswith("ocr-line-"):
+        try:
+            return int(id_linea.split("-")[-1])
+        except Exception:
+            return None
+    return None
+
+
+def _envolver_texto_ocr_por_peso(nuevo_texto: str, ancho_box: float, avg_char_w: float) -> List[List[str]]:
+    """Envuelve nuevo_texto respetando saltos explícitos y anchos ponderados por carácter."""
+    parrafos_raw = nuevo_texto.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    lineas_palabras: List[List[str]] = []
+    peso_espacio = 0.35 * avg_char_w
+
+    for parrafo in parrafos_raw:
+        palabras_p = parrafo.strip().split()
+        if not palabras_p:
+            continue
+        cur_words: List[str] = []
+        cur_w = 0.0
+        for w in palabras_p:
+            w_pt = sum(_peso_char_ocr(c) for c in w) * avg_char_w
+            extra = (peso_espacio + w_pt) if cur_words else w_pt
+            if cur_words and (cur_w + extra) > ancho_box:
+                lineas_palabras.append(cur_words)
+                cur_words = [w]
+                cur_w = w_pt
+            else:
+                cur_words.append(w)
+                cur_w += extra
+        if cur_words:
+            lineas_palabras.append(cur_words)
+    return lineas_palabras
+
+
+def _estimar_metricas_ocr_removidas(palabras_removidas: list, by0: float, by1: float, n_orig: int) -> Tuple[float, float]:
+    """Estima (avg_line_h, avg_char_w) a partir de las líneas OCR previas o de las dimensiones de caja."""
+    por_linea: Dict[int, list] = {}
+    for p in palabras_removidas:
+        l_idx = p[6] if len(p) > 6 else 0
+        por_linea.setdefault(l_idx, []).append(p)
+
+    hs = []
+    char_ws = []
+    for words in por_linea.values():
+        if not words:
+            continue
+        h_k = max(float(w[3]) for w in words) - min(float(w[1]) for w in words)
+        w_k = max(float(w[2]) for w in words) - min(float(w[0]) for w in words)
+        if h_k >= 4.0:
+            hs.append(h_k)
+        txt_k = " ".join(str(w[4]) for w in words)
+        peso_k = sum(_peso_char_ocr(c) for c in txt_k)
+        if peso_k >= 2.0 and w_k >= 6.0:
+            char_ws.append(w_k / peso_k)
+
+    if hs:
+        avg_line_h = max(8.0, min(28.0, float(statistics.median(hs))))
+    else:
+        avg_line_h = max(9.0, min(20.0, ((by1 - by0) / max(1, n_orig)) * 0.78))
+
+    if char_ws:
+        avg_char_w = max(3.0, min(16.0, float(statistics.median(char_ws))))
+    else:
+        avg_char_w = avg_line_h * 0.48
+
+    return avg_line_h, avg_char_w
+
+
+def _generar_palabras_ocr_parrafo(
+    nuevo_texto: str,
+    bbox_original: list,
+    nuevo_bbox: list,
+    palabras_removidas: list,
+    lineas_originales: Optional[List[Dict[str, Any]]],
+) -> List[List[Tuple]]:
+    """Distribuye las palabras de un párrafo editado en múltiples bandas verticales dentro de nuevo_bbox."""
+    texto_limpio = (nuevo_texto or "").strip()
+    if not texto_limpio:
+        return []
+
+    rect_n = _normalizar_rect_tuple(nuevo_bbox)
+    rect_o = _normalizar_rect_tuple(bbox_original)
+    if rect_n and (rect_n[2] - rect_n[0]) >= 10.0 and (rect_n[3] - rect_n[1]) >= 8.0:
+        bx0, by0, bx1, by1 = rect_n
+    elif rect_o:
+        bx0, by0, bx1, by1 = rect_o
+    else:
+        bx0, by0, bx1, by1 = 50.0, 50.0, 300.0, 120.0
+
+    ancho_box = max(24.0, bx1 - bx0)
+    n_orig = max(2, len(lineas_originales or []))
+    avg_line_h, avg_char_w = _estimar_metricas_ocr_removidas(palabras_removidas, by0, by1, n_orig)
+    lineas_palabras = _envolver_texto_ocr_por_peso(texto_limpio, ancho_box, avg_char_w)
+    if not lineas_palabras:
+        return []
+
+    n_lines = len(lineas_palabras)
+    total_h = max(avg_line_h, by1 - by0)
+    band_step = min(avg_line_h * 1.35, total_h / max(1, n_lines))
+    band_h = min(avg_line_h, max(6.0, band_step * 0.85)) if n_lines > 1 else min(avg_line_h, total_h)
+
+    grupos_lineas: List[List[Tuple]] = []
+    for idx, words_line in enumerate(lineas_palabras):
+        ly0 = by0 + idx * band_step
+        ly1 = min(by1, ly0 + band_h) if (by1 - ly0) >= 6.0 else (ly0 + band_h)
+        linea_txt = " ".join(words_line)
+        est_w = sum(_peso_char_ocr(c) for c in linea_txt) * avg_char_w
+        lx1 = min(bx1, bx0 + max(min(ancho_box, 12.0), est_w))
+        grupo = _extraer_palabras_ponderadas_linea(linea_txt, bx0, lx1, ly0, ly1, 0)
+        if grupo:
+            grupos_lineas.append(grupo)
+    return grupos_lineas
+
+
 def _generar_palabras_ocr_linea(nuevo_texto: str, bbox_original: list, nuevo_bbox: list, target_idx: int) -> list:
     """Distribuye las palabras de nuevo_texto dentro del bbox de la línea editada para caché OCR."""
-    texto_limpio = nuevo_texto.strip()
+    texto_limpio = (nuevo_texto or "").strip()
     if not texto_limpio:
         return []
     partes = texto_limpio.split()
     if not partes:
         return []
 
-    if bbox_original and len(bbox_original) == 4:
-        bx0, by0, bx1, by1 = float(bbox_original[0]), float(bbox_original[1]), float(bbox_original[2]), float(bbox_original[3])
-    elif nuevo_bbox and len(nuevo_bbox) == 4:
-        bx0, by0, bx1, by1 = float(nuevo_bbox[0]), float(nuevo_bbox[1]), float(nuevo_bbox[2]), float(nuevo_bbox[3])
+    rect_o = _normalizar_rect_tuple(bbox_original)
+    rect_n = _normalizar_rect_tuple(nuevo_bbox)
+    if rect_o:
+        bx0, by0, bx1, by1 = rect_o
+    elif rect_n:
+        bx0, by0, bx1, by1 = rect_n
     else:
         bx0, by0, bx1, by1 = 50.0, 50.0, 200.0, 70.0
 
@@ -336,40 +462,100 @@ def _generar_palabras_ocr_linea(nuevo_texto: str, bbox_original: list, nuevo_bbo
     return nuevas_palabras
 
 
-def actualizar_linea_cache_ocr(doc_path: str, num_pagina: int, id_linea: str, bbox_original: list, nuevo_texto: str, nuevo_bbox: list) -> bool:
-    """Actualiza una línea específica en la caché de OCR tras una edición de texto."""
+def actualizar_linea_cache_ocr(
+    doc_path: str,
+    num_pagina: int,
+    id_linea: str,
+    bbox_original: list,
+    nuevo_texto: str,
+    nuevo_bbox: list,
+    lineas_originales: Optional[List[Dict[str, Any]]] = None,
+) -> bool:
+    """Actualiza una línea o párrafo en la caché de OCR tras una edición, preservando el orden de lectura."""
     palabras = obtener_palabras_cache_ocr(doc_path, num_pagina)
     if not palabras:
         return False
 
-    line_idx = None
-    if id_linea and id_linea.startswith("ocr-line-"):
-        try:
-            line_idx = int(id_linea.split("-")[-1])
-        except Exception:
-            line_idx = None
+    target_line_indices = set()
+    line_idx = _parsear_indice_ocr_line(id_linea)
+    if line_idx is not None:
+        target_line_indices.add(line_idx)
 
-    # Filtrar palabras que pertenezcan a la línea editada
+    target_rects = []
+    if isinstance(lineas_originales, list):
+        for ln in lineas_originales:
+            if not isinstance(ln, dict):
+                continue
+            idx_ln = _parsear_indice_ocr_line(ln.get("id", ""))
+            if idx_ln is not None:
+                target_line_indices.add(idx_ln)
+            r_ln = _normalizar_rect_tuple(ln.get("bbox"))
+            if r_ln:
+                target_rects.append(r_ln)
+
+    norm_bbox_orig = _normalizar_rect_tuple(bbox_original)
+
     def es_de_linea(p):
-        if line_idx is not None and len(p) > 6 and p[6] == line_idx:
+        if len(p) > 6 and p[6] in target_line_indices:
             return True
-        if bbox_original and len(bbox_original) == 4:
-            px0, py0, px1, py1 = p[0], p[1], p[2], p[3]
-            bx0, by0, bx1, by1 = bbox_original
-            cx, cy = (px0 + px1) / 2.0, (py0 + py1) / 2.0
-            if (bx0 - 4 <= cx <= bx1 + 4) and (by0 - 4 <= cy <= by1 + 4):
-                return True
+        cx = (p[0] + p[2]) / 2.0
+        cy = (p[1] + p[3]) / 2.0
+        if target_rects:
+            return any((rx0 - 3.5 <= cx <= rx1 + 3.5) and (ry0 - 3.5 <= cy <= ry1 + 3.5) for rx0, ry0, rx1, ry1 in target_rects)
+        if norm_bbox_orig:
+            bx0, by0, bx1, by1 = norm_bbox_orig
+            return (bx0 - 4.0 <= cx <= bx1 + 4.0) and (by0 - 4.0 <= cy <= by1 + 4.0)
         return False
 
-    palabras_restantes = [p for p in palabras if not es_de_linea(p)]
+    palabras_removidas = []
+    grupos_restantes = []
+    grupos_por_clave: Dict[Any, list] = {}
+    insert_group_pos = None
 
-    # Si hay nuevo texto, generar palabras dentro de las coordenadas de bbox_original
-    target_idx = line_idx if line_idx is not None else 0
-    nuevas_palabras = _generar_palabras_ocr_linea(nuevo_texto, bbox_original, nuevo_bbox, target_idx)
+    for p in palabras:
+        if es_de_linea(p):
+            palabras_removidas.append(p)
+            if insert_group_pos is None:
+                insert_group_pos = len(grupos_restantes)
+        else:
+            clave = p[6] if len(p) > 6 else (p[5] if len(p) > 5 else 0)
+            if clave not in grupos_por_clave:
+                grupos_por_clave[clave] = []
+                grupos_restantes.append(grupos_por_clave[clave])
+            grupos_por_clave[clave].append(p)
 
-    todas = palabras_restantes + nuevas_palabras
-    # Ordenar por orden de lectura
-    todas.sort(key=lambda item: (int(item[1] / 10), item[0]))
+    if insert_group_pos is None:
+        insert_group_pos = len(grupos_restantes)
+
+    removed_line_nos = {p[6] for p in palabras_removidas if len(p) > 6}
+    es_multilinea = (
+        len(lineas_originales or []) > 1
+        or len(removed_line_nos) > 1
+        or ("\n" in (nuevo_texto or ""))
+        or str(id_linea or "").startswith(("ocr-para-", "para-"))
+    )
+
+    if not (nuevo_texto or "").strip():
+        nuevos_grupos = []
+    elif es_multilinea:
+        nuevos_grupos = _generar_palabras_ocr_parrafo(
+            nuevo_texto, bbox_original, nuevo_bbox, palabras_removidas, lineas_originales
+        )
+    else:
+        target_idx = line_idx if line_idx is not None else 0
+        una_linea = _generar_palabras_ocr_linea(nuevo_texto, bbox_original, nuevo_bbox, target_idx)
+        nuevos_grupos = [una_linea] if una_linea else []
+
+    grupos_combinados = (
+        grupos_restantes[:insert_group_pos]
+        + nuevos_grupos
+        + grupos_restantes[insert_group_pos:]
+    )
+
+    todas: List[Tuple] = []
+    for g_idx, grupo in enumerate(grupos_combinados):
+        for w_idx, w in enumerate(grupo):
+            todas.append((w[0], w[1], w[2], w[3], w[4], g_idx, g_idx, w_idx))
 
     return guardar_palabras_cache_ocr(doc_path, num_pagina, todas)
 

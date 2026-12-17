@@ -1,4 +1,5 @@
 import { map } from 'nanostores';
+import { solicitarStreamMicrofono } from '../../core/dialogos/selectorMicrofono';
 import {
   leerIdiomaDictadoLegacy,
   mostrarAlertaLegacy,
@@ -283,7 +284,9 @@ async function iniciarDictadoVoz(editorId: string, btnId: string): Promise<void>
   }
 
   try {
-    mediaStreamDictado = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const stream = await solicitarStreamMicrofono();
+    if (!stream) return;
+    mediaStreamDictado = stream;
     chunksAudioDictado = [];
     btnDictadoActualId = btnId;
     mediaRecorderDictado = crearMediaRecorderDictado(

@@ -23,6 +23,7 @@ const SELECTOR_A_CAMPO_HIDE: Readonly<Record<string, keyof EstadoEstiloConfig>> 
 };
 const CAMPO_ESTILO_A_AJUSTE: Readonly<Record<keyof EstadoEstiloConfig, keyof AjustesLectura>> = {
   temaOscuro: 'tema_oscuro',
+  paletaColor: 'paleta_color',
   colorResaltado: 'color',
   padKaraoke: 'padKaraoke',
   colorGuia: 'colorGuia',
@@ -78,11 +79,18 @@ function programarRecargaTrasRecorte(): void {
   }, 400);
 }
 
+export function aplicarTemaUI(tema: string): void {
+  if (typeof document === 'undefined') return;
+  const nombreLimpio = tema.trim() || 'cafe';
+  document.documentElement.dataset.theme = nombreLimpio;
+}
+
 export function toggleDarkMode(forzarActivo: boolean | null = null, guardar = true): boolean {
   let activo = Boolean(forzarActivo);
   if (typeof document !== 'undefined') {
     activo = forzarActivo !== null ? Boolean(forzarActivo) : !document.body.classList.contains('ui-dark-mode');
     document.body.classList.toggle('ui-dark-mode', activo);
+    aplicarTemaUI(activo ? 'oscuro' : ($estadoEstilo.get().paletaColor || 'cafe'));
     const canvas = document.getElementById('lienzo-pdf');
     if (canvas) canvas.classList.toggle('canvas-dark-mode', activo);
     setCheckVal('btn-tema-config', activo);
@@ -267,7 +275,9 @@ export function sincronizarEstiloDesdeAjustes(ajustes: AjustesLectura): void {
   setText('val-pad-guia', `${padGuia}px`);
   setCheckVal('chk-llenado-fluido', llenadoFluido);
 
+  const paletaColor = leerStrO(ajustes.paleta_color, 'cafe');
   actualizarEstadoEstilo({
+    paletaColor,
     colorResaltado, padKaraoke, colorGuia, padGuia, llenadoFluido,
     modoZen: leerBoolO(ajustes.modo_zen, true),
     etiquetasZen: leerBoolO(ajustes.etiquetas_zen, true),
@@ -284,6 +294,9 @@ export function sincronizarEstiloDesdeAjustes(ajustes: AjustesLectura): void {
 
 function aplicarEfectosTemaZen(parcial: Partial<EstadoEstiloConfig>): void {
   if (parcial.temaOscuro !== undefined) toggleDarkMode(parcial.temaOscuro, false);
+  if (parcial.paletaColor !== undefined && !Boolean(parcial.temaOscuro ?? $estadoEstilo.get().temaOscuro)) {
+    aplicarTemaUI(parcial.paletaColor);
+  }
   if (parcial.modoZen !== undefined) toggleModoZenLegacy(parcial.modoZen);
   if (parcial.etiquetasZen !== undefined) toggleEtiquetasZenLegacy(parcial.etiquetasZen);
   if (parcial.unirSoloLecturaZen !== undefined) {

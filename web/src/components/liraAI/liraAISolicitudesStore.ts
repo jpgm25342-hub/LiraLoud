@@ -59,7 +59,7 @@ function renderizarRespuestaSolicitud(
   );
   const msgErr =
     typeof res?.error === 'string' && res.error ? res.error : fallback;
-  cuerpoResultado.innerHTML = `⚠️ <span style="color:#e74c3c;"><b>Error:</b> ${escaparErrorHtml(msgErr)}</span>`;
+  cuerpoResultado.innerHTML = `⚠️ <span style="color:var(--ui-accent-warm);"><b>Error:</b> ${escaparErrorHtml(msgErr)}</span>`;
 }
 
 function prepararUICargandoSolicitud(
@@ -100,7 +100,7 @@ export async function ejecutarSolicitudIA(
     notificarBloqueoPrivacidadLegacy('solicitud IA con proveedor externo');
     cambiarProveedorIA('ollama', false);
     cuerpoResultado.innerHTML =
-      '🛡️ <span style="color:#e67e22;">Modo privacidad activo: solicitud cloud bloqueada. Usa Ollama local.</span>';
+      '🛡️ <span style="color:var(--ui-accent-warm);">Modo privacidad activo: solicitud cloud bloqueada. Usa Ollama local.</span>';
     box.style.display = 'flex';
     return;
   }
@@ -126,7 +126,7 @@ export async function ejecutarSolicitudIA(
   } catch (err) {
     console.error('❌ [LiraAI] Error ejecutando solicitud:', err);
     const msg = err instanceof Error ? err.message : String(err);
-    cuerpoResultado.innerHTML = `❌ <span style="color:#e74c3c;">${escaparErrorHtml(msg)}</span>`;
+    cuerpoResultado.innerHTML = `❌ <span style="color:var(--ui-accent-warm);">${escaparErrorHtml(msg)}</span>`;
   } finally {
     await actualizarGaugeTokensUI(false);
   }

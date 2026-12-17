@@ -12,10 +12,10 @@ import {
 } from './barraAcciones';
 import {
   IconoArchivoPdf,
+  IconoBocinaTache,
   IconoFlechaNav,
   IconoRobotLayout,
   IconoTeatroAviso,
-  IconoVozOff,
   IconoVozOn,
 } from './IconosBarraNav';
 
@@ -48,7 +48,7 @@ function BotonSoloLectura() {
       aria-pressed="false"
     >
       <IconoVozOn />
-      <IconoVozOff />
+      <IconoBocinaTache />
       <span data-i18n="btn-solo-lectura">Solo lectura</span>
     </button>
   );

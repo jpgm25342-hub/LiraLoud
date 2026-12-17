@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "d1fps0pn",
+      "file": "02-componentes-canonic.html",
+      "selector": "#comp-modal > div:nth-of-type(2) > div:nth-of-type(3)",
+      "excerpt": "Token de Hugging Face activo y validado",
+      "comment": "el verde de este color a mi parecer desajusta con la paleta y no encaja con un dise;o 60 30 10",
+      "createdAt": "2026-12-14T02:00:18.944Z",
+      "status": "resolved",
+      "sentAt": "2026-12-14T02:04:57.212Z",
+      "resolvedAt": "2026-12-14T02:12:16.235Z",
+      "resolution": "Reemplacé el verde chillón (#dcfce7/#86efac) por el verde menta oficial del hover (#d1f2eb/#0f766e) en 60-30-10."
+    },
+    {
+      "id": "mel8lmv5",
+      "file": "02-componentes-canonic.html",
+      "selector": "#comp-modal > div:nth-of-type(2) > div:nth-of-type(2) > strong",
+      "excerpt": "VRAM ajustada",
+      "comment": "el naranja en esas reglas desajusta del tono original",
+      "createdAt": "2026-12-14T02:00:44.795Z",
+      "status": "resolved",
+      "sentAt": "2026-12-14T02:04:57.212Z",
+      "resolvedAt": "2026-12-14T02:12:16.240Z",
+      "resolution": "Reemplacé el naranja (#d97706) por el café cálido original (#7c563c claro / #d9a982 oscuro)."
+    },
+    {
+      "id": "o6wardbb",
+      "file": "01-paleta-y-tokens.html",
+      "selector": "#drift-sepia-coffee",
+      "excerpt": "PALETA AISLADA Café / Sepia Créditos Modal legal/créditos (creditos-modal.css). Completamente desconectado del resto de LiraLoud.",
+      "comment": "esta paleta es la que dejo en las configuraciones y tiendas aunque el original tiene mas tonos de cafe si te fijas manteniendo incluso el dise;o con los svg teniendo como el 10% el verde de los hovers ese mismo dise;o esta en las tiendas el unico problema es que aveces el de las tiendas lo pone con blanco cuando es completamente cafe y generalmente sin lineas que dividan",
+      "createdAt": "2026-12-14T02:03:21.764Z",
+      "status": "resolved",
+      "sentAt": "2026-12-14T02:04:57.212Z",
+      "resolvedAt": "2026-12-14T02:12:16.244Z",
+      "resolution": "Promoví la paleta café completa sin divisores duros ni blanco frío, con SVGs de 3 capas y 10% verde hover."
+    },
+    {
+      "id": "mw5t7kc3",
+      "file": "01-paleta-y-tokens.html",
+      "selector": "#tok-light-acento-primario > div:nth-of-type(1)",
+      "excerpt": "#6c5ce7",
+      "comment": "el empleo de este tipo de color es meramente para el 10% y ciertos casos la idea de estos colores es que este precente para mostrar otra funcionalidad es decir la paleta que se encuentra y un color que marque que es el modo teatro como lo es en el modo teatro que tiene el morao nadamas en su barra haciendo que sea el 10%",
+      "createdAt": "2026-12-14T02:04:50.107Z",
+      "status": "resolved",
+      "sentAt": "2026-12-14T02:04:57.212Z",
+      "resolvedAt": "2026-12-14T02:12:16.250Z",
+      "resolution": "Reclasifiqué #6c5ce7/morados estrictamente como 10% marcador funcional de modo (ej. barra de Modo Teatro)."
+    },
+    {
+      "id": "g1r440lo",
+      "file": "02-componentes-canonic.html",
+      "selector": "#comp-toolbar > div:nth-of-type(2) > div:nth-of-type(1) > button:nth-of-type(3)",
+      "excerpt": "Modo Teatro",
+      "comment": "en el modo  oscuro noto que los hover colores de botones se quedan aun co color la intencion del modo oscuro es que no tenga ningun color que se quede con su paleta de grises, incluso los hovers deben  tener su paleta",
+      "createdAt": "2026-12-14T02:17:22.133Z",
+      "status": "resolved",
+      "sentAt": "2026-12-14T02:19:29.592Z",
+      "resolvedAt": "2026-12-14T02:20:14.409Z",
+      "resolution": "Pasé todo el modo oscuro (botones, hovers, tabs activos, SVGs, avisos, sliders y Modo Teatro) a escala de grises estricta sin color."
+    }
+  ]
+}

@@ -13,9 +13,9 @@ import { IconoPlay, IconoStop, IconoZenMenuHamburguesa, IconoZenVoz } from './Ic
 import { ZenEdicionBar } from './ZenEdicionBar';
 
 const ESTILO_INPUT_COMBO =
-  'width:100%; padding:6px; border: 1px solid #bdc3c7; border-radius: 4px; font-size: 12px; box-sizing: border-box;';
+  'width:100%; padding:6px; border: 1px solid var(--ui-divider); border-radius: 4px; font-size: 12px; box-sizing: border-box; background: var(--ui-input-bg); color: var(--ui-ink);';
 const ESTILO_SELECT_COMBO =
-  'display:none; position:absolute; width:100%; z-index:2000; background:white; border:1px solid #3498db;';
+  'display:none; position:absolute; width:100%; z-index:2000; background:var(--ui-panel); color:var(--ui-ink); border:1px solid var(--ui-divider);';
 const ESTILO_BTN_REPRODUCTOR = 'display:flex; align-items:center; justify-content:center;';
 
 interface SliderDef {
@@ -53,7 +53,7 @@ function ComboIdioma() {
           onClick={() => abrirComboLive('idioma')}
           style={ESTILO_INPUT_COMBO}
         />
-        <span style="position: absolute; right: 8px; top: 6px; color: #bdc3c7; pointer-events: none; font-size: 10px;">▼</span>
+        <span style="position: absolute; right: 8px; top: 6px; color: var(--ui-ink-muted); pointer-events: none; font-size: 10px;">▼</span>
       </div>
       <select id="filtro-idioma" className="opcion-combo" size={5} onChange={() => seleccionarComboLive('idioma')} onClick={() => seleccionarComboLive('idioma')} style={ESTILO_SELECT_COMBO} />
     </div>
@@ -73,7 +73,7 @@ function ComboVoz() {
           onClick={() => abrirComboLive('voz')}
           style={ESTILO_INPUT_COMBO}
         />
-        <span style="position: absolute; right: 55px; top: 6px; color: #bdc3c7; pointer-events: none; font-size: 10px;">▼</span>
+        <span style="position: absolute; right: 55px; top: 6px; color: var(--ui-ink-muted); pointer-events: none; font-size: 10px;">▼</span>
         <button type="button" id="btn-pin-voz" onClick={() => { void togglePinVoz(); }} title="Favoritos" data-i18n-title="ttl-favoritos" style="background:none; border:none; cursor:pointer;">☆</button>
       </div>
       <select id="selector-voz-live" className="opcion-combo" size={8} onChange={() => seleccionarComboLive('voz')} onClick={() => seleccionarComboLive('voz')} style={ESTILO_SELECT_COMBO} />
@@ -94,7 +94,7 @@ function ControlSlider({ tipo, titulo, i18nTitulo, etiqueta, i18nEtiqueta, rango
 
 export function ControlesLectura() {
   return (
-    <div className="fila-ajustes" style="display: flex; align-items: center; gap: 15px; background: #f4f7f6; padding: 10px; border-bottom: 2px solid #dfe6e9;">
+    <div className="fila-ajustes" style="display: flex; align-items: center; gap: 15px; background: var(--ui-canvas); padding: 10px; border-bottom: 2px solid var(--ui-divider);">
       <div id="texto-lectura" style="display: none !important;" data-i18n="lbl-listo">Listo.</div>
       <ComboIdioma />
       <ComboVoz />

@@ -122,7 +122,7 @@ export function NotaRapidaPanel() {
             viewBox="0 0 24 24"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            style="width:18px;height:18px; color:#0284c7;"
+            style="width:18px;height:18px; color:var(--ui-accent-warm);"
             aria-hidden="true"
           >
             <path
@@ -196,7 +196,7 @@ export function NotaRapidaPanel() {
 
         <div className="nota-rapida-row-meta">
           <span
-            style="color:#64748b; font-weight:600;"
+            style="color:var(--ui-ink-muted); font-weight:600;"
             data-i18n="notas-lbl-area"
           >
             {traducirTextoLegacy('notas-lbl-area', '🏷️ Área:')}

@@ -1,0 +1,171 @@
+/* 03-config/audio.css — Pestaña Audio, Traducción y Laboratorio de Voz */
+
+/* Panel de Ajustes de Traducción */
+#panel-ajustes-traduccion {
+    border-radius: 6px;
+    padding: 12px;
+    margin-top: 8px;
+}
+
+#btn-limpiar-cache-btn,
+button:has(> span[data-i18n="btn-limpiar-cache-trad"]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-left: auto;
+  margin-right: auto;
+  background: var(--ui-control-bg) !important;
+  color: var(--ui-control-ink) !important;
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#btn-limpiar-cache-btn:hover,
+button:has(> span[data-i18n="btn-limpiar-cache-trad"]):hover {
+  background: var(--ui-control-hover-bg) !important;
+  transform: translateY(-1px);
+  box-shadow: var(--ui-shadow-control);
+}
+
+/* Inputs de nombre en Laboratorio de Voz */
+#txt-pocket-clone-nombre,
+#txt-kokoro-blend-nombre {
+    background: var(--ui-subcard);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-divider);
+}
+
+/* ==========================================================================
+   BOTONES DEL LABORATORIO DE VOZ (MEZCLA KOKORO Y CLONACIÓN POCKET AI)
+   ========================================================================== */
+.btn-voz-lab-cargar-pocket,
+.btn-voz-lab-cargar-kokoro,
+.btn-voz-lab-grabar,
+.btn-voz-lab-probar,
+.btn-voz-lab-guardar {
+    font-size: 11px;
+    padding: 6px 12px;
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-voz-lab-probar,
+.btn-voz-lab-guardar {
+    font-size: 12px;
+    padding: 7px 14px;
+}
+
+.btn-voz-lab-cargar-pocket:hover,
+.btn-voz-lab-cargar-kokoro:hover,
+.btn-voz-lab-grabar:hover,
+.btn-voz-lab-probar:hover,
+.btn-voz-lab-guardar:hover {
+    background: var(--ui-control-hover-bg) !important;
+    color: var(--ui-control-ink) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--ui-shadow-card);
+}
+
+.btn-voz-lab-cargar-pocket:hover svg,
+.btn-voz-lab-cargar-kokoro:hover svg,
+.btn-voz-lab-grabar:hover svg,
+.btn-voz-lab-probar:hover svg,
+.btn-voz-lab-guardar:hover svg {
+    color: var(--ui-control-ink) !important;
+}
+
+.btn-voz-lab-cargar-pocket:active,
+.btn-voz-lab-cargar-kokoro:active,
+.btn-voz-lab-grabar:active,
+.btn-voz-lab-probar:active,
+.btn-voz-lab-guardar:active {
+    transform: translateY(0);
+}
+
+/* Botones en filas de voces creadas (Probar y Eliminar) */
+.btn-voz-item-test {
+    background: var(--ui-elevated);
+    border: 1px solid var(--ui-divider);
+    color: var(--ui-ink);
+    border-radius: 4px;
+    cursor: pointer;
+    padding: 4px 8px;
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-voz-item-test svg {
+    color: var(--ui-ink);
+}
+
+.btn-voz-item-test:hover {
+    background: var(--ui-hover-bg) !important;
+    border-color: var(--ui-hover-ink) !important;
+    color: var(--ui-hover-ink) !important;
+    transform: scale(1.05);
+}
+
+.btn-voz-item-test:active {
+    transform: scale(0.96);
+}
+
+.btn-voz-item-delete {
+    background: var(--ui-elevated);
+    border: 1px solid var(--ui-divider);
+    color: var(--ui-accent-warm);
+    border-radius: 4px;
+    cursor: pointer;
+    padding: 3px 7px;
+    font-size: 11px;
+    font-weight: bold;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-voz-item-delete:hover {
+    background: var(--ui-accent-warm) !important;
+    border-color: var(--ui-accent-warm) !important;
+    color: var(--ui-control-ink) !important;
+    transform: scale(1.08);
+}
+
+.btn-voz-item-delete:active {
+    transform: scale(0.96);
+}
+
+
+
+.btn-tienda-voces {
+    width: 100%;
+    margin-top: 8px;
+    padding: 7px 10px;
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-sm, 6px);
+    background: var(--ui-card);
+    color: var(--ui-ink);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.btn-tienda-voces:hover {
+    background: var(--ui-hover-bg);
+    border-color: var(--ui-hover-ink);
+    color: var(--ui-hover-ink);
+}

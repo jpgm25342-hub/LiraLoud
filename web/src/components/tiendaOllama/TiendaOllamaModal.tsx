@@ -85,7 +85,7 @@ export function TiendaOllamaModal() {
       return (
         <div
           data-testid="ollama-privacidad-bloqueo"
-          style="font-size:12px; color:#d97706; padding:12px; border:1px solid rgba(217,119,6,0.35); border-radius:8px; background:rgba(245,158,11,0.08);"
+          style="font-size:12px; color:var(--ui-accent-warm); padding:12px; border:1px solid var(--ui-divider); border-radius:var(--ui-radius-md, 8px); background:var(--ui-accent-warm-tint);"
         >
           Modo privacidad activo (100% offline): la búsqueda y descarga de modelos externos desde Hugging Face está bloqueada.
         </div>
@@ -94,7 +94,7 @@ export function TiendaOllamaModal() {
 
     if (cargandoCatalogo) {
       return (
-        <div style="font-size:12px; color:#636e72; padding:12px; text-align:center;">
+        <div style="font-size:12px; color:var(--ui-ink-muted); padding:12px; text-align:center;">
           Consultando Hugging Face API...
         </div>
       );
@@ -102,7 +102,7 @@ export function TiendaOllamaModal() {
 
     if (errorCatalogo) {
       return (
-        <div style="font-size:12px; color:#d63031; padding:12px;">
+        <div style="font-size:12px; color:var(--ui-accent-warm); padding:12px;">
           {errorCatalogo}
         </div>
       );

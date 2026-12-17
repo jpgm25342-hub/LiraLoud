@@ -12,8 +12,8 @@ function estiloTam(size: number): string {
 
 export function IconoSubrayador({ size = 18 }: IconoProps) {
   return (
-    <svg fill="#000000" viewBox="0 0 1024 1024" style={estiloTam(size)}>
-      <path className="dynamic-ink" fill="#FFFF00" d="M957.6 507.4L603.2 158.2a7.9 7.9 0 0 0-11.2 0L353.3 393.4a8.03 8.03 0 0 0-.1 11.3l.1.1 40 39.4-117.2 115.3a8.03 8.03 0 0 0-.1 11.3l.1.1 39.5 38.9-189.1 187H72.1c-4.4 0-8.1 3.6-8.1 8V860c0 4.4 3.6 8 8 8h344.9c2.1 0 4.1-.8 5.6-2.3l76.1-75.6 40.4 39.8a7.9 7.9 0 0 0 11.2 0l117.1-115.6 40.1 39.5a7.9 7.9 0 0 0 11.2 0l238.7-235.2c3.4-3 3.4-8 .3-11.2zM389.8 796.2H229.6l134.4-133 80.1 78.9-54.3 54.1zm154.8-62.1L373.2 565.2l68.6-67.6 171.4 168.9-68.6 67.6zM713.1 658L450.3 399.1 597.6 254l262.8 259-147.3 145z" />
+    <svg fill="currentColor" viewBox="0 0 1024 1024" style={estiloTam(size)}>
+      <path className="dynamic-ink" fill="currentColor" d="M957.6 507.4L603.2 158.2a7.9 7.9 0 0 0-11.2 0L353.3 393.4a8.03 8.03 0 0 0-.1 11.3l.1.1 40 39.4-117.2 115.3a8.03 8.03 0 0 0-.1 11.3l.1.1 39.5 38.9-189.1 187H72.1c-4.4 0-8.1 3.6-8.1 8V860c0 4.4 3.6 8 8 8h344.9c2.1 0 4.1-.8 5.6-2.3l76.1-75.6 40.4 39.8a7.9 7.9 0 0 0 11.2 0l117.1-115.6 40.1 39.5a7.9 7.9 0 0 0 11.2 0l238.7-235.2c3.4-3 3.4-8 .3-11.2zM389.8 796.2H229.6l134.4-133 80.1 78.9-54.3 54.1zm154.8-62.1L373.2 565.2l68.6-67.6 171.4 168.9-68.6 67.6zM713.1 658L450.3 399.1 597.6 254l262.8 259-147.3 145z" />
     </svg>
   );
 }
@@ -39,13 +39,13 @@ export function IconoEditorTexto({ size = 18, color = 'currentColor' }: IconoPro
 export function IconoCuadroTexto({ size = 18 }: IconoProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" style={estiloTam(size)}>
-      <path d="M22 12C22 15.7712 22 17.6569 20.8284 18.8284C19.6569 20 17.7712 20 14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C21.4816 5.82475 21.7706 6.69989 21.8985 8" stroke="#1C274C" stroke-width="1.5" stroke-linecap="round" />
-      <path d={GLIFO_T_D} fill="#1C274C" />
+      <path d="M22 12C22 15.7712 22 17.6569 20.8284 18.8284C19.6569 20 17.7712 20 14 20H10C6.22876 20 4.34315 20 3.17157 18.8284C2 17.6569 2 15.7712 2 12C2 8.22876 2 6.34315 3.17157 5.17157C4.34315 4 6.22876 4 10 4H14C17.7712 4 19.6569 4 20.8284 5.17157C21.4816 5.82475 21.7706 6.69989 21.8985 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+      <path d={GLIFO_T_D} fill="currentColor" />
     </svg>
   );
 }
 
-export function IconoRecorte({ size = 18, color = '#1C274C' }: IconoProps) {
+export function IconoRecorte({ size = 18, color = 'currentColor' }: IconoProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" style={estiloTam(size)}>
       <path d="M4 8V6C4 4.89543 4.89543 4 6 4H8" stroke={color} stroke-width="2" stroke-linecap="round" />
@@ -57,7 +57,7 @@ export function IconoRecorte({ size = 18, color = '#1C274C' }: IconoProps) {
   );
 }
 
-export function IconoGestorExtraccion({ size = 18, color = '#34495E' }: IconoProps) {
+export function IconoGestorExtraccion({ size = 18, color = 'currentColor' }: IconoProps) {
   return (
     <svg fill={color} viewBox="0 0 512 512" style={estiloTam(size)}>
       <path d="M400,0H176a64.11,64.11,0,0,0-62,48H342a74,74,0,0,1,74,74V426.89l22,17.6a16,16,0,0,0,19.34.5A16.41,16.41,0,0,0,464,431.57V64A64,64,0,0,0,400,0Z" />
@@ -68,7 +68,7 @@ export function IconoGestorExtraccion({ size = 18, color = '#34495E' }: IconoPro
 
 export function IconoNotaRapida() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" style="width:18px;height:18px; color:#34495e;">
+    <svg viewBox="0 0 24 24" fill="none" style="width:18px;height:18px; color:currentColor;">
       <path d="M11 4H4C3.44772 4 3 4.44772 3 5V20C3 20.5523 3.44772 21 4 21H19C19.5523 21 20 20.5523 20 20V13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
       <path d="M18.5 2.5C19.3284 1.67157 20.6716 1.67157 21.5 2.5C22.3284 3.32843 22.3284 4.67157 21.5 5.5L12 15L8 16L9 12L18.5 2.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
@@ -79,7 +79,7 @@ const LINEAS_GESTOR_NOTAS: ReadonlyArray<string> = ['M9 7H15', 'M9 11H15', 'M9 1
 
 export function IconoGestorNotas() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" style="width:18px;height:18px; color:#34495e;">
+    <svg viewBox="0 0 24 24" fill="none" style="width:18px;height:18px; color:currentColor;">
       <path d="M7 3H17C18.1046 3 19 3.89543 19 5V19C19 20.1046 18.1046 21 17 21H7C5.89543 21 5 20.1046 5 19V5C5 3.89543 5.89543 3 7 3Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
       {LINEAS_GESTOR_NOTAS.map((d) => (
         <path key={d} d={d} stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />

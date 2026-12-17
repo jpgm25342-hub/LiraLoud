@@ -31,9 +31,9 @@ export function ConfigAudioDuckingCard() {
         <h4>
           <svg class="svg-icon" viewBox="0 0 64 64">
             <g>
-              <path fill="#394240" d="M56,32.734V24C56,10.746,45.254,0,32,0S8,10.746,8,24v8.734C3.348,34.387,0,38.781,0,44v8 c0,6.629,5.371,12,12,12h8c2.211,0,4-1.789,4-4V36c0-2.211-1.789-4-4-4h-4v-8c0-8.836,7.164-16,16-16s16,7.164,16,16v8h-4 c-2.211,0-4,1.789-4,4v24c0,2.211,1.789,4,4,4h8c6.629,0,12-5.371,12-12v-8C64,38.781,60.652,34.387,56,32.734z M16,56h-4 c-2.211,0-4-1.789-4-4v-8c0-2.211,1.789-4,4-4h4V56z M56,52c0,2.211-1.789,4-4,4h-4V40h4c2.211,0,4,1.789,4,4V52z" />
-              <path fill="#45AAB8" d="M8,44v8c0,2.211,1.789,4,4,4h4V40h-4C9.789,40,8,41.789,8,44z" />
-              <path fill="#45AAB8" d="M52,40h-4v16h4c2.211,0,4-1.789,4-4v-8C56,41.789,54.211,40,52,40z" />
+              <path fill="var(--ui-svg-main)" d="M56,32.734V24C56,10.746,45.254,0,32,0S8,10.746,8,24v8.734C3.348,34.387,0,38.781,0,44v8 c0,6.629,5.371,12,12,12h8c2.211,0,4-1.789,4-4V36c0-2.211-1.789-4-4-4h-4v-8c0-8.836,7.164-16,16-16s16,7.164,16,16v8h-4 c-2.211,0-4,1.789-4,4v24c0,2.211,1.789,4,4,4h8c6.629,0,12-5.371,12-12v-8C64,38.781,60.652,34.387,56,32.734z M16,56h-4 c-2.211,0-4-1.789-4-4v-8c0-2.211,1.789-4,4-4h4V56z M56,52c0,2.211-1.789,4-4,4h-4V40h4c2.211,0,4,1.789,4,4V52z" />
+              <path fill="var(--ui-svg-sec)" d="M8,44v8c0,2.211,1.789,4,4,4h4V40h-4C9.789,40,8,41.789,8,44z" />
+              <path fill="var(--ui-svg-sec)" d="M52,40h-4v16h4c2.211,0,4-1.789,4-4v-8C56,41.789,54.211,40,52,40z" />
             </g>
           </svg>
           <span data-i18n="lbl-audio-fondo-titulo">Audio de fondo</span>
@@ -42,7 +42,7 @@ export function ConfigAudioDuckingCard() {
         <label
           title="Pausa automáticamente la música (Spotify, YouTube) al empezar a leer"
           data-i18n-title="ttl-pausa-sistema"
-          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', fontSize: '13px', cursor: 'pointer', color: '#34495e' }}
+          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', fontSize: '13px', cursor: 'pointer', color: 'var(--ui-ink)' }}
         >
           <span data-i18n="lbl-pausa-sistema">Pausar audio (Pausa inteligente)</span>
           <input
@@ -57,7 +57,7 @@ export function ConfigAudioDuckingCard() {
         <label
           title="En lugar de pausar, reduce el volumen de las demás apps"
           data-i18n-title="ttl-ducking-volumen"
-          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', fontSize: '13px', cursor: 'pointer', color: '#34495e' }}
+          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', fontSize: '13px', cursor: 'pointer', color: 'var(--ui-ink)' }}
         >
           <span data-i18n="lbl-ducking-volumen">Audio Ducking</span>
           <input
@@ -71,9 +71,9 @@ export function ConfigAudioDuckingCard() {
 
         <div class="control-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#34495e', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: 'var(--ui-ink)', alignItems: 'center' }}>
               <span data-i18n="lbl-ducking-nivel">Nivel de reducción:</span>
-              <span id="lbl-ducking-nivel" style={{ fontWeight: 'bold', color: '#2c3e50' }}>
+              <span id="lbl-ducking-nivel" style={{ fontWeight: 'bold', color: 'var(--ui-ink)' }}>
                 {ducking.nivel}%
               </span>
             </div>
@@ -103,10 +103,10 @@ export function ConfigAudioDuckingCard() {
         </h4>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: '140px' }}>
-            <label for="sel-idioma-dictado" style={{ fontSize: '12px', fontWeight: 600, color: '#34495e', display: 'block' }} data-i18n="lbl-idioma-dictado">
+            <label for="sel-idioma-dictado" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ui-ink)', display: 'block' }} data-i18n="lbl-idioma-dictado">
               Idioma de dictado:
             </label>
-            <div style={{ fontSize: '10px', color: '#7f8c8d' }} data-i18n="lbl-idioma-dictado-sub">
+            <div style={{ fontSize: '10px', color: 'var(--ui-ink-muted)' }} data-i18n="lbl-idioma-dictado-sub">
               Transcripción local bajo demanda para notas
             </div>
           </div>
