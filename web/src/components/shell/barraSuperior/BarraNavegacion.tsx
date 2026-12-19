@@ -2,6 +2,7 @@ import { abrirLanzador } from '../../../engines/herramientas';
 import { mostrarAvisoModoTeatro } from '../../teatro';
 import {
   agregarCorteV,
+  alternarDireccionComic,
   alternarSoloLectura,
   clicAutoLayout,
   irAPagina,
@@ -38,19 +39,31 @@ const BOTONES_LIMITES: ReadonlyArray<BotonLimiteDef> = [
 
 function BotonSoloLectura() {
   return (
-    <button
-      type="button"
-      id="btn-solo-lectura"
-      className="btn-solo-lectura"
-      onClick={alternarSoloLectura}
-      title="Modo Solo Lectura / Sin Voz"
-      data-i18n-title="ttl-solo-lectura"
-      aria-pressed="false"
-    >
-      <IconoVozOn />
-      <IconoBocinaTache />
-      <span data-i18n="btn-solo-lectura">Solo lectura</span>
-    </button>
+    <>
+      <button
+        type="button"
+        id="btn-solo-lectura"
+        className="btn-solo-lectura"
+        onClick={alternarSoloLectura}
+        title="Modo Libro / Sin lectura / Cómic"
+        data-i18n-title="ttl-solo-lectura"
+        aria-pressed="false"
+      >
+        <IconoVozOn />
+        <IconoBocinaTache />
+        <span data-i18n="btn-modo-libro">Libro</span>
+      </button>
+      <button
+        type="button"
+        id="btn-direccion-comic"
+        className="btn-direccion-comic"
+        onClick={alternarDireccionComic}
+        title="Cambiar dirección de lectura: Cómic (Izq → Der) / Manga (Der → Izq)"
+        style={{ display: 'none' }}
+      >
+        LTR →
+      </button>
+    </>
   );
 }
 

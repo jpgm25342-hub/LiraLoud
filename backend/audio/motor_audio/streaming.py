@@ -138,13 +138,7 @@ def _preparar_texto_y_voz_streaming(texto_hilo, voz_hilo, teatro_on, obra_actual
         texto_hilo, teatro_on, obra_actual, idioma_filtro
     )
 
-    from backend.documento.procesador_texto import IDIOMAS_NO_LATINOS
-    tiene_texto_valido = bool(
-        texto_limpio and (
-            re.search(r'\w', texto_limpio) if lang_filtro_iso in IDIOMAS_NO_LATINOS
-            else re.search(r'[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]', texto_limpio)
-        )
-    )
+    tiene_texto_valido = bool(texto_limpio and re.search(r'\w', texto_limpio))
     if not tiene_texto_valido:
         if nueva_voz:
             estado_app.voz_teatro_persistente = nueva_voz

@@ -25,6 +25,7 @@ export const REGLAS_CIERRE_ZEN: readonly ReglaCierreZen[] = [
       ['panel-nota-rapida', 'cerrarPanelNotaRapida'],
     ],
   },
+  { claves: ['organizar_pdf'], modales: [['modal-organizar-pdf', 'cerrarModalOrganizarPdf']] },
 ];
 
 const MAPA_SELECT_TRADUCCION_ZEN: Readonly<Record<string, string>> = {

@@ -24,6 +24,60 @@ from backend.core.estado_global import estado_app
 
 RUTA_CACHE = os.path.join(estado_app.base_dir, "traducciones_cache.json")
 
+_PATRONES_ERROR_PROVEEDOR = (
+    "QUERY LENGTH LIMIT EXCEEDED",
+    "MYMEMORY WARNING",
+    "INVALID LANGUAGE PAIR",
+    "PLEASE SELECT TWO DISTINCT LANGUAGES",
+    "IS AN INVALID TARGET LANGUAGE",
+    "IS AN INVALID SOURCE LANGUAGE",
+)
+
+
+def _es_mensaje_error_proveedor(texto: str) -> bool:
+    """Detecta respuestas de error que proveedores como MyMemory devuelven dentro de translatedText."""
+    if not texto or not isinstance(texto, str):
+        return False
+    upper = texto.strip().upper()
+    return any(pat in upper for pat in _PATRONES_ERROR_PROVEEDOR)
+
+
+def _dividir_texto_en_chunks(texto: str, max_chars: int) -> list:
+    """Divide texto largo en fragmentos <= max_chars respetando saltos, oraciones y palabras."""
+    texto = (texto or "").strip()
+    if not texto or len(texto) <= max_chars:
+        return [texto] if texto else []
+
+    chunks = []
+    restante = texto
+    while len(restante) > max_chars:
+        ventana = restante[:max_chars]
+        corte = -1
+        for sep in ("\n\n", "\n"):
+            idx = ventana.rfind(sep)
+            if idx >= max_chars // 3:
+                corte = idx + len(sep)
+                break
+        if corte < 0:
+            for m in re.finditer(r"[.?!。！？।؟](?:\s+|$)", ventana):
+                if m.end() >= max_chars // 3:
+                    corte = m.end()
+        if corte < 0:
+            idx_esp = ventana.rfind(" ")
+            if idx_esp > 0:
+                corte = idx_esp + 1
+        if corte <= 0:
+            corte = max_chars
+
+        parte = restante[:corte].strip()
+        if parte:
+            chunks.append(parte)
+        restante = restante[corte:].strip()
+
+    if restante:
+        chunks.append(restante)
+    return chunks
+
 # Catálogo estándar de idiomas compatibles (autónimo al inicio)
 IDIOMAS_SOPORTADOS = [
     {"codigo": "es", "nombre": "Español (Spanish)"},
@@ -142,6 +196,8 @@ class GestorTraduccionHibrida:
                     for k, v in raw_cache.items():
                         if v and isinstance(v, str) and v.strip():
                             v_clean = v.strip()
+                            if _es_mensaje_error_proveedor(v_clean):
+                                continue
                             for cod in codigos_idioma:
                                 patron = rf'([.:,;!?¿¡])\s*{cod}$'
                                 if re.search(patron, v_clean):
@@ -207,7 +263,7 @@ class GestorTraduccionHibrida:
             url, 
             headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"}
         )
-        with urllib.request.urlopen(req, timeout=1.5) as resp:
+        with urllib.request.urlopen(req, timeout=3.0) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             if data and isinstance(data, list) and len(data) > 0 and isinstance(data[0], list):
                 frases_traducidas = [frag[0] for frag in data[0] if frag and len(frag) > 0 and frag[0]]
@@ -221,7 +277,7 @@ class GestorTraduccionHibrida:
             url, 
             headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
         )
-        with urllib.request.urlopen(req, timeout=1.5) as resp:
+        with urllib.request.urlopen(req, timeout=3.0) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             if isinstance(data, list) and len(data) > 0:
                 # Estructura de clients5.google.com dict-chrome-ex:
@@ -242,28 +298,53 @@ class GestorTraduccionHibrida:
                     return "".join(frases).strip()
         raise ValueError("Respuesta vacía de Google Dict")
 
-    def _traducir_online_mymemory(self, texto: str, sl: str, tl: str) -> str:
-        src = "en" if sl == "auto" else sl
+    def _traducir_online_mymemory_chunk(self, texto: str, src: str, tl: str) -> str:
         url = f"https://api.mymemory.translated.net/get?q={urllib.parse.quote(texto)}&langpair={urllib.parse.quote(src)}|{urllib.parse.quote(tl)}"
         req = urllib.request.Request(
             url,
             headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
         )
-        with urllib.request.urlopen(req, timeout=1.5) as resp:
+        with urllib.request.urlopen(req, timeout=3.0) as resp:
             data = json.loads(resp.read().decode("utf-8"))
+            status = data.get("responseStatus", 200)
+            try:
+                status_code = int(status)
+            except (TypeError, ValueError):
+                status_code = 500
             res = data.get("responseData", {}).get("translatedText")
+            if status_code != 200 or _es_mensaje_error_proveedor(res or ""):
+                raise ValueError(f"Error de MyMemory ({status_code}): {res}")
             if res and isinstance(res, str) and res.strip():
                 return res.strip()
         raise ValueError("Respuesta vacía de MyMemory")
 
+    def _traducir_online_mymemory(self, texto: str, sl: str, tl: str) -> str:
+        tl_base = tl.lower().split("-")[0] if tl else "es"
+        src = ("es" if tl_base == "en" else "en") if sl == "auto" else sl
+        chunks = _dividir_texto_en_chunks(texto, 450)
+        if not chunks:
+            raise ValueError("Respuesta vacía de MyMemory")
+        if len(chunks) == 1:
+            return self._traducir_online_mymemory_chunk(chunks[0], src, tl)
+        partes = []
+        for idx, ch in enumerate(chunks):
+            if idx > 0:
+                self._pacing_online()
+            partes.append(self._traducir_online_mymemory_chunk(ch, src, tl))
+        return " ".join(partes).strip()
+
     def _traducir_online(self, texto: str, origen: str = "auto", destino: str = "es") -> str:
-        """Traducción online robusta con multi-fallback y bypass instantáneo si estamos desconectados."""
+        """Traducción online robusta con multi-fallback, chunking seguro y bypass instantáneo si estamos desconectados."""
         if time.time() < self._online_reintento_despues:
             raise RuntimeError("Sin conexión a internet (Bypass rápido a Offline)")
 
         sl = "auto" if not origen or origen == "auto" else origen.lower()
         tl = destino.lower() if destino else "es"
-        
+
+        if len(texto) > 1400:
+            chunks = _dividir_texto_en_chunks(texto, 1400)
+            return " ".join(self._traducir_online(ch, sl, tl) for ch in chunks).strip()
+
         self._pacing_online()
 
         # Intento 1: Google GTX
@@ -357,8 +438,11 @@ class GestorTraduccionHibrida:
             _asegurar_stanza_offline()
             import argostranslate.translate
 
-            from_code = "en" if not origen or origen == "auto" else origen.lower().split('-')[0]
             to_code = destino.lower().split('-')[0] if destino else "es"
+            if not origen or origen == "auto":
+                from_code = "es" if to_code == "en" else "en"
+            else:
+                from_code = origen.lower().split('-')[0]
             translation = self._obtener_traductor_argos(argostranslate.translate, from_code, to_code)
 
             if translation:
@@ -371,8 +455,10 @@ class GestorTraduccionHibrida:
         raise RuntimeError("Motor offline no disponible o sin modelo para el par solicitado")
 
     def _es_traduccion_valida(self, texto_original: str, texto_traducido: str, origen: str, destino: str) -> bool:
-        """Valida que la traducción realmente transformó el texto y no devolvió el original por error."""
+        """Valida que la traducción realmente transformó el texto y no devolvió el original ni un error del proveedor."""
         if not texto_traducido or not isinstance(texto_traducido, str) or not texto_traducido.strip():
+            return False
+        if _es_mensaje_error_proveedor(texto_traducido):
             return False
         
         t_orig = texto_original.strip().lower()

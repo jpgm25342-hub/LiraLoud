@@ -3,6 +3,7 @@ import html
 import os
 import fitz
 
+from backend.core.estado_global import estado_app
 from backend.documento.edicion_pdf.comun import (
     asegurar_permiso_escritura,
     _guardar_documento_seguro,
@@ -195,6 +196,24 @@ def _ejecutar_planes_en_pagina(doc, page, planes, doc_path, pagina_idx):
 def _traducir_bloques_de_pagina(doc, pdf_path, pagina_idx, origen, destino, motor, traducir_fn, layout_fn):
     """Prepara, traduce y aplica todos los bloques de una página abierta."""
     page = doc[pagina_idx]
+    if getattr(estado_app, "modo_lectura", "libro") == "comic":
+        from .comic_motor import traducir_pagina_comic_inplace
+
+        traducidos_comic = traducir_pagina_comic_inplace(
+            doc,
+            page,
+            pdf_path,
+            pagina_idx,
+            origen,
+            destino,
+            motor,
+            traducir_texto_fn=lambda txt, orig, dest, mot: _traducir_bloque_texto(
+                txt, orig, dest, mot, traducir_fn=traducir_fn
+            ),
+        )
+        if traducidos_comic is not None:
+            return traducidos_comic
+
     bloques, layout_info = preparar_bloques_traduccion_pagina(
         pdf_path, pagina_idx, doc_obj=doc, layout_fn=layout_fn
     )

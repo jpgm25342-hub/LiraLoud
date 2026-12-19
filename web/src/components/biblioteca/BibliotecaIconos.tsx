@@ -1,3 +1,9 @@
+export const IconoBibliotecaMarca = () => (
+  <svg className="svg-icon-biblioteca" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" stroke="none" fillRule="evenodd" clipRule="evenodd" d="M11.514 3.126a1 1 0 0 1 .972 0l9 5A1 1 0 0 1 21 10v9a1 1 0 1 1 0 2H3a1 1 0 1 1 0-2v-9a1 1 0 0 1-.486-1.874l9-5zM9 13a1 1 0 1 0-2 0v3a1 1 0 1 0 2 0v-3zm4 0a1 1 0 1 0-2 0v3a1 1 0 1 0 2 0v-3zm4 0a1 1 0 1 0-2 0v3a1 1 0 1 0 2 0v-3z" />
+  </svg>
+);
+
 export const IconoBibliotecaLibro = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
@@ -74,5 +80,16 @@ export const IconoBibliotecaOffline = () => (
 export const IconoBibliotecaCheck = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+export const IconoBibliotecaEscudo = ({ activo }: { activo: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+    {activo ? (
+      <polyline points="9 12 11 14 15 10" />
+    ) : (
+      <line x1="9" y1="12" x2="15" y2="12" />
+    )}
   </svg>
 );

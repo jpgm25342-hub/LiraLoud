@@ -1,4 +1,5 @@
 import { BibliotecaModal } from './components/biblioteca';
+import { OrganizarPdfModal } from './components/organizarPdf/OrganizarPdfModal';
 import { BuscadorPdfPanel } from './components/buscadorPdf';
 import { CapturaModales } from './components/capturaExtraccion';
 import { ConfigModal } from './components/config';
@@ -24,6 +25,7 @@ export function AppModals() {
       <TiendaOllamaModal />
       <TiendaVocesModal />
       <BibliotecaModal />
+      <OrganizarPdfModal />
       <NotaRapidaPanel />
       <NotasModal />
       <DiccionarioModal />

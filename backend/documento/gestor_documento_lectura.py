@@ -7,6 +7,11 @@ from backend.core.webview_bridge import puente_webview
 from backend.core.estado_global import estado_app
 from backend.core.gestor_archivos import cargar_ajustes_lectura
 from backend.core.logger_config import logger
+from backend.documento.comic_layout_engine import (
+    agrupar_palabras_comic_en_oraciones,
+    obtener_palabras_cache_comic,
+    procesar_ocr_comic_pagina,
+)
 from backend.documento.layout_engine import analizar_layout_pagina
 from backend.documento.ocr_engine import (
     procesar_ocr_pagina,
@@ -132,6 +137,33 @@ def _obtener_palabras_pagina_con_ocr(
         finally:
             _notificar_ocr_ui("notificar_fin_ocr_pagina")
 
+    def _ejecutar_ocr_comic(forzar_flag):
+        nonlocal pix
+        _notificar_ocr_ui("notificar_inicio_ocr_pagina")
+        if pix is None:
+            pix = pagina.get_pixmap(dpi=150, alpha=False)
+        pix_bytes = pix.tobytes("png")
+        direccion = getattr(estado_app, "direccion_comic", "ltr")
+        try:
+            return procesar_ocr_comic_pagina(
+                pixmap_bytes=pix_bytes,
+                ancho_pdf=pagina.rect.width,
+                alto_pdf=pagina.rect.height,
+                ancho_px=pix.width,
+                alto_px=pix.height,
+                doc_path=doc_path,
+                num_pagina=num,
+                direccion=direccion,
+                forzar=forzar_flag,
+            )
+        finally:
+            _notificar_ocr_ui("notificar_fin_ocr_pagina")
+
+    if not es_texto_escrito and getattr(estado_app, "modo_lectura", "libro") == "comic":
+        palabras_comic = _ejecutar_ocr_comic(forzar_ocr)
+        if palabras_comic:
+            return palabras_comic
+
     if forzar_ocr:
         print(f"🔍 [PY] Forzando RapidOCR en página {num}...")
         return _ejecutar_rapidocr(True)
@@ -201,15 +233,21 @@ def _segmentar_y_filtrar_oraciones_pagina(doc, num, palabras_raw, dict_activo, f
     except Exception:
         est_ia = None
 
-    estado_app.snapshot_oraciones_raw = procesar_oraciones_de_palabras(
-        palabras_raw, None, estructura_ia=est_ia
-    )
+    if getattr(estado_app, "modo_lectura", "libro") == "comic":
+        estado_app.snapshot_oraciones_raw = agrupar_palabras_comic_en_oraciones(palabras_raw)
+    else:
+        estado_app.snapshot_oraciones_raw = procesar_oraciones_de_palabras(
+            palabras_raw, None, estructura_ia=est_ia
+        )
 
+    es_comic = getattr(estado_app, "modo_lectura", "libro") == "comic"
     procesadas = []
     for oracion in estado_app.snapshot_oraciones_raw:
         texto_crudo = " ".join([p["texto"] for p in oracion["palabras"]])
         pack = aplicar_reemplazos(texto_crudo, dict_activo, filtros_ui)
         texto_final = pack[0] if isinstance(pack, tuple) else pack
+        if es_comic and (not isinstance(texto_final, str) or not texto_final.strip()):
+            continue
         procesadas.append(
             {
                 "texto": texto_final,
@@ -306,7 +344,7 @@ def _filtrar_palabras_por_recorte(palabras_raw, recorte_val, ancho_pagina, alto_
 
 def _obtener_layout_pagina_para_lectura(doc, num, doc_key, es_texto_escrito, layout_pagina, auto_layout):
     """Obtiene el diccionario de layout desde argumento, caché en memoria o DocLayout-YOLO."""
-    if es_texto_escrito:
+    if es_texto_escrito or getattr(estado_app, "modo_lectura", "libro") == "comic":
         return None
     if isinstance(layout_pagina, dict):
         return layout_pagina
@@ -357,6 +395,26 @@ def _extraer_y_filtrar_palabras_ligera(
     usar_sort,
 ):
     """Extrae palabras de una página en modo ligero (con fallback OCR en caché, exclusiones, recorte y cortes)."""
+    if not es_texto_escrito and getattr(estado_app, "modo_lectura", "libro") == "comic":
+        doc_path = getattr(doc, "name", "doc_actual")
+        direccion = getattr(estado_app, "direccion_comic", "ltr")
+        palabras_comic = obtener_palabras_cache_comic(doc_path, num, direccion)
+        if not palabras_comic:
+            pix = pagina.get_pixmap(dpi=150, alpha=False)
+            palabras_comic = procesar_ocr_comic_pagina(
+                pixmap_bytes=pix.tobytes("png"),
+                ancho_pdf=pagina.rect.width,
+                alto_pdf=pagina.rect.height,
+                ancho_px=pix.width,
+                alto_px=pix.height,
+                doc_path=doc_path,
+                num_pagina=num,
+                direccion=direccion,
+                forzar=False,
+            )
+        if palabras_comic:
+            return palabras_comic
+
     palabras_raw = _extraer_palabras_con_tipografia(pagina, sort=usar_sort)
     if len(palabras_raw) == 0 and not es_texto_escrito:
         doc_path = getattr(doc, "name", "doc_actual")

@@ -8,6 +8,7 @@ import {
 import {
   cambiarIdiomaOCR, ejecutarOpcionOCRMenu, toggleAutoOCRClic, toggleOcrAltaPrecisionClic,
 } from '../ocr';
+import { actualizarCampoTraduccion } from '../config';
 import { TraduccionDocumentoSeccion } from '../traduccion';
 import {
   IDIOMAS_TRADUCCION_ZEN, IconoZenFiltros, IconoZenLimites, IconoZenOcr, IconoZenOcrAuto,
@@ -68,7 +69,8 @@ export function ZenDetailsOcr() {
 }
 
 export function ZenDetailsTraduccion() {
-  const alCambiar = (tipo: string, valor: string): void => {
+  const alCambiar = (tipo: 'origen' | 'destino' | 'modo', valor: string): void => {
+    actualizarCampoTraduccion(tipo, valor);
     sincronizarSelectTraduccion(tipo, valor);
     void invocarGuardarAjustesZenLegacy(false);
   };
@@ -80,7 +82,7 @@ export function ZenDetailsTraduccion() {
           <h6 data-i18n="lbl-traduccion-titulo">Traducción en Tiempo Real</h6>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', paddingBottom: '6px', borderBottom: '1px dashed var(--ui-divider)' }}>
             <label htmlFor="zen-chk-traduccion-activa" data-i18n="lbl-activar-al-leer" style={{ fontSize: '11px', fontWeight: 600, cursor: 'pointer', color: 'var(--ui-ink)' }}>Activar al Leer</label>
-            <input type="checkbox" id="zen-chk-traduccion-activa" className="switch-individual" defaultChecked={false} onChange={(ev) => { sincronizarTraduccionDesdeZen(ev.currentTarget.checked); void invocarGuardarAjustesZenLegacy(false); }} />
+            <input type="checkbox" id="zen-chk-traduccion-activa" className="switch-individual" defaultChecked={false} onChange={(ev) => { actualizarCampoTraduccion('activa', ev.currentTarget.checked); sincronizarTraduccionDesdeZen(ev.currentTarget.checked); void invocarGuardarAjustesZenLegacy(false); }} />
           </div>
           <div className="zen-campo-traduccion">
             <label data-i18n="lbl-idioma-origen-corto">Idioma Origen:</label>

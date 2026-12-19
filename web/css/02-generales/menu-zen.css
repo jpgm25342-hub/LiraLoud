@@ -26,7 +26,7 @@ body.modo-minimalista .fila-controles {
     overflow: visible !important;
 }
 
-body.modo-minimalista .fila-top>*:not(.fila-controles):not(.paginacion-container):not(#btn-pdf):not(#btn-config):not(#btn-kofi-global):not(#btn-solo-lectura):not(#btn-zen-teatro-aviso) {
+body.modo-minimalista .fila-top>*:not(.fila-controles):not(.paginacion-container):not(#btn-pdf):not(#btn-config):not(#btn-kofi-global):not(#btn-solo-lectura):not(#btn-direccion-comic):not(#btn-zen-teatro-aviso) {
     display: none !important;
 }
 
@@ -39,6 +39,15 @@ body.modo-minimalista #btn-solo-lectura {
     position: fixed !important;
     top: 27px !important;
     left: 25px !important;
+    z-index: 1000 !important;
+    margin: 0 !important;
+    box-shadow: var(--ui-shadow-md) !important;
+}
+
+body.modo-minimalista #btn-direccion-comic {
+    position: fixed !important;
+    top: 30px !important;
+    left: 145px !important;
     z-index: 1000 !important;
     margin: 0 !important;
     box-shadow: var(--ui-shadow-md) !important;
@@ -66,6 +75,16 @@ body.modo-minimalista.zen-unir-solo-lectura #btn-pdf {
 }
 
 body.modo-minimalista.zen-unir-solo-lectura #btn-solo-lectura {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    z-index: auto !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    order: 2;
+}
+
+body.modo-minimalista.zen-unir-solo-lectura #btn-direccion-comic {
     position: static !important;
     top: auto !important;
     left: auto !important;
@@ -467,6 +486,33 @@ details[open] > summary.zen-icon-btn svg,
     transition: transform 0.2s ease;
 }
 
+.svg-icon-biblioteca {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+    stroke: none !important;
+    display: block;
+    flex-shrink: 0;
+}
+
+.svg-icon-ordenar-pdf {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+    stroke: none !important;
+    display: block;
+    flex-shrink: 0;
+}
+
+.svg-icon-rango-paginas {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    stroke: none !important;
+    display: block;
+    flex-shrink: 0;
+}
+
 /* Popups desplegables en Menú Zen (Filtros, Límites, OCR, Traducción) */
 .zen-dropdown-popup {
     position: absolute;
@@ -522,6 +568,11 @@ details[open] > summary.zen-icon-btn svg,
     width: 16px;
     height: 16px;
     flex-shrink: 0;
+}
+
+.zen-ocr-item .svg-icon-rango-paginas {
+    width: 18px;
+    height: 18px;
 }
 
 .zen-ocr-item:not(:hover):not(.tool-active-underline) svg {
@@ -641,4 +692,12 @@ details[open] > summary.zen-icon-btn svg,
 .trad-doc-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+.trad-doc-btn .svg-icon-rango-paginas {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    stroke: none;
+    flex-shrink: 0;
 }

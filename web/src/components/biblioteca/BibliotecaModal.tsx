@@ -9,23 +9,30 @@ import {
   $descargandoLibroId,
   $errorAccionBiblioteca,
   $filtroBiblioteca,
+  $filtroExplicitoActivo,
   $libroSeleccionado,
+  $menuContextualLibro,
+  $modalEdadExplicitoAbierto,
   $resultadosBusqueda,
   $tabFormatoBiblioteca,
   abrirODescargarLibro,
   alternarFavoritoLibro,
   buscarEnBiblioteca,
   cargarCatalogoBiblioteca,
+  cerrarMenuContextualLibro,
   cerrarModalBiblioteca,
+  cerrarModalVerificacionEdad,
   establecerFiltroBiblioteca,
   establecerTabFormatoBiblioteca,
   filtrarCarrilesPorTabYFiltro,
   filtrarLibrosPorTabYFiltro,
   limpiarBusquedaBiblioteca,
+  normalizarListaTexto,
   obtenerInicialesPortada,
   seleccionarLibroBiblioteca,
   separarCarrilesBiblioteca,
   separarLibrosDescargables,
+  solicitarToggleFiltroExplicito,
   type BusquedaBibliotecaRespuesta,
   type CatalogoBibliotecaRespuesta,
   type FiltroBiblioteca,
@@ -39,18 +46,25 @@ import {
   IconoBibliotecaBuscar,
   IconoBibliotecaCerrar,
   IconoBibliotecaDescarga,
+  IconoBibliotecaEscudo,
   IconoBibliotecaEstrella,
   IconoBibliotecaLibro,
+  IconoBibliotecaMarca,
   IconoBibliotecaOffline,
   IconoBibliotecaRefrescar,
 } from './BibliotecaIconos';
+import { BibliotecaMenuContextual } from './BibliotecaMenuContextual';
+import { BibliotecaMisLibrosVista } from './BibliotecaMisLibrosVista';
 import { BibliotecaTarjeta } from './BibliotecaTarjeta';
+import { BibliotecaVerificacionEdadModal } from './BibliotecaVerificacionEdadModal';
+import { usePortadaBiblioteca } from './usePortadaBiblioteca';
 
 const TABS_FORMATO: readonly { id: TabFormatoBiblioteca; key: string }[] = [
   { id: 'todos', key: 'bib-tab-todos' },
   { id: 'libro', key: 'bib-tab-libros' },
   { id: 'comic', key: 'bib-tab-comics' },
   { id: 'manga', key: 'bib-tab-manga' },
+  { id: 'mis_libros', key: 'bib-tab-mis-libros' },
 ];
 
 const FILTROS: readonly { id: FiltroBiblioteca; key: string }[] = [
@@ -65,11 +79,16 @@ function obtenerTextoCtaHero(libro: LibroCatalogo, descargando: boolean): string
 }
 
 function BibliotecaHeroPortada({ libro }: { libro: LibroCatalogo }) {
-  const [imgFallida, setImgFallida] = useState(false);
-  if (libro.portada_url && !imgFallida) {
+  const { srcPortada, manejarErrorPortada } = usePortadaBiblioteca(libro);
+  if (srcPortada) {
     return (
       <div className="bib-hero-cover">
-        <img src={libro.portada_url} alt={libro.titulo} onError={() => setImgFallida(true)} />
+        <img
+          src={srcPortada}
+          alt={libro.titulo}
+          referrerPolicy="no-referrer"
+          onError={manejarErrorPortada}
+        />
       </div>
     );
   }
@@ -96,14 +115,14 @@ function BibliotecaHero({ libro }: { libro: LibroCatalogo }) {
       <div className="bib-hero-content">
         <div className="bib-hero-badges">
           <span className="bib-chip">{libro.fuente}</span>
-          {libro.temas.slice(0, 3).map((tema) => (
+          {normalizarListaTexto(libro.temas).slice(0, 3).map((tema) => (
             <span key={tema} className="bib-topic-pill">
               {tema}
             </span>
           ))}
         </div>
         <h2 className="bib-hero-title">{libro.titulo}</h2>
-        <p className="bib-hero-author">{libro.autores.join(', ')}</p>
+        <p className="bib-hero-author">{normalizarListaTexto(libro.autores).join(', ')}</p>
         {libro.sinopsis && <p className="bib-hero-synopsis">{libro.sinopsis}</p>}
 
         <div className="bib-hero-actions">
@@ -252,7 +271,9 @@ function useEscapeBiblioteca(abierta: boolean): void {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       e.preventDefault();
-      if ($libroSeleccionado.get()) seleccionarLibroBiblioteca(null);
+      if ($menuContextualLibro.get()) cerrarMenuContextualLibro();
+      else if ($modalEdadExplicitoAbierto.get()) cerrarModalVerificacionEdad();
+      else if ($libroSeleccionado.get()) seleccionarLibroBiblioteca(null);
       else cerrarModalBiblioteca();
     };
     document.addEventListener('keydown', onKeyDown);
@@ -303,7 +324,33 @@ function BibliotecaCuerpoContenido({
       </div>
     );
   }
+  if (tabFormato === 'mis_libros') {
+    return <BibliotecaMisLibrosVista filtro={filtro} />;
+  }
   return <BibliotecaCatalogoVista catalogo={catalogo} tabFormato={tabFormato} filtro={filtro} />;
+}
+
+function BibliotecaBotonFiltroExplicito({ activo }: { activo: boolean }) {
+  const titulo = activo
+    ? t('bib-filtro-explicito-title-on')
+    : t('bib-filtro-explicito-title-off');
+  const etiqueta = activo
+    ? t('bib-filtro-explicito-on')
+    : t('bib-filtro-explicito-off');
+
+  return (
+    <button
+      type="button"
+      id="btn-bib-filtro-explicito"
+      className={`bib-explicit-toggle${activo ? ' activo' : ''}`}
+      aria-pressed={activo}
+      title={titulo}
+      onClick={solicitarToggleFiltroExplicito}
+    >
+      <IconoBibliotecaEscudo activo={activo} />
+      <span>{etiqueta}</span>
+    </button>
+  );
 }
 
 export function BibliotecaModal() {
@@ -314,6 +361,7 @@ export function BibliotecaModal() {
   const consultaActiva = useStore($consultaBusqueda);
   const tabFormato = useStore($tabFormatoBiblioteca);
   const filtro = useStore($filtroBiblioteca);
+  const filtroExplicito = useStore($filtroExplicitoActivo);
   const seleccionado = useStore($libroSeleccionado);
   const cargando = useStore($cargandoCatalogo);
   const buscando = useStore($buscandoLibros);
@@ -350,7 +398,7 @@ export function BibliotecaModal() {
         <header className="bib-header">
           <div className="bib-brand">
             <span className="bib-brand-icon">
-              <IconoBibliotecaLibro />
+              <IconoBibliotecaMarca />
             </span>
             <div>
               <h1 className="bib-title">{t('bib-titulo')}</h1>
@@ -388,6 +436,7 @@ export function BibliotecaModal() {
           </form>
 
           <div className="bib-header-actions">
+            <BibliotecaBotonFiltroExplicito activo={filtroExplicito} />
             <button
               type="button"
               id="btn-bib-refrescar"
@@ -469,6 +518,8 @@ export function BibliotecaModal() {
         </main>
 
         {seleccionado && <BibliotecaDetalle libro={seleccionado} />}
+        <BibliotecaVerificacionEdadModal />
+        <BibliotecaMenuContextual />
       </div>
     </div>
   );

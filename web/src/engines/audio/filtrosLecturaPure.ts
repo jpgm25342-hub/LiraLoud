@@ -35,7 +35,7 @@ interface NivelesBloqueMascara {
 }
 
 const REGEX_URL = /https?:\/\/\S+|www\.\S+|\b\w+\.(?:com|org|net|edu|gov|mx)\b/i;
-const REGEX_CONTENIDO = /[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ⁰¹²³⁴⁵⁶⁷⁸⁹]/;
+const REGEX_CONTENIDO = /[\p{L}\p{N}⁰¹²³⁴⁵⁶⁷⁸⁹]/u;
 
 export const MODALES_CIERRE_ESC: ReadonlyArray<ReglaModalEsc> = [
   { id: 'modal-creditos', fn: 'cerrarModalCreditos', modo: 'visible' },

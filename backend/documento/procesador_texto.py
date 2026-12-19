@@ -39,6 +39,12 @@ IDIOMAS_NO_LATINOS = {
     'th', 'vi', 'he', 'el', 'ta', 'te', 'mr', 'ur', 'fa',
 }
 
+_REGEX_NORMALIZACION_UNICODE = re.compile(
+    r"[^\w\s\u0300-\u036F\u0600-\u06FF\u0900-\u097F\u0980-\u09FF\u0B80-\u0BFF\u0C00-\u0C7F\u0E00-\u0E7F"
+    r"\u0400-\u04FF\u4E00-\u9FFF\u3040-\u30FF\u31F0-\u31FF\uAC00-\uD7AF\u3000-\u303F\uFF00-\uFFEF"
+    r".,:;!?¿¡।。、！？，；：「」『』（）・ー؛،\-—'\"()\[\]%+°=⁰¹²³⁴⁵⁶⁷⁸⁹]"
+)
+
 
 @eel.expose
 def _obtener_reparto_teatro_activo(obra_actual):
@@ -167,16 +173,8 @@ def aplicar_reemplazos(texto, diccionario_activo, filtros=None, modo_teatro=Fals
         for pat, significado in _compilar_patrones_abreviaturas(diccionario_activo):
             texto = pat.sub(f" {significado} ", texto)
 
-    # 🧹 NORMALIZACIÓN FINAL
-    lang_iso = (idioma_filtro or "").strip().lower()[:2]
-    if lang_iso in IDIOMAS_NO_LATINOS:
-        texto = re.sub(
-            r"[^\w\s\u0600-\u06FF\u0900-\u097F\u0980-\u09FF\u0B80-\u0BFF\u0C00-\u0C7F\u0E00-\u0E7F\u0400-\u04FF\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF.,;:!?¿¡।。、！？，؛،\-—'\"()]",
-            " ",
-            texto,
-        )
-    else:
-        texto = re.sub(r'[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.\,\:\;\-\(\)\[\]\?\¿\!\¡\%\+\°\=\⁰\¹\²\³\⁴\⁵\⁶\⁷\⁸\⁹]', ' ', texto)
+    # 🧹 NORMALIZACIÓN FINAL (Unicode-safe para cualquier alfabeto: latino, cirílico, CJK, árabe, devanagari, etc.)
+    texto = _REGEX_NORMALIZACION_UNICODE.sub(" ", texto)
     # Tarea 1: Sanitizador de Espacios Repetidos (Protegiendo saltos de línea)
     res = re.sub(r'[ \t]{2,}', ' ', texto).strip()
     
@@ -217,8 +215,8 @@ def mapear_expansion_palabras_n_a_1(palabras_visuales, dict_activo):
         # 2. Abreviaturas
         for pat, sig in patrones:
             w_trans = pat.sub(f" {sig} ", w_trans)
-        # 3. Limpieza de caracteres no pronunciables
-        w_trans = re.sub(r'[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s\.\,\:\;\-\?\¿\!\¡\%\+\=]', ' ', w_trans)
+        # 3. Limpieza de caracteres no pronunciables (preservando cualquier alfabeto Unicode)
+        w_trans = _REGEX_NORMALIZACION_UNICODE.sub(' ', w_trans)
         frags = [f.strip() for f in w_trans.split() if f.strip()]
         if not frags:
             frags = [p_vis] if p_vis else [" "]
@@ -372,8 +370,8 @@ def procesar_oraciones_de_palabras(palabras, dict_activo, filtros_externos=None,
     )
     altura_moda = geom_transicion["altura_moda"]
 
-    patron_cierre = re.compile(r'(?:[.?!][)\]"\'”’»]?|[)\]"\'”’»][.?!])$')
-    patron_letra = re.compile(r'[a-zA-ZÁÉÍÓÚáéíóúñÑüÜ]')
+    patron_cierre = re.compile(r'(?:[.?!。！？।؟][)\]"\'”’»」』）]?|[)\]"\'”’»」』）][.?!。！？।؟])$')
+    patron_letra = re.compile(r'[^\W\d_]')
     inicio_linea_x0, inicio_linea_txt, inicio_linea_alto = _estado_inicial_linea(palabras, altura_moda)
 
     for i, p in enumerate(palabras):

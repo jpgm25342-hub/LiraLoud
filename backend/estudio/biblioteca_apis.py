@@ -35,6 +35,82 @@ _MAPA_IDIOMA_OL = {
 }
 
 
+_PATRON_PORNOGRAFICO = re.compile(
+    r"(?i)(?:^|[^a-z0-9])("
+    r"xxx|hentai|porn|porno|pornography|pornographic|pornografia|pornografico|"
+    r"hardcore|onlyfans|sex\s+tape|x-?rated|sexual\s+violence|"
+    r"playboy|penthouse|hustler|brazzers|pornhub|xvideos|xnxx|"
+    r"mensmagazines|fantamag|storemags|mayfair|club\s+international|topless|naked|"
+    r"nuts\s+20\d{2}|nuts\s+magazine|zoo\s+magazine|lads\s+mag"
+    r")(?:$|[^a-z0-9])"
+)
+
+_PATRON_EXPLICITO_EROTICO = re.compile(
+    r"(?i)(?:^|[^a-z0-9])("
+    r"erotica|erotic|erotico|erotismo|ecchi|smut|nsfw|"
+    r"nudity|fetish|bdsm|softcore|adults?\s+only|r-?18|18\+|"
+    r"kama\s*sutra|lewd|adult\s+fiction|mature\s+content"
+    r")(?:$|[^a-z0-9])"
+)
+
+_TITULOS_PORNOGRAFICOS_BLOQUEADOS = (
+    "vampirella",
+    "target of desire",
+)
+
+
+def _texto_clasificacion_libro(libro: Dict[str, Any]) -> str:
+    partes = [
+        str(libro.get("titulo") or ""),
+        str(libro.get("sinopsis") or ""),
+        " ".join(str(t) for t in (libro.get("temas") or []) if t),
+    ]
+    return " ".join(partes)
+
+
+def es_contenido_pornografico(libro: Dict[str, Any]) -> bool:
+    if not isinstance(libro, dict):
+        return True
+    clasif = str(libro.get("clasificacion_contenido") or "").strip().lower()
+    if clasif == "pornographic":
+        return True
+    titulo_low = str(libro.get("titulo") or "").lower()
+    if any(bloq in titulo_low for bloq in _TITULOS_PORNOGRAFICOS_BLOQUEADOS):
+        return True
+    return bool(_PATRON_PORNOGRAFICO.search(_texto_clasificacion_libro(libro)))
+
+
+def es_contenido_explicito(libro: Dict[str, Any]) -> bool:
+    if es_contenido_pornografico(libro):
+        return True
+    clasif = str(libro.get("clasificacion_contenido") or "").strip().lower()
+    if clasif in ("erotica", "suggestive", "explicito"):
+        return True
+    return bool(_PATRON_EXPLICITO_EROTICO.search(_texto_clasificacion_libro(libro)))
+
+
+def es_contenido_apto_todo_publico(libro: Dict[str, Any]) -> bool:
+    return not es_contenido_explicito(libro)
+
+
+def filtrar_contenido_biblioteca(
+    libros: List[Dict[str, Any]],
+    filtro_explicito: bool = True,
+) -> List[Dict[str, Any]]:
+    filtrados: List[Dict[str, Any]] = []
+    for libro in libros:
+        if es_contenido_pornografico(libro):
+            continue
+        if filtro_explicito and es_contenido_explicito(libro):
+            continue
+        filtrados.append(libro)
+    return filtrados
+
+
+def filtrar_contenido_apto(libros: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    return filtrar_contenido_biblioteca(libros, filtro_explicito=True)
+
+
 def _normalizar_texto_clave(texto: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (texto or "").lower()).strip()
 
@@ -274,23 +350,95 @@ def buscar_en_apis(
     idioma: str = "",
     fuente: str = "todas",
     pagina: int = 1,
+    filtro_explicito: bool = True,
 ) -> Tuple[List[Dict[str, Any]], List[str]]:
-    from backend.estudio import biblioteca_apis_extra
+    from backend.estudio import biblioteca_apis_extra, biblioteca_apis_globales
 
     errores: List[str] = []
     libros: List[Dict[str, Any]] = []
     fuente_norm = (fuente or "todas").lower()
 
     tareas = []
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=8) as pool:
         if fuente_norm in ("todas", "gutendex"):
             tareas.append(pool.submit(buscar_gutendex, consulta, idioma, pagina))
         if fuente_norm in ("todas", "openlibrary"):
             tareas.append(pool.submit(buscar_openlibrary, consulta, idioma, pagina))
         if fuente_norm in ("todas", "archive"):
-            tareas.append(pool.submit(biblioteca_apis_extra.buscar_comics_archive, consulta))
+            tareas.append(
+                pool.submit(
+                    biblioteca_apis_extra.buscar_libros_archive,
+                    consulta,
+                    idioma,
+                    10,
+                    filtro_explicito,
+                )
+            )
+            tareas.append(
+                pool.submit(
+                    biblioteca_apis_extra.buscar_comics_archive,
+                    consulta,
+                    12,
+                    filtro_explicito,
+                )
+            )
         if fuente_norm in ("todas", "mangadex"):
-            tareas.append(pool.submit(biblioteca_apis_extra.buscar_mangadex, consulta, idioma or "es"))
+            tareas.append(
+                pool.submit(
+                    biblioteca_apis_extra.buscar_mangadex,
+                    consulta,
+                    idioma or "es",
+                    12,
+                    filtro_explicito,
+                )
+            )
+        if fuente_norm in ("todas", "wikisource"):
+            tareas.append(
+                pool.submit(
+                    biblioteca_apis_globales.buscar_wikisource,
+                    consulta,
+                    idioma or "es",
+                    8,
+                    filtro_explicito,
+                )
+            )
+        if fuente_norm in ("todas", "standardebooks"):
+            tareas.append(
+                pool.submit(
+                    biblioteca_apis_globales.buscar_standardebooks,
+                    consulta,
+                    6,
+                    filtro_explicito,
+                )
+            )
+        if fuente_norm in ("todas", "arxiv"):
+            tareas.append(
+                pool.submit(
+                    biblioteca_apis_globales.buscar_arxiv,
+                    consulta,
+                    6,
+                    filtro_explicito,
+                )
+            )
+        if fuente_norm in ("todas", "europepmc", "pubmed"):
+            tareas.append(
+                pool.submit(
+                    biblioteca_apis_globales.buscar_europepmc,
+                    consulta,
+                    6,
+                    filtro_explicito,
+                )
+            )
+        if fuente_norm in ("todas", "openalex", "scielo", "nature_oa", "jstage"):
+            tareas.append(
+                pool.submit(
+                    biblioteca_apis_globales.buscar_openalex,
+                    consulta,
+                    idioma or "es",
+                    8,
+                    filtro_explicito,
+                )
+            )
 
         for fut in tareas:
             res, err = fut.result()
@@ -298,4 +446,5 @@ def buscar_en_apis(
             if err:
                 errores.append(err)
 
-    return deduplicar_libros(libros), errores
+    dedup = deduplicar_libros(libros)
+    return filtrar_contenido_biblioteca(dedup, filtro_explicito=filtro_explicito), errores

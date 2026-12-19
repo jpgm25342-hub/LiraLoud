@@ -91,9 +91,21 @@ def registrar_paginas_traducidas_pdf(
     with _lock_memoria:
         data = _cargar_memoria(ruta)
         por_pdf = data.setdefault(norm_path, {})
+        nuevas_set = set(nuevas)
+        for otro_idioma, otra_entrada in list(por_pdf.items()):
+            if otro_idioma == norm_dest or not isinstance(otra_entrada, dict):
+                continue
+            restantes = [
+                p for p in _normalizar_lista_paginas(otra_entrada.get("paginas", []))
+                if p not in nuevas_set
+            ]
+            if restantes:
+                otra_entrada["paginas"] = restantes
+            else:
+                por_pdf.pop(otro_idioma, None)
         entrada = por_pdf.get(norm_dest) if isinstance(por_pdf.get(norm_dest), dict) else {}
         existentes = _normalizar_lista_paginas(entrada.get("paginas", []))
-        combinadas = sorted(set(existentes) | set(nuevas))
+        combinadas = sorted(set(existentes) | nuevas_set)
         por_pdf[norm_dest] = {
             "paginas": combinadas,
             "origen": (origen or "auto").strip().lower(),

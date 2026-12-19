@@ -37,7 +37,7 @@ def _es_titulo_aislado_linea(
     if not (es_nueva_linea and len(texto_acumulado) <= 8 and not termina_dos_puntos and not es_final):
         return False
     frase_acumulada_temp = " ".join(texto_acumulado).strip()
-    letras = re.sub(r'[^a-zA-ZáéíóúñÁÉÍÓÚÑ]', '', frase_acumulada_temp)
+    letras = re.sub(r'[\W\d_]+', '', frase_acumulada_temp)
     es_mayus = bool(letras and len(letras) >= 4 and letras.isupper())
     es_titulo_solitario = bool(
         (len(texto_acumulado) <= 3 and (brecha_vertical >= (altura_referencia * 0.4) or altura_palabra >= (altura_moda * 1.15)))

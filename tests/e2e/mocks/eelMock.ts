@@ -192,6 +192,33 @@ export function buildDefaultEelResponses(
     registrar_log_frontend: undefined,
     detener_streaming_backend: undefined,
     limpiar_pasteleria: undefined,
+    seleccionar_pdfs_multiples: {
+      ok: true,
+      archivos: [
+        { ruta: 'C:/mock/uno.pdf', nombre: 'uno.pdf', total_paginas: 2 },
+        { ruta: 'C:/mock/dos.pdf', nombre: 'dos.pdf', total_paginas: 3 },
+      ],
+    },
+    obtener_info_pdf_organizador: {
+      ok: true,
+      archivo: { ruta: 'C:/mock/abierto.pdf', nombre: 'abierto.pdf', total_paginas: 3 },
+    },
+    obtener_miniaturas_organizador: {
+      ok: true,
+      ruta: 'C:/mock/abierto.pdf',
+      nombre: 'abierto.pdf',
+      total_paginas: 3,
+      inicio: 0,
+      paginas: [
+        { indice: 0, miniatura: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' },
+        { indice: 1, miniatura: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' },
+        { indice: 2, miniatura: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' },
+      ],
+    },
+    juntar_pdfs_como_copia: { ok: true, ruta: 'C:/mock/unido.pdf', total_paginas: 5, archivos_unidos: 2 },
+    aplicar_fusion_pdf_actual: { ok: true, ruta: 'C:/mock/abierto.pdf', total_paginas: 5, archivos_unidos: 2 },
+    guardar_orden_paginas_como_copia: { ok: true, ruta: 'C:/mock/reordenado.pdf', total_paginas: 2 },
+    aplicar_orden_paginas_pdf_actual: { ok: true, ruta: 'C:/mock/abierto.pdf', total_paginas: 2 },
     ...overrides,
   };
 }

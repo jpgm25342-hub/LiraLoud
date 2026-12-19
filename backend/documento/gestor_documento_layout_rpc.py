@@ -89,7 +89,11 @@ def iniciar_lookahead_layout(pagina_actual, total_paginas=None, auto_layout=True
     import threading
     estado_app.layout_lookahead_token += 1
     token_local = estado_app.layout_lookahead_token
-    if not auto_layout or getattr(estado_app, "tipo_documento", "pdf") == "texto_escrito":
+    if (
+        not auto_layout
+        or getattr(estado_app, "tipo_documento", "pdf") == "texto_escrito"
+        or getattr(estado_app, "modo_lectura", "libro") == "comic"
+    ):
         return False
     if not estado_app.doc:
         return False
@@ -160,7 +164,10 @@ def autodetectar_layout_pagina(num=None, forzar=False):
     doc = estado_app.doc
     if not doc:
         return {"exito": False, "error": "No hay ningún documento abierto"}
-    if getattr(estado_app, "tipo_documento", "pdf") == "texto_escrito":
+    if (
+        getattr(estado_app, "tipo_documento", "pdf") == "texto_escrito"
+        or getattr(estado_app, "modo_lectura", "libro") == "comic"
+    ):
         return {"exito": False, "omitido": True, "cortesV": [], "limitesH": {}, "zonasExcluidas": []}
     target_num = estado_app.pagina_actual_global if num is None else num
     try:

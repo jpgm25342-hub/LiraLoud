@@ -277,12 +277,32 @@ export interface EelRpcSignatures {
     idiomaUi?: string,
     forzarRefresco?: boolean
   ): import('../engines/herramientas/bibliotecaPure').CatalogoBibliotecaRespuesta;
+  cargar_mas_carril_biblioteca(
+    carrilId: string,
+    idiomaUi?: string,
+    pagina?: number
+  ): import('../engines/herramientas/bibliotecaPure').CargarMasCarrilRespuesta;
   buscar_libros_biblioteca(
     consulta: string,
     idioma?: string,
     fuente?: string,
-    pagina?: number
+    pagina?: number,
+    filtroExplicito?: boolean
   ): import('../engines/herramientas/bibliotecaPure').BusquedaBibliotecaRespuesta;
+  establecer_filtro_explicito_biblioteca(
+    activar: boolean,
+    fechaNacimiento?: string
+  ): import('../engines/herramientas/bibliotecaPure').FiltroExplicitoRespuesta;
+  crear_etiqueta_biblioteca(
+    nombre: string
+  ): import('../engines/herramientas/bibliotecaPure').CrearEtiquetaRespuesta;
+  eliminar_etiqueta_biblioteca(
+    nombre: string
+  ): import('../engines/herramientas/bibliotecaPure').EliminarEtiquetaRespuesta;
+  alternar_etiqueta_libro_biblioteca(
+    libro: import('../engines/herramientas/bibliotecaPure').LibroCatalogo,
+    etiqueta: string
+  ): import('../engines/herramientas/bibliotecaPure').AlternarEtiquetaLibroRespuesta;
   alternar_favorito_biblioteca(
     libro: import('../engines/herramientas/bibliotecaPure').LibroCatalogo
   ): import('../engines/herramientas/bibliotecaPure').AlternarFavoritoRespuesta;
@@ -297,13 +317,23 @@ export interface EelRpcSignatures {
   ): import('../engines/herramientas/bibliotecaPure').EnlaceExternoRespuesta;
   obtener_capitulos_mangadex_biblioteca(
     mangaId: string,
-    idiomaUi?: string
+    idiomaUi?: string,
+    idiomaFiltro?: string
   ): import('../engines/herramientas/bibliotecaPure').CapitulosMangaRespuesta;
   descargar_capitulo_mangadex_biblioteca(
     libro: import('../engines/herramientas/bibliotecaPure').LibroCatalogo,
     capituloId: string,
     capituloLabel?: string
   ): import('../engines/herramientas/bibliotecaPure').DescargarCapituloRespuesta;
+  descargar_y_unir_capitulos_mangadex_biblioteca(
+    libro: import('../engines/herramientas/bibliotecaPure').LibroCatalogo,
+    capitulos: readonly import('../engines/herramientas/bibliotecaPure').CapituloMangaBiblioteca[],
+    idiomaLabel?: string
+  ): import('../engines/herramientas/bibliotecaPure').DescargarTodosCapitulosRespuesta;
+  obtener_portada_biblioteca(
+    urlPortada?: string,
+    rutaLocal?: string
+  ): { ok: boolean; data_url?: string; error?: string };
   obtener_estado_cambios_pdf(): { pendiente: boolean; ruta: string; cantidad: number; tipos: string[] };
   confirmar_guardado_pdf_rpc(): { success: boolean; error?: string };
   descartar_cambios_pdf_rpc(): { success: boolean; restaurado?: boolean; error?: string };
@@ -357,6 +387,25 @@ export interface EelRpcSignatures {
   obtener_archivo_inicial(): string | null;
   seleccionar_archivo(): string | null;
   cargar_documento(ruta: string, tipo_documento?: string | null): DocumentoCargadoResponse;
+  establecer_modo_lectura(
+    modo: 'libro' | 'sin_lectura' | 'comic',
+    direccion?: 'ltr' | 'rtl' | null
+  ): {
+    modo_lectura?: 'libro' | 'sin_lectura' | 'comic';
+    direccion_comic?: 'ltr' | 'rtl';
+    es_documento_comic?: boolean;
+    categoria_documento?: string;
+    direccion_sugerida?: 'ltr' | 'rtl';
+    modelo_comic_descargado?: boolean;
+  };
+  obtener_estado_modo_lectura(): {
+    modo_lectura?: 'libro' | 'sin_lectura' | 'comic';
+    direccion_comic?: 'ltr' | 'rtl';
+    es_documento_comic?: boolean;
+    categoria_documento?: string;
+    direccion_sugerida?: 'ltr' | 'rtl';
+    modelo_comic_descargado?: boolean;
+  };
   obtener_vista_rapida_pagina(num: number, incluir_palabras?: boolean): PaginaDataResponse;
   obtener_pagina_data(
     num: number,
@@ -752,6 +801,75 @@ export interface EelRpcSignatures {
   backend_trigger_duck(): RpcStatusResponse | void;
   backend_trigger_unduck(): RpcStatusResponse | void;
   set_persistent_duck(active: boolean, nivel: number): RpcStatusResponse | void;
+
+  // Organizar PDF
+  seleccionar_pdfs_multiples: () => EelCall<{
+    ok: boolean;
+    cancelado?: boolean;
+    archivos?: PdfOrganizadorInfo[];
+    error?: string;
+  }>;
+  obtener_info_pdf_organizador: (ruta?: string) => EelCall<{
+    ok: boolean;
+    archivo?: PdfOrganizadorInfo;
+    error?: string;
+  }>;
+  obtener_miniaturas_organizador: (
+    ruta?: string,
+    inicio?: number,
+    cantidad?: number
+  ) => EelCall<{
+    ok: boolean;
+    ruta: string;
+    nombre: string;
+    total_paginas: number;
+    inicio: number;
+    paginas: PaginaMiniaturaOrganizador[];
+    error?: string;
+  }>;
+  juntar_pdfs_como_copia: (rutasOrdenadas: string[]) => EelCall<{
+    ok: boolean;
+    cancelado?: boolean;
+    ruta?: string;
+    total_paginas?: number;
+    archivos_unidos?: number;
+    error?: string;
+  }>;
+  aplicar_fusion_pdf_actual: (rutasOrdenadas: string[]) => EelCall<{
+    ok: boolean;
+    ruta?: string;
+    total_paginas?: number;
+    archivos_unidos?: number;
+    error?: string;
+  }>;
+  guardar_orden_paginas_como_copia: (
+    rutaOrigen: string,
+    ordenIndices: number[]
+  ) => EelCall<{
+    ok: boolean;
+    cancelado?: boolean;
+    ruta?: string;
+    total_paginas?: number;
+    error?: string;
+  }>;
+  aplicar_orden_paginas_pdf_actual: (ordenIndices: number[]) => EelCall<{
+    ok: boolean;
+    ruta?: string;
+    total_paginas?: number;
+    error?: string;
+  }>;
+}
+
+export interface PdfOrganizadorInfo {
+  ruta: string;
+  nombre: string;
+  total_paginas: number;
+  miniatura?: string;
+}
+
+export interface PaginaMiniaturaOrganizador {
+  indice: number;
+  miniatura?: string;
 }
 
 // ============================================================================
@@ -765,6 +883,7 @@ export interface EelJsCallbacks {
   actualizarProgresoVozTienda(datos: Record<string, unknown>): void;
   actualizar_log_carga(mensaje: string): void;
   actualizar_progreso_modal(paso: number, total: number): void;
+  actualizar_progreso_descarga_biblioteca(datos: Record<string, unknown>): void;
   actualizar_progreso_ocr_batch(actual: number, total: number, mensaje?: string): void;
   finalizar_batch_ocr(resultado?: Record<string, unknown>): void;
   actualizar_progreso_traduccion_doc(

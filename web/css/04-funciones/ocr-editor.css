@@ -1393,6 +1393,15 @@ body.dark-mode .popover-estilo-figura {
     flex-shrink: 0;
 }
 
+.ocr-decision-icon .svg-icon-rango-paginas {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+    stroke: none;
+    display: block;
+    flex-shrink: 0;
+}
+
 .ocr-decision-btn-secondary .ocr-decision-icon {
     background: var(--ui-elevated);
     color: var(--ui-ink-muted);

@@ -263,6 +263,13 @@ button#btn-dicc.btn-secundario:hover {
     transition: transform 0.2s ease, color 0.2s ease;
 }
 
+.dropdown-ocr-item .svg-icon-rango-paginas {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+    stroke: none;
+}
+
 .dropdown-ocr-item:hover svg {
     color: var(--ui-hover-ink);
     transform: scale(1.12);

@@ -1,3 +1,4 @@
+import { obtenerModoLecturaPreferido } from '../../engines/audio/karaokeControles';
 import {
   gestionarRamFavoritosEel,
   guardarAjustesLecturaEel,
@@ -123,7 +124,7 @@ function construirAjustesHerramientasYPrivacidad(): Partial<AjustesConfigSalida>
     ollama_auto_solicitud: leerDomCheck('chk-ollama-auto-solicitud', false),
     obra_actual: leg.obraActualTeatro ?? undefined,
     mostrarKofi: leerDomCheck('chk-kofi', true),
-    solo_lectura: Boolean(leg.modoSoloLecturaActivo),
+    solo_lectura: obtenerModoLecturaPreferido() === 'sin_lectura',
     auto_avance: leerDomCheck('chk-auto-avance', true),
     idioma_ui: elIdiomaUi instanceof HTMLInputElement ? elIdiomaUi.value : 'en',
     pausa_sistema: leerDomCheck('chk-pausa-sistema', false),

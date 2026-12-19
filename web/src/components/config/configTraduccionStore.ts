@@ -55,6 +55,7 @@ export function toggleMenuTraduccion(activo: boolean): boolean {
       panel.style.display = flag ? 'block' : 'none';
     }
     setCheckboxVal('zen-chk-traduccion-activa', flag);
+    setCheckboxVal('main-chk-traduccion-activa', flag);
   }
   $estadoTraduccion.set({ ...$estadoTraduccion.get(), activa: flag });
   actualizarVisibilidadBtnTraduccion();
@@ -271,10 +272,21 @@ async function persistirParcialTraduccion(patch: Partial<AjustesLectura>): Promi
   await guardarAjustesParciales(patch);
 }
 
-const ZEN_MIRROR_TRADUCCION: Readonly<Record<'origen' | 'destino' | 'modo', [string, keyof AjustesLectura]>> = {
-  origen: ['zen-sel-traduccion-origen', 'traduccion_origen'],
-  destino: ['zen-sel-traduccion-destino', 'traduccion_destino'],
-  modo: ['zen-sel-traduccion-modo', 'traduccion_modo'],
+const MIRROR_TRADUCCION: Readonly<
+  Record<'origen' | 'destino' | 'modo', { ids: readonly string[]; ajuste: keyof AjustesLectura }>
+> = {
+  origen: {
+    ids: ['main-sel-traduccion-origen', 'zen-sel-traduccion-origen', 'sel-traduccion-origen'],
+    ajuste: 'traduccion_origen',
+  },
+  destino: {
+    ids: ['main-sel-traduccion-destino', 'zen-sel-traduccion-destino', 'sel-traduccion-destino'],
+    ajuste: 'traduccion_destino',
+  },
+  modo: {
+    ids: ['main-sel-traduccion-modo', 'zen-sel-traduccion-modo', 'sel-traduccion-modo'],
+    ajuste: 'traduccion_modo',
+  },
 };
 
 export function actualizarCampoTraduccion(
@@ -292,11 +304,22 @@ export function actualizarCampoTraduccion(
     aplicarMotorTraduccionSeguro(String(valor), selectEl);
     return;
   }
-  const [zenId, claveAjuste] = ZEN_MIRROR_TRADUCCION[campo];
+  const { ids, ajuste } = MIRROR_TRADUCCION[campo];
   const valNorm = campo === 'modo' ? normalizarTraduccionModo(String(valor)) : String(valor);
-  setInputOrSelectVal(zenId, valNorm);
+  for (const id of ids) setInputOrSelectVal(id, valNorm);
   $estadoTraduccion.set({ ...$estadoTraduccion.get(), [campo]: valNorm });
-  void persistirParcialTraduccion({ [claveAjuste]: valNorm } as Partial<AjustesLectura>);
+  void persistirParcialTraduccion({ [ajuste]: valNorm } as Partial<AjustesLectura>);
+}
+
+function reflejarSelectsTraduccion(origen: string, destino: string, modo: string): void {
+  const pares: ReadonlyArray<['origen' | 'destino' | 'modo', string]> = [
+    ['origen', origen],
+    ['destino', destino],
+    ['modo', modo],
+  ];
+  for (const [campo, val] of pares) {
+    for (const id of MIRROR_TRADUCCION[campo].ids) setInputOrSelectVal(id, val);
+  }
 }
 
 export function sincronizarTraduccionDesdeAjustes(ajustes: AjustesLectura): void {
@@ -310,9 +333,8 @@ export function sincronizarTraduccionDesdeAjustes(ajustes: AjustesLectura): void
   const subWordGap = clampearRango(ajustes.sub_wordgap, 0, 12, 2);
 
   setCheckboxVal('zen-chk-traduccion-activa', activa);
-  setInputOrSelectVal('zen-sel-traduccion-origen', origen);
-  setInputOrSelectVal('zen-sel-traduccion-destino', destino);
-  setInputOrSelectVal('zen-sel-traduccion-modo', modo);
+  setCheckboxVal('main-chk-traduccion-activa', activa);
+  reflejarSelectsTraduccion(origen, destino, modo);
 
   $estadoTraduccion.set({ activa, origen, destino, motor, modo, subLineHeight, subWordGap });
   toggleMenuTraduccion(activa);

@@ -1,12 +1,15 @@
-import { useState } from 'preact/hooks';
 import {
+  abrirMenuContextualLibro,
   alternarFavoritoLibro,
+  normalizarListaTexto,
   obtenerInicialesPortada,
+  obtenerMetaPortadaRevista,
   seleccionarLibroBiblioteca,
   type LibroCatalogo,
 } from '../../engines/herramientas';
 import { t } from '../../i18n';
 import { IconoBibliotecaEstrella, IconoBibliotecaLibro } from './BibliotecaIconos';
+import { usePortadaBiblioteca } from './usePortadaBiblioteca';
 
 interface BibliotecaTarjetaProps {
   libro: LibroCatalogo;
@@ -31,11 +34,33 @@ function obtenerTextoBadge(libro: LibroCatalogo): { clase: string; texto: string
   return { clase: 'bib-badge bib-badge-catalogo', texto: t('bib-badge-catalogo') };
 }
 
+function PortadaFallbackTarjeta({ libro }: { libro: LibroCatalogo }) {
+  const revista = obtenerMetaPortadaRevista(libro);
+  if (revista) {
+    return (
+      <div className={`bib-journal-cover bib-journal-${revista.clase}`}>
+        <span className="bib-journal-masthead">{revista.cabecera}</span>
+        <span className="bib-journal-name">{revista.revista}</span>
+        <span className="bib-journal-title">{libro.titulo}</span>
+        {revista.pie && <span className="bib-journal-footer">{revista.pie}</span>}
+      </div>
+    );
+  }
+  return (
+    <div className="bib-card-cover-fallback">
+      <span className="bib-cover-icon">
+        <IconoBibliotecaLibro />
+      </span>
+      <span className="bib-cover-initials">{obtenerInicialesPortada(libro.titulo)}</span>
+    </div>
+  );
+}
+
 export function BibliotecaTarjeta({ libro }: BibliotecaTarjetaProps) {
-  const [imgFallida, setImgFallida] = useState(false);
-  const mostrarImg = Boolean(libro.portada_url) && !imgFallida;
+  const { srcPortada, manejarErrorPortada } = usePortadaBiblioteca(libro);
   const badge = obtenerTextoBadge(libro);
-  const autor = libro.autores[0] || '';
+  const autor = normalizarListaTexto(libro.autores)[0] || '';
+  const etiquetasUsuario = normalizarListaTexto(libro.etiquetas_usuario);
 
   return (
     <article
@@ -45,6 +70,11 @@ export function BibliotecaTarjeta({ libro }: BibliotecaTarjetaProps) {
       role="button"
       aria-label={libro.titulo}
       onClick={() => seleccionarLibroBiblioteca(libro)}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        abrirMenuContextualLibro(libro, e.clientX, e.clientY);
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -53,20 +83,16 @@ export function BibliotecaTarjeta({ libro }: BibliotecaTarjetaProps) {
       }}
     >
       <div className="bib-card-cover">
-        {mostrarImg ? (
+        {srcPortada ? (
           <img
-            src={libro.portada_url}
+            src={srcPortada}
             alt={libro.titulo}
             loading="lazy"
-            onError={() => setImgFallida(true)}
+            referrerPolicy="no-referrer"
+            onError={manejarErrorPortada}
           />
         ) : (
-          <div className="bib-card-cover-fallback">
-            <span className="bib-cover-icon">
-              <IconoBibliotecaLibro />
-            </span>
-            <span className="bib-cover-initials">{obtenerInicialesPortada(libro.titulo)}</span>
-          </div>
+          <PortadaFallbackTarjeta libro={libro} />
         )}
 
         <span className={badge.clase}>{badge.texto}</span>
@@ -98,6 +124,18 @@ export function BibliotecaTarjeta({ libro }: BibliotecaTarjetaProps) {
         <p className="bib-card-author" title={autor}>
           {autor}
         </p>
+        {etiquetasUsuario.length > 0 && (
+          <div className="bib-card-user-tags" data-testid="bib-card-user-tags">
+            {etiquetasUsuario.slice(0, 2).map((tag) => (
+              <span key={tag} className="bib-card-user-tag">
+                {tag}
+              </span>
+            ))}
+            {etiquetasUsuario.length > 2 && (
+              <span className="bib-card-user-tag">+{etiquetasUsuario.length - 2}</span>
+            )}
+          </div>
+        )}
       </div>
     </article>
   );

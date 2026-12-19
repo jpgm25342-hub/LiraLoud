@@ -3,6 +3,7 @@ import {
   cerrarOtrasFuncionesPrincipales,
   toggleZenMenu,
 } from '../../engines/herramientas';
+import { abrirModalOrganizarPdf } from '../organizarPdf/OrganizarPdfModal';
 import { abrirDiccionario } from '../diccionario';
 import { abrirModalDescarga } from '../exportadorMP3';
 import { abrirModalIA } from '../liraAI';
@@ -23,6 +24,7 @@ import {
   IconoZenDiccionario,
   IconoZenGestorNotas,
   IconoZenIa,
+  IconoZenOrganizarPdf,
   IconoZenTeatro,
 } from './ZenPanelMenuIconos';
 
@@ -48,6 +50,13 @@ export function ZenPanelMenu() {
             <IconoZenBiblioteca />
           </button>
           <span className="zen-btn-label" data-i18n="lbl-zen-biblioteca">Biblioteca</span>
+        </div>
+
+        <div className="zen-grid-item">
+          <button type="button" className="zen-icon-btn" id="btn-zen-organizar-pdf" onClick={() => { abrirModalOrganizarPdf(); cerrarOtrasFuncionesPrincipales('organizar_pdf'); toggleZenMenu(false); }} title="Organizar PDF" data-i18n-title="ttl-zen-organizar-pdf">
+            <IconoZenOrganizarPdf />
+          </button>
+          <span className="zen-btn-label" data-i18n="lbl-zen-organizar-pdf">Organizar</span>
         </div>
 
         <div className="zen-grid-item">

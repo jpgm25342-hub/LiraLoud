@@ -25,6 +25,12 @@ from backend.documento.ocr_engine import (
     renderizar_pixmap_ocr,
 )
 from backend.documento.ocr_modelos import listar_idiomas_ocr, modelo_ocr_descargado
+from backend.documento.comic_layout_engine import (
+    agrupar_palabras_comic_en_oraciones,
+    detectar_categoria_comic_por_ruta,
+    modelo_comic_descargado,
+    normalizar_direccion_comic,
+)
 from backend.documento.layout_engine import analizar_layout_pagina
 from backend.core.gestor_archivos import (
     cargar_ajustes_lectura,
@@ -102,6 +108,33 @@ def _sincronizar_guardado_seguro_al_cargar(ruta):
 
 
 @eel.expose
+def establecer_modo_lectura(modo="libro", direccion=None):
+    """Actualiza el modo de lectura activo ('libro' | 'sin_lectura' | 'comic') y dirección cómic."""
+    modo_norm = str(modo or "libro").strip().lower()
+    if modo_norm not in ("libro", "sin_lectura", "comic"):
+        modo_norm = "libro"
+    estado_app.modo_lectura = modo_norm
+    if direccion is not None:
+        estado_app.direccion_comic = normalizar_direccion_comic(direccion)
+    elif modo_norm == "comic" and estado_app.es_documento_comic:
+        estado_app.direccion_comic = normalizar_direccion_comic(estado_app.direccion_comic_sugerida)
+    return obtener_estado_modo_lectura()
+
+
+@eel.expose
+def obtener_estado_modo_lectura():
+    """Devuelve el estado de modo lectura y metadatos cómic/manga del documento abierto."""
+    return {
+        "modo_lectura": getattr(estado_app, "modo_lectura", "libro"),
+        "direccion_comic": normalizar_direccion_comic(getattr(estado_app, "direccion_comic", "ltr")),
+        "es_documento_comic": bool(getattr(estado_app, "es_documento_comic", False)),
+        "categoria_documento": str(getattr(estado_app, "categoria_documento_actual", "libro")),
+        "direccion_sugerida": normalizar_direccion_comic(getattr(estado_app, "direccion_comic_sugerida", "ltr")),
+        "modelo_comic_descargado": modelo_comic_descargado(),
+    }
+
+
+@eel.expose
 def cargar_documento(ruta, tipo_documento=None):
     """Carga un PDF (o EPUB, Word o Imagen convertidos) directamente desde una ruta, sin diálogo."""
     _sincronizar_guardado_seguro_al_cargar(ruta)
@@ -120,6 +153,14 @@ def cargar_documento(ruta, tipo_documento=None):
     estado_app.cache_estructura_layout = {}
     estado_app.layouts_por_pagina = {}
     estado_app.layout_lookahead_token += 1
+
+    info_comic = detectar_categoria_comic_por_ruta(ruta)
+    estado_app.es_documento_comic = bool(info_comic.get("es_comic", False))
+    estado_app.categoria_documento_actual = str(info_comic.get("categoria") or "libro")
+    estado_app.direccion_comic_sugerida = normalizar_direccion_comic(info_comic.get("direccion"))
+    if estado_app.es_documento_comic:
+        estado_app.modo_lectura = "comic"
+        estado_app.direccion_comic = estado_app.direccion_comic_sugerida
 
     if ruta and os.path.exists(ruta):
         try:
@@ -386,8 +427,11 @@ def obtener_solo_texto_pagina_ligera(num, dict_activo, layout_pagina=None, auto_
             usar_sort,
         )
 
-        _est_ia = None if es_texto_escrito else estado_app.cache_estructura_layout.get((doc_key, int(num)))
-        oraciones_raw = procesar_oraciones_de_palabras(palabras_raw, None, estructura_ia=_est_ia)
+        if getattr(estado_app, "modo_lectura", "libro") == "comic":
+            oraciones_raw = agrupar_palabras_comic_en_oraciones(palabras_raw)
+        else:
+            _est_ia = None if es_texto_escrito else estado_app.cache_estructura_layout.get((doc_key, int(num)))
+            oraciones_raw = procesar_oraciones_de_palabras(palabras_raw, None, estructura_ia=_est_ia)
 
         textos_limpios = []
         for oracion in oraciones_raw:
@@ -524,4 +568,14 @@ from backend.documento.gestor_documento_traduccion_rpc import (  # noqa: E402, F
     iniciar_traduccion_documento_batch,
     cancelar_traduccion_documento,
     obtener_memoria_traduccion_pdf,
+)
+
+from backend.documento.gestor_documento_organizador_rpc import (  # noqa: E402, F401
+    seleccionar_pdfs_multiples,
+    obtener_info_pdf_organizador,
+    obtener_miniaturas_organizador,
+    juntar_pdfs_como_copia,
+    aplicar_fusion_pdf_actual,
+    guardar_orden_paginas_como_copia,
+    aplicar_orden_paginas_pdf_actual,
 )

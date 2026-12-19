@@ -84,6 +84,7 @@ const timerDebouncePreview: Record<'desde' | 'hasta', ReturnType<typeof setTimeo
 let callbacksRegistrados = false;
 let suscripcionesStoreRegistradas = false;
 let rutaPdfRegistrada = '';
+let destinoRegistrado = '';
 let claveMemoriaSincronizada = '';
 const paginasTraducidasDoc = new Set<number>();
 
@@ -104,12 +105,12 @@ function obtenerParamsTraduccion(): { origen: string; destino: string; motor: st
   const cfg = $estadoTraduccion.get();
   return {
     origen:
-      leerPrimerSelectDom(['main-sel-traduccion-origen', 'zen-sel-traduccion-origen', 'sel-traduccion-origen']) ||
       cfg.origen ||
+      leerPrimerSelectDom(['main-sel-traduccion-origen', 'zen-sel-traduccion-origen', 'sel-traduccion-origen']) ||
       'auto',
     destino:
-      leerPrimerSelectDom(['main-sel-traduccion-destino', 'zen-sel-traduccion-destino', 'sel-traduccion-destino']) ||
       cfg.destino ||
+      leerPrimerSelectDom(['main-sel-traduccion-destino', 'zen-sel-traduccion-destino', 'sel-traduccion-destino']) ||
       'es',
     motor: cfg.motor || leerPrimerSelectDom(['sel-traduccion-motor']) || 'hibrido',
   };
@@ -171,12 +172,12 @@ async function sincronizarMemoriaTraduccion(rutaPdf: string, destino: string): P
   if (!rutaPdf || !destino) return;
   const clave = claveCacheMemoriaTraduccion(rutaPdf, destino);
   if (clave === claveMemoriaSincronizada) return;
+  paginasTraducidasDoc.clear();
   try {
     const res = await obtenerMemoriaTraduccionPdfRpc(destino);
     if (!res.success || !Array.isArray(res.paginas)) return;
-    const combinadas = combinarMemoriaPaginas(paginasTraducidasDoc, res.paginas);
-    paginasTraducidasDoc.clear();
-    for (const p of combinadas) paginasTraducidasDoc.add(p);
+    const limpias = combinarMemoriaPaginas(new Set(), res.paginas);
+    for (const p of limpias) paginasTraducidasDoc.add(p);
     claveMemoriaSincronizada = clave;
   } catch (err) {
     console.warn('[TraduccionDoc] Error sincronizando memoria:', err);
@@ -216,6 +217,42 @@ export async function toggleTraduccionPaginaPorPagina(): Promise<void> {
   }
 }
 
+function aplicarResultadoPaginaTraducida(
+  res: Awaited<ReturnType<typeof traducirDocumentoPaginaRpc>>,
+  pagina0Based: number,
+  pagina1Based: number,
+  destinoUsado: string,
+  forzar: boolean
+): void {
+  if (!res.success) {
+    const errMsg = res.error || 'No se pudo traducir la página actual.';
+    patchState({ ultimoError: errMsg });
+    mostrarToastOcrLegacy(errMsg, 'error');
+    return;
+  }
+  const destinoActual = ($estadoTraduccion.get().destino || '').trim().toLowerCase();
+  if (destinoUsado.trim().toLowerCase() === destinoActual) {
+    paginasTraducidasDoc.add(pagina1Based);
+  }
+  patchState({ ultimaPaginaTraducida: pagina1Based });
+  if (res.omitida_por_memoria) {
+    if (!forzar && !$traduccionDocState.get().paginaPorPaginaActiva) {
+      mostrarToastOcrLegacy(
+        t('trad-doc-ya-traducida', `La página ${pagina1Based} ya estaba traducida.`, { pagina: pagina1Based }),
+        'info'
+      );
+    }
+    return;
+  }
+  if (leerEstadoOcrLegacy().paginaActual === pagina0Based) {
+    cargarPaginaOcrLegacy(pagina0Based);
+  }
+  mostrarToastOcrLegacy(
+    t('trad-doc-ok-pagina', `Página ${pagina1Based} traducida correctamente.`, { pagina: pagina1Based }),
+    'success'
+  );
+}
+
 export async function traducirPaginaActualDoc(forzar = false): Promise<void> {
   const params = validarInicioTraduccion();
   if (!params) return;
@@ -237,30 +274,7 @@ export async function traducirPaginaActualDoc(forzar = false): Promise<void> {
       params.motor,
       forzar
     );
-    if (!res.success) {
-      const errMsg = res.error || 'No se pudo traducir la página actual.';
-      patchState({ ultimoError: errMsg });
-      mostrarToastOcrLegacy(errMsg, 'error');
-      return;
-    }
-    paginasTraducidasDoc.add(pagina1Based);
-    patchState({ ultimaPaginaTraducida: pagina1Based });
-    if (res.omitida_por_memoria) {
-      if (!forzar && !$traduccionDocState.get().paginaPorPaginaActiva) {
-        mostrarToastOcrLegacy(
-          t('trad-doc-ya-traducida', `La página ${pagina1Based} ya estaba traducida.`, { pagina: pagina1Based }),
-          'info'
-        );
-      }
-      return;
-    }
-    if (leerEstadoOcrLegacy().paginaActual === pagina0Based) {
-      cargarPaginaOcrLegacy(pagina0Based);
-    }
-    mostrarToastOcrLegacy(
-      t('trad-doc-ok-pagina', `Página ${pagina1Based} traducida correctamente.`, { pagina: pagina1Based }),
-      'success'
-    );
+    aplicarResultadoPaginaTraducida(res, pagina0Based, pagina1Based, params.destino, forzar);
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Error al traducir la página.';
     patchState({ ultimoError: msg });
@@ -418,6 +432,7 @@ export function finalizar_traduccion_documento(
   paginasTraducidas = 0,
   errorMsg = ''
 ): void {
+  claveMemoriaSincronizada = '';
   patchState({
     enCurso: false,
     modoActual: null,
@@ -458,6 +473,7 @@ function registrarSuscripcionesNavegacion(): void {
   if (suscripcionesStoreRegistradas) return;
   suscripcionesStoreRegistradas = true;
   rutaPdfRegistrada = $rutaPDFActual.get() || '';
+  destinoRegistrado = ($estadoTraduccion.get().destino || '').trim().toLowerCase();
 
   $rutaPDFActual.subscribe((nuevaRuta) => {
     const normalizada = nuevaRuta || '';
@@ -465,6 +481,19 @@ function registrarSuscripcionesNavegacion(): void {
       rutaPdfRegistrada = normalizada;
       reiniciarModoPaginaPorPagina();
     }
+  });
+
+  $estadoTraduccion.subscribe((nuevoTrad) => {
+    const nuevoDestino = (nuevoTrad.destino || '').trim().toLowerCase();
+    if (!nuevoDestino || nuevoDestino === destinoRegistrado) return;
+    destinoRegistrado = nuevoDestino;
+    paginasTraducidasDoc.clear();
+    claveMemoriaSincronizada = '';
+    const st = $traduccionDocState.get();
+    if (!st.paginaPorPaginaActiva || st.enCurso) return;
+    const leg = leerEstadoOcrLegacy();
+    if (!leg.rutaPDFActual) return;
+    void manejarPaginaCargada(leg.paginaActual, leg.rutaPDFActual);
   });
 
   if (typeof window !== 'undefined') {

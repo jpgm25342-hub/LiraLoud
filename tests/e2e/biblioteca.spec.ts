@@ -143,8 +143,8 @@ async function prepararAppEnModoZen(page: Page, mantenerBienvenida = false) {
   await expect(page.locator('#zen-panel-menu')).toBeVisible();
 }
 
-test.describe('LiraLoud v3 — Biblioteca estilo Netflix ([IDEA-001])', () => {
-  test('abre desde zen-grid-menu, muestra carriles Netflix, busca, marca favoritos y descarga/abre libro', async ({
+test.describe('LiraLoud v3 — Biblioteca visual por carriles ([IDEA-001])', () => {
+  test('abre desde zen-grid-menu, muestra carriles del catálogo, busca, marca favoritos y descarga/abre libro', async ({
     page,
   }) => {
     const { consoleErrors, pageErrors } = attachListeners(page);
@@ -327,6 +327,60 @@ test.describe('LiraLoud v3 — Biblioteca estilo Netflix ([IDEA-001])', () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test('las portadas de tarjeta, hero y detalle usan referrerpolicy="no-referrer"', async ({
+    page,
+  }) => {
+    const { consoleErrors, pageErrors } = attachListeners(page);
+    const png1x1 = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+      'base64',
+    );
+    await page.route('https://uploads.mangadex.org/covers/**', (route) =>
+      route.fulfill({ status: 200, contentType: 'image/png', body: png1x1 }),
+    );
+
+    const libroConPortada: LibroCatalogo = {
+      ...LIBRO_GUTENDEX,
+      id: 'mangadex:demo-1',
+      fuente: 'mangadex',
+      categoria: 'manga',
+      titulo: 'Manga Demo',
+      portada_url: 'https://uploads.mangadex.org/covers/demo-1/cover.256.jpg',
+    };
+
+    await installEelMock(page, {
+      obtener_catalogo_biblioteca: {
+        ...CATALOGO_ONLINE,
+        destacado: libroConPortada,
+        carriles: [
+          { id: 'famosos', titulo_key: 'bib-carril-famosos', libros: [libroConPortada] },
+        ],
+      },
+    });
+
+    await prepararAppEnModoZen(page);
+    await page.locator('#btn-zen-biblioteca').click();
+    await expect(page.locator('#modal-biblioteca')).toBeVisible();
+
+    await expect(page.locator('.bib-hero-cover img')).toHaveAttribute(
+      'referrerpolicy',
+      'no-referrer',
+    );
+    await expect(page.locator('.bib-card-cover img').first()).toHaveAttribute(
+      'referrerpolicy',
+      'no-referrer',
+    );
+
+    await page.locator('.bib-card').first().click();
+    await expect(page.locator('.bib-detail-cover img')).toHaveAttribute(
+      'referrerpolicy',
+      'no-referrer',
+    );
+
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+  });
+
   test('filtra por pestañas de formato (Libros, Cómics, Manga/Manhwa), muestra géneros y abre capítulo MangaDex en PDF', async ({
     page,
   }) => {
@@ -395,6 +449,7 @@ test.describe('LiraLoud v3 — Biblioteca estilo Netflix ([IDEA-001])', () => {
       obtener_capitulos_mangadex_biblioteca: {
         ok: true,
         manga_id: '11111111-2222-3333-4444-555555555555',
+        idiomas_disponibles: ['es', 'es-la', 'en', 'pt-br'],
         capitulos: [
           {
             id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
@@ -434,6 +489,15 @@ test.describe('LiraLoud v3 — Biblioteca estilo Netflix ([IDEA-001])', () => {
     await page.locator('[data-shelf-id="manga_manhwa"] .bib-card').first().click();
 
     await expect(page.locator('[data-testid="bib-chapters-list"]')).toBeVisible();
+    const langSelect = page.locator('[data-testid="bib-chapters-lang-select"]');
+    await expect(langSelect).toBeVisible();
+    await expect(langSelect.locator('option')).toHaveCount(4);
+    await expect(langSelect.locator('option[value="todos"]')).toHaveCount(0);
+    await expect(langSelect).toHaveValue('es');
+
+    // Cambiar idioma desde el dropdown recarga capítulos pidiendo ese idioma
+    await langSelect.selectOption('pt-br');
+    await expect(langSelect).toHaveValue('pt-br');
     await expect(page.locator('[data-testid="bib-chapters-list"]')).toContainText('Cap. 1');
 
     // Descargar capítulo compila PDF, cierra modal y oculta #lira-bienvenida
@@ -442,8 +506,126 @@ test.describe('LiraLoud v3 — Biblioteca estilo Netflix ([IDEA-001])', () => {
     await expect(page.locator('#lira-bienvenida')).toBeHidden();
 
     const calls = await getEelMockCalls(page);
-    expect(calls.some((c) => c.method === 'obtener_capitulos_mangadex_biblioteca')).toBe(true);
+    const capCalls = calls.filter((c) => c.method === 'obtener_capitulos_mangadex_biblioteca');
+    expect(capCalls.length).toBeGreaterThanOrEqual(2);
+    expect(capCalls.some((c) => c.args[2] === 'pt-br')).toBe(true);
     expect(calls.some((c) => c.method === 'descargar_capitulo_mangadex_biblioteca')).toBe(true);
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('filtro de contenido explícito está a la izquierda de actualizar, activado por defecto y exige fecha +18 al desactivar', async ({
+    page,
+  }) => {
+    const { consoleErrors, pageErrors } = attachListeners(page);
+
+    await installEelMock(page, {
+      obtener_catalogo_biblioteca: { ...CATALOGO_ONLINE, filtro_explicito: true },
+      establecer_filtro_explicito_biblioteca: { ok: true, filtro_explicito: false, edad: 30 },
+    });
+
+    await prepararAppEnModoZen(page);
+    await page.locator('#btn-zen-biblioteca').click();
+    await expect(page.locator('#modal-biblioteca')).toBeVisible();
+
+    const btnFiltro = page.locator('#btn-bib-filtro-explicito');
+    const btnRefrescar = page.locator('#btn-bib-refrescar');
+    await expect(btnFiltro).toBeVisible();
+    await expect(btnFiltro).toHaveAttribute('aria-pressed', 'true');
+
+    // Verificar posición a la izquierda de Actualizar
+    const boxFiltro = await btnFiltro.boundingBox();
+    const boxRefrescar = await btnRefrescar.boundingBox();
+    expect(boxFiltro).not.toBeNull();
+    expect(boxRefrescar).not.toBeNull();
+    expect((boxFiltro?.x ?? 0) + (boxFiltro?.width ?? 0)).toBeLessThanOrEqual((boxRefrescar?.x ?? 0) + 1);
+
+    // Clic para desactivar -> abre modal de verificación de edad
+    await btnFiltro.click();
+    await expect(page.locator('#modal-bib-verificacion-edad')).toBeVisible();
+
+    // Menor de edad -> muestra error y mantiene el filtro activado
+    await page.locator('#input-bib-fecha-nacimiento').fill('2015-06-15');
+    await page.locator('#btn-bib-edad-confirmar').click();
+    await expect(page.locator('[data-testid="bib-age-error"]')).toBeVisible();
+    await expect(btnFiltro).toHaveAttribute('aria-pressed', 'true');
+
+    // Mayor de edad (+18) -> cierra modal y desactiva el filtro
+    await page.locator('#input-bib-fecha-nacimiento').fill('1995-04-10');
+    await page.locator('#btn-bib-edad-confirmar').click();
+    await expect(page.locator('#modal-bib-verificacion-edad')).toHaveCount(0);
+    await expect(btnFiltro).toHaveAttribute('aria-pressed', 'false');
+
+    // Reactivar filtro -> inmediato sin volver a pedir fecha
+    await btnFiltro.click();
+    await expect(page.locator('#modal-bib-verificacion-edad')).toHaveCount(0);
+    await expect(btnFiltro).toHaveAttribute('aria-pressed', 'true');
+
+    const calls = await getEelMockCalls(page);
+    const filtroCalls = calls.filter((c) => c.method === 'establecer_filtro_explicito_biblioteca');
+    expect(filtroCalls.length).toBeGreaterThanOrEqual(2);
+    expect(filtroCalls[0].args[0]).toBe(false);
+    expect(filtroCalls[0].args[1]).toBe('1995-04-10');
+    expect(filtroCalls[1].args[0]).toBe(true);
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('pestaña Mis libros permite crear etiquetas, etiquetar con clic derecho y muestra carriles por etiqueta', async ({
+    page,
+  }) => {
+    const { consoleErrors, pageErrors } = attachListeners(page);
+
+    await installEelMock(page, {
+      obtener_catalogo_biblioteca: {
+        ...CATALOGO_ONLINE,
+        etiquetas_personalizadas: [],
+        mis_libros: [LIBRO_LOCAL, LIBRO_OPENLIBRARY],
+      },
+      crear_etiqueta_biblioteca: {
+        ok: true,
+        nombre: 'Estudio',
+        etiquetas_personalizadas: ['Estudio'],
+      },
+      alternar_etiqueta_libro_biblioteca: {
+        ok: true,
+        id: LIBRO_LOCAL.id,
+        etiqueta: 'Estudio',
+        asignada: true,
+        etiquetas_usuario: ['Estudio'],
+        etiquetas_personalizadas: ['Estudio'],
+        mis_libros: [{ ...LIBRO_LOCAL, etiquetas_usuario: ['Estudio'] }, LIBRO_OPENLIBRARY],
+      },
+    });
+
+    await prepararAppEnModoZen(page);
+    await page.locator('#btn-zen-biblioteca').click();
+    await expect(page.locator('#modal-biblioteca')).toBeVisible();
+
+    // Abrir pestaña "Mis libros"
+    await page.locator('[data-tab-format="mis_libros"]').click();
+    await expect(page.locator('[data-testid="bib-mybooks-view"]')).toBeVisible();
+    await expect(page.locator('[data-shelf-id="mis_libros_todos"]')).toContainText('Mi Libro Local.pdf');
+
+    // Crear etiqueta personalizada "Estudio"
+    await page.locator('#input-bib-nueva-etiqueta').fill('Estudio');
+    await page.locator('#btn-bib-crear-etiqueta').click();
+    await expect(page.locator('[data-testid="bib-custom-tags-list"]')).toContainText('Estudio');
+
+    // Clic derecho sobre un libro abre el menú contextual de etiquetas
+    await page
+      .locator(`[data-shelf-id="mis_libros_todos"] [data-book-id="${LIBRO_LOCAL.id}"]`)
+      .click({ button: 'right' });
+    await expect(page.locator('[data-testid="bib-book-context-menu"]')).toBeVisible();
+
+    // Asignar etiqueta "Estudio" crea el carril personalizado "Estudio" con ese libro
+    await page.locator('[data-ctx-tag="Estudio"]').click();
+    await expect(page.locator('[data-shelf-id="etiqueta_estudio"]')).toBeVisible();
+    await expect(page.locator('[data-shelf-id="etiqueta_estudio"]')).toContainText('Mi Libro Local.pdf');
+
+    const calls = await getEelMockCalls(page);
+    expect(calls.some((c) => c.method === 'crear_etiqueta_biblioteca')).toBe(true);
+    expect(calls.some((c) => c.method === 'alternar_etiqueta_libro_biblioteca')).toBe(true);
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);
   });

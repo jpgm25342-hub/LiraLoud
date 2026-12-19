@@ -126,6 +126,8 @@ and collections under their respective open licenses:
   https://github.com/microsoft/vscode-codicons
 - Ant Design Outlined Icons by Ant Design
   https://github.com/ant-design/ant-design-icons
+- Majesticons Solid Interface Icons by halfmage
+  https://www.svgrepo.com/collection/majesticons-solid-interface-icons/
 
 --- Public Domain / CC0 ---
 - Variety Tritone Bordered Icons by Jack Liu

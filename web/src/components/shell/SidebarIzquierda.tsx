@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import { safeCheck, safeUI } from '../../core/runtime/bootstrapRuntime';
 import { invocarGuardarAjustesZenLegacy } from '../../core/runtime/zenRuntime';
 import { toggleSidebarIzquierda } from '../../engines/audio';
+import { $estadoTraduccion, actualizarCampoTraduccion } from '../config';
 import { abrirDiccionario } from '../diccionario';
 import { abrirModalDescarga } from '../exportadorMP3';
 import { abrirModalIA } from '../liraAI';
@@ -31,29 +32,20 @@ const OPCIONES_OCR_SIDEBAR: ReadonlyArray<{
   { tipo: 'todo', title: 'Escanear y reconocer todas las páginas del libro', i18nTitle: 'ttl-ocr-todo', i18n: 'btn-ocr-todo', label: 'Escanear todo el texto', Icono: IconoOcrTodo },
 ];
 
-const CAMPOS_TRADUCCION: ReadonlyArray<{ srcId: string; dstId: string }> = [
-  { srcId: 'sel-traduccion-origen', dstId: 'main-sel-traduccion-origen' },
-  { srcId: 'sel-traduccion-destino', dstId: 'main-sel-traduccion-destino' },
-  { srcId: 'sel-traduccion-modo', dstId: 'main-sel-traduccion-modo' },
-];
-
 function sincronizarTraduccionMainDesdeConfig(): void {
-  const chk = document.getElementById('chk-traduccion-activa');
-  if (chk instanceof HTMLInputElement) safeCheck('main-chk-traduccion-activa', chk.checked);
-  for (const { srcId, dstId } of CAMPOS_TRADUCCION) {
-    const sel = document.getElementById(srcId);
-    if (sel instanceof HTMLSelectElement) safeUI(dstId, sel.value);
-  }
+  const trad = $estadoTraduccion.get();
+  safeCheck('main-chk-traduccion-activa', trad.activa);
+  safeUI('main-sel-traduccion-origen', trad.origen);
+  safeUI('main-sel-traduccion-destino', trad.destino);
+  safeUI('main-sel-traduccion-modo', trad.modo);
 }
 
 function sincronizarCheckboxTraduccion(checked: boolean): void {
-  safeCheck('chk-traduccion-activa', checked);
-  document.getElementById('chk-traduccion-activa')?.dispatchEvent(new Event('change'));
+  actualizarCampoTraduccion('activa', checked);
 }
 
-function sincronizarSelectTraduccionMain(idDestino: string, valor: string): void {
-  safeUI(idDestino, valor);
-  document.getElementById(idDestino)?.dispatchEvent(new Event('change'));
+function sincronizarSelectTraduccionMain(campo: 'origen' | 'destino' | 'modo', valor: string): void {
+  actualizarCampoTraduccion(campo, valor);
 }
 
 export function SidebarIzquierda() {
@@ -145,14 +137,14 @@ export function SidebarIzquierda() {
           </div>
           <div style={{ marginBottom: '8px' }}>
             <label data-i18n="lbl-idioma-origen-corto" style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--ui-ink-muted)', display: 'block', marginBottom: '2px' }}>Idioma Origen:</label>
-            <select id="main-sel-traduccion-origen" style={{ width: '100%', padding: '4px', fontSize: '12px', borderRadius: 'var(--ui-radius-sm)', border: '1px solid var(--ui-divider)', background: 'var(--ui-input-bg)', color: 'var(--ui-ink)' }} defaultValue="auto" onChange={(ev) => sincronizarSelectTraduccionMain('sel-traduccion-origen', ev.currentTarget.value)}>
+            <select id="main-sel-traduccion-origen" style={{ width: '100%', padding: '4px', fontSize: '12px', borderRadius: 'var(--ui-radius-sm)', border: '1px solid var(--ui-divider)', background: 'var(--ui-input-bg)', color: 'var(--ui-ink)' }} defaultValue="auto" onChange={(ev) => sincronizarSelectTraduccionMain('origen', ev.currentTarget.value)}>
               <option value="auto" data-i18n="opt-auto-detect">🌐 Autodetectar</option>
               {IDIOMAS_TRADUCCION_ZEN.map((i) => <option key={i.value} value={i.value}>{i.label}</option>)}
             </select>
           </div>
           <div style={{ marginBottom: '8px' }}>
             <label data-i18n="lbl-idioma-destino-corto" style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--ui-ink-muted)', display: 'block', marginBottom: '2px' }}>Idioma Destino:</label>
-            <select id="main-sel-traduccion-destino" style={{ width: '100%', padding: '4px', fontSize: '12px', borderRadius: 'var(--ui-radius-sm)', border: '1px solid var(--ui-divider)', background: 'var(--ui-input-bg)', color: 'var(--ui-ink)' }} defaultValue="es" onChange={(ev) => sincronizarSelectTraduccionMain('sel-traduccion-destino', ev.currentTarget.value)}>
+            <select id="main-sel-traduccion-destino" style={{ width: '100%', padding: '4px', fontSize: '12px', borderRadius: 'var(--ui-radius-sm)', border: '1px solid var(--ui-divider)', background: 'var(--ui-input-bg)', color: 'var(--ui-ink)' }} defaultValue="es" onChange={(ev) => sincronizarSelectTraduccionMain('destino', ev.currentTarget.value)}>
               <option value="es">Español (Spanish)</option>
               <option value="en">Inglés (English)</option>
               {IDIOMAS_TRADUCCION_ZEN.slice(2).map((i) => <option key={i.value} value={i.value}>{i.label}</option>)}
@@ -160,7 +152,7 @@ export function SidebarIzquierda() {
           </div>
           <div style={{ marginBottom: 0 }}>
             <label data-i18n="lbl-traduccion-modo" style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--ui-ink-muted)', display: 'block', marginBottom: '2px' }}>Modo de Lectura:</label>
-            <select id="main-sel-traduccion-modo" style={{ width: '100%', padding: '4px', fontSize: '12px', borderRadius: 'var(--ui-radius-sm)', border: '1px solid var(--ui-divider)', background: 'var(--ui-input-bg)', color: 'var(--ui-ink)' }} defaultValue="solo_traduccion" onChange={(ev) => sincronizarSelectTraduccionMain('sel-traduccion-modo', ev.currentTarget.value)}>
+            <select id="main-sel-traduccion-modo" style={{ width: '100%', padding: '4px', fontSize: '12px', borderRadius: 'var(--ui-radius-sm)', border: '1px solid var(--ui-divider)', background: 'var(--ui-input-bg)', color: 'var(--ui-ink)' }} defaultValue="solo_traduccion" onChange={(ev) => sincronizarSelectTraduccionMain('modo', ev.currentTarget.value)}>
               <option value="solo_traduccion" data-i18n="opt-modo-solo-trad">🔊 Solo Traducción</option>
               <option value="subtitulos" data-i18n="opt-modo-subtitulos-corto">📺 Subtítulos Traducidos</option>
               <option value="aprendizaje" data-i18n="opt-modo-aprendizaje-corto">🎓 Modo Aprendizaje</option>

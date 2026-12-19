@@ -1,4 +1,3 @@
-import { leerModoSoloLecturaAudioLegacy } from '../../../core/runtime/audioRuntime';
 import {
   agregarCorteVHerramientasLegacy,
   cambiarPaginaHerramientasLegacy,
@@ -11,7 +10,12 @@ import {
   invocarActualizarFiltrosZenLegacy,
   invocarGuardarAjustesZenLegacy,
 } from '../../../core/runtime/zenRuntime';
-import { detenerLectura, toggleModoSoloLectura } from '../../../engines/audio';
+import {
+  alternarDireccionComicUI,
+  establecerModoLecturaUI,
+  siguienteModoLectura,
+} from '../../../engines/audio/karaokeControles';
+import { detenerLectura } from '../../../engines/audio';
 import {
   activarModoCuadroTexto,
   toggleModoFiguras,
@@ -76,8 +80,17 @@ export function alternarPaletaColores(): void {
 }
 
 export function alternarSoloLectura(): void {
-  toggleModoSoloLectura(!leerModoSoloLecturaAudioLegacy(), false, detenerLectura);
+  const siguiente = siguienteModoLectura();
+  establecerModoLecturaUI(siguiente, {
+    silencioso: false,
+    persistirPreferencia: siguiente !== 'comic',
+    detenerLecturaFn: detenerLectura,
+  });
   guardarAjustes();
+}
+
+export function alternarDireccionComic(): void {
+  alternarDireccionComicUI(detenerLectura);
 }
 
 export function irAPagina(delta: number): void {

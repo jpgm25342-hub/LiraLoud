@@ -524,6 +524,30 @@
     box-shadow: var(--ui-shadow-card);
 }
 
+
+
+#btn-direccion-comic {
+    align-items: center;
+    justify-content: center;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    transition: transform 0.15s, background 0.15s, color 0.15s;
+}
+
+#btn-direccion-comic:hover {
+    background:var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    transform: translateY(-1px);
+}
+
+#btn-solo-lectura.modo-comic .icon-voz-on { display: inline-block !important; }
+#btn-solo-lectura.modo-comic .icon-voz-off { display: none !important; }
+
 .btn-zen-teatro-aviso {
     display: none;
     align-items: center;
@@ -602,7 +626,7 @@ body.modo-minimalista.teatro-activo .btn-zen-teatro-aviso {
 /* Standardize the inline PDF toolbar (highlighter, eraser, extraction) to match button height */
 .fila-top .pdf-toolbar-inline {
     height: 38px !important;
-    padding: 0 8px !important;
+    padding: 0 16px !important;
     border-radius: 20px !important;
     display: inline-flex !important;
     align-items: center !important;
