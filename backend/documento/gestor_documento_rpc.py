@@ -30,6 +30,7 @@ from backend.documento.comic_layout_engine import (
     detectar_categoria_comic_por_ruta,
     modelo_comic_descargado,
     normalizar_direccion_comic,
+    procesar_escenas_vinietas_comic_pagina,
 )
 from backend.documento.layout_engine import analizar_layout_pagina
 from backend.core.gestor_archivos import (
@@ -131,6 +132,56 @@ def obtener_estado_modo_lectura():
         "categoria_documento": str(getattr(estado_app, "categoria_documento_actual", "libro")),
         "direccion_sugerida": normalizar_direccion_comic(getattr(estado_app, "direccion_comic_sugerida", "ltr")),
         "modelo_comic_descargado": modelo_comic_descargado(),
+    }
+
+
+@eel.expose
+def obtener_escenas_vinietas_pagina(num_pagina, direccion=None, forzar=False):
+    """Devuelve imagen de alta resolución y todas las viñetas ordenadas (con y sin texto) para Reproducir secuencia."""
+    try:
+        num = int(num_pagina)
+    except Exception:
+        return {"ok": False, "error": "Número de página inválido", "escenas": []}
+
+    with estado_app.lock_edicion_pdf:
+        doc = estado_app.doc
+        if not doc or num < 0 or num >= len(doc):
+            return {"ok": False, "error": "Página fuera de rango o sin documento abierto", "escenas": []}
+        pagina = doc[num]
+        ancho_pdf = float(pagina.rect.width)
+        alto_pdf = float(pagina.rect.height)
+        total_pags = len(doc)
+        doc_path = getattr(doc, "name", "") or getattr(estado_app, "ruta_pdf_actual", "")
+        zoom_vis = 2.0
+        pix_vis = pagina.get_pixmap(matrix=fitz.Matrix(zoom_vis, zoom_vis), alpha=False)
+        img_bytes = pix_vis.tobytes("jpg", jpg_quality=88)
+        ancho_img = pix_vis.width
+        alto_img = pix_vis.height
+
+    dir_raw = direccion if direccion is not None else getattr(estado_app, "direccion_comic", "ltr")
+    dir_norm = normalizar_direccion_comic(dir_raw)
+
+    escenas = procesar_escenas_vinietas_comic_pagina(
+        pixmap_bytes=img_bytes,
+        ancho_pdf=ancho_pdf,
+        alto_pdf=alto_pdf,
+        doc_path=doc_path,
+        num_pagina=num,
+        direccion=dir_norm,
+        forzar=bool(forzar),
+    )
+    img_b64 = base64.b64encode(img_bytes).decode("utf-8")
+    return {
+        "ok": True,
+        "num_pagina": num,
+        "total_paginas": total_pags,
+        "direccion": dir_norm,
+        "ancho_pdf": ancho_pdf,
+        "alto_pdf": alto_pdf,
+        "ancho_img": ancho_img,
+        "alto_img": alto_img,
+        "imagen": f"data:image/jpeg;base64,{img_b64}",
+        "escenas": escenas,
     }
 
 
