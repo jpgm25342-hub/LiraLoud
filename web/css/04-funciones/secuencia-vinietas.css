@@ -1,0 +1,122 @@
+@keyframes secuenciaPanelIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.secuencia-vinietas-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 110000;
+  background: var(--ui-backdrop-strong);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  box-sizing: border-box;
+}
+
+.secuencia-vinietas-stage {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.secuencia-vinietas-img {
+  width: auto;
+  height: auto;
+  max-width: 96vw;
+  max-height: 84vh;
+  object-fit: contain;
+  border-radius: var(--ui-radius-md);
+  filter: var(--ui-drop-shadow-sm);
+  animation: secuenciaPanelIn 220ms ease-out;
+}
+
+.secuencia-vinietas-texto {
+  max-width: min(820px, 92vw);
+  margin: 8px 0 4px;
+  padding: 8px 16px;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border);
+  box-shadow: var(--ui-shadow-md);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.secuencia-vinietas-estado,
+.secuencia-vinietas-error {
+  color: var(--ui-ink);
+  font-size: 1rem;
+  padding: 12px 20px;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  box-shadow: var(--ui-shadow-sm);
+}
+
+.secuencia-vinietas-error {
+  color: var(--ui-danger);
+  border: 1px solid var(--ui-danger);
+}
+
+.secuencia-vinietas-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-panel-glass);
+  border: 1px solid var(--ui-border);
+  box-shadow: var(--ui-shadow-lg);
+}
+
+.secuencia-vinietas-badge {
+  color: var(--ui-ink-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0 8px;
+}
+
+.secuencia-btn {
+  appearance: none;
+  border: 1px solid var(--ui-border-subtle);
+  background: var(--ui-control-bg);
+  color: var(--ui-control-ink);
+  padding: 6px 12px;
+  border-radius: var(--ui-radius-pill);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.secuencia-btn:hover {
+  background: var(--ui-hover-bg);
+  color: var(--ui-hover-ink);
+}
+
+.secuencia-btn-cerrar {
+  background: var(--ui-danger-tint);
+  color: var(--ui-danger);
+  border-color: var(--ui-danger);
+}
+
+.secuencia-btn-cerrar:hover {
+  background: var(--ui-danger);
+  color: var(--ui-active-ink);
+}

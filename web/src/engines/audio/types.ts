@@ -57,6 +57,8 @@ export interface OracionKaraoke {
   rects?: Array<[number, number, number, number]>;
   palabras?: PalabraKaraokeVisual[];
   _palabrasOriginales?: PalabraKaraokeVisual[];
+  personaje_teatro?: string;
+  voz_teatro?: string;
 }
 
 export interface EstadoAlineacionKaraoke {

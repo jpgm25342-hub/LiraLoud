@@ -26,6 +26,9 @@ import type { DatosPaginaPdf } from '../pdf/types';
 import type { RectVisibleCanvas } from './types';
 import { calcularAnchoKaraoke, hexToRGBA, normalizarObjCorteV } from './visorGeometriaPure';
 import { dibujarLinea, dibujarRecuadroExclusion } from './visorZonasRenderer';
+import { dibujarOverlayEditorVinietas } from '../comic/editorVinietasRenderer';
+import { dibujarOverlayMarcajeTeatro } from '../../components/teatro/teatroMarcajeRenderer';
+import { $leyendo } from '../../store';
 
 interface OpcionesCajaTutorial {
   fill?: string; lineWidth?: number; dash?: number[]; font?: string;
@@ -227,8 +230,10 @@ export function crearVisorCanvasRenderer(): VisorCanvasRenderer {
     dibujarGuiaOracion(ctx, z, leerInputValor('color-guia-oracion', '#00b4ff'), padGuia, 1, 2.5, flags.modoSoloLecturaActivo);
     dibujarKaraoke(ctx, z, leerInputValor('color-resaltado', '#ffff00'), padKaraoke, llenado, 1, 2.5, flags.modoSoloLecturaActivo);
     dibujarPalabraHover(ctx, z, flags.modoSoloLecturaActivo, flags.modoSubrayadorActivo);
+    dibujarOverlayMarcajeTeatro(ctx, z, datos, leerPalabraHoverVisor(), $leyendo.get());
     aplicarResaltadoBuscadorVisorLegacy(ctx, z);
     if (!flags.modoSoloLecturaActivo) dibujarControlesLayoutCanvas(ctx, z, datos, flags.corteVSeleccionado);
+    dibujarOverlayEditorVinietas(ctx, canvas);
   }
   function notificarCanvasDibujado(): void {
     if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('lira:canvas-dibujado'));

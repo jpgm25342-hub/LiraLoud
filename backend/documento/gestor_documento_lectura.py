@@ -23,6 +23,7 @@ from backend.documento.ocr_engine import (
 from backend.documento.procesador_texto import (
     organizar_palabras_con_cortes_y_limites,
     procesar_oraciones_de_palabras,
+    aplicar_marcas_comic_a_oraciones,
     aplicar_reemplazos,
 )
 from backend.documento.gestor_documento_layout_rpc import (
@@ -144,6 +145,7 @@ def _obtener_palabras_pagina_con_ocr(
             pix = pagina.get_pixmap(dpi=150, alpha=False)
         pix_bytes = pix.tobytes("png")
         direccion = getattr(estado_app, "direccion_comic", "ltr")
+        solo_globos = bool(getattr(estado_app, "comic_solo_globos", True))
         try:
             return procesar_ocr_comic_pagina(
                 pixmap_bytes=pix_bytes,
@@ -155,6 +157,7 @@ def _obtener_palabras_pagina_con_ocr(
                 num_pagina=num,
                 direccion=direccion,
                 forzar=forzar_flag,
+                solo_globos=solo_globos,
             )
         finally:
             _notificar_ocr_ui("notificar_fin_ocr_pagina")
@@ -234,10 +237,13 @@ def _segmentar_y_filtrar_oraciones_pagina(doc, num, palabras_raw, dict_activo, f
         est_ia = None
 
     if getattr(estado_app, "modo_lectura", "libro") == "comic":
-        estado_app.snapshot_oraciones_raw = agrupar_palabras_comic_en_oraciones(palabras_raw)
+        oraciones_comic = agrupar_palabras_comic_en_oraciones(palabras_raw)
+        estado_app.snapshot_oraciones_raw = aplicar_marcas_comic_a_oraciones(
+            oraciones_comic, pagina_actual=int(num)
+        )
     else:
         estado_app.snapshot_oraciones_raw = procesar_oraciones_de_palabras(
-            palabras_raw, None, estructura_ia=est_ia
+            palabras_raw, None, estructura_ia=est_ia, pagina_actual=int(num)
         )
 
     es_comic = getattr(estado_app, "modo_lectura", "libro") == "comic"
@@ -248,13 +254,16 @@ def _segmentar_y_filtrar_oraciones_pagina(doc, num, palabras_raw, dict_activo, f
         texto_final = pack[0] if isinstance(pack, tuple) else pack
         if es_comic and (not isinstance(texto_final, str) or not texto_final.strip()):
             continue
-        procesadas.append(
-            {
-                "texto": texto_final,
-                "rects": oracion["rects"],
-                "palabras": oracion["palabras"],
-            }
-        )
+        item_proc = {
+            "texto": texto_final,
+            "rects": oracion["rects"],
+            "palabras": oracion["palabras"],
+        }
+        if "personaje_teatro" in oracion:
+            item_proc["personaje_teatro"] = oracion["personaje_teatro"]
+        if "voz_teatro" in oracion:
+            item_proc["voz_teatro"] = oracion["voz_teatro"]
+        procesadas.append(item_proc)
     return procesadas
 
 def _filtrar_y_organizar_palabras_pagina(
@@ -398,7 +407,8 @@ def _extraer_y_filtrar_palabras_ligera(
     if not es_texto_escrito and getattr(estado_app, "modo_lectura", "libro") == "comic":
         doc_path = getattr(doc, "name", "doc_actual")
         direccion = getattr(estado_app, "direccion_comic", "ltr")
-        palabras_comic = obtener_palabras_cache_comic(doc_path, num, direccion)
+        solo_globos = bool(getattr(estado_app, "comic_solo_globos", True))
+        palabras_comic = obtener_palabras_cache_comic(doc_path, num, direccion, solo_globos=solo_globos)
         if not palabras_comic:
             pix = pagina.get_pixmap(dpi=150, alpha=False)
             palabras_comic = procesar_ocr_comic_pagina(
@@ -411,6 +421,7 @@ def _extraer_y_filtrar_palabras_ligera(
                 num_pagina=num,
                 direccion=direccion,
                 forzar=False,
+                solo_globos=solo_globos,
             )
         if palabras_comic:
             return palabras_comic

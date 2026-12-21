@@ -300,6 +300,7 @@
 
 .ia-burbuja p:last-child {
     margin-bottom: 0;
+
 }
 
 .ia-burbuja ul,
@@ -530,7 +531,7 @@
 }
 
 .btn-accion-ia {
-    background: var(--ui-subcard);
+    background: var(--ui-panel);
     border: 1px solid var(--ui-divider);
     color: var(--ui-ink);
     padding: 4px 10px;
@@ -549,6 +550,7 @@
     color: var(--ui-hover-ink);
     border-color: var(--ui-divider);
 }
+
 
 [data-testid="btn-ia-guardar-prompt"]:hover,
 [data-testid="btn-ia-ejecutar-ahora"]:hover,
@@ -639,7 +641,6 @@
 
 .btn-indexar-pdf:hover {
     background: var(--ui-control-hover-bg);
-    transform: translateY(-1px);
 }
 
 .btn-indexar-pdf:disabled {

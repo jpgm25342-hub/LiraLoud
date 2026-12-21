@@ -55,7 +55,8 @@ function iniciarReproduccionPiperDiferida(
   texto: string,
   callback: (() => void) | undefined,
   vozForzada: string | null | undefined,
-  esTransicionAutomatica: boolean
+  esTransicionAutomatica: boolean,
+  omitirDetectorTeatroBackend = false
 ): void {
   const velFinal = leerVelocidadLecturaAudioLegacy();
   const vozFinal = resolverVozSeguraParaLectura(vozForzada);
@@ -74,7 +75,7 @@ function iniciarReproduccionPiperDiferida(
     vozFinal,
     velFinal,
     sesion,
-    teatroActivo,
+    omitirDetectorTeatroBackend ? false : teatroActivo,
     obraActiva,
     idiomaFiltro
   );
@@ -119,7 +120,8 @@ export async function hablarTexto(
   callback?: () => void,
   listaPalabrasVisuales: PalabraKaraokeVisual[] | null = null,
   vozForzada: string | null = null,
-  esTransicionAutomatica = false
+  esTransicionAutomatica = false,
+  omitirDetectorTeatroBackend = false
 ): Promise<void> {
   if (leerModoSoloLecturaAudioLegacy()) {
     if (!esTransicionAutomatica) notificarBloqueoSoloLectura();
@@ -136,7 +138,13 @@ export async function hablarTexto(
     return;
   }
   const lanzar = () =>
-    iniciarReproduccionPiperDiferida(texto || '', callback, vozForzada, esTransicionAutomatica);
+    iniciarReproduccionPiperDiferida(
+      texto || '',
+      callback,
+      vozForzada,
+      esTransicionAutomatica,
+      omitirDetectorTeatroBackend
+    );
   if (esTransicionAutomatica) lanzar();
   else sincronizarEstadoEngine({ piperSetupTimeout: setTimeout(lanzar, 50) });
 }

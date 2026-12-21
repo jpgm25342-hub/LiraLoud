@@ -31,6 +31,11 @@ import {
   buscarPalabraHoverEnPunto, calcularNuevaCajaArrastreZona, detectarHitCorteV,
   detectarHitLimiteH, evaluarInteraccionZonaExcluida, normalizarObjCorteV,
 } from './visorGeometriaPure';
+import {
+  manejarMouseDownEditorVinietas,
+  manejarMouseMoveEditorVinietas,
+  manejarMouseUpEditorVinietas,
+} from '../comic/editorVinietasEngine';
 
 export interface VisorDragContext { canvas: HTMLCanvasElement; visorContainer: HTMLElement | null; dibujar: () => void; }
 let handleJustClickedTimer: ReturnType<typeof setTimeout> | null = null;
@@ -109,6 +114,7 @@ function manejarMouseDownSubrayador(e: MouseEvent, coords: CoordsEventoCanvas, d
   return false;
 }
 export function manejarMouseDown(ctx: VisorDragContext, e: MouseEvent): void {
+  if (manejarMouseDownEditorVinietas(ctx.canvas, e)) return;
   const datos = leerDatosPaginaVisor();
   if (!datos) return;
   const coords = obtenerCoordsCanvasEvento(ctx.canvas, datos, e);
@@ -191,6 +197,7 @@ function procesarHoverMouseMove(ctx: VisorDragContext, e: MouseEvent, datos: Dat
   sincronizarHoverYSubrayado(ctx, mejor, palabras, huboCambioZona);
 }
 export function manejarMouseMove(ctx: VisorDragContext, e: MouseEvent): void {
+  if (manejarMouseMoveEditorVinietas(ctx.canvas, e)) return;
   const datos = leerDatosPaginaVisor();
   if (!datos) return;
   const coords = obtenerCoordsCanvasEvento(ctx.canvas, datos, e);
@@ -245,6 +252,7 @@ function marcarMemoriaManual(memoria: MemoriaLayoutLibro, pagKey: string, tipo: 
   else if (tipo === 'V' || tipo === 'V_TOP' || tipo === 'V_BOTTOM') memoria[pagKey].configuradaManualmente = true;
 }
 export function manejarMouseUp(dibujar: () => void): void {
+  if (manejarMouseUpEditorVinietas()) return;
   const ez = leerEstadoZonasVisor();
   if (ez.arrastreZona) { finalizarZonaUp(dibujar, ez.arrastreZona.index); return; }
   if (ez.creando) { finalizarZonaUp(dibujar, null); return; }

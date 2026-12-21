@@ -1,7 +1,42 @@
 export { TeatroActores } from './TeatroActores';
 export { TeatroAvisoZen } from './TeatroAvisoZen';
+export { TeatroMarcajeBar } from './TeatroMarcajeBar';
 export { TeatroModal } from './TeatroModal';
 export { TeatroSidebar } from './TeatroSidebar';
+export {
+  $avisoMarcajeTeatro,
+  $colorMarcajeActivo,
+  $herramientaMarcajeTeatro,
+  $inicioMarcajePendiente,
+  $marcasTeatroBorrador,
+  $marcasTeatroGuardadas,
+  $modoMarcajeTeatroActivo,
+  $personajeMarcajeActivo,
+  cargarMarcasTeatroDesdeBackend,
+  descartarBorradorMarcajeTeatro,
+  establecerModoCapturaTeatro,
+  guardarBorradorMarcajeTeatro,
+  iniciarModoMarcajeTeatro,
+  limpiarMarcasTeatroLibroActual,
+  manejarClickPalabraMarcaje,
+  obtenerMarcasActivasPagina,
+  resegmentarPaginaActualTeatro,
+  resolverColorDePersonaje,
+  seleccionarHerramientaMarcaje,
+} from './teatroMarcajeStore';
+export { $modoCapturaTeatro, type ModoCapturaTeatro } from './teatroState';
+export {
+  PALETA_COLORES_TEATRO,
+  agregarMarcaConSeguro,
+  asignarColorPersonajeTeatro,
+  clonarMapaMarcasTeatro,
+  detectarSolapamientoMarca,
+  eliminarMarcaEnIndice,
+  normalizarMapaMarcasTeatro,
+  type HerramientaMarcajeTeatro,
+  type MapaMarcasTeatro,
+  type MarcaTeatroRango,
+} from './teatroMarcajePure';
 export {
   compilarPaginaEnLibro,
   construirEntradaPersonajeTeatro,

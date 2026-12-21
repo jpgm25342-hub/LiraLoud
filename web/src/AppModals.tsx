@@ -13,7 +13,9 @@ import { LiraAIModal } from './components/liraAI';
 import { NotaRapidaPanel, NotasModal } from './components/notas';
 import { OcrModales } from './components/ocr';
 import { LanzadorModal } from './components/shell';
-import { TeatroAvisoZen, TeatroModal } from './components/teatro';
+import { EditorVinietasBar } from './components/lector/EditorVinietasBar';
+import { ReproducirSecuenciaOverlay } from './components/lector/ReproducirSecuenciaOverlay';
+import { TeatroAvisoZen, TeatroMarcajeBar, TeatroModal } from './components/teatro';
 import { TiendaOllamaModal } from './components/tiendaOllama';
 import { TiendaVocesModal } from './components/tiendaVoces';
 import { TraduccionDocModales } from './components/traduccion';
@@ -31,6 +33,7 @@ export function AppModals() {
       <DiccionarioModal />
       <TeatroModal />
       <TeatroAvisoZen />
+      <TeatroMarcajeBar />
       <LiraAIModal />
       <ConfigModal />
       <ExportadorMP3Modal />
@@ -44,6 +47,8 @@ export function AppModals() {
       <GuardarCambiosPdfModal />
       <ZenYHerramientasPaneles />
       <LanzadorModal />
+      <EditorVinietasBar />
+      <ReproducirSecuenciaOverlay />
     </>
   );
 }

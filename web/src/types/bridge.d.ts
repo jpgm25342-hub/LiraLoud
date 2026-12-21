@@ -114,6 +114,8 @@ export interface AjustesLectura {
   omitirReferencias?: boolean;
   omitirSuperindices?: boolean;
   omitirSubindices?: boolean;
+  comicSoloGlobos?: boolean;
+  comic_solo_globos?: boolean;
   usarBloquesNativos?: boolean;
   modo_subrayador?: boolean;
   modo_borrador?: boolean;
@@ -128,6 +130,7 @@ export interface AjustesLectura {
   paleta_color?: string;
   buffer_extendido?: boolean;
   teatro_activo?: boolean;
+  teatro_modo_captura?: 'dos_puntos' | 'marcaje';
   precargaRAM?: boolean;
   precarga_hojas?: number;
   ollama_auto_inicio?: boolean;
@@ -373,6 +376,11 @@ export interface EelRpcSignatures {
     tipo: string,
     datos: Record<string, unknown>
   ): RpcStatusResponse | boolean;
+  cargar_marcas_teatro(nombre_libro?: string | null): Record<string, unknown>;
+  guardar_marcas_teatro(
+    nombre_libro: string,
+    marcas: Record<string, unknown>
+  ): RpcStatusResponse | boolean;
   cargar_voz_default(): string;
   guardar_voz_default(voz: string): RpcStatusResponse | boolean;
   guardar_texto_libre_disco(
@@ -401,6 +409,7 @@ export interface EelRpcSignatures {
   obtener_estado_modo_lectura(): {
     modo_lectura?: 'libro' | 'sin_lectura' | 'comic';
     direccion_comic?: 'ltr' | 'rtl';
+    comic_solo_globos?: boolean;
     es_documento_comic?: boolean;
     categoria_documento?: string;
     direccion_sugerida?: 'ltr' | 'rtl';
@@ -858,6 +867,148 @@ export interface EelRpcSignatures {
     total_paginas?: number;
     error?: string;
   }>;
+  obtener_escenas_vinietas_pagina: (
+    num_pagina: number,
+    direccion?: string | null,
+    forzar?: boolean
+  ) => EelCall<EscenasVinietasResponse>;
+  obtener_imagen_vinieta_escalada: (
+    num_pagina: number,
+    bbox_norm: PdfBBox,
+    max_ancho?: number,
+    max_alto?: number,
+    puntos_norm?: PuntoNorm[] | null
+  ) => EelCall<ImagenVinietaEscaladaResponse>;
+  establecer_comic_solo_globos: (activo: boolean) => EelCall<{ comic_solo_globos?: boolean }>;
+  obtener_layout_editable_comic: (
+    num_pagina: number,
+    direccion?: string | null
+  ) => EelCall<LayoutEditableComicResponse>;
+  guardar_layout_editable_comic: (
+    num_pagina: number,
+    vinietas: VinietaEditable[],
+    globos: GloboEditable[],
+    direccion?: string | null
+  ) => EelCall<LayoutEditableComicResponse>;
+  restaurar_layout_editable_comic: (
+    num_pagina: number,
+    direccion?: string | null
+  ) => EelCall<LayoutEditableComicResponse>;
+  listar_audios_sfx_comic_rpc?: () => EelCall<AudioSfxListaResponse>;
+  seleccionar_e_importar_audio_sfx_comic?: () => EelCall<AudioSfxImportResponse>;
+  obtener_audio_sfx_comic_rpc?: (archivo: string) => EelCall<AudioSfxDataUrlResponse>;
+  eliminar_audio_sfx_comic_rpc?: (archivo: string) => EelCall<AudioSfxListaResponse>;
+}
+
+export type PuntoNorm = [number, number];
+
+export interface AudioSfxVinieta {
+  archivo: string;
+  nombre: string;
+  volumen?: number;
+  paso?: number;
+}
+
+export interface AudioSfxItem {
+  archivo: string;
+  nombre: string;
+  tamano_kb: number;
+}
+
+export interface AudioSfxListaResponse {
+  ok?: boolean;
+  audios?: AudioSfxItem[];
+  error?: string;
+}
+
+export interface AudioSfxImportResponse {
+  ok?: boolean;
+  cancelado?: boolean;
+  archivo?: string;
+  nombre?: string;
+  audios?: AudioSfxItem[];
+  error?: string;
+}
+
+export interface AudioSfxDataUrlResponse {
+  ok?: boolean;
+  archivo?: string;
+  data_url?: string;
+  error?: string;
+}
+
+export interface VinietaEditable {
+  id: string;
+  orden: number;
+  bbox_norm: PdfBBox;
+  puntos_norm?: PuntoNorm[];
+  audio_sfx?: AudioSfxVinieta | null;
+  audios_sfx?: AudioSfxVinieta[];
+  paso_voz?: number;
+}
+
+export interface GloboEditable {
+  id: string;
+  orden: number;
+  bbox_norm: PdfBBox;
+  vinieta_id: string | null;
+  label?: string;
+  paso?: number;
+}
+
+export interface LayoutEditableComicResponse {
+  ok: boolean;
+  error?: string;
+  num_pagina?: number;
+  direccion?: string;
+  solo_globos?: boolean;
+  tiene_override?: boolean;
+  vinietas: VinietaEditable[];
+  globos: GloboEditable[];
+  total_palabras?: number;
+  total_escenas?: number;
+}
+
+export interface ImagenVinietaEscaladaResponse {
+  ok: boolean;
+  imagen?: string;
+  ancho?: number;
+  alto?: number;
+  duracion_ms?: number;
+  error?: string;
+}
+
+export interface EscenaVinieta {
+  indice: number;
+  bbox: PdfBBox;
+  bbox_norm: PdfBBox;
+  puntos_norm?: PuntoNorm[];
+  audio_sfx?: AudioSfxVinieta | null;
+  audios_sfx?: AudioSfxVinieta[];
+  paso_voz?: number;
+  textos: string[];
+  globos_bboxes?: PdfBBox[];
+  voces_textos?: Array<string | null>;
+  personajes_textos?: Array<string | null>;
+  pasos_textos?: number[];
+  texto: string;
+  tiene_texto: boolean;
+  espera_silencio_ms: number;
+  es_virtual?: boolean;
+}
+
+export interface EscenasVinietasResponse {
+  ok: boolean;
+  error?: string;
+  num_pagina?: number;
+  total_paginas?: number;
+  direccion?: string;
+  ancho_pdf?: number;
+  alto_pdf?: number;
+  ancho_img?: number;
+  alto_img?: number;
+  imagen?: string;
+  escenas: EscenaVinieta[];
 }
 
 export interface PdfOrganizadorInfo {

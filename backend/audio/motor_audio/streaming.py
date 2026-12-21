@@ -273,7 +273,7 @@ def run_local_logic_v21(thread_id, texto_hilo, voz_hilo, vel_hilo, teatro_on, ob
 @eel.expose
 def iniciar_streaming_hibrido(texto, voz_id, velocidad_float, session_id,
                               teatro_activo_ui=False, obra_activa_ui="General", idioma_filtro=""):
-    print(f"\n📡 [PY -> ENTRADA] Texto: '{texto[:30]}...' | Teatro: {teatro_activo_ui} | Obra: {obra_activa_ui} | Filtro: {idioma_filtro or 'default'}")
+    print(f"\n📡 [PY -> ENTRADA] Texto: '{texto[:30]}...' | Voz: {voz_id} | Teatro: {teatro_activo_ui} | Obra: {obra_activa_ui} | Filtro: {idioma_filtro or 'default'}")
 
     estado_app.streaming_active = True
     estado_app.stream_counter = int(session_id)

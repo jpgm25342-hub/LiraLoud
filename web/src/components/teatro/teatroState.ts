@@ -34,6 +34,8 @@ export interface AvisoTeatroZenState {
   left: number;
 }
 
+export type ModoCapturaTeatro = 'dos_puntos' | 'marcaje';
+
 export const $teatroAbierto = atom<boolean>(false);
 export const $dbTeatro = atom<TeatroMap>({
   'Cuento General': { active: true, actors: {} },
@@ -41,6 +43,7 @@ export const $dbTeatro = atom<TeatroMap>({
 export const $obraActualTeatro = atom<string | null>('Cuento General');
 export const $libroTeatro = atom<LibroTeatroEstado>(crearLibroTeatroVacio());
 export const $teatroActivoGlobal = atom<boolean>(false);
+export const $modoCapturaTeatro = atom<ModoCapturaTeatro>('dos_puntos');
 export const $idiomaTeatroFiltro = atom<string>('es');
 export const $busquedaActoresTeatro = atom<string>('');
 export const $vocesTeatroDisponibles = atom<VozTeatroOption[]>([]);
@@ -122,7 +125,7 @@ export async function asegurarAjustesHidratados(): Promise<boolean> {
 }
 
 export async function persistirAjustesTeatro(
-  patch: Partial<Pick<AjustesLectura, 'obra_actual' | 'teatro_activo'>>
+  patch: Partial<Pick<AjustesLectura, 'obra_actual' | 'teatro_activo' | 'teatro_modo_captura'>>
 ): Promise<void> {
   const hidratado = await asegurarAjustesHidratados();
   if (!hidratado) {
@@ -134,7 +137,10 @@ export async function persistirAjustesTeatro(
 
 export async function hidratarTeatroDesdeBackend(): Promise<void> {
   await asegurarAjustesHidratados();
-  const obraAj = $ajustes.get().obra_actual;
+  const aj = $ajustes.get();
+  const obraAj = aj.obra_actual;
+  const modoCap = aj.teatro_modo_captura === 'marcaje' ? 'marcaje' : 'dos_puntos';
+  $modoCapturaTeatro.set(modoCap);
   const legDb = leerDbTeatroLegacy();
   if (hayObjetoNoVacio(legDb)) {
     const norm = normalizarDbTeatro(legDb);

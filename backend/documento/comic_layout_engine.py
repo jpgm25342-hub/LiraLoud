@@ -35,6 +35,18 @@ from backend.documento.ocr_engine import (
 )
 from backend.documento.ocr_layout import _convertir_lineas_ocr_a_palabras
 from backend.documento.procesador_texto import fusionar_rectangulos
+from backend.documento.comic_diagonales import (
+    ajustar_poligono_diagonal_vinieta,
+    ordenar_4_esquinas_tl_tr_br_bl as _ordenar_4_esquinas_tl_tr_br_bl,
+)
+from backend.documento.comic_yolo_diagonales import enriquecer_vinietas_con_diagonales
+from backend.documento.comic_overrides import (
+    MAX_DIST_GLOBO_VECINO_NORM,
+    MAX_DIST_VINIETA_CERCANA_NORM,
+    _distancia_cajas_norm,
+    cargar_override_comic_pagina,
+    normalizar_override_layout,
+)
 
 DIR_LAYOUT_MODELOS = os.path.join(estado_app.base_dir, "lira_db", "layout_models")
 MODELO_COMIC_FILENAME = "rtdetr_comic_int8.onnx"
@@ -240,13 +252,43 @@ def _nms_boxes(boxes: np.ndarray, scores: np.ndarray, iou_thresh: float = 0.45) 
     return keep
 
 
+def _area_interseccion_dict(a: Dict[str, Any], b: Dict[str, Any]) -> float:
+    ix1, iy1 = max(a["x1"], b["x1"]), max(a["y1"], b["y1"])
+    ix2, iy2 = min(a["x2"], b["x2"]), min(a["y2"], b["y2"])
+    return max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)
+
+
+def _filtrar_subcajas_contenidas(
+    cajas: List[Dict[str, Any]],
+    containment_thresh: float,
+) -> List[Dict[str, Any]]:
+    ordenadas = sorted(cajas, key=lambda r: float(r.get("score", 0.0)), reverse=True)
+    filtradas: List[Dict[str, Any]] = []
+    for cand in ordenadas:
+        c_area = max(1.0, (cand["x2"] - cand["x1"]) * (cand["y2"] - cand["y1"]))
+        if not any((_area_interseccion_dict(cand, k) / c_area) >= containment_thresh for k in filtradas):
+            filtradas.append(cand)
+    return filtradas
+
+
+def _bubble_cubierta_por_texto(b: Dict[str, Any], text_boxes: List[Dict[str, Any]]) -> bool:
+    b_area = max(1.0, (b["x2"] - b["x1"]) * (b["y2"] - b["y1"]))
+    for t in text_boxes:
+        inter = _area_interseccion_dict(b, t)
+        t_area = max(1.0, (t["x2"] - t["x1"]) * (t["y2"] - t["y1"]))
+        if (inter / t_area) > 0.45 or (inter / b_area) > 0.35:
+            return True
+    return False
+
+
 def deduplicar_detecciones_rtdetr(
     raw_items: List[Dict[str, Any]],
     iou_text: float = 0.45,
+    containment_thresh: float = 0.80,
 ) -> List[Dict[str, Any]]:
     """
-    Prioriza `text_bubble` y `text_free`, y descarta cajas `bubble` redundantes
-    cuando ya contienen una caja de texto en su interior.
+    Prioriza `text_bubble` y `text_free`, elimina cajas duplicadas por NMS y alta contención
+    (>= 80% dentro de otra caja de mayor score), y descarta cajas `bubble` redundantes.
     """
     text_boxes = [r for r in raw_items if r.get("label") != "bubble"]
     bubble_boxes = [r for r in raw_items if r.get("label") == "bubble"]
@@ -255,23 +297,9 @@ def deduplicar_detecciones_rtdetr(
         arr_b = np.array([[r["x1"], r["y1"], r["x2"], r["y2"]] for r in text_boxes], dtype=np.float32)
         arr_s = np.array([r["score"] for r in text_boxes], dtype=np.float32)
         keep = _nms_boxes(arr_b, arr_s, iou_thresh=iou_text)
-        text_boxes = [text_boxes[i] for i in keep]
+        text_boxes = _filtrar_subcajas_contenidas([text_boxes[i] for i in keep], containment_thresh)
 
-    final_boxes = list(text_boxes)
-    for b in bubble_boxes:
-        b_area = max(1.0, (b["x2"] - b["x1"]) * (b["y2"] - b["y1"]))
-        covered = False
-        for t in text_boxes:
-            ix1, iy1 = max(b["x1"], t["x1"]), max(b["y1"], t["y1"])
-            ix2, iy2 = min(b["x2"], t["x2"]), min(b["y2"], t["y2"])
-            inter = max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)
-            t_area = max(1.0, (t["x2"] - t["x1"]) * (t["y2"] - t["y1"]))
-            if (inter / t_area) > 0.45 or (inter / b_area) > 0.35:
-                covered = True
-                break
-        if not covered:
-            final_boxes.append(b)
-    return final_boxes
+    return text_boxes + [b for b in bubble_boxes if not _bubble_cubierta_por_texto(b, text_boxes)]
 
 
 def _agrupar_en_bandas_verticales(globos: List[Dict[str, Any]]) -> List[List[Dict[str, Any]]]:
@@ -634,6 +662,7 @@ def _detectar_globos_crudos_rtdetr(
     img_rgb: np.ndarray,
     conf_bubble: float = 0.35,
     conf_free: float = 0.55,
+    solo_globos: bool = True,
 ) -> List[Dict[str, Any]]:
     """Detecta globos y texto libre con RT-DETR INT8 y devuelve detecciones deduplicadas."""
     session = get_comic_session(descargar_si_falta=True)
@@ -651,6 +680,8 @@ def _detectar_globos_crudos_rtdetr(
     raw_items: List[Dict[str, Any]] = []
     for lbl, box, sc in zip(labels[0], boxes[0], scores[0]):
         lbl_name = RTDETR_LABELS.get(int(lbl), str(int(lbl)))
+        if solo_globos and lbl_name == "text_free":
+            continue
         umbral = conf_free if lbl_name == "text_free" else conf_bubble
         if float(sc) < umbral:
             continue
@@ -673,9 +704,12 @@ def detectar_globos_comic(
     direccion: str = "ltr",
     conf_bubble: float = 0.35,
     conf_free: float = 0.55,
+    solo_globos: bool = True,
 ) -> List[Dict[str, Any]]:
     """Detecta y ordena globos de diálogo/texto usando RF-DETR Medium (viñetas) + RT-DETR INT8 (globos)."""
-    dedup = _detectar_globos_crudos_rtdetr(img_rgb, conf_bubble=conf_bubble, conf_free=conf_free)
+    dedup = _detectar_globos_crudos_rtdetr(
+        img_rgb, conf_bubble=conf_bubble, conf_free=conf_free, solo_globos=solo_globos
+    )
     if not dedup:
         return []
     h = img_rgb.shape[0]
@@ -683,6 +717,22 @@ def detectar_globos_comic(
     return ordenar_globos_por_vinietas(
         dedup, vinietas, direccion=direccion, page_h=float(h), vinietas_preordenadas=True
     )
+
+
+def invalidar_cache_comic_pagina(doc_path: str, num_pagina: int) -> None:
+    """Elimina archivos de caché OCR y escenas para una página en ambas direcciones."""
+    if not doc_path:
+        return
+    for dir_norm in DIRECCIONES_VALIDAS:
+        for ruta in (
+            _ruta_cache_comic_ocr(doc_path, num_pagina, dir_norm),
+            _ruta_cache_comic_escenas(doc_path, num_pagina, dir_norm),
+        ):
+            try:
+                if os.path.isfile(ruta):
+                    os.remove(ruta)
+            except Exception as e:
+                logger.warning(f"[COMIC_LAYOUT] No se pudo invalidar caché {ruta}: {e}")
 
 
 def _ruta_cache_comic_ocr(doc_path: str, num_pagina: int, direccion: str) -> str:
@@ -697,7 +747,10 @@ def _ruta_cache_comic_ocr(doc_path: str, num_pagina: int, direccion: str) -> str
 
 
 def obtener_palabras_cache_comic(
-    doc_path: str, num_pagina: int, direccion: str = "ltr"
+    doc_path: str,
+    num_pagina: int,
+    direccion: str = "ltr",
+    solo_globos: bool = True,
 ) -> Optional[List[Tuple[float, float, float, float, str, int, int, int]]]:
     if not doc_path:
         return None
@@ -713,6 +766,7 @@ def obtener_palabras_cache_comic(
             or data.get("modo_ocr") != COMIC_OCR_CACHE_TAG
             or data.get("idioma_ocr") != obtener_idioma_ocr()
             or data.get("direccion") != normalizar_direccion_comic(direccion)
+            or bool(data.get("solo_globos", False)) != bool(solo_globos)
         ):
             return None
         return [tuple(item) for item in data.get("palabras", [])]
@@ -726,6 +780,7 @@ def guardar_palabras_cache_comic(
     num_pagina: int,
     palabras: List[Tuple],
     direccion: str = "ltr",
+    solo_globos: bool = True,
 ) -> bool:
     if not doc_path or not palabras:
         return False
@@ -739,6 +794,7 @@ def guardar_palabras_cache_comic(
                     "modo_ocr": COMIC_OCR_CACHE_TAG,
                     "direccion": normalizar_direccion_comic(direccion),
                     "idioma_ocr": obtener_idioma_ocr(),
+                    "solo_globos": bool(solo_globos),
                     "palabras": palabras,
                 },
                 f,
@@ -935,6 +991,141 @@ def asignar_lineas_ocr_a_globos(ocr_res: list, globos: List[Dict[str, Any]]) -> 
     return cubetas
 
 
+def _ocr_recorte_globo(
+    engine: Any, img_bgr: np.ndarray, globo: Dict[str, Any]
+) -> List[Any]:
+    """Ejecuta RapidOCR sobre un recorte puntual (fallback para globos agregados/editados)."""
+    h_img, w_img = img_bgr.shape[:2]
+    x1 = max(0, int(round(globo["x1"])))
+    y1 = max(0, int(round(globo["y1"])))
+    x2 = min(w_img, int(round(globo["x2"])))
+    y2 = min(h_img, int(round(globo["y2"])))
+    if (x2 - x1) < 10 or (y2 - y1) < 10:
+        return []
+    crop = img_bgr[y1:y2, x1:x2]
+    padded, scale_inv, pad_x, pad_y = _preparar_recorte_globo_para_ocr(crop)
+    if padded is None:
+        return []
+    with _ocr_lock:
+        res_ocr, _ = engine(padded)
+    if not res_ocr:
+        return []
+    lineas: List[Any] = []
+    for item in res_ocr:
+        if not item or len(item) < 2:
+            continue
+        box = item[0]
+        texto = str(item[1]).strip()
+        if not texto:
+            continue
+        score = float(item[2]) if len(item) > 2 else 1.0
+        box_abs = [
+            [
+                x1 + (float(pt[0]) - pad_x) * scale_inv,
+                y1 + (float(pt[1]) - pad_y) * scale_inv,
+            ]
+            for pt in box
+        ]
+        lineas.append((box_abs, texto, score))
+    return lineas
+
+
+def _override_a_cajas_px(
+    override_data: Dict[str, Any], w_img: int, h_img: int
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    vinietas_px: List[Dict[str, Any]] = []
+    for v in override_data.get("vinietas", []):
+        bx = v["bbox_norm"]
+        item_v: Dict[str, Any] = {
+            "id": v["id"],
+            "orden": int(v.get("orden", 0)),
+            "x1": bx[0] * w_img,
+            "y1": bx[1] * h_img,
+            "x2": bx[2] * w_img,
+            "y2": bx[3] * h_img,
+            "score": 1.0,
+            "label": "panel",
+        }
+        if v.get("puntos_norm"):
+            item_v["puntos_norm"] = v["puntos_norm"]
+        if v.get("audios_sfx"):
+            item_v["audios_sfx"] = v["audios_sfx"]
+        if v.get("audio_sfx"):
+            item_v["audio_sfx"] = v["audio_sfx"]
+        if v.get("paso_voz") is not None:
+            item_v["paso_voz"] = v["paso_voz"]
+        vinietas_px.append(item_v)
+    globos_px: List[Dict[str, Any]] = []
+    for g in override_data.get("globos", []):
+        bx = g["bbox_norm"]
+        g_px: Dict[str, Any] = {
+            "id": g["id"],
+            "vinieta_id": g.get("vinieta_id"),
+            "orden": int(g.get("orden", 0)),
+            "x1": bx[0] * w_img,
+            "y1": bx[1] * h_img,
+            "x2": bx[2] * w_img,
+            "y2": bx[3] * h_img,
+            "score": 1.0,
+            "label": g.get("label", "text_bubble"),
+        }
+        if g.get("paso") is not None:
+            g_px["paso"] = int(g["paso"])
+        globos_px.append(g_px)
+    return vinietas_px, globos_px
+
+
+def construir_layout_editable_desde_deteccion(
+    img_rgb: np.ndarray,
+    direccion: str = "ltr",
+    solo_globos: bool = True,
+) -> Dict[str, Any]:
+    """Ejecuta autodetección RF-DETR + RT-DETR y retorna cajas normalizadas [0..1] para el editor."""
+    if img_rgb is None or img_rgb.size == 0:
+        return {"version": 1, "vinietas": [], "globos": []}
+    h_img, w_img = img_rgb.shape[:2]
+    dir_norm = normalizar_direccion_comic(direccion)
+    vinietas_px = detectar_vinietas_rfdetr(img_rgb, direccion=dir_norm)
+    globos_crudos = _detectar_globos_crudos_rtdetr(img_rgb, solo_globos=solo_globos)
+    globos_ordenados = (
+        ordenar_globos_por_vinietas(
+            globos_crudos, vinietas_px, direccion=dir_norm, page_h=float(h_img), vinietas_preordenadas=True
+        )
+        if globos_crudos
+        else []
+    )
+    w_f, h_f = max(1.0, float(w_img)), max(1.0, float(h_img))
+    vinietas_raw = []
+    if not vinietas_px:
+        # Si la página no tiene viñetas detectadas (0 o solo 1), toda la página es una viñeta
+        vinietas_raw.append({
+            "id": "v1",
+            "orden": 0,
+            "bbox_norm": [0.0, 0.0, 1.0, 1.0],
+        })
+    else:
+        vinietas_enriquecidas = enriquecer_vinietas_con_diagonales(img_rgb, vinietas_px)
+        for idx, v in enumerate(vinietas_enriquecidas):
+            item_v: Dict[str, Any] = {
+                "id": f"v{idx + 1}",
+                "orden": idx,
+                "bbox_norm": [v["x1"] / w_f, v["y1"] / h_f, v["x2"] / w_f, v["y2"] / h_f],
+            }
+            if v.get("puntos_norm") is not None:
+                item_v["puntos_norm"] = v["puntos_norm"]
+            vinietas_raw.append(item_v)
+    globos_raw = [
+        {
+            "id": f"g{idx + 1}",
+            "orden": idx,
+            "label": g.get("label", "text_bubble"),
+            "bbox_norm": [g["x1"] / w_f, g["y1"] / h_f, g["x2"] / w_f, g["y2"] / h_f],
+        }
+        for idx, g in enumerate(globos_ordenados)
+    ]
+    return normalizar_override_layout(vinietas_raw, globos_raw)
+
+
 def procesar_ocr_comic_pagina(
     pixmap_bytes: bytes,
     ancho_pdf: float,
@@ -945,14 +1136,15 @@ def procesar_ocr_comic_pagina(
     num_pagina: int = 0,
     direccion: str = "ltr",
     forzar: bool = False,
+    solo_globos: bool = True,
 ) -> List[Tuple[float, float, float, float, str, int, int, int]]:
     """
-    Detecta globos con RT-DETR INT8, ejecuta RapidOCR en 1 sola pasada sobre la página
-    y asigna las líneas a cada globo en orden LTR/RTL (9.8x más rápido y sin OOM).
+    Detecta globos con RT-DETR INT8 (o usa override manual de la página), ejecuta RapidOCR
+    en 1 sola pasada y asigna las líneas a cada globo en orden LTR/RTL o manual.
     """
     dir_norm = normalizar_direccion_comic(direccion)
     if not forzar and doc_path:
-        cached = obtener_palabras_cache_comic(doc_path, num_pagina, dir_norm)
+        cached = obtener_palabras_cache_comic(doc_path, num_pagina, dir_norm, solo_globos=solo_globos)
         if cached is not None:
             logger.info(f"[COMIC_LAYOUT] Página {num_pagina} recuperada desde caché cómic ({len(cached)} palabras).")
             return cached
@@ -964,7 +1156,11 @@ def procesar_ocr_comic_pagina(
     img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
     h_img, w_img = img_rgb.shape[:2]
 
-    globos = detectar_globos_comic(img_rgb, direccion=dir_norm)
+    override = cargar_override_comic_pagina(doc_path, num_pagina) if doc_path else None
+    if override is not None:
+        _, globos = _override_a_cajas_px(override, w_img, h_img)
+    else:
+        globos = detectar_globos_comic(img_rgb, direccion=dir_norm, solo_globos=solo_globos)
     if not globos:
         logger.info(f"[COMIC_LAYOUT] Sin globos detectados en página {num_pagina}.")
         return []
@@ -978,19 +1174,21 @@ def procesar_ocr_comic_pagina(
         ocr_pagina = _ejecutar_ocr_una_pasada_pagina(engine, img_bgr)
     except Exception as e:
         logger.warning(f"[COMIC_LAYOUT] Error en OCR 1-pasada pág {num_pagina}: {e}")
-        return []
-
-    if not ocr_pagina:
-        return []
+        ocr_pagina = []
 
     scale_x = float(ancho_pdf) / max(1.0, float(w_img))
     scale_y = float(alto_pdf) / max(1.0, float(h_img))
 
-    cubetas = asignar_lineas_ocr_a_globos(ocr_pagina, globos)
+    cubetas = asignar_lineas_ocr_a_globos(ocr_pagina, globos) if ocr_pagina else [[] for _ in globos]
     palabras_totales: List[Tuple[float, float, float, float, str, int, int, int]] = []
     block_counter = 0
 
-    for lineas_globo in cubetas:
+    for globo, lineas_globo in zip(globos, cubetas):
+        if not lineas_globo and override is not None:
+            try:
+                lineas_globo = _ocr_recorte_globo(engine, img_bgr, globo)
+            except Exception as e:
+                logger.warning(f"[COMIC_LAYOUT] Fallback OCR recorte falló pág {num_pagina}: {e}")
         if not lineas_globo:
             continue
         ocr_ordenado = ordenar_lineas_en_globo(lineas_globo)
@@ -1005,7 +1203,7 @@ def procesar_ocr_comic_pagina(
         block_counter += 1
 
     if doc_path and palabras_totales:
-        guardar_palabras_cache_comic(doc_path, num_pagina, palabras_totales, dir_norm)
+        guardar_palabras_cache_comic(doc_path, num_pagina, palabras_totales, dir_norm, solo_globos=solo_globos)
 
     logger.info(
         f"[COMIC_LAYOUT] Página {num_pagina} ({dir_norm.upper()}, 1-pasada): {block_counter} globos con texto, {len(palabras_totales)} palabras."
@@ -1090,6 +1288,193 @@ def _clamp_bbox_norm(x1: float, y1: float, x2: float, y2: float, ancho_img: floa
     return [round(nx1, 5), round(ny1, 5), round(nx2, 5), round(ny2, 5)]
 
 
+def _crear_escena_pagina_completa(
+    textos: List[str],
+    w_img: float,
+    h_img: float,
+    scale_x: float,
+    scale_y: float,
+) -> Dict[str, Any]:
+    """Construye una escena de página completa [0..1] compartida por autodetección y overrides vacíos."""
+    texto_unido = " ".join(textos).strip()
+    tiene_texto = bool(texto_unido)
+    return {
+        "indice": 0,
+        "bbox": [0.0, 0.0, round(w_img * scale_x, 2), round(h_img * scale_y, 2)],
+        "bbox_norm": [0.0, 0.0, 1.0, 1.0],
+        "textos": textos,
+        "texto": texto_unido,
+        "tiene_texto": tiene_texto,
+        "espera_silencio_ms": 0 if tiene_texto else 4000,
+        "es_virtual": False,
+    }
+
+
+def _mejor_nodo_para_globo(globo: Dict[str, Any], nodos: List[Dict[str, Any]]) -> int:
+    gx1, gy1, gx2, gy2 = float(globo["x1"]), float(globo["y1"]), float(globo["x2"]), float(globo["y2"])
+    area_g = max(1.0, (gx2 - gx1) * (gy2 - gy1))
+    mejor_idx, mejor_ratio = -1, 0.0
+    for idx, v in enumerate(nodos):
+        inter = max(0.0, min(gx2, v["x2"] + 8.0) - max(gx1, v["x1"] - 8.0)) * max(
+            0.0, min(gy2, v["y2"] + 8.0) - max(gy1, v["y1"] - 8.0)
+        )
+        ratio = inter / area_g
+        if ratio > mejor_ratio:
+            mejor_ratio, mejor_idx = ratio, idx
+    return mejor_idx if mejor_ratio >= 0.12 else -1
+
+
+def _extraer_textos_ordenados(
+    globos: List[Dict[str, Any]],
+    dir_norm: str,
+    v_h: float,
+    v_w: float,
+) -> List[str]:
+    if not globos:
+        return []
+    ordenados = ordenar_globos_comic(globos, direccion=dir_norm, page_h=v_h, panel_w=v_w)
+    textos = [_unir_guiones_salto_linea(str(g.get("texto") or "").strip()) for g in ordenados]
+    return [t for t in textos if t]
+
+
+def _extraer_globos_y_textos_ordenados(
+    globos: List[Dict[str, Any]],
+    dir_norm: str,
+    v_h: float,
+    v_w: float,
+    scale_x: float,
+    scale_y: float,
+) -> Tuple[List[str], List[List[float]]]:
+    ordenados = ordenar_globos_comic(globos, direccion=dir_norm, page_h=v_h, panel_w=v_w)
+    textos: List[str] = []
+    bboxes: List[List[float]] = []
+    for g in ordenados:
+        txt = _unir_guiones_salto_linea(str(g.get("texto") or "").strip())
+        if not txt:
+            continue
+        textos.append(txt)
+        bboxes.append([
+            round(float(g.get("x1", 0.0)) * scale_x, 2),
+            round(float(g.get("y1", 0.0)) * scale_y, 2),
+            round(float(g.get("x2", 0.0)) * scale_x, 2),
+            round(float(g.get("y2", 0.0)) * scale_y, 2),
+        ])
+    return textos, bboxes
+
+
+def _nodo_a_escena_comic(
+    idx: int,
+    nodo: Dict[str, Any],
+    dir_norm: str,
+    w_img: float,
+    h_img: float,
+    scale_x: float,
+    scale_y: float,
+) -> Dict[str, Any]:
+    x1, y1, x2, y2 = float(nodo["x1"]), float(nodo["y1"]), float(nodo["x2"]), float(nodo["y2"])
+    textos, globos_bboxes = _extraer_globos_y_textos_ordenados(
+        nodo.get("_globos") or [],
+        dir_norm,
+        max(40.0, y2 - y1),
+        max(40.0, x2 - x1),
+        scale_x,
+        scale_y,
+    )
+    tiene_texto = bool(textos)
+    item: Dict[str, Any] = {
+        "indice": idx,
+        "bbox": [round(x1 * scale_x, 2), round(y1 * scale_y, 2), round(x2 * scale_x, 2), round(y2 * scale_y, 2)],
+        "bbox_norm": _clamp_bbox_norm(x1, y1, x2, y2, w_img, h_img),
+        "textos": textos,
+        "globos_bboxes": globos_bboxes,
+        "texto": " ".join(textos).strip(),
+        "tiene_texto": tiene_texto,
+        "espera_silencio_ms": 0 if tiene_texto else calcular_espera_silencio_ms([x1, y1, x2, y2], w_img, h_img),
+        "es_virtual": bool(nodo.get("_es_virtual", False)),
+    }
+    if nodo.get("puntos_norm"):
+        item["puntos_norm"] = nodo["puntos_norm"]
+    return item
+
+
+def _bbox_norm_de_dict(d: Dict[str, Any], w_img: float, h_img: float) -> List[float]:
+    return [float(d["x1"]) / w_img, float(d["y1"]) / h_img, float(d["x2"]) / w_img, float(d["y2"]) / h_img]
+
+
+def _resolver_huerfanos_por_proximidad_nodos(
+    nodos_reales: List[Dict[str, Any]],
+    huerfanos: List[Dict[str, Any]],
+    w_img: float,
+    h_img: float,
+) -> List[Dict[str, Any]]:
+    """Anexa globos sueltos cercanos a un globo ya asignado (<=3.5%) o a la viñeta más cercana (<=7.5%)."""
+    if not nodos_reales or not huerfanos:
+        return huerfanos
+    restantes: List[Dict[str, Any]] = []
+    asignados = [(_bbox_norm_de_dict(g, w_img, h_img), idx) for idx, n in enumerate(nodos_reales) for g in n["_globos"]]
+    nodos_norm = [_bbox_norm_de_dict(n, w_img, h_img) for n in nodos_reales]
+
+    for g in huerfanos:
+        gb = _bbox_norm_de_dict(g, w_img, h_img)
+        idx_vecino = min(
+            ((_distancia_cajas_norm(gb, ab), idx) for ab, idx in asignados if _distancia_cajas_norm(gb, ab) <= MAX_DIST_GLOBO_VECINO_NORM),
+            default=(99.0, -1),
+        )[1]
+        if idx_vecino >= 0:
+            nodos_reales[idx_vecino]["_globos"].append(g)
+            asignados.append((gb, idx_vecino))
+            continue
+        mejor = min(
+            (
+                (
+                    _distancia_cajas_norm(gb, nb) * (0.85 if min(gb[3], nb[3]) > max(gb[1], nb[1]) else 1.0),
+                    idx,
+                )
+                for idx, nb in enumerate(nodos_norm)
+                if _distancia_cajas_norm(gb, nb) <= MAX_DIST_VINIETA_CERCANA_NORM
+            ),
+            default=(99.0, -1),
+        )[1]
+        if mejor >= 0:
+            nodos_reales[mejor]["_globos"].append(g)
+            asignados.append((gb, mejor))
+        else:
+            restantes.append(g)
+    return restantes
+
+
+def _agrupar_globos_en_nodos(
+    vinietas: List[Dict[str, Any]],
+    globos_validos: List[Dict[str, Any]],
+    w_img: float,
+    h_img: float,
+) -> List[Dict[str, Any]]:
+    nodos_reales = [
+        {
+            "x1": max(0.0, min(w_img, float(v["x1"]))),
+            "y1": max(0.0, min(h_img, float(v["y1"]))),
+            "x2": max(0.0, min(w_img, float(v["x2"]))),
+            "y2": max(0.0, min(h_img, float(v["y2"]))),
+            "puntos_norm": v.get("puntos_norm"),
+            "_globos": [],
+            "_es_virtual": False,
+        }
+        for v in vinietas
+        if float(v["x2"]) > float(v["x1"]) and float(v["y2"]) > float(v["y1"])
+    ]
+    huerfanos: List[Dict[str, Any]] = []
+    for g in globos_validos:
+        idx_nodo = _mejor_nodo_para_globo(g, nodos_reales)
+        if idx_nodo >= 0:
+            nodos_reales[idx_nodo]["_globos"].append(g)
+        else:
+            huerfanos.append(g)
+    huerfanos = _resolver_huerfanos_por_proximidad_nodos(nodos_reales, huerfanos, w_img, h_img)
+    if huerfanos:
+        nodos_reales.extend({**v, "_es_virtual": True} for v in _agrupar_huerfanos_en_vinietas_virtuales(huerfanos))
+    return nodos_reales
+
+
 def construir_escenas_vinietas_comic(
     vinietas: List[Dict[str, Any]],
     globos_con_texto: List[Dict[str, Any]],
@@ -1101,110 +1486,19 @@ def construir_escenas_vinietas_comic(
 ) -> List[Dict[str, Any]]:
     """
     Construye la secuencia ordenada de escenas (viñetas) de una página cómic/manga/manhwa,
-    preservando tanto las viñetas con texto (globos ordenados) como las viñetas sin texto
-    (con espera automática de 3000 a 5000 ms).
+    preservando tanto las viñetas con texto como las silenciosas (3000 a 5000 ms).
     """
     dir_norm = normalizar_direccion_comic(direccion)
-    w_img = max(1.0, float(ancho_img))
-    h_img = max(1.0, float(alto_img))
-    globos_validos = [
-        g for g in (globos_con_texto or [])
-        if str(g.get("texto") or "").strip()
-    ]
+    w_img, h_img = max(1.0, float(ancho_img)), max(1.0, float(alto_img))
+    globos_validos = [g for g in (globos_con_texto or []) if str(g.get("texto") or "").strip()]
 
     if not vinietas:
-        if not globos_validos:
-            return [{
-                "indice": 0,
-                "bbox": [0.0, 0.0, round(w_img * scale_x, 2), round(h_img * scale_y, 2)],
-                "bbox_norm": [0.0, 0.0, 1.0, 1.0],
-                "textos": [],
-                "texto": "",
-                "tiene_texto": False,
-                "espera_silencio_ms": 4000,
-                "es_virtual": False,
-            }]
-        nodos_ord = ordenar_vinietas_arbol(
-            _agrupar_huerfanos_en_vinietas_virtuales(globos_validos),
-            direccion=dir_norm,
-            page_h=h_img,
-        )
-        for nodo in nodos_ord:
-            nodo["_es_virtual"] = True
-    else:
-        nodos_reales: List[Dict[str, Any]] = [
-            {
-                "x1": max(0.0, min(w_img, float(v["x1"]))),
-                "y1": max(0.0, min(h_img, float(v["y1"]))),
-                "x2": max(0.0, min(w_img, float(v["x2"]))),
-                "y2": max(0.0, min(h_img, float(v["y2"]))),
-                "_globos": [],
-                "_es_virtual": False,
-            }
-            for v in vinietas
-            if float(v["x2"]) > float(v["x1"]) and float(v["y2"]) > float(v["y1"])
-        ]
-        huerfanos: List[Dict[str, Any]] = []
-        for g in globos_validos:
-            gx1, gy1, gx2, gy2 = float(g["x1"]), float(g["y1"]), float(g["x2"]), float(g["y2"])
-            area_g = max(1.0, (gx2 - gx1) * (gy2 - gy1))
-            mejor_idx = -1
-            mejor_ratio = 0.0
-            for idx, v in enumerate(nodos_reales):
-                inter = max(0.0, min(gx2, v["x2"] + 8.0) - max(gx1, v["x1"] - 8.0)) * max(
-                    0.0, min(gy2, v["y2"] + 8.0) - max(gy1, v["y1"] - 8.0)
-                )
-                ratio = inter / area_g
-                if ratio > mejor_ratio:
-                    mejor_ratio = ratio
-                    mejor_idx = idx
-            if mejor_idx >= 0 and mejor_ratio >= 0.12:
-                nodos_reales[mejor_idx]["_globos"].append(g)
-            else:
-                huerfanos.append(g)
+        textos_pag = _extraer_textos_ordenados(globos_validos, dir_norm, h_img, w_img)
+        return [_crear_escena_pagina_completa(textos_pag, w_img, h_img, scale_x, scale_y)]
 
-        nodos_todos = list(nodos_reales)
-        if huerfanos:
-            virtuales = _agrupar_huerfanos_en_vinietas_virtuales(huerfanos)
-            for v in virtuales:
-                v["_es_virtual"] = True
-            nodos_todos.extend(virtuales)
-
-        nodos_ord = ordenar_vinietas_arbol(nodos_todos, direccion=dir_norm, page_h=h_img)
-
-    escenas: List[Dict[str, Any]] = []
-    for idx, nodo in enumerate(nodos_ord):
-        x1, y1 = float(nodo["x1"]), float(nodo["y1"])
-        x2, y2 = float(nodo["x2"]), float(nodo["y2"])
-        grupo = nodo.get("_globos") or []
-        textos: List[str] = []
-        if grupo:
-            v_h = max(40.0, y2 - y1)
-            v_w = max(40.0, x2 - x1)
-            ordenados = ordenar_globos_comic(grupo, direccion=dir_norm, page_h=v_h, panel_w=v_w)
-            for g in ordenados:
-                t = _unir_guiones_salto_linea(str(g.get("texto") or "").strip())
-                if t:
-                    textos.append(t)
-
-        tiene_texto = len(textos) > 0
-        espera_ms = 0 if tiene_texto else calcular_espera_silencio_ms([x1, y1, x2, y2], w_img, h_img)
-        escenas.append({
-            "indice": idx,
-            "bbox": [
-                round(x1 * scale_x, 2),
-                round(y1 * scale_y, 2),
-                round(x2 * scale_x, 2),
-                round(y2 * scale_y, 2),
-            ],
-            "bbox_norm": _clamp_bbox_norm(x1, y1, x2, y2, w_img, h_img),
-            "textos": textos,
-            "texto": " ".join(textos).strip(),
-            "tiene_texto": tiene_texto,
-            "espera_silencio_ms": espera_ms,
-            "es_virtual": bool(nodo.get("_es_virtual", False)),
-        })
-    return escenas
+    nodos_todos = _agrupar_globos_en_nodos(vinietas, globos_validos, w_img, h_img)
+    nodos_ord = ordenar_vinietas_arbol(nodos_todos, direccion=dir_norm, page_h=h_img)
+    return [_nodo_a_escena_comic(idx, nodo, dir_norm, w_img, h_img, scale_x, scale_y) for idx, nodo in enumerate(nodos_ord)]
 
 
 def _ruta_cache_comic_escenas(doc_path: str, num_pagina: int, direccion: str) -> str:
@@ -1219,7 +1513,10 @@ def _ruta_cache_comic_escenas(doc_path: str, num_pagina: int, direccion: str) ->
 
 
 def obtener_escenas_cache_comic(
-    doc_path: str, num_pagina: int, direccion: str = "ltr"
+    doc_path: str,
+    num_pagina: int,
+    direccion: str = "ltr",
+    solo_globos: bool = True,
 ) -> Optional[List[Dict[str, Any]]]:
     if not doc_path:
         return None
@@ -1235,10 +1532,17 @@ def obtener_escenas_cache_comic(
             or data.get("modo_ocr") != COMIC_ESCENAS_CACHE_TAG
             or data.get("idioma_ocr") != obtener_idioma_ocr()
             or data.get("direccion") != normalizar_direccion_comic(direccion)
+            or bool(data.get("solo_globos", False)) != bool(solo_globos)
         ):
             return None
         escenas = data.get("escenas")
-        return list(escenas) if isinstance(escenas, list) else None
+        if not isinstance(escenas, list):
+            return None
+        # Si la caché vieja tiene viñetas con múltiples globos sin globos_bboxes, invalidarla para regenerar bboxes exactos
+        for esc in escenas:
+            if isinstance(esc, dict) and len(esc.get("textos") or []) > 1 and not esc.get("globos_bboxes"):
+                return None
+        return list(escenas)
     except Exception as e:
         logger.warning(f"[COMIC_LAYOUT] Error leyendo caché escenas pág {num_pagina}: {e}")
         return None
@@ -1249,6 +1553,7 @@ def guardar_escenas_cache_comic(
     num_pagina: int,
     escenas: List[Dict[str, Any]],
     direccion: str = "ltr",
+    solo_globos: bool = True,
 ) -> bool:
     if not doc_path or not escenas:
         return False
@@ -1262,6 +1567,7 @@ def guardar_escenas_cache_comic(
                     "modo_ocr": COMIC_ESCENAS_CACHE_TAG,
                     "direccion": normalizar_direccion_comic(direccion),
                     "idioma_ocr": obtener_idioma_ocr(),
+                    "solo_globos": bool(solo_globos),
                     "escenas": escenas,
                 },
                 f,
@@ -1273,6 +1579,114 @@ def guardar_escenas_cache_comic(
         return False
 
 
+def _vinieta_override_a_escena(
+    idx: int,
+    v: Dict[str, Any],
+    globos_v: List[Dict[str, Any]],
+    w_f: float,
+    h_f: float,
+    scale_x: float,
+    scale_y: float,
+) -> Dict[str, Any]:
+    globos_con_txt = [g for g in globos_v if g.get("texto")]
+    textos = [g["texto"] for g in globos_con_txt]
+    globos_bboxes = [
+        [
+            round(float(g.get("x1", v["x1"])) * scale_x, 2),
+            round(float(g.get("y1", v["y1"])) * scale_y, 2),
+            round(float(g.get("x2", v["x2"])) * scale_x, 2),
+            round(float(g.get("y2", v["y2"])) * scale_y, 2),
+        ]
+        for g in globos_con_txt
+    ]
+    pasos_textos = [int(g.get("paso") or (i + 1)) for i, g in enumerate(globos_con_txt)]
+    texto_unido = " ".join(textos).strip()
+    tiene_texto = bool(texto_unido)
+    item: Dict[str, Any] = {
+        "indice": idx,
+        "bbox": [
+            round(v["x1"] * scale_x, 2),
+            round(v["y1"] * scale_y, 2),
+            round(v["x2"] * scale_x, 2),
+            round(v["y2"] * scale_y, 2),
+        ],
+        "bbox_norm": _clamp_bbox_norm(v["x1"], v["y1"], v["x2"], v["y2"], w_f, h_f),
+        "textos": textos,
+        "globos_bboxes": globos_bboxes,
+        "pasos_textos": pasos_textos,
+        "texto": texto_unido,
+        "tiene_texto": tiene_texto,
+        "espera_silencio_ms": 0 if tiene_texto else calcular_espera_silencio_ms(
+            [v["x1"], v["y1"], v["x2"], v["y2"]], w_f, h_f
+        ),
+        "es_virtual": False,
+    }
+    if v.get("puntos_norm"):
+        item["puntos_norm"] = v["puntos_norm"]
+    if v.get("audios_sfx"):
+        item["audios_sfx"] = v["audios_sfx"]
+    if v.get("audio_sfx"):
+        item["audio_sfx"] = v["audio_sfx"]
+    return item
+
+
+def _huerfanos_override_a_escena(
+    indice: int,
+    huerfanos: List[Dict[str, Any]],
+    w_f: float,
+    h_f: float,
+    scale_x: float,
+    scale_y: float,
+) -> Optional[Dict[str, Any]]:
+    textos = [g["texto"] for g in huerfanos if g.get("texto")]
+    texto_unido = " ".join(textos).strip()
+    if not texto_unido:
+        return None
+    x1 = min(g["x1"] for g in huerfanos)
+    y1 = min(g["y1"] for g in huerfanos)
+    x2 = max(g["x2"] for g in huerfanos)
+    y2 = max(g["y2"] for g in huerfanos)
+    return {
+        "indice": indice,
+        "bbox": [round(x1 * scale_x, 2), round(y1 * scale_y, 2), round(x2 * scale_x, 2), round(y2 * scale_y, 2)],
+        "bbox_norm": _clamp_bbox_norm(x1, y1, x2, y2, w_f, h_f),
+        "textos": textos,
+        "texto": texto_unido,
+        "tiene_texto": True,
+        "espera_silencio_ms": 0,
+        "es_virtual": True,
+    }
+
+
+def _construir_escenas_desde_override(
+    vinietas_px: List[Dict[str, Any]],
+    globos_con_texto: List[Dict[str, Any]],
+    ancho_img: float,
+    alto_img: float,
+    scale_x: float,
+    scale_y: float,
+) -> List[Dict[str, Any]]:
+    """Construye escenas respetando exactamente el orden y márgenes definidos manualmente."""
+    w_f, h_f = max(1.0, float(ancho_img)), max(1.0, float(alto_img))
+    if not vinietas_px:
+        textos_todos = [g["texto"] for g in globos_con_texto if g.get("texto")]
+        return [_crear_escena_pagina_completa(textos_todos, w_f, h_f, scale_x, scale_y)]
+
+    por_vinieta: Dict[Optional[str], List[Dict[str, Any]]] = {}
+    for g in globos_con_texto:
+        por_vinieta.setdefault(g.get("vinieta_id"), []).append(g)
+
+    escenas = [
+        _vinieta_override_a_escena(idx, v, por_vinieta.get(v["id"], []), w_f, h_f, scale_x, scale_y)
+        for idx, v in enumerate(vinietas_px)
+    ]
+    huerfanos = por_vinieta.get(None, [])
+    escena_huerfanos = _huerfanos_override_a_escena(len(escenas), huerfanos, w_f, h_f, scale_x, scale_y) if huerfanos else None
+    if escena_huerfanos is not None:
+        escenas.append(escena_huerfanos)
+    return escenas
+
+
 def procesar_escenas_vinietas_comic_pagina(
     pixmap_bytes: bytes,
     ancho_pdf: float,
@@ -1281,14 +1695,15 @@ def procesar_escenas_vinietas_comic_pagina(
     num_pagina: int = 0,
     direccion: str = "ltr",
     forzar: bool = False,
+    solo_globos: bool = True,
 ) -> List[Dict[str, Any]]:
     """
     Ejecuta RF-DETR (viñetas), RT-DETR (globos) y RapidOCR 1-pasada sobre la página
-    y retorna todas las escenas (con texto y sin texto) en orden de lectura.
+    (o aplica override manual si existe) y retorna las escenas en orden de lectura.
     """
     dir_norm = normalizar_direccion_comic(direccion)
     if not forzar and doc_path:
-        cached = obtener_escenas_cache_comic(doc_path, num_pagina, dir_norm)
+        cached = obtener_escenas_cache_comic(doc_path, num_pagina, dir_norm, solo_globos=solo_globos)
         if cached is not None:
             return cached
 
@@ -1299,8 +1714,14 @@ def procesar_escenas_vinietas_comic_pagina(
     img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
     h_img, w_img = img_rgb.shape[:2]
 
-    vinietas = detectar_vinietas_rfdetr(img_rgb, direccion=dir_norm)
-    globos_crudos = _detectar_globos_crudos_rtdetr(img_rgb)
+    override = cargar_override_comic_pagina(doc_path, num_pagina) if doc_path else None
+    if override is not None:
+        vinietas, globos_crudos = _override_a_cajas_px(override, w_img, h_img)
+    else:
+        vinietas = enriquecer_vinietas_con_diagonales(
+            img_rgb, detectar_vinietas_rfdetr(img_rgb, direccion=dir_norm)
+        )
+        globos_crudos = _detectar_globos_crudos_rtdetr(img_rgb, solo_globos=solo_globos)
 
     globos_con_texto: List[Dict[str, Any]] = []
     if globos_crudos:
@@ -1311,32 +1732,189 @@ def procesar_escenas_vinietas_comic_pagina(
             except Exception as e:
                 logger.warning(f"[COMIC_LAYOUT] Error OCR escenas pág {num_pagina}: {e}")
                 ocr_pagina = []
-            if ocr_pagina:
-                cubetas = asignar_lineas_ocr_a_globos(ocr_pagina, globos_crudos)
-                for globo, lineas in zip(globos_crudos, cubetas):
-                    if not lineas:
-                        continue
-                    ordenadas = ordenar_lineas_en_globo(lineas)
-                    partes = [str(it[1]).strip() for it in ordenadas if len(it) >= 2 and str(it[1]).strip()]
-                    texto = _unir_guiones_salto_linea(" ".join(partes).strip())
-                    if texto:
-                        globos_con_texto.append({**globo, "texto": texto})
+            cubetas = asignar_lineas_ocr_a_globos(ocr_pagina, globos_crudos) if ocr_pagina else [[] for _ in globos_crudos]
+            for globo, lineas in zip(globos_crudos, cubetas):
+                if not lineas and override is not None:
+                    try:
+                        lineas = _ocr_recorte_globo(engine, img_bgr, globo)
+                    except Exception as e:
+                        logger.warning(f"[COMIC_LAYOUT] Fallback OCR recorte escena falló pág {num_pagina}: {e}")
+                if not lineas:
+                    continue
+                ordenadas = ordenar_lineas_en_globo(lineas)
+                partes = [str(it[1]).strip() for it in ordenadas if len(it) >= 2 and str(it[1]).strip()]
+                texto = _unir_guiones_salto_linea(" ".join(partes).strip())
+                if texto:
+                    globos_con_texto.append({**globo, "texto": texto})
 
     scale_x = float(ancho_pdf) / max(1.0, float(w_img))
     scale_y = float(alto_pdf) / max(1.0, float(h_img))
 
-    escenas = construir_escenas_vinietas_comic(
-        vinietas=vinietas,
-        globos_con_texto=globos_con_texto,
-        direccion=dir_norm,
-        ancho_img=float(w_img),
-        alto_img=float(h_img),
-        scale_x=scale_x,
-        scale_y=scale_y,
-    )
+    if override is not None:
+        escenas = _construir_escenas_desde_override(
+            vinietas_px=vinietas,
+            globos_con_texto=globos_con_texto,
+            ancho_img=float(w_img),
+            alto_img=float(h_img),
+            scale_x=scale_x,
+            scale_y=scale_y,
+        )
+    else:
+        escenas = construir_escenas_vinietas_comic(
+            vinietas=vinietas,
+            globos_con_texto=globos_con_texto,
+            direccion=dir_norm,
+            ancho_img=float(w_img),
+            alto_img=float(h_img),
+            scale_x=scale_x,
+            scale_y=scale_y,
+        )
     if doc_path and escenas:
-        guardar_escenas_cache_comic(doc_path, num_pagina, escenas, dir_norm)
+        guardar_escenas_cache_comic(doc_path, num_pagina, escenas, dir_norm, solo_globos=solo_globos)
     return escenas
+
+
+VINIETA_ESCALADO_MAX_ANCHO = 1920
+VINIETA_ESCALADO_MAX_ALTO = 1200
+
+
+def escalar_vinieta_imagen_rgb(
+    img_rgb: np.ndarray,
+    max_ancho: int = 1600,
+    max_alto: int = 1080,
+    puntos_norm: Optional[List[List[float]]] = None,
+) -> np.ndarray:
+    """
+    Escala una imagen RGB de viñeta a la resolución objetivo de pantalla preservando
+    relación de aspecto (Lanczos4 + nitidez sutil al agrandar, INTER_AREA al reducir)
+    sin exceder los límites de memoria/rendimiento.
+    Si se proporciona `puntos_norm` (>= 3 vértices), aplica máscara poligonal RGBA.
+    """
+    if img_rgb is None or img_rgb.size == 0:
+        return img_rgb
+    h, w = img_rgb.shape[:2]
+    if h <= 0 or w <= 0:
+        return img_rgb
+
+    tw = max(256, min(VINIETA_ESCALADO_MAX_ANCHO, int(max_ancho or 1600)))
+    th = max(256, min(VINIETA_ESCALADO_MAX_ALTO, int(max_alto or 1080)))
+    factor = min(float(tw) / float(w), float(th) / float(h))
+    nuevo_w = max(1, min(tw, int(round(w * factor))))
+    nuevo_h = max(1, min(th, int(round(h * factor))))
+
+    if nuevo_w == w and nuevo_h == h:
+        salida = img_rgb
+    elif factor < 1.0:
+        salida = cv2.resize(img_rgb, (nuevo_w, nuevo_h), interpolation=cv2.INTER_AREA)
+    else:
+        salida = cv2.resize(img_rgb, (nuevo_w, nuevo_h), interpolation=cv2.INTER_LANCZOS4)
+
+    if factor > 1.15:
+        blur = cv2.GaussianBlur(salida, (0, 0), 1.0)
+        salida = cv2.addWeighted(salida, 1.16, blur, -0.16, 0)
+
+    if isinstance(puntos_norm, (list, tuple)) and len(puntos_norm) >= 3:
+        try:
+            pts_px = np.array(
+                [
+                    [
+                        max(0, min(nuevo_w - 1, int(round(float(p[0]) * nuevo_w)))),
+                        max(0, min(nuevo_h - 1, int(round(float(p[1]) * nuevo_h)))),
+                    ]
+                    for p in puntos_norm
+                ],
+                dtype=np.int32,
+            )
+            mask = np.zeros((nuevo_h, nuevo_w), dtype=np.uint8)
+            cv2.fillPoly(mask, [pts_px], 255, lineType=cv2.LINE_AA)
+            rgba = cv2.cvtColor(salida, cv2.COLOR_RGB2RGBA)
+            rgba[:, :, 3] = mask
+            return rgba
+        except Exception:
+            pass
+
+    return salida
+
+
+def renderizar_vinieta_escalada_pagina(
+    pagina: Any,
+    bbox_norm: List[float],
+    max_ancho: int = 1600,
+    max_alto: int = 1080,
+    puntos_norm: Optional[List[List[float]]] = None,
+) -> Dict[str, Any]:
+    """
+    Renderiza un clip nativo PyMuPDF de una sola viñeta directamente a resolución
+    de pantalla (en lugar de recortar y hacer zoom borroso sobre una vista previa).
+    """
+    import base64
+    import time
+    import pymupdf as fitz
+
+    if not isinstance(bbox_norm, (list, tuple)) or len(bbox_norm) != 4:
+        return {"ok": False, "error": "bbox_norm inválido"}
+    try:
+        x1, y1, x2, y2 = [float(v) for v in bbox_norm]
+    except Exception:
+        return {"ok": False, "error": "Coordenadas bbox_norm inválidas"}
+
+    pad = 0.008
+    nx1 = max(0.0, min(1.0, x1 - pad))
+    ny1 = max(0.0, min(1.0, y1 - pad))
+    nx2 = max(nx1, min(1.0, x2 + pad))
+    ny2 = max(ny1, min(1.0, y2 + pad))
+    if (nx2 - nx1) <= 0.001 or (ny2 - ny1) <= 0.001:
+        return {"ok": False, "error": "Área de viñeta vacía"}
+
+    tw = max(256, min(VINIETA_ESCALADO_MAX_ANCHO, int(max_ancho or 1600)))
+    th = max(256, min(VINIETA_ESCALADO_MAX_ALTO, int(max_alto or 1080)))
+
+    t0 = time.perf_counter()
+    pw = float(pagina.rect.width)
+    ph = float(pagina.rect.height)
+    clip = fitz.Rect(nx1 * pw, ny1 * ph, nx2 * pw, ny2 * ph)
+    scale = min(10.0, max(1.0, min(float(tw) / max(1.0, clip.width), float(th) / max(1.0, clip.height))))
+    pix = pagina.get_pixmap(matrix=fitz.Matrix(scale, scale), clip=clip, alpha=False)
+    arr_rgb = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n).copy()
+
+    local_pts: Optional[List[List[float]]] = None
+    if isinstance(puntos_norm, (list, tuple)) and len(puntos_norm) >= 3:
+        cw = max(1e-6, nx2 - nx1)
+        ch = max(1e-6, ny2 - ny1)
+        try:
+            local_pts = [
+                [
+                    max(0.0, min(1.0, (float(p[0]) - nx1) / cw)),
+                    max(0.0, min(1.0, (float(p[1]) - ny1) / ch)),
+                ]
+                for p in puntos_norm
+            ]
+        except Exception:
+            local_pts = None
+
+    escalada = escalar_vinieta_imagen_rgb(arr_rgb, max_ancho=tw, max_alto=th, puntos_norm=local_pts)
+    if escalada.ndim == 3 and escalada.shape[2] == 4:
+        ok_enc, buf = cv2.imencode(".png", cv2.cvtColor(escalada, cv2.COLOR_RGBA2BGRA))
+        mime = "image/png"
+    else:
+        ok_enc, buf = cv2.imencode(
+            ".jpg",
+            cv2.cvtColor(escalada, cv2.COLOR_RGB2BGR),
+            [int(cv2.IMWRITE_JPEG_QUALITY), 90],
+        )
+        mime = "image/jpeg"
+    if not ok_enc:
+        return {"ok": False, "error": "Error codificando imagen de viñeta"}
+    dur_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+    img_b64 = base64.b64encode(buf.tobytes()).decode("utf-8")
+    eh, ew = escalada.shape[:2]
+    return {
+        "ok": True,
+        "imagen": f"data:{mime};base64,{img_b64}",
+        "ancho": int(ew),
+        "alto": int(eh),
+        "duracion_ms": dur_ms,
+    }
 
 
 def detectar_categoria_comic_por_ruta(ruta: str) -> Dict[str, Any]:

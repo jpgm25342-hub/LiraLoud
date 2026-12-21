@@ -1,5 +1,5 @@
 import { SegmentacionManualBar } from '../../zenPaneles';
-import { cambiarFiltro, cambiarSangriaMain, guardarAjustes } from './barraAcciones';
+import { cambiarComicSoloGlobos, cambiarFiltro, cambiarSangriaMain, guardarAjustes } from './barraAcciones';
 
 interface FiltroDef {
   id: string;
@@ -35,6 +35,19 @@ export function FiltrosLectura() {
   return (
     <div className="fila-filtros" style="font-size: 12px; color: var(--ui-ink-muted);">
       {FILTROS.map((f) => <FiltroCheck key={f.id} {...f} />)}
+      <label
+        title="En modo Cómic/Manga, ignora texto libre del fondo y lee solo globos de diálogo"
+        data-i18n-title="ttl-solo-globos"
+        id="lbl-solo-globos-wrap"
+      >
+        <input
+          type="checkbox"
+          id="chk-solo-globos"
+          defaultChecked
+          onChange={(ev) => cambiarComicSoloGlobos(ev.currentTarget.checked)}
+        />{' '}
+        <span data-i18n="lbl-solo-globos">Solo globos</span>
+      </label>
       <label title="Corta párrafos si el texto empieza muy separado del margen" data-i18n-title="ttl-sangria" id="lbl-sangria-main" style="display:none;">
         <input type="checkbox" id="chk-detectar-sangria-main" defaultChecked onChange={(ev) => cambiarSangriaMain(ev.currentTarget.checked)} />
         <span style="color:var(--ui-ink-muted);" data-i18n="lbl-sangria">Sangría</span>

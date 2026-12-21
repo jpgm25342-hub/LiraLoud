@@ -1,3 +1,4 @@
+import numpy as np
 import unittest
 
 from backend.documento.comic_layout_engine import (
@@ -5,6 +6,7 @@ from backend.documento.comic_layout_engine import (
     ESPERA_SILENCIO_MIN_MS,
     calcular_espera_silencio_ms,
     construir_escenas_vinietas_comic,
+    escalar_vinieta_imagen_rgb,
 )
 
 
@@ -166,6 +168,110 @@ class TestSecuenciaVinietasComic(unittest.TestCase):
             self.assertFalse(res_inv["ok"])
         finally:
             estado_app.doc = prev_doc
+
+    def test_escalar_vinieta_imagen_rgb_escala_sin_deformar_y_respeta_limites(self):
+        pequena = np.full((150, 200, 3), 200, dtype=np.uint8)
+        escalada = escalar_vinieta_imagen_rgb(pequena, max_ancho=1200, max_alto=800)
+        h, w = escalada.shape[:2]
+        self.assertLessEqual(w, 1200)
+        self.assertLessEqual(h, 800)
+        self.assertEqual(h, 800)
+        self.assertAlmostEqual(w / float(h), 200.0 / 150.0, delta=0.02)
+
+        enorme = np.full((2400, 3600, 3), 180, dtype=np.uint8)
+        reducida = escalar_vinieta_imagen_rgb(enorme, max_ancho=1600, max_alto=1080)
+        rh, rw = reducida.shape[:2]
+        self.assertLessEqual(rw, 1600)
+        self.assertLessEqual(rh, 1080)
+
+    def test_ajustar_poligono_diagonal_vinieta_detecta_trapezoide_y_fallback_sin_borde(self):
+        import cv2
+        from backend.documento.comic_layout_engine import ajustar_poligono_diagonal_vinieta
+
+        # Página blanca 600x800 con una viñeta trapezoidal negra diagonal
+        page = np.full((800, 600, 3), 255, dtype=np.uint8)
+        pts = np.array([[80, 100], [500, 100], [380, 500], [80, 500]], dtype=np.int32)
+        cv2.polylines(page, [pts], isClosed=True, color=(0, 0, 0), thickness=6)
+
+        poly = ajustar_poligono_diagonal_vinieta(page, [75, 95, 505, 505])
+        self.assertIsNotNone(poly)
+        self.assertEqual(len(poly), 4)
+        # Esquina BR (~380/600=0.633) debe ser claramente distinta de TR (~500/600=0.833)
+        self.assertLess(poly[2][0], poly[1][0] - 0.08)
+
+        # Imagen plana sin bordes -> debe retornar None de forma conservadora
+        plana = np.full((800, 600, 3), 245, dtype=np.uint8)
+        self.assertIsNone(ajustar_poligono_diagonal_vinieta(plana, [80, 100, 500, 500]))
+
+    def test_escalar_vinieta_imagen_rgb_con_puntos_norm_genera_rgba_con_mascara(self):
+        img = np.full((200, 200, 3), 120, dtype=np.uint8)
+        # Triángulo/trapezoide que deja la esquina inferior derecha fuera del polígono
+        puntos = [[0.0, 0.0], [1.0, 0.0], [0.4, 1.0], [0.0, 1.0]]
+        salida = escalar_vinieta_imagen_rgb(img, max_ancho=400, max_alto=400, puntos_norm=puntos)
+        self.assertEqual(salida.shape[2], 4)
+        h, w = salida.shape[:2]
+        # Esquina inferior derecha fuera del polígono -> transparente (alpha == 0)
+        self.assertEqual(int(salida[h - 5, w - 5, 3]), 0)
+        # Interior del polígono (arriba izquierda) -> opaco (alpha == 255)
+        self.assertEqual(int(salida[10, 10, 3]), 255)
+        self.assertEqual((w, h), (400, 400))
+
+    def test_rpc_obtener_imagen_vinieta_escalada_valida_entrada_y_sin_documento(self):
+        from backend.documento.gestor_documento_rpc import obtener_imagen_vinieta_escalada
+        from backend.core.estado_global import estado_app
+
+        prev_doc = estado_app.doc
+        try:
+            estado_app.doc = None
+            res = obtener_imagen_vinieta_escalada(0, [0.1, 0.1, 0.5, 0.5], 1280, 720)
+            self.assertFalse(res["ok"])
+            res_bad = obtener_imagen_vinieta_escalada(0, [0.5, 0.5], 1280, 720)
+            self.assertFalse(res_bad["ok"])
+        finally:
+            estado_app.doc = prev_doc
+
+    def test_sincronia_direccion_rtl_en_rpc_escenas_cuando_frontend_pasa_none(self):
+        from unittest.mock import MagicMock, patch
+        import cv2
+        import numpy as np
+        from backend.core.estado_global import estado_app
+        from backend.documento import gestor_documento_rpc as rpc
+
+        prev_doc = estado_app.doc
+        prev_dir = getattr(estado_app, "direccion_comic", "ltr")
+        try:
+            img = np.full((600, 800, 3), 255, dtype=np.uint8)
+            _, png_bytes = cv2.imencode(".png", img)
+            fake_pix = MagicMock()
+            fake_pix.tobytes.return_value = png_bytes.tobytes()
+            fake_page = MagicMock()
+            fake_page.rect.width = 800.0
+            fake_page.rect.height = 600.0
+            fake_page.get_pixmap.return_value = fake_pix
+
+            fake_doc = MagicMock()
+            fake_doc.__len__.return_value = 1
+            fake_doc.__getitem__.return_value = fake_page
+            fake_doc.name = ""
+
+            estado_app.doc = fake_doc
+            estado_app.direccion_comic = "rtl"
+
+            capturado = {}
+
+            def _fake_procesar(*_args, **kwargs):
+                capturado["direccion"] = kwargs.get("direccion")
+                return [{"indice": 0, "bbox": [0, 0, 800, 600], "bbox_norm": [0, 0, 1, 1], "textos": ["Der", "Izq"], "texto": "Der Izq", "tiene_texto": True, "espera_silencio_ms": 0}]
+
+            with patch.object(rpc, "procesar_escenas_vinietas_comic_pagina", side_effect=_fake_procesar):
+                res = rpc.obtener_escenas_vinietas_pagina(0, None, False)
+
+            self.assertTrue(res["ok"])
+            self.assertEqual(res["direccion"], "rtl")
+            self.assertEqual(capturado["direccion"], "rtl")
+        finally:
+            estado_app.doc = prev_doc
+            estado_app.direccion_comic = prev_dir
 
 
 if __name__ == "__main__":

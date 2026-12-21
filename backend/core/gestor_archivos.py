@@ -180,11 +180,13 @@ def cargar_ajustes_lectura():
         "notas_filtro_clasif": "TODAS",
         "modo_zen": True,
         "etiquetas_zen": True,
-        "tutorial_completado": False
+        "tutorial_completado": False,
+        "comic_solo_globos": True
     }
     datos = validar_json(ARCHIVO_AJUSTES_LECTURA)
     for k, v in defaults.items():
         if k not in datos: datos[k] = v
+    estado_app.comic_solo_globos = bool(datos.get("comic_solo_globos", True))
     return datos
 def _fusionar_subdict_no_vacios(data, previos, clave, valores_ignorados=()):
     """Preserva entradas previas de un subdiccionario cuando las nuevas llegan vacías o ignoradas."""
@@ -212,6 +214,9 @@ def guardar_ajustes_lectura(data):
 
             if previos.get("tutorial_completado") is True:
                 data["tutorial_completado"] = True
+
+            if "comic_solo_globos" in data:
+                estado_app.comic_solo_globos = bool(data["comic_solo_globos"])
 
         with open(ARCHIVO_AJUSTES_LECTURA, 'w', encoding='utf-8') as f:
             json.dump(data, f, indent=4, ensure_ascii=False)
@@ -351,6 +356,144 @@ def guardar_reglas_libro(nombre_libro, tipo, datos):
     try:
         with open(_ruta_libros_reglas(), "w", encoding="utf-8") as f:
             json.dump(todo, f, ensure_ascii=False, indent=2)
+        return {"exito": True}
+    except Exception as e:
+        return {"exito": False, "error": str(e)}
+
+
+def _ruta_teatro_marcas():
+    return os.path.join(BASE_DIR, "teatro_marcas.json")
+
+
+def _cargar_todo_teatro_marcas():
+    try:
+        ruta = _ruta_teatro_marcas()
+        if not os.path.exists(ruta):
+            return {}
+        with open(ruta, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _normalizar_marcas_libro(marcas):
+    if not isinstance(marcas, dict):
+        return {}
+    limpio = {}
+    for pag_key, lista in marcas.items():
+        if not isinstance(lista, list):
+            continue
+        rangos_validos = []
+        for idx_item, item in enumerate(lista):
+            if not isinstance(item, dict):
+                continue
+            personaje = str(item.get("personaje", "")).strip()
+            if not personaje:
+                continue
+
+            # Marca de globo de cómic (por bbox estable en coordenadas PDF)
+            if item.get("tipo") == "globo" or (
+                isinstance(item.get("bbox"), (list, tuple)) and len(item.get("bbox")) >= 4 and "inicio" not in item
+            ):
+                raw_bbox = item.get("bbox")
+                if not isinstance(raw_bbox, (list, tuple)) or len(raw_bbox) < 4:
+                    continue
+                try:
+                    x0, y0, x1, y1 = (
+                        float(raw_bbox[0]),
+                        float(raw_bbox[1]),
+                        float(raw_bbox[2]),
+                        float(raw_bbox[3]),
+                    )
+                except (TypeError, ValueError):
+                    continue
+                if x0 > x1:
+                    x0, x1 = x1, x0
+                if y0 > y1:
+                    y0, y1 = y1, y0
+                if (x1 - x0) <= 0 or (y1 - y0) <= 0:
+                    continue
+                rangos_validos.append(
+                    {
+                        "id": str(item.get("id") or f"g_{pag_key}_{idx_item}"),
+                        "tipo": "globo",
+                        "bbox": [round(x0, 2), round(y0, 2), round(x1, 2), round(y1, 2)],
+                        "personaje": personaje,
+                    }
+                )
+                continue
+
+            # Marca de rango de palabras (modo libro)
+            try:
+                inicio = int(item.get("inicio"))
+                fin = int(item.get("fin"))
+            except (TypeError, ValueError):
+                continue
+            if inicio < 0 or fin < 0:
+                continue
+            if inicio > fin:
+                inicio, fin = fin, inicio
+            rango = {
+                "id": str(item.get("id") or f"m_{pag_key}_{inicio}_{fin}"),
+                "inicio": inicio,
+                "fin": fin,
+                "personaje": personaje,
+            }
+            rangos_validos.append(rango)
+
+        rangos_validos.sort(
+            key=lambda r: (
+                0 if r.get("tipo") != "globo" else 1,
+                r.get("inicio", 0),
+                r.get("fin", 0),
+                r.get("bbox", [0, 0, 0, 0])[1] if r.get("tipo") == "globo" else 0,
+                r.get("bbox", [0, 0, 0, 0])[0] if r.get("tipo") == "globo" else 0,
+            )
+        )
+        if rangos_validos:
+            limpio[str(pag_key)] = rangos_validos
+    return limpio
+
+
+@eel.expose
+def cargar_marcas_teatro(nombre_libro=None):
+    """Carga las marcas de personajes por página desde teatro_marcas.json."""
+    if not nombre_libro:
+        nombre_libro = (
+            os.path.basename(estado_app.doc.name)
+            if (estado_app.doc and getattr(estado_app.doc, "name", None))
+            else "General"
+        )
+    todo = _cargar_todo_teatro_marcas()
+    return _normalizar_marcas_libro(todo.get(nombre_libro, {}))
+
+
+@eel.expose
+def guardar_marcas_teatro(nombre_libro, marcas):
+    """Guarda las marcas de personajes por página para un libro en teatro_marcas.json (escritura atómica)."""
+    if not nombre_libro:
+        nombre_libro = (
+            os.path.basename(estado_app.doc.name)
+            if (estado_app.doc and getattr(estado_app.doc, "name", None))
+            else "General"
+        )
+    todo = _cargar_todo_teatro_marcas()
+    limpio = _normalizar_marcas_libro(marcas)
+    if limpio:
+        todo[nombre_libro] = limpio
+    else:
+        todo.pop(nombre_libro, None)
+    try:
+        ruta = _ruta_teatro_marcas()
+        if not todo:
+            if os.path.exists(ruta):
+                os.remove(ruta)
+            return {"exito": True}
+        ruta_tmp = f"{ruta}.tmp"
+        with open(ruta_tmp, "w", encoding="utf-8") as f:
+            json.dump(todo, f, ensure_ascii=False, indent=2)
+        os.replace(ruta_tmp, ruta)
         return {"exito": True}
     except Exception as e:
         return {"exito": False, "error": str(e)}

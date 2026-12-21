@@ -7,6 +7,7 @@ import {
   limpiarCapaMoverElementosLegacy, limpiarResaltadoBusquedaLegacy, ocultarHUDScannerOCRLegacy,
   obtenerDiccionarioConsolidadoLegacy, renderizarBloquesEditorLegacy,
 } from '../../core/runtime/pdfRuntime';
+import { asegurarGuardadoEditorAntesDeCambiarPagina } from '../comic/editorVinietasEngine';
 import type { DiccionarioData } from '../../types/bridge';
 import {
   leerValorDomPdf, programarPreRenderizadoYPreTraduccion,
@@ -306,6 +307,7 @@ export function crearPdfCargaEngine(state: PdfEngineState, onGuardarEstado: () =
   const cargarPagina = async (num: number): Promise<void> => {
     state.sincronizarDesdeLegacy();
     if (!state.getRutaPDFActual()) return;
+    await asegurarGuardadoEditorAntesDeCambiarPagina(num);
     if (leerModoSoloLecturaLegacy()) {
       state.setEstado({ paginaActual: num });
       actualizarInputPaginaDOM(num);

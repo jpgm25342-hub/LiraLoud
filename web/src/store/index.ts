@@ -2,12 +2,14 @@ export {
   $ajustes,
   $ajustesHidratados,
   $leyendo,
+  $modoLectura,
   $modoPrivacidad,
   $paginaActual,
   $rutaPDFActual,
   $totalPaginas,
   DEFAULT_AJUSTES_LECTURA,
   type AppStoreState,
+  type ModoLectura,
 } from './appStore';
 
 export {

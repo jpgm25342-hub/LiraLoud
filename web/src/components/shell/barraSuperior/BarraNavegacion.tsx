@@ -1,16 +1,18 @@
+import { useCallback, useState } from 'preact/hooks';
 import { abrirLanzador } from '../../../engines/herramientas';
 import { mostrarAvisoModoTeatro } from '../../teatro';
 import {
   agregarCorteV,
   alternarDireccionComic,
-  alternarSoloLectura,
   clicAutoLayout,
   irAPagina,
   irAPaginaDirecta,
   menuContextualAutoLayout,
   quitarCorteV,
   restablecerLimitesH,
+  toggleEditarVinietas,
 } from './barraAcciones';
+import { IconoEditarVinietas } from './IconoEditarVinietas';
 import {
   IconoArchivoPdf,
   IconoBocinaTache,
@@ -19,6 +21,7 @@ import {
   IconoTeatroAviso,
   IconoVozOn,
 } from './IconosBarraNav';
+import { IconoModoComic, SelectorModoLecturaPopover } from './SelectorModoLecturaPopover';
 
 const ESTILO_BTN_NAV =
   'display:flex; align-items:center; justify-content:center; padding:5px; background:transparent; border:none; cursor:pointer;';
@@ -38,21 +41,28 @@ const BOTONES_LIMITES: ReadonlyArray<BotonLimiteDef> = [
 ];
 
 function BotonSoloLectura() {
+  const [popoverAbierto, setPopoverAbierto] = useState(false);
+  const cerrarPopover = useCallback(() => setPopoverAbierto(false), []);
+
   return (
     <>
       <button
         type="button"
         id="btn-solo-lectura"
         className="btn-solo-lectura"
-        onClick={alternarSoloLectura}
+        onClick={() => setPopoverAbierto((prev) => !prev)}
         title="Modo Libro / Sin lectura / Cómic"
         data-i18n-title="ttl-solo-lectura"
         aria-pressed="false"
+        aria-haspopup="menu"
+        aria-expanded={popoverAbierto}
       >
         <IconoVozOn />
         <IconoBocinaTache />
+        <IconoModoComic size={16} className="svg-icon icon-modo-comic" />
         <span data-i18n="btn-modo-libro">Libro</span>
       </button>
+      <SelectorModoLecturaPopover abierto={popoverAbierto} onCerrar={cerrarPopover} />
       <button
         type="button"
         id="btn-direccion-comic"
@@ -62,6 +72,19 @@ function BotonSoloLectura() {
         style={{ display: 'none' }}
       >
         LTR →
+      </button>
+      <button
+        type="button"
+        id="btn-editar-vinietas"
+        className="btn-editar-vinietas oculto-modo"
+        onClick={toggleEditarVinietas}
+        title="Editar viñetas y globos de texto"
+        data-i18n-title="btn-editar-vinietas-title"
+        aria-pressed="false"
+        style={{ display: 'none' }}
+      >
+        <IconoEditarVinietas />
+        <span data-i18n="btn-editar-vinietas">Editar viñetas</span>
       </button>
     </>
   );

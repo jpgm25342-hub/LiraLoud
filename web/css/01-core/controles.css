@@ -19,69 +19,6 @@ button {
     color: var(--ui-active-ink);
 }
 
-button:hover svg,
-.btn-principal:hover svg,
-.btn-secundario:hover svg,
-.svg-btn:hover svg,
-.svg-btn-main:hover svg,
-.btn-reproductor:hover svg,
-.btn-solo-lectura:hover svg,
-.fila-top button:hover svg,
-.fila-ajustes button:hover svg,
-#btn-dicc:hover svg,
-#btn-teatro:hover svg,
-#btn-ia:hover svg,
-#btn-solo-lectura:hover svg {
-    color: var(--ui-hover-ink);
-}
-
-button:hover .svg-main,
-.btn-principal:hover .svg-main,
-.btn-secundario:hover .svg-main,
-.svg-btn:hover .svg-main,
-.svg-btn-main:hover .svg-main,
-.btn-reproductor:hover .svg-main,
-.btn-solo-lectura:hover .svg-main,
-.fila-top button:hover .svg-main,
-.fila-ajustes button:hover .svg-main,
-#btn-dicc:hover .svg-main,
-#btn-teatro:hover .svg-main,
-#btn-ia:hover .svg-main,
-#btn-solo-lectura:hover .svg-main {
-    fill: var(--ui-hover-svg-main) !important;
-}
-
-button:hover .svg-sec,
-.btn-principal:hover .svg-sec,
-.btn-secundario:hover .svg-sec,
-.svg-btn:hover .svg-sec,
-.svg-btn-main:hover .svg-sec,
-.btn-reproductor:hover .svg-sec,
-.btn-solo-lectura:hover .svg-sec,
-.fila-top button:hover .svg-sec,
-.fila-ajustes button:hover .svg-sec,
-#btn-dicc:hover .svg-sec,
-#btn-teatro:hover .svg-sec,
-#btn-ia:hover .svg-sec,
-#btn-solo-lectura:hover .svg-sec {
-    fill: var(--ui-hover-svg-sec) !important;
-}
-
-button:hover .svg-ter,
-.btn-principal:hover .svg-ter,
-.btn-secundario:hover .svg-ter,
-.svg-btn:hover .svg-ter,
-.svg-btn-main:hover .svg-ter,
-.btn-reproductor:hover .svg-ter,
-.btn-solo-lectura:hover .svg-ter,
-.fila-top button:hover .svg-ter,
-.fila-ajustes button:hover .svg-ter,
-#btn-dicc:hover .svg-ter,
-#btn-teatro:hover .svg-ter,
-#btn-ia:hover .svg-ter,
-#btn-solo-lectura:hover .svg-ter {
-    fill: var(--ui-hover-svg-ter) !important;
-}
 
 /* BOTON ABRIR PDF (fondo)*/
 .btn-principal {

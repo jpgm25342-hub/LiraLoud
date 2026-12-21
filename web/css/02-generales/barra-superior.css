@@ -474,6 +474,8 @@
 .fila-top .btn-principal,
 .fila-top .btn-secundario,
 .fila-top #btn-abrir-descarga,
+.fila-top #btn-reproducir-secuencia,
+.fila-top #btn-editar-vinietas,
 .fila-top #btn-kofi-global,
 .fila-top #btn-solo-lectura,
 .fila-top summary.btn-secundario {
@@ -498,6 +500,35 @@
     display: none !important;
 }
 
+#btn-reproducir-secuencia.oculto-modo,
+#btn-editar-vinietas.oculto-modo {
+    display: none !important;
+}
+
+#btn-reproducir-secuencia,
+#btn-editar-vinietas {
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    border: 1px solid var(--ui-divider) !important;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+#btn-reproducir-secuencia:hover,
+#btn-editar-vinietas:hover {
+    background-color: var(--ui-hover-bg) !important;
+    color: var(--ui-hover-ink) !important;
+    transform: translateY(-2px);
+    border-color: var(--ui-divider);
+}
+
+#btn-reproducir-secuencia.activo,
+#btn-editar-vinietas.activo {
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    box-shadow: var(--ui-shadow-card);
+}
+
 #btn-solo-lectura {
     background: var(--ui-control-bg);
     color: var(--ui-control-ink);
@@ -506,9 +537,11 @@
     transition: transform 0.2s, background 0.2s, border-color 0.2s, color 0.2s;
 }
 
-#btn-solo-lectura .icon-voz-off { display: none !important; }
+#btn-solo-lectura .icon-voz-off,
+#btn-solo-lectura .icon-modo-comic { display: none !important; }
 #btn-solo-lectura .icon-voz-on { display: inline-block !important; }
-#btn-solo-lectura.activo .icon-voz-on { display: none !important; }
+#btn-solo-lectura.activo .icon-voz-on,
+#btn-solo-lectura.activo .icon-modo-comic { display: none !important; }
 #btn-solo-lectura.activo .icon-voz-off { display: inline-block !important; }
 
 #btn-solo-lectura:hover {
@@ -545,8 +578,92 @@
     transform: translateY(-1px);
 }
 
-#btn-solo-lectura.modo-comic .icon-voz-on { display: inline-block !important; }
+#btn-solo-lectura.modo-comic .icon-voz-on,
 #btn-solo-lectura.modo-comic .icon-voz-off { display: none !important; }
+#btn-solo-lectura.modo-comic .icon-modo-comic { display: inline-block !important; }
+
+/* ── Popover compacto selector de modo de lectura (estilo lanzador PDF) ── */
+.modo-lectura-popover-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 4490;
+    background: transparent;
+}
+
+.modo-lectura-popover {
+    position: fixed;
+    z-index: 4500;
+    width: 284px;
+    max-width: 92vw;
+    padding: 10px;
+    box-sizing: border-box;
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-divider);
+    border-top: 3px solid var(--ui-accent-warm);
+    border-radius: var(--ui-radius-lg);
+    box-shadow: var(--ui-shadow-modal);
+    animation: liraDialogSlideIn 0.16s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.modo-lectura-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.modo-lectura-opcion {
+    background: var(--ui-card);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-md);
+    padding: 10px 6px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    box-shadow: var(--ui-shadow-card);
+    transition: transform 0.16s cubic-bezier(0.34, 1.4, 0.64, 1), background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    user-select: none;
+}
+
+.modo-lectura-opcion:hover {
+    transform: translateY(-2px);
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.modo-lectura-opcion.activo {
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+}
+
+.modo-lectura-opcion-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transition: transform 0.16s ease;
+}
+
+.modo-lectura-opcion:hover .modo-lectura-opcion-icono {
+    transform: scale(1.1);
+}
+
+.modo-lectura-opcion-titulo {
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+}
+
+.modo-lectura-opcion-sub {
+    font-size: 9.5px;
+    opacity: 0.72;
+    line-height: 1.1;
+    text-align: center;
+}
 
 .btn-zen-teatro-aviso {
     display: none;

@@ -26,7 +26,7 @@ body.modo-minimalista .fila-controles {
     overflow: visible !important;
 }
 
-body.modo-minimalista .fila-top>*:not(.fila-controles):not(.paginacion-container):not(#btn-pdf):not(#btn-config):not(#btn-kofi-global):not(#btn-solo-lectura):not(#btn-direccion-comic):not(#btn-zen-teatro-aviso) {
+body.modo-minimalista .fila-top>*:not(.fila-controles):not(.paginacion-container):not(#btn-pdf):not(#btn-config):not(#btn-reproducir-secuencia):not(#btn-editar-vinietas):not(#btn-kofi-global):not(#btn-solo-lectura):not(#btn-direccion-comic):not(#btn-zen-teatro-aviso):not(#modo-lectura-popover-backdrop):not(#modo-lectura-popover) {
     display: none !important;
 }
 
@@ -53,6 +53,19 @@ body.modo-minimalista #btn-direccion-comic {
     box-shadow: var(--ui-shadow-md) !important;
 }
 
+body.modo-minimalista #btn-editar-vinietas {
+    position: fixed !important;
+    top: 27px !important;
+    left: 262px !important;
+    z-index: 1000 !important;
+    margin: 0 !important;
+    box-shadow: var(--ui-shadow-md) !important;
+}
+
+body.modo-minimalista #btn-editar-vinietas.oculto-modo {
+    display: none !important;
+}
+
 body.modo-minimalista.teatro-activo #btn-zen-teatro-aviso {
     position: fixed !important;
     top: 27px !important;
@@ -61,6 +74,9 @@ body.modo-minimalista.teatro-activo #btn-zen-teatro-aviso {
     display: inline-flex !important;
     margin: 0 !important;
     box-shadow: var(--ui-shadow-md) !important;
+    background: var(--ui-panel);
+    border-color: var (--ui-control-bg);
+    color: var(--ui-ink);
 }
 
 /* Opción: Unir botón Solo Lectura al menú principal (sin flotar ni sombra) */
@@ -84,7 +100,8 @@ body.modo-minimalista.zen-unir-solo-lectura #btn-solo-lectura {
     order: 2;
 }
 
-body.modo-minimalista.zen-unir-solo-lectura #btn-direccion-comic {
+body.modo-minimalista.zen-unir-solo-lectura #btn-direccion-comic,
+body.modo-minimalista.zen-unir-solo-lectura #btn-editar-vinietas {
     position: static !important;
     top: auto !important;
     left: auto !important;
@@ -122,6 +139,24 @@ body.ui-dark-mode.modo-minimalista.zen-unir-solo-lectura #btn-solo-lectura.activ
 
 body.modo-minimalista.zen-unir-solo-lectura.teatro-activo #btn-zen-teatro-aviso {
     left: 25px;
+}
+
+/* Botón Reproducir Secuencia Flotante en Modo Minimalista (a la izquierda de Ko-fi, o en su lugar si Ko-fi está oculto) */
+body.modo-minimalista #btn-reproducir-secuencia {
+    position: fixed !important;
+    top: 27px !important;
+    right: 25px !important;
+    z-index: 1000 !important;
+    margin: 0 !important;
+    box-shadow: var(--ui-shadow-md) !important;
+}
+
+body.modo-minimalista #btn-reproducir-secuencia.oculto-modo {
+    display: none !important;
+}
+
+body.modo-minimalista #btn-reproducir-secuencia:has(+ #btn-kofi-global:not(.hidden-kofi)) {
+    right: 130px !important;
 }
 
 /* Botón Ko-fi Flotante en Modo Minimalista (Extrema derecha, centrado con la barra) */
@@ -498,8 +533,8 @@ details[open] > summary.zen-icon-btn svg,
 .svg-icon-ordenar-pdf {
     width: 24px;
     height: 24px;
-    fill: currentColor;
-    stroke: none !important;
+    fill: none !important;
+    stroke: currentColor !important;
     display: block;
     flex-shrink: 0;
 }

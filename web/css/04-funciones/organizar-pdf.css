@@ -50,9 +50,9 @@
   width: 38px;
   height: 38px;
   border-radius: var(--ui-radius-md);
-  background: var(--ui-active-tint);
-  border: 1px solid var(--ui-active-border);
-  color: var(--ui-active-ink);
+  background: var(--ui-ink);
+
+  color: var(--bg-secundario);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -66,8 +66,8 @@
 .org-modal-icono .svg-icon-ordenar-pdf {
   width: 24px;
   height: 24px;
-  fill: currentColor;
-  stroke: none;
+  fill: none !important;
+  stroke: currentColor !important;
   display: block;
   flex-shrink: 0;
 }
@@ -75,17 +75,17 @@
 .svg-icon-unir-pdf {
   width: 18px;
   height: 18px;
-  fill: currentColor;
-  stroke: none;
+  fill: none !important;
+  stroke: currentColor !important;
   display: block;
   flex-shrink: 0;
 }
 
 .svg-icon-reordenar-paginas {
-  width: auto;
-  height: 16px;
-  fill: currentColor;
-  stroke: none;
+  width: 18px;
+  height: 18px;
+  fill: none !important;
+  stroke: currentColor !important;
   display: block;
   flex-shrink: 0;
 }
@@ -108,7 +108,7 @@
   height: 34px;
   padding: 0;
   border-radius: var(--ui-radius-sm);
-  border: 1px solid var(--ui-border);
+ 
   background: var(--ui-control-bg);
   color: var(--ui-control-ink);
   display: inline-flex;
@@ -136,7 +136,6 @@
   gap: 8px;
   padding: 8px 14px;
   border-radius: var(--ui-radius-pill);
-  border: 1px solid var(--ui-border);
   background: var(--ui-control-bg);
   color: var(--ui-control-ink);
   font-weight: 600;
@@ -151,7 +150,6 @@
 .org-tab-btn.is-active {
   background: var(--ui-active-bg);
   color: var(--ui-active-ink);
-  border-color: var(--ui-active-border);
 }
 
 .org-banner {
@@ -351,7 +349,6 @@
   border-radius: var(--ui-radius-pill);
   background: var(--ui-active-tint);
   color: var(--ui-active-ink);
-  border: 1px solid var(--ui-active-border);
   font-size: 0.78rem;
   font-weight: 700;
   display: inline-flex;
@@ -608,8 +605,6 @@
   width: 24px;
   height: 24px;
   padding: 0;
-  border-radius: var(--ui-radius-sm);
-  border: 1px solid var(--ui-border);
   background: var(--ui-control-bg);
   color: var(--ui-control-ink);
   display: inline-flex;
@@ -654,9 +649,8 @@
   gap: 6px;
   padding: 6px 8px;
   border-radius: var(--ui-radius-sm);
-  border: 1px solid var(--ui-border);
   background: var(--ui-control-bg);
-  color: var(--ui-danger);
+  color: var(--bg-secundario);
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -664,7 +658,7 @@
 
 .org-btn-eliminar-pagina:hover:not(:disabled) {
   background: var(--ui-danger-tint);
-  border-color: var(--ui-danger);
+  color: var(--ui-danger);
 }
 
 .org-btn-eliminar-pagina:disabled {

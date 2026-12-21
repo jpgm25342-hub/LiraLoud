@@ -13,7 +13,9 @@ import type {
 } from '../../../web/src/types/bridge';
 
 export type EelMockResponseMap = {
-  [K in keyof EelRpcSignatures]?: ReturnType<EelRpcSignatures[K]>;
+  [K in keyof EelRpcSignatures]?: ReturnType<NonNullable<EelRpcSignatures[K]>>;
+} & {
+  traducir_texto?: { ok?: boolean; texto_traducido?: string; traducido?: string };
 };
 
 export interface EelMockCallRecord {
@@ -192,6 +194,14 @@ export function buildDefaultEelResponses(
     registrar_log_frontend: undefined,
     detener_streaming_backend: undefined,
     limpiar_pasteleria: undefined,
+    iniciar_streaming_hibrido: { ok: true, id_sesion: 1 },
+    obtener_chunk_audio: { t: 'fin' },
+    obtener_escenas_vinietas_pagina: { ok: true, escenas: [], direccion: 'ltr' },
+    obtener_imagen_vinieta_escalada: { ok: false, error: 'mock-fallback-canvas' },
+    establecer_comic_solo_globos: { comic_solo_globos: true },
+    obtener_layout_editable_comic: { ok: true, num_pagina: 0, direccion: 'ltr', solo_globos: true, tiene_override: false, vinietas: [], globos: [] },
+    guardar_layout_editable_comic: { ok: true, num_pagina: 0, direccion: 'ltr', solo_globos: true, tiene_override: true, vinietas: [], globos: [] },
+    restaurar_layout_editable_comic: { ok: true, num_pagina: 0, direccion: 'ltr', solo_globos: true, tiene_override: false, vinietas: [], globos: [] },
     seleccionar_pdfs_multiples: {
       ok: true,
       archivos: [

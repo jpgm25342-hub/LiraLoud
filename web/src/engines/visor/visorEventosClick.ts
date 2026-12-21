@@ -17,6 +17,8 @@ import type { PalabraPdf } from '../../core/runtime/visorRuntimeTypes';
 import { $leyendo } from '../../store';
 import { eliminarZonaExcluidaEnIndice, obtenerCoordsCanvasEvento } from './visorEventosDrag';
 import { buscarIndiceZonaExcluidaEnPunto } from './visorGeometriaPure';
+import { manejarClickEditorVinietas } from '../comic/editorVinietasEngine';
+import { manejarClickMarcajeTeatroEnCanvas } from '../../components/teatro/teatroMarcajeRenderer';
 
 export interface VisorMenuContextualState {
   controller: AbortController | null;
@@ -85,6 +87,10 @@ function manejarClickEnPalabra(palabraHover: PalabraPdf, soloLectura: boolean): 
 }
 
 export function manejarClickCanvas(canvas: HTMLCanvasElement, e: MouseEvent): void {
+  if (manejarClickEditorVinietas(canvas, e, false)) return;
+  const datosClick = leerDatosPaginaVisor();
+  const coordsClick = datosClick ? obtenerCoordsCanvasEvento(canvas, datosClick, e) : null;
+  if (manejarClickMarcajeTeatroEnCanvas(datosClick, leerPalabraHoverVisor(), coordsClick)) return;
   const menuCtx = document.getElementById('menu-contextual');
   if (menuCtx?.style.display === 'block') menuCtx.style.display = 'none';
   const flags = leerFlagsVisor();
@@ -131,6 +137,7 @@ export function manejarContextMenuCanvas(
   e: MouseEvent,
   menuState: VisorMenuContextualState
 ): void {
+  if (manejarClickEditorVinietas(canvas, e, true)) return;
   const datos = leerDatosPaginaVisor();
   if (datos) {
     const { pdfX, pdfY } = obtenerCoordsCanvasEvento(canvas, datos, e);

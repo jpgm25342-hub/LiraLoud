@@ -59,6 +59,7 @@ class EstadoApp:
         self.ocr_idioma = "latin"
         self.modo_lectura = "libro"  # "libro" | "sin_lectura" | "comic"
         self.direccion_comic = "ltr"  # "ltr" | "rtl"
+        self.comic_solo_globos = True
         self.categoria_documento_actual = "libro"
         self.es_documento_comic = False
         self.direccion_comic_sugerida = "ltr"

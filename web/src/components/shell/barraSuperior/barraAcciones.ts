@@ -5,7 +5,9 @@ import {
   toggleModoSubrayadorHerramientasLegacy,
 } from '../../../core/runtime/herramientasRuntime';
 import { irAPaginaDirectaBuscadorLegacy } from '../../../core/runtime/buscadorOcrRuntime';
+import { cargarPaginaVisorLegacy } from '../../../core/runtime/visorRuntime';
 import { invocarFuncionWindowPorNombre } from '../../../core/runtime/uiRuntimeOps';
+import { establecerComicSoloGlobosBridge } from '../../../core/webviewBridge';
 import {
   invocarActualizarFiltrosZenLegacy,
   invocarGuardarAjustesZenLegacy,
@@ -16,6 +18,12 @@ import {
   siguienteModoLectura,
 } from '../../../engines/audio/karaokeControles';
 import { detenerLectura } from '../../../engines/audio';
+import {
+  alternarEditorVinietas,
+  recargarLayoutEditorSiSinOverride,
+} from '../../../engines/comic/editorVinietasEngine';
+import { $modoLectura, $paginaActual, $rutaPDFActual } from '../../../store';
+import type { ModoLectura } from '../../../store';
 import {
   activarModoCuadroTexto,
   toggleModoFiguras,
@@ -79,18 +87,36 @@ export function alternarPaletaColores(): void {
   if (paleta.style.display === 'none') paleta.style.display = '';
 }
 
-export function alternarSoloLectura(): void {
-  const siguiente = siguienteModoLectura();
-  establecerModoLecturaUI(siguiente, {
+export function seleccionarModoLectura(modo: ModoLectura): void {
+  if ($modoLectura.get() === modo) return;
+  establecerModoLecturaUI(modo, {
     silencioso: false,
-    persistirPreferencia: siguiente !== 'comic',
+    persistirPreferencia: modo !== 'comic',
     detenerLecturaFn: detenerLectura,
   });
   guardarAjustes();
 }
 
+export function alternarSoloLectura(): void {
+  seleccionarModoLectura(siguienteModoLectura());
+}
+
 export function alternarDireccionComic(): void {
   alternarDireccionComicUI(detenerLectura);
+}
+
+export function toggleEditarVinietas(): void {
+  alternarEditorVinietas();
+}
+
+export function cambiarComicSoloGlobos(activo: boolean): void {
+  void establecerComicSoloGlobosBridge(activo).then(() => {
+    guardarAjustes();
+    if ($modoLectura.get() === 'comic' && $rutaPDFActual.get()) {
+      cargarPaginaVisorLegacy($paginaActual.get());
+      void recargarLayoutEditorSiSinOverride();
+    }
+  });
 }
 
 export function irAPagina(delta: number): void {

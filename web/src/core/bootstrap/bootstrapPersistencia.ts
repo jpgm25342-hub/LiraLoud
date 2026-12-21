@@ -1,3 +1,4 @@
+import { $modoCapturaTeatro } from '../../components/teatro';
 import { obtenerModoLecturaPreferido } from '../../engines/audio/karaokeControles';
 import {
   gestionarRamFavoritosEel,
@@ -90,6 +91,7 @@ function construirAjustesVozYVisor(): Partial<AjustesConfigSalida> {
     omitirReferencias: leerDomCheck('chk-superindices', true),
     omitirSuperindices: leerDomCheck('chk-superindices', true),
     omitirSubindices: leerDomCheck('chk-subindices', false),
+    comic_solo_globos: leerDomCheck('chk-solo-globos', true),
     usarBloquesNativos: leerDomCheck('chk-usar-bloques', true),
   };
 }
@@ -118,6 +120,7 @@ function construirAjustesHerramientasYPrivacidad(): Partial<AjustesConfigSalida>
       : 'cafe',
     buffer_extendido: leerDomCheck('chk-buffer-extendido', false),
     teatro_activo: leerDomCheck('chk-teatro-global', false),
+    teatro_modo_captura: $modoCapturaTeatro.get(),
     precargaRAM: leerDomCheck('chk-precarga-ram', false),
     precarga_hojas: calcularPrecargaHojasSegura(leerDomInt('num-precarga-hojas', 2)),
     ollama_auto_inicio: leerDomCheck('chk-ollama-auto-inicio', false),

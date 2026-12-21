@@ -3,6 +3,7 @@ import {
   cambiarPaginaAudioLegacy,
   dibujarAudioLegacy,
   esPrivacidadActivaAudio,
+  leerContextoTeatroAudioLegacy,
   leerDatosPaginaAudioLegacy,
   leerEstadoPausaYContextoLegacy,
   leerEstadoTimersAudioLegacy,
@@ -12,6 +13,8 @@ import {
   } from '../../core/runtime/audioRuntime';
 import { sincronizarEstadoEngine,
 } from '../../core/runtime/engineRuntimeOps';
+import { $modoCapturaTeatro } from '../../components/teatro/teatroState';
+import { $modoLectura } from '../../store';
 import { resolverVozSeguraParaLectura } from './karaokeControles';
 import { hablarTexto } from './karaokeHablar';
 import { sanitizarMotorTraduccionPrivacidad } from './karaokePure';
@@ -185,7 +188,16 @@ async function lanzarOracionEnSecuencia(
     return;
   }
 
-  const vozActual = resolverVozSeguraParaLectura(leerVozActualSecuenciaLegacy());
+  const { teatroActivo } = leerContextoTeatroAudioLegacy();
+  const esModoMarcaje =
+    teatroActivo &&
+    ($modoCapturaTeatro.get() === 'marcaje' || $modoLectura.get() === 'comic');
+  const tieneMarcaTeatro = Boolean(teatroActivo && oracion.personaje_teatro);
+  const vozCandidata =
+    tieneMarcaTeatro && oracion.voz_teatro
+      ? oracion.voz_teatro
+      : leerVozActualSecuenciaLegacy();
+  const vozActual = resolverVozSeguraParaLectura(vozCandidata);
   const tradCfg = leerConfigTraduccionSecuencia();
   programarHornoProactivo(idx, vozActual, tradCfg);
   actualizarTextoLecturaDOM(textoParaAudio);
@@ -202,7 +214,8 @@ async function lanzarOracionEnSecuencia(
     () => { if (leerLeyendoAudioLegacy()) void reproducirSecuenciaFn(idx + 1, true); },
     listaVisual,
     vozActual,
-    esAutomatico
+    esAutomatico,
+    esModoMarcaje || tieneMarcaTeatro
   );
 }
 
