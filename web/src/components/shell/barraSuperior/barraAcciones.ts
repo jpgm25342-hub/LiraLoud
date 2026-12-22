@@ -7,11 +7,8 @@ import {
 import { irAPaginaDirectaBuscadorLegacy } from '../../../core/runtime/buscadorOcrRuntime';
 import { cargarPaginaVisorLegacy } from '../../../core/runtime/visorRuntime';
 import { invocarFuncionWindowPorNombre } from '../../../core/runtime/uiRuntimeOps';
+import { invocarServicioApp } from '../../../core/appServices';
 import { establecerComicSoloGlobosBridge } from '../../../core/webviewBridge';
-import {
-  invocarActualizarFiltrosZenLegacy,
-  invocarGuardarAjustesZenLegacy,
-} from '../../../core/runtime/zenRuntime';
 import {
   alternarDireccionComicUI,
   establecerModoLecturaUI,
@@ -49,7 +46,7 @@ interface AccionHerramienta {
 }
 
 export function guardarAjustes(): void {
-  void invocarGuardarAjustesZenLegacy();
+  void invocarServicioApp('guardarTodosAjustes');
 }
 
 export function cerrarEdicionZen(): void {
@@ -150,12 +147,13 @@ export function menuContextualAutoLayout(ev: MouseEvent): void {
 }
 
 export function cambiarFiltro(resegmentar: boolean): void {
-  if (resegmentar) void invocarActualizarFiltrosZenLegacy(false);
+  if (resegmentar) void invocarServicioApp('actualizarFiltrosSnapshot', false);
   guardarAjustes();
 }
 
 export function cambiarSangriaMain(marcado: boolean): void {
   const chkConfig = document.getElementById('chk-detectar-sangria');
   if (chkConfig instanceof HTMLInputElement) chkConfig.checked = marcado;
-  void invocarGuardarAjustesZenLegacy(true).then(() => invocarActualizarFiltrosZenLegacy(true));
+  void Promise.resolve(invocarServicioApp<Promise<void> | void>('guardarTodosAjustes', true))
+    .then(() => invocarServicioApp<Promise<void> | void>('actualizarFiltrosSnapshot', true));
 }

@@ -1,7 +1,6 @@
 import type { JSX } from 'preact';
-import {
-  invocarAplicarZoomZenLegacy, invocarGuardarAjustesZenLegacy, leerZenWin,
-} from '../../core/runtime/zenRuntime';
+import { invocarServicioApp } from '../../core/appServices';
+import { getRuntimeField } from '../../store/runtimeState';
 import {
   calcularNuevoZoomZen, sincronizarSelectTraduccion, sincronizarTraduccionDesdeZen, toggleZenMenu,
 } from '../../engines/herramientas';
@@ -32,8 +31,8 @@ const OPCIONES_OCR_ZEN: ReadonlyArray<{
 ];
 
 function aplicarZoomZen(valor: number): void {
-  invocarAplicarZoomZenLegacy(valor);
-  void invocarGuardarAjustesZenLegacy(false);
+  invocarServicioApp('aplicarZoomDinamico', valor);
+  void invocarServicioApp('guardarTodosAjustes', false);
 }
 
 export function ZenDetailsOcr() {
@@ -49,7 +48,7 @@ export function ZenDetailsOcr() {
             </button>
           ))}
           <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', margin: '4px 0' }} />
-          <button type="button" className="zen-ocr-item tool-active-underline" id="zen-btn-toggle-auto-ocr" onClick={() => { toggleAutoOCRClic(); void invocarGuardarAjustesZenLegacy(false); toggleZenMenu(false); }} title="Activar o desactivar el reconocimiento OCR automático al navegar" data-i18n-title="ttl-auto-ocr">
+          <button type="button" className="zen-ocr-item tool-active-underline" id="zen-btn-toggle-auto-ocr" onClick={() => { toggleAutoOCRClic(); void invocarServicioApp('guardarTodosAjustes', false); toggleZenMenu(false); }} title="Activar o desactivar el reconocimiento OCR automático al navegar" data-i18n-title="ttl-auto-ocr">
             <IconoZenOcrAuto /><span data-i18n="btn-auto-ocr">Auto-OCR al navegar</span>
           </button>
           <button type="button" className="zen-ocr-item" id="zen-btn-toggle-ocr-precision" data-ocr-precision-btn aria-pressed="false" onClick={() => { toggleOcrAltaPrecisionClic(); }} title="Mayor resolución y precisión para texto pequeño o denso (tarda un poco más)" data-i18n-title="ttl-ocr-alta-precision">
@@ -72,7 +71,7 @@ export function ZenDetailsTraduccion() {
   const alCambiar = (tipo: 'origen' | 'destino' | 'modo', valor: string): void => {
     actualizarCampoTraduccion(tipo, valor);
     sincronizarSelectTraduccion(tipo, valor);
-    void invocarGuardarAjustesZenLegacy(false);
+    void invocarServicioApp('guardarTodosAjustes', false);
   };
   return (
     <div className="zen-grid-item">
@@ -82,7 +81,7 @@ export function ZenDetailsTraduccion() {
           <h6 data-i18n="lbl-traduccion-titulo">Traducción en Tiempo Real</h6>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', paddingBottom: '6px', borderBottom: '1px dashed var(--ui-divider)' }}>
             <label htmlFor="zen-chk-traduccion-activa" data-i18n="lbl-activar-al-leer" style={{ fontSize: '11px', fontWeight: 600, cursor: 'pointer', color: 'var(--ui-ink)' }}>Activar al Leer</label>
-            <input type="checkbox" id="zen-chk-traduccion-activa" className="switch-individual" defaultChecked={false} onChange={(ev) => { actualizarCampoTraduccion('activa', ev.currentTarget.checked); sincronizarTraduccionDesdeZen(ev.currentTarget.checked); void invocarGuardarAjustesZenLegacy(false); }} />
+            <input type="checkbox" id="zen-chk-traduccion-activa" className="switch-individual" defaultChecked={false} onChange={(ev) => { actualizarCampoTraduccion('activa', ev.currentTarget.checked); sincronizarTraduccionDesdeZen(ev.currentTarget.checked); void invocarServicioApp('guardarTodosAjustes', false); }} />
           </div>
           <div className="zen-campo-traduccion">
             <label data-i18n="lbl-idioma-origen-corto">Idioma Origen:</label>
@@ -158,9 +157,9 @@ export function ZenDetailsZoom() {
         <div className="zen-dropdown-popup">
           <h6 data-i18n="lbl-zoom-del-pdf">Zoom del PDF</h6>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '6px', padding: '4px' }}>
-            <button type="button" className="btn-accion-ia btn-zen-zoom-ctrl" title="Alejar (-)" data-i18n-title="ttl-zoom-out" style={ESTILO_BTN_ZOOM} onClick={() => aplicarZoomZen(calcularNuevoZoomZen(leerZenWin()?.nivelZoomPDF, -15))}><IconoZenZoom tipo="menos" /></button>
+            <button type="button" className="btn-accion-ia btn-zen-zoom-ctrl" title="Alejar (-)" data-i18n-title="ttl-zoom-out" style={ESTILO_BTN_ZOOM} onClick={() => aplicarZoomZen(calcularNuevoZoomZen(getRuntimeField<number>('nivelZoomPDF'), -15))}><IconoZenZoom tipo="menos" /></button>
             <button type="button" id="btn-zen-zoom-reset" className="btn-accion-ia btn-zen-zoom-ctrl" title="Restablecer al 100%" data-i18n-title="ttl-zoom-reset" style={{ ...ESTILO_BTN_ZOOM, minWidth: '52px', fontSize: '11.5px', fontWeight: 700 }} onClick={() => aplicarZoomZen(100)}>100%</button>
-            <button type="button" className="btn-accion-ia btn-zen-zoom-ctrl" title="Acercar (+)" data-i18n-title="ttl-zoom-in" style={ESTILO_BTN_ZOOM} onClick={() => aplicarZoomZen(calcularNuevoZoomZen(leerZenWin()?.nivelZoomPDF, 15))}><IconoZenZoom tipo="mas" /></button>
+            <button type="button" className="btn-accion-ia btn-zen-zoom-ctrl" title="Acercar (+)" data-i18n-title="ttl-zoom-in" style={ESTILO_BTN_ZOOM} onClick={() => aplicarZoomZen(calcularNuevoZoomZen(getRuntimeField<number>('nivelZoomPDF'), 15))}><IconoZenZoom tipo="mas" /></button>
           </div>
         </div>
       </details>

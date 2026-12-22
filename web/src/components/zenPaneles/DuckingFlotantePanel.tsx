@@ -1,6 +1,12 @@
-import { invocarSystemMediaZenLegacy } from '../../core/runtime/zenRuntime';
+import { getEelBridge } from '../../core/webviewBridge';
 import { toggleMediaFondoPlayPause } from '../../engines/audio';
 import { sincronizarDuckingNivel } from '../config';
+
+function invocarSystemMedia(accion: 'prev' | 'next'): void {
+  const eel = getEelBridge();
+  const fn = accion === 'prev' ? eel?.system_media_prev : eel?.system_media_next;
+  if (typeof fn === 'function') void fn()();
+}
 
 export function DuckingFlotantePanel() {
   return (
@@ -14,7 +20,7 @@ export function DuckingFlotantePanel() {
       <div style={{ fontWeight: 'bold', marginBottom: '5px', color: 'var(--ui-ink)', fontSize: '11px', textAlign: 'center', textTransform: 'uppercase', letterSpacing: '1px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }} />
 
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '15px', marginTop: '5px' }}>
-        <button type="button" onClick={() => invocarSystemMediaZenLegacy('prev')} className="btn-secundario svg-btn" title="Atrasar" data-i18n-title="ducking-atrasar">
+        <button type="button" onClick={() => invocarSystemMedia('prev')} className="btn-secundario svg-btn" title="Atrasar" data-i18n-title="ducking-atrasar">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
             <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
           </svg>
@@ -24,7 +30,7 @@ export function DuckingFlotantePanel() {
             <path d="M8 5v14l11-7z" />
           </svg>
         </button>
-        <button type="button" onClick={() => invocarSystemMediaZenLegacy('next')} className="btn-secundario svg-btn" title="Adelantar" data-i18n-title="ducking-adelantar">
+        <button type="button" onClick={() => invocarSystemMedia('next')} className="btn-secundario svg-btn" title="Adelantar" data-i18n-title="ducking-adelantar">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
             <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
           </svg>

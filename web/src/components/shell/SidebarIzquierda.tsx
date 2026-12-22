@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
+import { invocarServicioApp } from '../../core/appServices';
 import { safeCheck, safeUI } from '../../core/runtime/bootstrapRuntime';
-import { invocarGuardarAjustesZenLegacy } from '../../core/runtime/zenRuntime';
 import { toggleSidebarIzquierda } from '../../engines/audio';
 import { $estadoTraduccion, actualizarCampoTraduccion } from '../config';
 import { abrirDiccionario } from '../diccionario';
@@ -55,7 +55,7 @@ export function SidebarIzquierda() {
         <span className="sidebar-titulo" data-i18n="lbl-sidebar-menu" style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--ui-ink-muted)', textTransform: 'uppercase', letterSpacing: '1px' }}>Menú</span>
         <button
           type="button" id="btn-toggle-sidebar" className="btn-toggle-sidebar"
-          onClick={() => { toggleSidebarIzquierda(); void invocarGuardarAjustesZenLegacy(false); }}
+          onClick={() => { toggleSidebarIzquierda(); void invocarServicioApp('guardarTodosAjustes', false); }}
           title="Retraer / Expandir menú lateral" data-i18n-title="ttl-toggle-sidebar"
           style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '6px', color: 'var(--ui-ink-muted)', transition: 'background 0.2s, transform 0.3s' }}
         >
@@ -85,7 +85,7 @@ export function SidebarIzquierda() {
             type="button"
             className="dropdown-ocr-item tool-active-underline"
             id="btn-toggle-auto-ocr"
-            onClick={() => { toggleAutoOCRClic(); void invocarGuardarAjustesZenLegacy(false); }}
+            onClick={() => { toggleAutoOCRClic(); void invocarServicioApp('guardarTodosAjustes', false); }}
             title="Activar o desactivar el reconocimiento OCR automático al navegar"
             data-i18n-title="ttl-auto-ocr"
           >

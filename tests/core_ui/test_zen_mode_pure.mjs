@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildSync } from 'esbuild';
@@ -75,4 +76,9 @@ test('zenModePure: calcularNuevoZoomZen calcula porcentaje y acota entre 50 y 25
   assert.equal(m.calcularNuevoZoomZen(0.55, -15), 50);
   assert.equal(m.calcularNuevoZoomZen(2.5, 15), 250);
   assert.equal(m.calcularNuevoZoomZen(2.45, 15), 250);
+});
+
+test('zenRuntime y zenTypes fueron retirados', () => {
+  assert.equal(fs.existsSync(path.join(ROOT, 'web/src/core/runtime/zenRuntime.ts')), false);
+  assert.equal(fs.existsSync(path.join(ROOT, 'web/src/core/runtime/zenTypes.ts')), false);
 });
