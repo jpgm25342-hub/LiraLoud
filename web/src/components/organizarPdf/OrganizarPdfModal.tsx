@@ -1,3 +1,4 @@
+import { useStore } from '@nanostores/preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../i18n';
 import {
@@ -31,15 +32,13 @@ interface EstadoMensaje {
   rutaCopia?: string;
 }
 
-let establecerAbiertoExterno: ((abierto: boolean) => void) | null = null;
+import {
+  $organizarPdfAbierto,
+  abrirModalOrganizarPdf,
+  cerrarModalOrganizarPdf,
+} from './organizarPdfState';
 
-export function abrirModalOrganizarPdf(): void {
-  establecerAbiertoExterno?.(true);
-}
-
-export function cerrarModalOrganizarPdf(): void {
-  establecerAbiertoExterno?.(false);
-}
+export { abrirModalOrganizarPdf, cerrarModalOrganizarPdf };
 
 function agregarLoteSinDuplicados(
   prev: PaginaOrganizadorItem[],
@@ -50,8 +49,13 @@ function agregarLoteSinDuplicados(
   return filtradas.length > 0 ? [...prev, ...filtradas] : prev;
 }
 
+function esMismoPdfAbierto(rutaActual: string, rutaObjetivo: string): boolean {
+  if (!rutaActual || !rutaObjetivo) return false;
+  return rutaActual.trim().toLowerCase() === rutaObjetivo.trim().toLowerCase();
+}
+
 export function OrganizarPdfModal() {
-  const [abierto, setAbierto] = useState(false);
+  const abierto = useStore($organizarPdfAbierto);
   const [tab, setTab] = useState<TabActiva>('juntar');
   const [procesando, setProcesando] = useState(false);
   const [mensaje, setMensaje] = useState<EstadoMensaje | null>(null);
@@ -67,15 +71,6 @@ export function OrganizarPdfModal() {
   const [cargandoMiniaturas, setCargandoMiniaturas] = useState(false);
 
   const tokenCargaRef = useRef(0);
-
-  useEffect(() => {
-    establecerAbiertoExterno = setAbierto;
-    return () => {
-      if (establecerAbiertoExterno === setAbierto) {
-        establecerAbiertoExterno = null;
-      }
-    };
-  }, []);
 
   const cargarMiniaturasEnLotes = useCallback(async (rutaObjetivo: string) => {
     const eel = obtenerEelHerramientasLegacy();
@@ -93,7 +88,7 @@ export function OrganizarPdfModal() {
 
       while (cargadas < total) {
         if (tokenCargaRef.current !== token) return;
-        const lote = calcularSiguienteLoteMiniaturas(cargadas, cargadas === 0 ? 1 : total, 24);
+        const lote = calcularSiguienteLoteMiniaturas(cargadas, total, 24);
         const resp = await eel.obtener_miniaturas_organizador(rutaObjetivo, lote.inicio, 24)();
         if (tokenCargaRef.current !== token) return;
         if (!resp?.ok) {
@@ -260,14 +255,14 @@ export function OrganizarPdfModal() {
 
   const abrirCopiaEnLector = async (ruta: string) => {
     await abrirDocumentoDesdeRutaHerramientasLegacy(ruta);
-    setAbierto(false);
+    cerrarModalOrganizarPdf();
   };
 
   useEffect(() => {
     if (!abierto || typeof document === 'undefined') return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !procesando) {
-        setAbierto(false);
+        cerrarModalOrganizarPdf();
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -276,10 +271,7 @@ export function OrganizarPdfModal() {
 
   if (!abierto) return null;
 
-  const esPdfAbierto =
-    Boolean(rutaPdfAbierto) &&
-    Boolean(rutaOrdenar) &&
-    rutaPdfAbierto.trim().toLowerCase() === rutaOrdenar.trim().toLowerCase();
+  const esPdfAbierto = esMismoPdfAbierto(rutaPdfAbierto, rutaOrdenar);
 
   return (
     <div
@@ -291,7 +283,7 @@ export function OrganizarPdfModal() {
       aria-labelledby="org-modal-titulo"
       style={{ display: 'flex' }}
       onClick={(e) => {
-        if (e.target === e.currentTarget && !procesando) setAbierto(false);
+        if (e.target === e.currentTarget && !procesando) cerrarModalOrganizarPdf();
       }}
     >
       <div className="org-modal-caja" onClick={(e) => e.stopPropagation()}>
@@ -315,7 +307,7 @@ export function OrganizarPdfModal() {
             className="org-btn-cerrar"
             aria-label={t('org-pdf-cerrar', 'Cerrar')}
             title={t('org-pdf-cerrar', 'Cerrar')}
-            onClick={() => setAbierto(false)}
+            onClick={() => cerrarModalOrganizarPdf()}
           >
             <IconoCerrar />
           </button>

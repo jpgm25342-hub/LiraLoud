@@ -26,7 +26,7 @@ import {
   toggleModoRecorteExtraccion,
 } from './components/capturaExtraccion';
 import { inicializarConfigBase } from './components/config';
-import { abrirModalOrganizarPdf, cerrarModalOrganizarPdf } from './components/organizarPdf/OrganizarPdfModal';
+import { abrirModalOrganizarPdf, cerrarModalOrganizarPdf } from './components/organizarPdf/organizarPdfState';
 import { abrirModalCreditos, cerrarModalCreditos } from './components/creditos';
 import {
   abrirDiccionario, abrirDiccionarioConPalabra, abrirRenombrarSeccionActual,
@@ -81,8 +81,8 @@ import {
   sincronizarIndicadorTeatroZen, sincronizarVocesLibroTeatro, toggleActorIndividualTeatro,
   type OracionTeatroInput,
 } from './components/teatro';
-import { abrirTiendaOllama, cerrarTiendaOllama, registrarBridgeEelOllama } from './components/tiendaOllama';
-import { abrirTiendaVoces, cerrarTiendaVoces, registrarBridgeEelTiendaVoces } from './components/tiendaVoces';
+import { abrirTiendaOllama, cerrarTiendaOllama, registrarBridgeEelOllama } from './components/tiendaOllama/tiendaOllamaStore';
+import { abrirTiendaVoces, cerrarTiendaVoces, registrarBridgeEelTiendaVoces } from './components/tiendaVoces/tiendaVocesStore';
 import {
   activarModoCuadroTexto, actualizar_progreso_descarga_biblioteca, actualizarAjustesCuadroTexto, cambiarCapaElementoMover,
   cargarYRenderizarElementosMover, cerrarOtrasFuncionesPrincipales, construirApiEditorCursores,

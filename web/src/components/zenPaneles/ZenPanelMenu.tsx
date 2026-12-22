@@ -3,7 +3,7 @@ import {
   cerrarOtrasFuncionesPrincipales,
   toggleZenMenu,
 } from '../../engines/herramientas';
-import { abrirModalOrganizarPdf } from '../organizarPdf/OrganizarPdfModal';
+import { abrirModalOrganizarPdf } from '../organizarPdf/organizarPdfState';
 import { abrirDiccionario } from '../diccionario';
 import { abrirModalDescarga } from '../exportadorMP3';
 import { abrirModalIA } from '../liraAI';
