@@ -8,9 +8,9 @@ import {
   cambiarIdiomaOCR, ejecutarOpcionOCRMenu, toggleAutoOCRClic, toggleOcrAltaPrecisionClic,
 } from '../ocr';
 import { actualizarCampoTraduccion } from '../config';
-import { TraduccionDocumentoSeccion } from '../traduccion';
+import { SelectorIdiomaTraduccion, TraduccionDocumentoSeccion } from '../traduccion';
 import {
-  IDIOMAS_TRADUCCION_ZEN, IconoZenFiltros, IconoZenLimites, IconoZenOcr, IconoZenOcrAuto,
+  IconoZenFiltros, IconoZenLimites, IconoZenOcr, IconoZenOcrAuto,
   IconoZenOcrForzar, IconoZenOcrPrecision, IconoZenOcrRango, IconoZenOcrTodo,
   IconoZenTraduccion, IconoZenZoom,
 } from './ZenPanelMenuIconos';
@@ -85,18 +85,20 @@ export function ZenDetailsTraduccion() {
           </div>
           <div className="zen-campo-traduccion">
             <label data-i18n="lbl-idioma-origen-corto">Idioma Origen:</label>
-            <select id="zen-sel-traduccion-origen" defaultValue="auto" onChange={(ev) => alCambiar('origen', ev.currentTarget.value)}>
-              <option value="auto" data-i18n="opt-auto-detect">🌐 Autodetectar</option>
-              {IDIOMAS_TRADUCCION_ZEN.map((i) => <option key={i.value} value={i.value}>{i.label}</option>)}
-            </select>
+            <SelectorIdiomaTraduccion
+              id="zen-sel-traduccion-origen"
+              defaultValue="auto"
+              incluirAuto
+              onChange={(valor) => alCambiar('origen', valor)}
+            />
           </div>
           <div className="zen-campo-traduccion">
             <label data-i18n="lbl-idioma-destino-corto">Idioma Destino:</label>
-            <select id="zen-sel-traduccion-destino" defaultValue="es" onChange={(ev) => alCambiar('destino', ev.currentTarget.value)}>
-              <option value="es">Español (Spanish)</option>
-              <option value="en">Inglés (English)</option>
-              {IDIOMAS_TRADUCCION_ZEN.slice(2).map((i) => <option key={i.value} value={i.value}>{i.label}</option>)}
-            </select>
+            <SelectorIdiomaTraduccion
+              id="zen-sel-traduccion-destino"
+              defaultValue="es"
+              onChange={(valor) => alCambiar('destino', valor)}
+            />
           </div>
           <div className="zen-campo-traduccion" style={{ marginBottom: 0 }}>
             <label data-i18n="lbl-traduccion-modo">Modo de Lectura:</label>

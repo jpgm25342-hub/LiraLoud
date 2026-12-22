@@ -95,6 +95,209 @@ IDIOMAS_SOPORTADOS = [
     {"codigo": "bn", "nombre": "বাংলা (Bengalí)"}
 ]
 
+# Catálogo extendido completo soportado por Google Translate GTX (~120 idiomas extra -> 133 en total)
+IDIOMAS_EXTENDIDOS = [
+    {"codigo": "af", "nombre": "Afrikaans (Afrikáans)"},
+    {"codigo": "ak", "nombre": "Akan (Akan)"},
+    {"codigo": "sq", "nombre": "Shqip (Albanés)"},
+    {"codigo": "am", "nombre": "አማርኛ (Amárico)"},
+    {"codigo": "hy", "nombre": "Հայերեն (Armenio)"},
+    {"codigo": "as", "nombre": "অসমীয়া (Asamés)"},
+    {"codigo": "ay", "nombre": "Aymar aru (Aimara)"},
+    {"codigo": "az", "nombre": "Azərbaycan (Azerbaiyano)"},
+    {"codigo": "bm", "nombre": "Bamanankan (Bambara)"},
+    {"codigo": "eu", "nombre": "Euskara (Euskera)"},
+    {"codigo": "be", "nombre": "Беларуская (Bielorruso)"},
+    {"codigo": "bho", "nombre": "भोजपुरी (Bhojpuri)"},
+    {"codigo": "bs", "nombre": "Bosanski (Bosnio)"},
+    {"codigo": "bg", "nombre": "Български (Búlgaro)"},
+    {"codigo": "my", "nombre": "မြန်မာ (Birmano)"},
+    {"codigo": "ca", "nombre": "Català (Catalán)"},
+    {"codigo": "ceb", "nombre": "Cebuano (Cebuano)"},
+    {"codigo": "ny", "nombre": "Chichewa (Chichewa)"},
+    {"codigo": "zh-TW", "nombre": "繁體中文 (Chino Tradicional)"},
+    {"codigo": "co", "nombre": "Corsu (Corso)"},
+    {"codigo": "hr", "nombre": "Hrvatski (Croata)"},
+    {"codigo": "cs", "nombre": "Čeština (Checo)"},
+    {"codigo": "da", "nombre": "Dansk (Danés)"},
+    {"codigo": "dv", "nombre": "ދިވެހި (Dhivehi)"},
+    {"codigo": "doi", "nombre": "डोगरी (Dogri)"},
+    {"codigo": "nl", "nombre": "Nederlands (Neerlandés)"},
+    {"codigo": "eo", "nombre": "Esperanto (Esperanto)"},
+    {"codigo": "et", "nombre": "Eesti (Estonio)"},
+    {"codigo": "ee", "nombre": "Eʋegbe (Ewe)"},
+    {"codigo": "tl", "nombre": "Filipino (Tagalo)"},
+    {"codigo": "fi", "nombre": "Suomi (Finés)"},
+    {"codigo": "fy", "nombre": "Frysk (Frisón)"},
+    {"codigo": "gl", "nombre": "Galego (Gallego)"},
+    {"codigo": "ka", "nombre": "ქართული (Georgiano)"},
+    {"codigo": "el", "nombre": "Ελληνικά (Griego)"},
+    {"codigo": "gn", "nombre": "Avañe'ẽ (Guaraní)"},
+    {"codigo": "gu", "nombre": "ગુજરાતી (Guyaratí)"},
+    {"codigo": "ht", "nombre": "Kreyòl ayisyen (Criollo Haitiano)"},
+    {"codigo": "ha", "nombre": "Hausa (Hausa)"},
+    {"codigo": "haw", "nombre": "ʻŌlelo Hawaiʻi (Hawaiano)"},
+    {"codigo": "he", "nombre": "עברית (Hebreo)"},
+    {"codigo": "hmn", "nombre": "Hmoob (Hmong)"},
+    {"codigo": "hu", "nombre": "Magyar (Húngaro)"},
+    {"codigo": "is", "nombre": "Íslenska (Islandés)"},
+    {"codigo": "ig", "nombre": "Igbo (Igbo)"},
+    {"codigo": "ilo", "nombre": "Ilokano (Ilocano)"},
+    {"codigo": "id", "nombre": "Bahasa Indonesia (Indonesio)"},
+    {"codigo": "ga", "nombre": "Gaeilge (Irlandés)"},
+    {"codigo": "jw", "nombre": "Basa Jawa (Javanés)"},
+    {"codigo": "kn", "nombre": "ಕನ್ನಡ (Canarés)"},
+    {"codigo": "kk", "nombre": "Қазақ тілі (Kazajo)"},
+    {"codigo": "km", "nombre": "ខ្មែរ (Jemer)"},
+    {"codigo": "rw", "nombre": "Kinyarwanda (Kiñaruanda)"},
+    {"codigo": "gom", "nombre": "कोंकणी (Konkani)"},
+    {"codigo": "kri", "nombre": "Krio (Krio)"},
+    {"codigo": "ku", "nombre": "Kurdî (Kurdo Kurmanji)"},
+    {"codigo": "ckb", "nombre": "کوردی (Kurdo Sorani)"},
+    {"codigo": "ky", "nombre": "Кыргызча (Kirguís)"},
+    {"codigo": "lo", "nombre": "ລາວ (Lao)"},
+    {"codigo": "la", "nombre": "Latina (Latín)"},
+    {"codigo": "lv", "nombre": "Latviešu (Letón)"},
+    {"codigo": "ln", "nombre": "Lingála (Lingala)"},
+    {"codigo": "lt", "nombre": "Lietuvių (Lituano)"},
+    {"codigo": "lg", "nombre": "Luganda (Luganda)"},
+    {"codigo": "lb", "nombre": "Lëtzebuergesch (Luxemburgués)"},
+    {"codigo": "mk", "nombre": "Македонски (Macedonio)"},
+    {"codigo": "mai", "nombre": "मैथिली (Maithili)"},
+    {"codigo": "mg", "nombre": "Malagasy (Malgache)"},
+    {"codigo": "ms", "nombre": "Bahasa Melayu (Malayo)"},
+    {"codigo": "ml", "nombre": "മലയാളം (Malayalam)"},
+    {"codigo": "mt", "nombre": "Malti (Maltés)"},
+    {"codigo": "mi", "nombre": "Māori (Maorí)"},
+    {"codigo": "mr", "nombre": "मराठी (Maratí)"},
+    {"codigo": "mni-Mtei", "nombre": "ꯃꯩꯇꯩꯂꯣꯟ (Meiteilon)"},
+    {"codigo": "lus", "nombre": "Mizo ṭawng (Mizo)"},
+    {"codigo": "mn", "nombre": "Монгол (Mongol)"},
+    {"codigo": "ne", "nombre": "नेपाली (Nepalí)"},
+    {"codigo": "no", "nombre": "Norsk (Noruego)"},
+    {"codigo": "or", "nombre": "ଓଡ଼ିଆ (Odia)"},
+    {"codigo": "om", "nombre": "Afaan Oromoo (Oromo)"},
+    {"codigo": "ps", "nombre": "پښتو (Pastún)"},
+    {"codigo": "fa", "nombre": "فارسی (Persa)"},
+    {"codigo": "pl", "nombre": "Polski (Polaco)"},
+    {"codigo": "pa", "nombre": "ਪੰਜਾਬੀ (Panyabí)"},
+    {"codigo": "qu", "nombre": "Runasimi (Quechua)"},
+    {"codigo": "ro", "nombre": "Română (Rumano)"},
+    {"codigo": "sm", "nombre": "Gagana Samoa (Samoano)"},
+    {"codigo": "sa", "nombre": "संस्कृतम् (Sánscrito)"},
+    {"codigo": "gd", "nombre": "Gàidhlig (Gaélico Escocés)"},
+    {"codigo": "nso", "nombre": "Sepedi (Sepedi)"},
+    {"codigo": "sr", "nombre": "Српски (Serbio)"},
+    {"codigo": "st", "nombre": "Sesotho (Sesoto)"},
+    {"codigo": "sn", "nombre": "ChiShona (Shona)"},
+    {"codigo": "sd", "nombre": "سنڌي (Sindhi)"},
+    {"codigo": "si", "nombre": "සිංහල (Cingalés)"},
+    {"codigo": "sk", "nombre": "Slovenčina (Eslovaco)"},
+    {"codigo": "sl", "nombre": "Slovenščina (Esloveno)"},
+    {"codigo": "so", "nombre": "Soomaali (Somalí)"},
+    {"codigo": "su", "nombre": "Basa Sunda (Sundanés)"},
+    {"codigo": "sw", "nombre": "Kiswahili (Suajili)"},
+    {"codigo": "sv", "nombre": "Svenska (Sueco)"},
+    {"codigo": "tg", "nombre": "Тоҷикӣ (Tayiko)"},
+    {"codigo": "ta", "nombre": "தமிழ் (Tamil)"},
+    {"codigo": "tt", "nombre": "Татарча (Tártaro)"},
+    {"codigo": "te", "nombre": "తెలుగు (Telugu)"},
+    {"codigo": "th", "nombre": "ไทย (Tailandés)"},
+    {"codigo": "ti", "nombre": "ትግርኛ (Tigriña)"},
+    {"codigo": "ts", "nombre": "Xitsonga (Tsonga)"},
+    {"codigo": "tr", "nombre": "Türkçe (Turco)"},
+    {"codigo": "tk", "nombre": "Türkmençe (Turcomano)"},
+    {"codigo": "uk", "nombre": "Українська (Ucraniano)"},
+    {"codigo": "ur", "nombre": "اردو (Urdu)"},
+    {"codigo": "ug", "nombre": "ئۇيغۇرچە (Uigur)"},
+    {"codigo": "uz", "nombre": "Oʻzbekcha (Uzbeko)"},
+    {"codigo": "vi", "nombre": "Tiếng Việt (Vietnamita)"},
+    {"codigo": "cy", "nombre": "Cymraeg (Galés)"},
+    {"codigo": "xh", "nombre": "isiXhosa (Xhosa)"},
+    {"codigo": "yi", "nombre": "ייִדיש (Yidis)"},
+    {"codigo": "yo", "nombre": "Yorùbá (Yoruba)"},
+    {"codigo": "zu", "nombre": "isiZulu (Zulú)"},
+]
+
+
+# Códigos de idioma oficialmente soportados por el motor offline Argos Translate (~46 idiomas)
+IDIOMAS_ARGOS_SOPORTADOS = frozenset({
+    "es", "en", "fr", "de", "it", "pt", "ru", "zh-CN", "ja", "ko", "ar", "hi", "bn",
+    "sq", "az", "eu", "bg", "ca", "zh-TW", "cs", "da", "nl", "eo", "et", "fi", "el",
+    "he", "hu", "id", "ga", "lv", "lt", "ms", "no", "fa", "pl", "ro", "sk", "sl",
+    "sv", "tl", "th", "tr", "uk", "ur", "vi",
+})
+
+
+def obtener_idiomas_offline_instalados() -> list:
+    """Devuelve códigos de idiomas con al menos un paquete offline local (Argos Translate) instalado."""
+    try:
+        import argostranslate.package as argos_pkg
+        instalados = set()
+        for pkg in argos_pkg.get_installed_packages():
+            if getattr(pkg, "from_code", None):
+                instalados.add(str(pkg.from_code))
+            if getattr(pkg, "to_code", None):
+                instalados.add(str(pkg.to_code))
+        return sorted(instalados)
+    except Exception:
+        return []
+
+
+def obtener_catalogo_idiomas_traduccion(
+    modo_privacidad: bool = False,
+    motor: str = "online",
+    idiomas_offline=None,
+) -> dict:
+    """
+    Devuelve el catálogo de idiomas según el nivel activo:
+    - Online / Híbrido: 133 idiomas (13 base + 120 extendidos).
+    - Offline con red: ~46 idiomas soportados por Argos, marcando `descargado` (True/False).
+    - Privacidad estricta: únicamente los paquetes Argos ya instalados en disco.
+    """
+    es_priv = bool(modo_privacidad)
+    es_offline = str(motor or "").strip().lower() == "offline"
+    if not es_priv and not es_offline:
+        return {
+            "base": list(IDIOMAS_SOPORTADOS),
+            "extendidos": list(IDIOMAS_EXTENDIDOS),
+            "modo_privacidad": False,
+            "solo_offline": False,
+        }
+
+    disponibles = set(idiomas_offline) if idiomas_offline is not None else set(obtener_idiomas_offline_instalados())
+    disponibles_lower = {str(c).lower() for c in disponibles}
+
+    def _esta_descargado(codigo: str) -> bool:
+        c = codigo.lower()
+        return c in disponibles_lower or c.split("-")[0] in disponibles_lower
+
+    if es_priv:
+        return {
+            "base": [{**i, "descargado": True} for i in IDIOMAS_SOPORTADOS if _esta_descargado(i["codigo"])],
+            "extendidos": [{**i, "descargado": True} for i in IDIOMAS_EXTENDIDOS if _esta_descargado(i["codigo"])],
+            "modo_privacidad": True,
+            "solo_offline": True,
+            "offline_disponibles": sorted(disponibles),
+        }
+
+    # Motor offline CON red: catálogo completo de Argos marcando cuáles requieren descarga
+    return {
+        "base": [
+            {**i, "descargado": _esta_descargado(i["codigo"])}
+            for i in IDIOMAS_SOPORTADOS
+            if i["codigo"] in IDIOMAS_ARGOS_SOPORTADOS
+        ],
+        "extendidos": [
+            {**i, "descargado": _esta_descargado(i["codigo"])}
+            for i in IDIOMAS_EXTENDIDOS
+            if i["codigo"] in IDIOMAS_ARGOS_SOPORTADOS
+        ],
+        "modo_privacidad": False,
+        "solo_offline": True,
+        "offline_disponibles": sorted(disponibles),
+    }
+
 def _log(msg: str):
     try:
         print(msg)

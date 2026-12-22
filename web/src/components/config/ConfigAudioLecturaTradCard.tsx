@@ -1,26 +1,11 @@
 import { useStore } from '@nanostores/preact';
+import { SelectorIdiomaTraduccion } from '../traduccion';
 import { actualizarSegmentacionConfig } from './configAudioTabStore';
 import { $estadoAudio, $estadoTraduccion } from './configState';
 import {
   actualizarCampoTraduccion,
   limpiarCacheTraduccion,
 } from './configTraduccionStore';
-
-const IDIOMAS_TRADUCCION: ReadonlyArray<{ value: string; label: string }> = [
-  { value: 'en', label: 'Inglés (English)' },
-  { value: 'es', label: 'Español (Spanish)' },
-  { value: 'fr', label: 'Francés (Français)' },
-  { value: 'de', label: 'Alemán (Deutsch)' },
-  { value: 'it', label: 'Italiano (Italiano)' },
-  { value: 'pt', label: 'Portugués (Português)' },
-  { value: 'ru', label: 'Ruso (Русский)' },
-  { value: 'zh-CN', label: 'Chino (中文)' },
-  { value: 'ja', label: 'Japonés (日本語)' },
-  { value: 'ko', label: 'Coreano (한국어)' },
-  { value: 'ar', label: 'Árabe (العربية)' },
-  { value: 'hi', label: 'Hindi (हिन्दी)' },
-  { value: 'bn', label: 'Bengalí (বাংলা)' },
-];
 
 export function ConfigAudioLecturaTradCard() {
   const trad = useStore($estadoTraduccion);
@@ -60,34 +45,24 @@ export function ConfigAudioLecturaTradCard() {
               <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ui-ink)', display: 'block', marginBottom: '4px' }} data-i18n="lbl-traduccion-origen">
                 Idioma del Texto (Origen):
               </label>
-              <select
+              <SelectorIdiomaTraduccion
                 id="sel-traduccion-origen"
-                class="combo-config"
+                selectClassName="combo-config"
                 value={trad.origen}
-                onChange={(ev) => actualizarCampoTraduccion('origen', ev.currentTarget.value)}
-                style={{ width: '100%', padding: '6px', fontSize: '12px' }}
-              >
-                <option value="auto" data-i18n="opt-auto-detect">🌐 Autodetectar</option>
-                {IDIOMAS_TRADUCCION.map((opt) => (
-                  <option key={opt.value} value={opt.value}>{opt.label}</option>
-                ))}
-              </select>
+                incluirAuto
+                onChange={(val) => actualizarCampoTraduccion('origen', val)}
+              />
             </div>
             <div style={{ flex: 1, minWidth: '140px' }}>
               <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ui-ink)', display: 'block', marginBottom: '4px' }} data-i18n="lbl-traduccion-destino">
                 Idioma de Traducción (Destino):
               </label>
-              <select
+              <SelectorIdiomaTraduccion
                 id="sel-traduccion-destino"
-                class="combo-config"
+                selectClassName="combo-config"
                 value={trad.destino}
-                onChange={(ev) => actualizarCampoTraduccion('destino', ev.currentTarget.value)}
-                style={{ width: '100%', padding: '6px', fontSize: '12px' }}
-              >
-                {IDIOMAS_TRADUCCION.map((opt) => (
-                  <option key={opt.value} value={opt.value}>{opt.label}</option>
-                ))}
-              </select>
+                onChange={(val) => actualizarCampoTraduccion('destino', val)}
+              />
             </div>
           </div>
 

@@ -11,8 +11,7 @@ import {
   toggleMenuOCR, toggleOcrAltaPrecisionClic,
 } from '../ocr';
 import { abrirTeatro } from '../teatro';
-import { TraduccionDocumentoSeccion } from '../traduccion';
-import { IDIOMAS_TRADUCCION_ZEN } from '../zenPaneles';
+import { SelectorIdiomaTraduccion, TraduccionDocumentoSeccion } from '../traduccion';
 import {
   IconoDiccionario, IconoFlechaDropdownOcr, IconoFlechaSidebar, IconoLiraAI, IconoMp3,
   IconoOcrAuto, IconoOcrBtn, IconoOcrForzar, IconoOcrPrecision, IconoOcrRango, IconoOcrTodo,
@@ -137,18 +136,20 @@ export function SidebarIzquierda() {
           </div>
           <div style={{ marginBottom: '8px' }}>
             <label data-i18n="lbl-idioma-origen-corto" style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--ui-ink-muted)', display: 'block', marginBottom: '2px' }}>Idioma Origen:</label>
-            <select id="main-sel-traduccion-origen" style={{ width: '100%', padding: '4px', fontSize: '12px', borderRadius: 'var(--ui-radius-sm)', border: '1px solid var(--ui-divider)', background: 'var(--ui-input-bg)', color: 'var(--ui-ink)' }} defaultValue="auto" onChange={(ev) => sincronizarSelectTraduccionMain('origen', ev.currentTarget.value)}>
-              <option value="auto" data-i18n="opt-auto-detect">🌐 Autodetectar</option>
-              {IDIOMAS_TRADUCCION_ZEN.map((i) => <option key={i.value} value={i.value}>{i.label}</option>)}
-            </select>
+            <SelectorIdiomaTraduccion
+              id="main-sel-traduccion-origen"
+              defaultValue="auto"
+              incluirAuto
+              onChange={(valor) => sincronizarSelectTraduccionMain('origen', valor)}
+            />
           </div>
           <div style={{ marginBottom: '8px' }}>
             <label data-i18n="lbl-idioma-destino-corto" style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--ui-ink-muted)', display: 'block', marginBottom: '2px' }}>Idioma Destino:</label>
-            <select id="main-sel-traduccion-destino" style={{ width: '100%', padding: '4px', fontSize: '12px', borderRadius: 'var(--ui-radius-sm)', border: '1px solid var(--ui-divider)', background: 'var(--ui-input-bg)', color: 'var(--ui-ink)' }} defaultValue="es" onChange={(ev) => sincronizarSelectTraduccionMain('destino', ev.currentTarget.value)}>
-              <option value="es">Español (Spanish)</option>
-              <option value="en">Inglés (English)</option>
-              {IDIOMAS_TRADUCCION_ZEN.slice(2).map((i) => <option key={i.value} value={i.value}>{i.label}</option>)}
-            </select>
+            <SelectorIdiomaTraduccion
+              id="main-sel-traduccion-destino"
+              defaultValue="es"
+              onChange={(valor) => sincronizarSelectTraduccionMain('destino', valor)}
+            />
           </div>
           <div style={{ marginBottom: 0 }}>
             <label data-i18n="lbl-traduccion-modo" style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--ui-ink-muted)', display: 'block', marginBottom: '2px' }}>Modo de Lectura:</label>

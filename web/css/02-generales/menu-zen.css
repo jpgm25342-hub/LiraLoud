@@ -736,3 +736,159 @@ details[open] > summary.zen-icon-btn svg,
     stroke: none;
     flex-shrink: 0;
 }
+
+/* ========================================== */
+/* SELECTOR DE IDIOMAS DE TRADUCCIÓN          */
+/* ========================================== */
+.trad-combo {
+    position: relative;
+    width: 100%;
+}
+
+.trad-combo-box {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: var(--ui-radius-sm);
+    border: 1px solid var(--ui-divider);
+    background: var(--ui-input-bg);
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.trad-combo-box:focus-within {
+    border-color: var(--ui-hover-ink);
+    box-shadow: var(--ui-focus-ring);
+}
+
+.trad-combo-input {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 6px;
+    font-size: 12px;
+    border: none;
+    background: transparent;
+    color: var(--ui-ink);
+    outline: none;
+}
+
+.trad-combo-input::placeholder {
+    color: var(--ui-ink-muted);
+}
+
+.trad-combo-arrow {
+    flex-shrink: 0;
+    padding: 4px 7px;
+    font-size: 11px;
+    line-height: 1;
+    border: none;
+    border-left: 1px solid var(--ui-divider);
+    background: transparent;
+    color: var(--ui-ink-muted);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.trad-combo-arrow:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.trad-combo-list {
+    position: absolute;
+    top: calc(100% + 3px);
+    left: 0;
+    right: 0;
+    z-index: 50;
+    max-height: 190px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 3px;
+    border-radius: var(--ui-radius-sm);
+    border: 1px solid var(--ui-divider);
+    background: var(--ui-card);
+    box-shadow: var(--ui-shadow-md);
+}
+
+.trad-combo-list.expandida {
+    max-height: 290px;
+}
+
+.trad-combo-item,
+.trad-combo-more {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    padding: 5px 8px;
+    font-size: 12px;
+    text-align: left;
+    border: none;
+    border-radius: var(--ui-radius-sm);
+    background: transparent;
+    color: var(--ui-ink);
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.trad-combo-item-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.trad-combo-dl-icon {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    color: var(--ui-ink-muted);
+    fill: none !important;
+    stroke: currentColor !important;
+}
+
+.trad-combo-item:hover .trad-combo-dl-icon,
+.trad-combo-item.activo .trad-combo-dl-icon {
+    color: currentColor;
+}
+
+.trad-combo-item:hover,
+.trad-combo-more:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.trad-combo-item.activo {
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    font-weight: 600;
+}
+
+.trad-combo-more {
+    margin-top: 3px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--ui-divider);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ui-ink-muted);
+    text-align: center;
+}
+
+.trad-combo-vacio {
+    padding: 6px 8px;
+    font-size: 11.5px;
+    color: var(--ui-ink-muted);
+    text-align: center;
+}
+
+.trad-combo-native-select {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
