@@ -1,8 +1,5 @@
-import {
-  invocarCambiarVozLiveLegacy,
-  invocarGuardarTodosAjustesLegacy,
-  leerSynthLegacy,
-} from '../../core/runtime/vocesRuntime';
+import { invocarServicioApp } from '../../core/appServices';
+import { getRuntimeField } from '../../store';
 import { actualizarListaVocesUI } from './gestorVocesEngine';
 import {
   coincideOpcionCombo,
@@ -40,6 +37,13 @@ function sincronizarSelectFiltroIdioma(inputStr: string): HTMLSelectElement | nu
   return selFiltro;
 }
 
+function obtenerSpeechSynthesis(): SpeechSynthesis | undefined {
+  const synth = getRuntimeField<SpeechSynthesis>('synth');
+  if (synth) return synth;
+  if (typeof window !== 'undefined' && window.speechSynthesis) return window.speechSynthesis;
+  return typeof speechSynthesis !== 'undefined' ? speechSynthesis : undefined;
+}
+
 export async function filtrarVocesPorIdiomaLive(): Promise<void> {
   if (typeof document === 'undefined') return;
   const inp = document.getElementById('busqueda-idioma-live');
@@ -49,7 +53,7 @@ export async function filtrarVocesPorIdiomaLive(): Promise<void> {
   const selVoz = document.getElementById('selector-voz-live');
   if (!(selVoz instanceof HTMLSelectElement)) return;
 
-  const voces = leerSynthLegacy()?.getVoices() ?? [];
+  const voces = obtenerSpeechSynthesis()?.getVoices() ?? [];
   const opciones: HTMLOptionElement[] = [];
   for (const v of voces) {
     if (v.lang.toLowerCase().startsWith(codigo) || v.name.toLowerCase().includes(codigo)) {
@@ -130,9 +134,9 @@ export function seleccionarComboLive(tipo: string): void {
       if (tipo === 'idioma') {
         sel.value = opt.value;
         void filtrarVocesPorIdiomaLive();
-        invocarGuardarTodosAjustesLegacy();
+        invocarServicioApp('guardarTodosAjustes');
       } else {
-        invocarCambiarVozLiveLegacy();
+        invocarServicioApp('cambiarVozLive');
       }
     }
     if (typeof window !== 'undefined') {

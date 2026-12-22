@@ -1,16 +1,12 @@
+import { getServicioApp, invocarServicioApp } from '../../core/appServices';
 import {
   sincronizarEstadoEngine,
 } from '../../core/runtime/engineRuntimeOps';
-import {
-  invocarActualizarBotonCorazonLegacy, invocarCambiarVozLiveLegacy,
-  invocarEelGuardarVozDefaultLegacy, invocarEelVocesFavoritasLegacy,
-  leerCurrentLanguageLegacy, leerModoPrivacidadEstrictaLegacy, leerSynthLegacy,
-  leerVocesFavoritasLegacy, leerVocesPythonLegacy, leerVocesSistemaLegacy,
-  leerVozPredeterminadaLegacy, poblarSelectIdiomasLegacyVoces,
-} from '../../core/runtime/vocesRuntime';
+import { getEelBridge } from '../../core/webviewBridge';
+import { $modoPrivacidad, getRuntimeField } from '../../store';
 import {
   esVozOnlineRestringida, recolectarVocesDisponiblesPure, vozCoincideConIdioma,
-  type OpcionesPoblarVocesSimples, type VozDisponible,
+  type OpcionesPoblarVocesSimples, type VozDisponible, type VozPythonItem, type VozSistemaItem,
 } from './vocesPure';
 
 let selectorVozLiveVinculado = false;
@@ -22,12 +18,32 @@ function getSelectEl(id: string): HTMLSelectElement | null {
   const el = document.getElementById(id);
   return el instanceof HTMLSelectElement ? el : null;
 }
+function leerListaRuntime<T>(key: string): T[] {
+  const lista = getRuntimeField<T[]>(key);
+  return Array.isArray(lista) ? lista : [];
+}
+function leerTextoRuntime(key: string): string {
+  const val = getRuntimeField<string>(key);
+  return typeof val === 'string' ? val : '';
+}
+function obtenerSpeechSynthesis(): SpeechSynthesis | undefined {
+  const synth = getRuntimeField<SpeechSynthesis>('synth');
+  if (synth) return synth;
+  if (typeof window !== 'undefined' && window.speechSynthesis) return window.speechSynthesis;
+  return typeof speechSynthesis !== 'undefined' ? speechSynthesis : undefined;
+}
 export function esModoPrivacidadEstrictaActivo(): boolean {
   const chk = typeof document !== 'undefined' ? document.getElementById('chk-modo-privacidad') : null;
-  return leerModoPrivacidadEstrictaLegacy() || (chk instanceof HTMLInputElement && chk.checked === true);
+  const modoPriv = $modoPrivacidad.get() || getRuntimeField<boolean>('modoPrivacidadEstricta') === true;
+  return modoPriv || (chk instanceof HTMLInputElement && chk.checked === true);
 }
 export function recolectarVocesDisponibles(langFilter = 'es'): VozDisponible[] {
-  return recolectarVocesDisponiblesPure(leerVocesPythonLegacy(), leerVocesSistemaLegacy(), langFilter, esModoPrivacidadEstrictaActivo());
+  return recolectarVocesDisponiblesPure(
+    leerListaRuntime<VozPythonItem>('vocesPython'),
+    leerListaRuntime<VozSistemaItem>('vocesSistema'),
+    langFilter,
+    esModoPrivacidadEstrictaActivo()
+  );
 }
 export function clonarOpcionesSelect(origen: HTMLSelectElement, destino: HTMLSelectElement): void {
   destino.replaceChildren(...Array.from(origen.options).map((o) => o.cloneNode(true)));
@@ -53,7 +69,7 @@ export function poblarSelectVocesSimples(
 }
 
 export function cargarVocesSistema(): void {
-  const synth = leerSynthLegacy();
+  const synth = obtenerSpeechSynthesis();
   if (!synth) return;
   const voces = synth.getVoices();
   sincronizarEstadoEngine({ vocesSistema: voces });
@@ -62,7 +78,8 @@ export function cargarVocesSistema(): void {
   if (!selIdioma) return;
   const valorPrevio = selIdioma.value;
   selIdioma.replaceChildren();
-  poblarSelectIdiomasLegacyVoces(selIdioma);
+  const poblarIdiomas = getServicioApp<(sel: HTMLSelectElement) => void>('poblarSelectIdiomas');
+  if (typeof poblarIdiomas === 'function') poblarIdiomas(selIdioma);
   if (valorPrevio) selIdioma.value = valorPrevio;
   const selModal = getSelectEl('modal-filtro-idioma');
   if (selModal) clonarOpcionesSelect(selIdioma, selModal);
@@ -73,7 +90,7 @@ export function filtrarVocesPorIdioma(): void {
   const elFiltro = getSelectEl('filtro-idioma');
   const selVoz = getSelectEl('selector-voz-live');
   if (!elFiltro || !selVoz) return;
-  const vocesSis = leerVocesSistemaLegacy();
+  const vocesSis = leerListaRuntime<VozSistemaItem>('vocesSistema');
   const coincidentes = vocesSis.filter((v) => (v.lang ?? '').startsWith(elFiltro.value));
   const filtradas = coincidentes.length > 0 ? coincidentes : vocesSis;
   selVoz.replaceChildren(...filtradas.map((v) => {
@@ -96,22 +113,25 @@ function animarBotonPulso(id: string, conTransicion = false): void {
 export async function togglePinVoz(): Promise<void> {
   const sel = getSelectEl('selector-voz-live');
   if (!sel || !sel.value) return;
-  const favs = [...leerVocesFavoritasLegacy()];
+  const favs = [...leerListaRuntime<string>('vocesFavoritas')];
   const index = favs.indexOf(sel.value);
   if (index === -1) favs.push(sel.value); else favs.splice(index, 1);
   sincronizarEstadoEngine({ vocesFavoritas: favs });
   actualizarListaVocesUI();
   animarBotonPulso('btn-pin-voz', true);
-  await invocarEelVocesFavoritasLegacy(favs);
+  const eel = getEelBridge();
+  if (typeof eel?.gestionar_ram_favoritos === 'function') void eel.gestionar_ram_favoritos(favs)();
+  if (typeof eel?.guardar_lista_favoritos === 'function') await eel.guardar_lista_favoritos(favs)();
 }
 
 export async function fijarVozPredeterminada(): Promise<void> {
   const sel = getSelectEl('selector-voz-live');
   if (!sel || !sel.value) return;
-  const nueva = leerVozPredeterminadaLegacy() === sel.value ? '' : sel.value;
+  const nueva = leerTextoRuntime('vozPredeterminada') === sel.value ? '' : sel.value;
   sincronizarEstadoEngine({ vozPredeterminada: nueva });
-  await invocarEelGuardarVozDefaultLegacy(nueva);
-  invocarActualizarBotonCorazonLegacy();
+  const guardarDefault = getEelBridge()?.guardar_voz_default;
+  if (typeof guardarDefault === 'function') await guardarDefault(nueva)();
+  invocarServicioApp('actualizarBotonCorazon');
   animarBotonPulso('btn-default-voz');
 }
 
@@ -152,7 +172,7 @@ export function actualizarBotonEstrella(): void {
   const sel = getSelectEl('selector-voz-live');
   const btn = typeof document !== 'undefined' ? document.getElementById('btn-pin-voz') : null;
   if (!sel || !btn || sel.selectedIndex === -1) return;
-  const esFav = leerVocesFavoritasLegacy().includes(sel.value);
+  const esFav = leerListaRuntime<string>('vocesFavoritas').includes(sel.value);
   btn.textContent = esFav ? '★' : '☆'; btn.style.color = esFav ? '#f1c40f' : '#ccc';
 }
 
@@ -167,9 +187,9 @@ function aplicarSeleccionListaVoces(sel: HTMLSelectElement, valorActual: string)
 export function actualizarListaVocesUI(): void {
   const sel = getSelectEl('selector-voz-live');
   if (!sel) return;
-  const valorActual = sel.value || leerVozPredeterminadaLegacy();
+  const valorActual = sel.value || leerTextoRuntime('vozPredeterminada');
   const langFilter = getSelectEl('filtro-idioma')?.value || 'es';
-  renderizarOpcionesVocesConFavoritos(sel, recolectarVocesDisponibles(langFilter), leerVocesFavoritasLegacy());
+  renderizarOpcionesVocesConFavoritos(sel, recolectarVocesDisponibles(langFilter), leerListaRuntime<string>('vocesFavoritas'));
   const existe = aplicarSeleccionListaVoces(sel, valorActual);
   sincronizarSelectModalConLive(sel, valorActual, existe);
   actualizarBotonEstrella();
@@ -203,7 +223,7 @@ function aplicarCambioVozPorIdioma(sel: HTMLSelectElement, langRaw: string, modo
   sel.value = matchOpt.value; aplicarVozActivaYBuscador(matchOpt.value, matchOpt.text);
   const selModal = getSelectEl('modal-voz');
   if (selModal && Array.from(selModal.options).some((o) => o.value === matchOpt.value)) selModal.value = matchOpt.value;
-  invocarCambiarVozLiveLegacy();
+  invocarServicioApp('cambiarVozLive');
   return true;
 }
 
@@ -213,7 +233,7 @@ function requiereActualizarVozPorIdioma(selValue: string, langRaw: string, modoP
 }
 
 export function sincronizarVozConIdiomaUI(langOverride: string | null = null): boolean {
-  const langRaw = (langOverride || leerCurrentLanguageLegacy() || 'es').toLowerCase().trim().slice(0, 2);
+  const langRaw = (langOverride || leerTextoRuntime('currentLanguage') || 'es').toLowerCase().trim().slice(0, 2);
   if (!langRaw) return false;
   sincronizarFiltroIdiomaUI(langRaw);
   const sel = getSelectEl('selector-voz-live');
@@ -225,7 +245,7 @@ export function sincronizarVozConIdiomaUI(langOverride: string | null = null): b
   return true;
 }
 
-const onSelectorVozChange = (): void => { invocarCambiarVozLiveLegacy(); };
+const onSelectorVozChange = (): void => { invocarServicioApp('cambiarVozLive'); };
 const onComponentesCargados = (): void => { componentesListenerActivo = false; vincularSelectorVozLive(); };
 const onIdiomaCambiado = (ev: Event): void => { const l = (ev as CustomEvent<{ idioma?: string }>).detail?.idioma; if (l) sincronizarVozConIdiomaUI(l); };
 function vincularSelectorVozLive(): void {

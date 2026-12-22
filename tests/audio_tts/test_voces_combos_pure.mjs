@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildSync } from 'esbuild';
@@ -311,4 +312,18 @@ test('coincideOpcionCombo valida texto, valor exacto y aliases según flags', as
   assert.equal(coincideOpcionCombo('Español', 'es', 'spanish castellano', 'castellano', true), true);
   assert.equal(coincideOpcionCombo('Español', 'es', 'spanish', 'es', true), true);
   assert.equal(coincideOpcionCombo('Español', 'es', 'spanish', 'fr', true), false);
+});
+
+test('vocesRuntime.ts ha sido retirado y sus callers no tienen imports *Legacy', () => {
+  const legacyBridgePath = path.join(ROOT, 'web/src/core/runtime/vocesRuntime.ts');
+  assert.equal(fs.existsSync(legacyBridgePath), false, 'vocesRuntime.ts debe estar eliminado');
+
+  for (const rel of [
+    'web/src/engines/audio/gestorVocesEngine.ts',
+    'web/src/engines/audio/combosLiveEngine.ts',
+  ]) {
+    const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    assert.equal(src.includes('vocesRuntime'), false, `${rel} no debe importar vocesRuntime`);
+    assert.equal(/\b[a-zA-Z0-9_]+Legacy\b/.test(src), false, `${rel} no debe usar símbolos *Legacy`);
+  }
 });
