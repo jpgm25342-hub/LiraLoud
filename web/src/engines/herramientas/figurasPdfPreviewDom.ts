@@ -54,7 +54,7 @@ function crearSvgFlechaPreview(
 
 function aplicarEstiloPreviewForma(prev: HTMLElement, tipo: string, estilo: EstiloPreviewFigura): void {
   if (tipo === 'crop_img') {
-    Object.assign(prev.style, { border: '2px dashed #2563eb', backgroundColor: 'rgba(37, 99, 235, 0.12)', borderRadius: '2px' });
+    Object.assign(prev.style, { border: '2px dashed var(--ui-hover-ink)', backgroundColor: 'var(--ui-active-tint)', borderRadius: '2px' });
     return;
   }
   Object.assign(prev.style, {

@@ -54,7 +54,7 @@ function crearBannerInstruccionRecorte(): HTMLDivElement {
   Object.assign(banner.style, {
     position: 'fixed', top: '70px', left: '50%', transform: 'translateX(-50%)',
     background: 'var(--ui-control-bg)', color: 'var(--ui-control-ink)', padding: '8px 18px', borderRadius: '20px',
-    fontSize: '12px', fontWeight: '600', boxShadow: '0 4px 15px rgba(0,0,0,0.25)',
+    fontSize: '12px', fontWeight: '600', boxShadow: 'var(--ui-shadow-md)',
     pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '8px',
   });
   const msg = document.createElement('span');
@@ -74,8 +74,8 @@ function enlazarEventosSeleccion(overlay: HTMLDivElement, signal: AbortSignal): 
     selectionBox = document.createElement('div');
     selectionBox.id = 'caja-seleccion-recorte';
     Object.assign(selectionBox.style, {
-      position: 'fixed', border: '2px dashed #2980b9', background: 'rgba(41, 128, 185, 0.25)',
-      borderRadius: '4px', pointerEvents: 'none', zIndex: '99999', boxShadow: '0 0 10px rgba(41, 128, 185, 0.4)',
+      position: 'fixed', border: '2px dashed var(--ui-hover-ink)', background: 'var(--ui-active-tint)',
+      borderRadius: '4px', pointerEvents: 'none', zIndex: '99999', boxShadow: 'var(--ui-active-glow)',
     });
     overlay.appendChild(selectionBox);
   }, { signal });
@@ -107,7 +107,7 @@ export function iniciarCapaSeleccionRecorte(): void {
   overlay.id = 'capa-seleccion-recorte';
   Object.assign(overlay.style, {
     position: 'fixed', top: '0', left: '0', width: '100vw', height: '100vh',
-    zIndex: '99998', cursor: 'crosshair', userSelect: 'none', background: 'rgba(0, 0, 0, 0.05)',
+    zIndex: '99998', cursor: 'crosshair', userSelect: 'none', background: 'var(--ui-surface-tint)',
   });
   overlay.appendChild(crearBannerInstruccionRecorte());
   overlayAbortCtrl = new AbortController();

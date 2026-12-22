@@ -14,6 +14,9 @@ import concurrent.futures
 import glob
 import json
 import os
+import sys
+import threading
+import time
 import unittest
 import urllib.request
 
@@ -39,7 +42,63 @@ class TestLiraHttpServerConcurrencia(unittest.TestCase):
     def test_backlog_tcp_amplio_y_daemon_threads(self):
         self.assertGreaterEqual(_LiraThreadingWSGIServer.request_queue_size, 128)
         self.assertTrue(_LiraThreadingWSGIServer.daemon_threads)
-        self.assertTrue(_LiraThreadingWSGIServer.allow_reuse_address)
+        if sys.platform == "win32":
+            self.assertFalse(_LiraThreadingWSGIServer.allow_reuse_address)
+        else:
+            self.assertTrue(_LiraThreadingWSGIServer.allow_reuse_address)
+
+    def test_no_secuestra_puerto_ocupado_en_windows(self):
+        """
+        Reproduce reinicio rapido sobre el mismo puerto: la segunda instancia
+        no debe secuestrar el puerto de la primera (evita ERR_CONNECTION_RESET
+        cuando la primera termina), sino usar un puerto alterno sano.
+        """
+        addr1, _, srv1 = LiraHttpServer.start_server([INDEX_HTML], None)
+        srv2 = None
+        try:
+            addr2, _, srv2 = LiraHttpServer.start_server(
+                [INDEX_HTML], srv1.port, port_wait_timeout=0.25
+            )
+            self.assertNotEqual(srv2.port, srv1.port)
+            srv1.stop()
+            with urllib.request.urlopen(addr2 + "css/01-core/base.css", timeout=3) as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertEqual(
+                    len(resp.read()),
+                    os.path.getsize(os.path.join(WEB_DIR, "css", "01-core", "base.css")),
+                )
+        finally:
+            srv1.stop()
+            if srv2 is not None:
+                srv2.stop()
+
+    def test_recupera_puerto_cuando_instancia_previa_cierra(self):
+        """
+        Si la instancia previa libera el puerto durante el cierre rapido, la
+        nueva instancia espera y toma ese mismo puerto limpiamente.
+        """
+        _, _, srv1 = LiraHttpServer.start_server([INDEX_HTML], None)
+        puerto_objetivo = srv1.port
+        srv2 = None
+
+        def _cerrar_previo():
+            time.sleep(0.2)
+            srv1.stop()
+
+        hilo_cierre = threading.Thread(target=_cerrar_previo, daemon=True)
+        hilo_cierre.start()
+        try:
+            addr2, _, srv2 = LiraHttpServer.start_server(
+                [INDEX_HTML], puerto_objetivo, port_wait_timeout=2.0
+            )
+            self.assertEqual(srv2.port, puerto_objetivo)
+            with urllib.request.urlopen(addr2 + "css/01-core/base.css", timeout=3) as resp:
+                self.assertEqual(resp.status, 200)
+        finally:
+            hilo_cierre.join(timeout=2)
+            srv1.stop()
+            if srv2 is not None:
+                srv2.stop()
 
     def test_arranque_listo_sin_sleep(self):
         """start_server no debe retornar antes de que el socket este en listen()."""

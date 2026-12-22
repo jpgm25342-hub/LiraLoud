@@ -20,7 +20,7 @@ function EstadoOllamaTexto({ estado }: { estado: EstadoOllamaUIIA }) {
   if (estado.estado === 'online') {
     return (
       <>
-        <span style="color:#27ae60; font-weight:bold;">🟢 Conectado</span>{' '}
+        <span style="color:var(--ui-success); font-weight:bold;">🟢 Conectado</span>{' '}
         ({estado.detalle})
       </>
     );
@@ -28,7 +28,7 @@ function EstadoOllamaTexto({ estado }: { estado: EstadoOllamaUIIA }) {
   if (estado.estado === 'offline') {
     return (
       <>
-        <span style="color:#e74c3c; font-weight:bold;">🔴 Desconectado</span>
+        <span style="color:var(--ui-danger); font-weight:bold;">🔴 Desconectado</span>
         <br />
         <small style="color:var(--ui-ink-muted);">{estado.detalle}</small>
       </>

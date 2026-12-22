@@ -161,6 +161,12 @@ def al_intentar_cerrar_ventana_webview():
 def al_cerrar_ventana_webview():
     logger.info("🔌 [PYWEBVIEW] Cerrando ventana principal de LiraLoud...")
     try:
+        global_srv = getattr(getattr(webview, "http", None), "global_server", None)
+        if global_srv is not None and hasattr(global_srv, "stop"):
+            global_srv.stop()
+    except Exception as e:
+        logger.debug(f"Aviso deteniendo servidor HTTP al cerrar: {e}")
+    try:
         from backend.documento.historial_pdf import limpiar_historial_pdf
         from backend.documento.guardado_seguro import restaurar_respaldos_sin_confirmar
         limpiar_historial_pdf()

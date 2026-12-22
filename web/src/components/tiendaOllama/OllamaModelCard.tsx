@@ -31,11 +31,11 @@ function resolverEstadoProgresoCard(
   if (enCurso) {
     return {
       visible: true,
-      color: '#0984e3',
+      color: 'var(--ui-hover-ink)',
       texto: estaPausado ? `Pausado (${ultimoPct}%)` : `Descargando (${ultimoPct}%)`,
     };
   }
-  return { visible: false, color: '#0984e3', texto: '' };
+  return { visible: false, color: 'var(--ui-hover-ink)', texto: '' };
 }
 
 function resolverTextoBotonCard(
@@ -75,12 +75,12 @@ export function OllamaModelCard({
   const textoBoton = resolverTextoBotonCard(enCurso, estaPausado, yaInstalado, progreso);
 
   return (
-    <div style="border:1px solid #dfe6e9; border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; background:#fff;">
+    <div style="border:1px solid var(--ui-border); border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--ui-card); color:var(--ui-ink);">
       <div style="flex:1; min-width:0;">
         <div style="font-weight:700; font-size:12.5px; word-break:break-all;">
           {modelo.id}
         </div>
-        <div style="font-size:11px; color:#636e72; margin-top:3px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div style="font-size:11px; color:var(--ui-ink-muted); margin-top:3px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span style="display:inline-flex; align-items:center; gap:3px;">
             <svg
               viewBox="0 0 24 24"
@@ -157,7 +157,7 @@ export function OllamaModelCard({
           id={`btn-ollama-${safeId}`}
           disabled={enCurso}
           onClick={() => onInstalar(modelo.hf_tag, tipo)}
-          style={`padding:6px 10px; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600; background:${yaInstalado ? '#0984e3' : '#6c5ce7'}; color:#fff; white-space:nowrap;`}
+          style={`padding:6px 10px; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600; background:${yaInstalado ? 'var(--ui-active-bg)' : 'var(--ui-control-bg)'}; color:${yaInstalado ? 'var(--ui-active-ink)' : 'var(--ui-control-ink)'}; white-space:nowrap;`}
         >
           {textoBoton}
         </button>

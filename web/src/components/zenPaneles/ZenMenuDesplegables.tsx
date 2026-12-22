@@ -47,7 +47,7 @@ export function ZenDetailsOcr() {
               <Icono /><span data-i18n={i18n}>{label}</span>
             </button>
           ))}
-          <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', margin: '4px 0' }} />
+          <div style={{ borderTop: '1px solid var(--ui-border-subtle)', margin: '4px 0' }} />
           <button type="button" className="zen-ocr-item tool-active-underline" id="zen-btn-toggle-auto-ocr" onClick={() => { toggleAutoOCRClic(); void invocarServicioApp('guardarTodosAjustes', false); toggleZenMenu(false); }} title="Activar o desactivar el reconocimiento OCR automático al navegar" data-i18n-title="ttl-auto-ocr">
             <IconoZenOcrAuto /><span data-i18n="btn-auto-ocr">Auto-OCR al navegar</span>
           </button>

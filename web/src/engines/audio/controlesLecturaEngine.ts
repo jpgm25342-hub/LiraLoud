@@ -41,7 +41,7 @@ function crearOpcionCatalogoMp3(v: VozDisponible): HTMLOptionElement {
   const opt = document.createElement('option');
   opt.value = v.id;
   opt.textContent = v.nombre;
-  if (v.tipo === 'local') { opt.style.color = '#d35400'; opt.style.fontWeight = 'bold'; }
+  if (v.tipo === 'local') { opt.style.color = 'var(--ui-accent-warm)'; opt.style.fontWeight = 'bold'; }
   return opt;
 }
 

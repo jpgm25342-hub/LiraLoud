@@ -125,7 +125,7 @@ export function renderizarTarjetaCaptura(
   card.dataset.color = '#3498DB';
   Object.assign(card.style, {
     borderColor: 'var(--ui-accent-warm)', borderLeftWidth: '4px', background: 'var(--ui-card)', padding: '10px 12px',
-    borderRadius: '6px', boxShadow: '0 2px 5px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column', gap: '8px',
+    borderRadius: '6px', boxShadow: 'var(--ui-shadow-xs)', display: 'flex', flexDirection: 'column', gap: '8px',
   });
   card.append(
     crearHeaderTarjeta(item, resolved.onEliminar),

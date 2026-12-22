@@ -46,7 +46,7 @@ export function LiraAIFuentesTab({ activo }: LiraAIFuentesTabProps) {
             </span>
           </h4>
           <p
-            style="font-size:12px; color:#57606f; margin:0 0 10px 0; line-height:1.4;"
+            style="font-size:12px; color:var(--ui-ink-muted); margin:0 0 10px 0; line-height:1.4;"
             data-i18n="lbl-ia-fuentes-desc"
           >
             {traducirTextoLegacy(
@@ -90,7 +90,7 @@ export function LiraAIFuentesTab({ activo }: LiraAIFuentesTabProps) {
                 width="20"
                 height="20"
                 fill="none"
-                stroke="#3b82f6"
+                stroke="var(--ui-svg-main)"
                 strokeWidth="2"
               >
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -107,7 +107,7 @@ export function LiraAIFuentesTab({ activo }: LiraAIFuentesTabProps) {
                   )}
                 </h4>
                 <span
-                  style="font-size:11px; color:#64748b;"
+                  style="font-size:11px; color:var(--ui-ink-muted);"
                   data-i18n="lbl-ia-fuente-pdf-desc"
                 >
                   {traducirTextoLegacy(

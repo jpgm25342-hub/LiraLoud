@@ -17,7 +17,10 @@ from __future__ import annotations
 import json
 import logging
 import os
+import socket
+import sys
 import threading
+import time
 import uuid
 from socketserver import ThreadingMixIn
 from typing import TYPE_CHECKING
@@ -72,11 +75,57 @@ class _QuietFastRequestHandler(WSGIRequestHandler):
 
 
 class _LiraThreadingWSGIServer(ThreadingMixIn, WSGIServer):
-    """WSGIServer multihilo con backlog TCP amplio para rafagas de WebView2."""
+    """WSGIServer multihilo con backlog TCP amplio y bind exclusivo en Windows."""
 
     daemon_threads = True
-    allow_reuse_address = True
+    # En Windows, SO_REUSEADDR permite que dos procesos escuchen el mismo puerto
+    # a la vez y provoca ERR_CONNECTION_RESET cuando el proceso previo termina.
+    allow_reuse_address = sys.platform != "win32"
     request_queue_size = 128
+
+    def server_bind(self) -> None:
+        if sys.platform == "win32" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            try:
+                self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            except OSError:
+                pass
+        super().server_bind()
+
+
+def _puerto_libre_exclusivo(port: int) -> bool:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        if sys.platform == "win32" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            try:
+                probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            except OSError:
+                pass
+        try:
+            probe.bind(("127.0.0.1", port))
+            return True
+        except OSError:
+            return False
+
+
+def _resolver_puerto_seguro(http_port: int | None, espera_max_s: float = 2.5) -> int:
+    """
+    Si se pide un puerto fijo (ej. 42001) ocupado por una instancia previa que
+    esta cerrando, espera brevemente a que se libere; si sigue ocupado, cae a
+    un puerto libre aleatorio para nunca secuestrar el socket en Windows.
+    """
+    if not http_port:
+        return _get_random_port()
+
+    deadline = time.monotonic() + max(0.0, espera_max_s)
+    while True:
+        if _puerto_libre_exclusivo(http_port):
+            return http_port
+        if time.monotonic() >= deadline:
+            puerto_alt = _get_random_port()
+            logger.warning(
+                f"Puerto HTTP {http_port} ocupado tras {espera_max_s:.1f}s; usando puerto alterno {puerto_alt}."
+            )
+            return puerto_alt
+        time.sleep(0.08)
 
 
 class _LiraThreadedAdapter(bottle.ServerAdapter):
@@ -136,6 +185,7 @@ class LiraHttpServer(BottleServer):
         http_port: int | None,
         keyfile: None = None,
         certfile: None = None,
+        port_wait_timeout: float = 2.5,
     ) -> tuple[str, str | None, LiraHttpServer]:
         apps = [u for u in urls if is_app(u)]
         server = cls()
@@ -180,7 +230,7 @@ class LiraHttpServer(BottleServer):
                 return resp
 
         server.root_path = abspath(common_path) if common_path is not None else None
-        server.port = http_port or _get_random_port()
+        server.port = _resolver_puerto_seguro(http_port, espera_max_s=port_wait_timeout)
 
         ready_event = threading.Event()
         startup_error: list[BaseException] = []

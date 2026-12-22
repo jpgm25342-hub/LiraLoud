@@ -139,8 +139,8 @@ function crearOpcionVoz(voz: VozDisponible, favorita: boolean): HTMLOptionElemen
   const opt = document.createElement('option');
   opt.value = voz.id; opt.setAttribute('data-origen', voz.origen);
   opt.textContent = favorita ? `⭐ ${voz.nombre.replace(/^⭐\s*/, '')}` : voz.nombre;
-  if (favorita) { opt.style.fontWeight = 'bold'; opt.style.color = '#d35400'; }
-  else if (voz.origen === 'piper') { opt.style.color = '#2980b9'; opt.style.fontWeight = '500'; }
+  if (favorita) { opt.style.fontWeight = 'bold'; opt.style.color = 'var(--ui-accent-warm)'; }
+  else if (voz.origen === 'piper') { opt.style.color = 'var(--ui-hover-ink)'; opt.style.fontWeight = '500'; }
   return opt;
 }
 function renderizarOpcionesVocesConFavoritos(sel: HTMLSelectElement, todas: readonly VozDisponible[], favs: readonly string[]): void {
@@ -173,7 +173,7 @@ export function actualizarBotonEstrella(): void {
   const btn = typeof document !== 'undefined' ? document.getElementById('btn-pin-voz') : null;
   if (!sel || !btn || sel.selectedIndex === -1) return;
   const esFav = leerListaRuntime<string>('vocesFavoritas').includes(sel.value);
-  btn.textContent = esFav ? '★' : '☆'; btn.style.color = esFav ? '#f1c40f' : '#ccc';
+  btn.textContent = esFav ? '★' : '☆'; btn.style.color = esFav ? 'var(--ui-star)' : 'var(--ui-border-strong)';
 }
 
 function aplicarSeleccionListaVoces(sel: HTMLSelectElement, valorActual: string): boolean {
