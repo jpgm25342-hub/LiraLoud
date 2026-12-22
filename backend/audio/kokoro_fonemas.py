@@ -17,24 +17,26 @@ class KokoroFonemasMixin:
     def _init_espeak(self) -> None:
         if self._espeak_initialized:
             return
+        from backend.audio.espeak_lock import ensure_espeak_initialized
+
         with self._espeak_lock:
             if self._espeak_initialized:
                 return
-            from piper import espeakbridge
-            from piper.phonemize_espeak import ESPEAK_DATA_DIR
-
-            data_dir = os.environ.get("ESPEAK_DATA_PATH") or str(ESPEAK_DATA_DIR)
-            espeakbridge.initialize(str(data_dir))
+            ensure_espeak_initialized()
             self._espeak_initialized = True
 
     def _fonemizar_clausula(self, texto: str, espeak_voice: str) -> str:
         """Convierte un texto a cadena IPA usando espeakbridge de forma thread-safe."""
         self._init_espeak()
         from piper import espeakbridge
+        from backend.audio.espeak_lock import limpiar_texto_para_espeak
 
+        texto_seguro = limpiar_texto_para_espeak(texto)
+        if not texto_seguro.strip():
+            return ""
         with self._espeak_lock:
             espeakbridge.set_voice(espeak_voice)
-            clauses = espeakbridge.get_phonemes(texto)
+            clauses = espeakbridge.get_phonemes(texto_seguro)
 
         partes_ipa: List[str] = []
         for phonemes_str, terminator_str, _ in clauses:

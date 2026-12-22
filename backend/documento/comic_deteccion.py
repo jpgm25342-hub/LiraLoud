@@ -690,19 +690,43 @@ def _dedup_lineas_bandas(lineas: list, iou_thresh: float = 0.45) -> list:
     return kept
 
 
+MAX_LADO_OCR_COMIC = 2400
+
+
 def _ejecutar_ocr_una_pasada_pagina(engine, img_bgr: np.ndarray) -> list:
     """
     Ejecuta RapidOCR en 1 sola pasada sobre la página (sweet spot de velocidad y exactitud).
-    Solo divide en bandas horizontales si la imagen es un webtoon vertical muy largo (h > 2.5 * w).
+    Limita la resolución máxima (MAX_LADO_OCR_COMIC) para evitar OOM / ONNX bad allocation
+    en páginas grandes, y divide en bandas horizontales si es un webtoon vertical muy largo.
     """
     h_img, w_img = img_bgr.shape[:2]
     if h_img <= int(w_img * 2.5):
+        escala = 1.0
+        img_infer = img_bgr
+        lado_max = max(h_img, w_img)
+        if lado_max > MAX_LADO_OCR_COMIC:
+            escala = float(MAX_LADO_OCR_COMIC) / float(lado_max)
+            nuevo_w = max(1, int(round(w_img * escala)))
+            nuevo_h = max(1, int(round(h_img * escala)))
+            img_infer = cv2.resize(img_bgr, (nuevo_w, nuevo_h), interpolation=cv2.INTER_AREA)
+
         with _ocr_lock:
             try:
-                ocr_res, _ = engine(img_bgr, return_word_box=True)
+                ocr_res, _ = engine(img_infer, return_word_box=True)
             except TypeError:
-                ocr_res, _ = engine(img_bgr)
-        return ocr_res or []
+                ocr_res, _ = engine(img_infer)
+
+        if not ocr_res or escala == 1.0:
+            return ocr_res or []
+
+        inv = 1.0 / escala
+        reproyectado = []
+        for it in ocr_res:
+            pts = [[p[0] * inv, p[1] * inv] for p in it[0]]
+            nuevo = list(it)
+            nuevo[0] = pts
+            reproyectado.append(nuevo)
+        return reproyectado
 
     # Webtoon/manhwa vertical largo: bandas horizontales con solapamiento del 6%
     band_h = max(1200, int(w_img * 1.8))
@@ -818,18 +842,20 @@ def _extraer_palabras_globos_ocr(
     num_pagina: int,
 ) -> Tuple[List[Tuple[float, float, float, float, str, int, int, int]], int]:
     """Ejecuta OCR en 1 pasada, asigna líneas a cada globo y construye las tuplas finales."""
+    ocr_fallo = False
     try:
         ocr_pagina = _ejecutar_ocr_una_pasada_pagina(engine, img_bgr)
     except Exception as e:
         logger.warning(f"[COMIC_LAYOUT] Error en OCR 1-pasada pág {num_pagina}: {e}")
         ocr_pagina = []
+        ocr_fallo = True
 
     cubetas = asignar_lineas_ocr_a_globos(ocr_pagina, globos) if ocr_pagina else [[] for _ in globos]
     palabras_totales: List[Tuple[float, float, float, float, str, int, int, int]] = []
     block_counter = 0
 
     for globo, lineas_globo in zip(globos, cubetas):
-        if not lineas_globo and usar_fallback_recorte:
+        if not lineas_globo and (usar_fallback_recorte or ocr_fallo):
             try:
                 lineas_globo = _ocr_recorte_globo(engine, img_bgr, globo)
             except Exception as e:

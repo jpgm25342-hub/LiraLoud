@@ -296,6 +296,18 @@ def aplicar_marcas_comic_a_escenas_vinietas(
         copia = dict(escena)
         textos = copia.get("textos") if isinstance(copia.get("textos"), list) else []
         bboxes = copia.get("globos_bboxes") if isinstance(copia.get("globos_bboxes"), list) else []
+        bbox_vinieta = copia.get("bbox")
+        marcas_en_vinieta = []
+        if isinstance(bbox_vinieta, (list, tuple)) and len(bbox_vinieta) >= 4:
+            vx0, vy0, vx1, vy1 = [float(v) for v in bbox_vinieta[:4]]
+            for m in globos_marcados:
+                mb = m["bbox"]
+                mcx = (mb[0] + mb[2]) * 0.5
+                mcy = (mb[1] + mb[3]) * 0.5
+                if (vx0 - 10.0) <= mcx <= (vx1 + 10.0) and (vy0 - 10.0) <= mcy <= (vy1 + 10.0):
+                    marcas_en_vinieta.append(m)
+            marcas_en_vinieta.sort(key=lambda m: (round(m["bbox"][1] / 20.0), m["bbox"][0]))
+
         voces_textos = []
         personajes_textos = []
         for idx_t, txt_globo in enumerate(textos):
@@ -303,10 +315,12 @@ def aplicar_marcas_comic_a_escenas_vinietas(
                 bbox_g = bboxes[idx_t]
             else:
                 bbox_g = _buscar_bbox_globo_en_snapshot(
-                    txt_globo, copia.get("bbox"), snap_oraciones, indices_snap_usados
+                    txt_globo, bbox_vinieta, snap_oraciones, indices_snap_usados
                 )
-                if bbox_g is None and len(textos) == 1:
-                    bbox_g = copia.get("bbox")
+                if bbox_g is None and idx_t < len(marcas_en_vinieta):
+                    bbox_g = marcas_en_vinieta[idx_t]["bbox"]
+                elif bbox_g is None and len(textos) == 1:
+                    bbox_g = bbox_vinieta
             mejor_marca = None
             mejor_score = 0.0
             if isinstance(bbox_g, (list, tuple)) and len(bbox_g) >= 4:

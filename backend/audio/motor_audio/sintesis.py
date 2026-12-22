@@ -1,4 +1,6 @@
 import os
+import re
+import unicodedata
 import gc
 import sys
 import shutil
@@ -98,17 +100,46 @@ def _sintetizar_edge(texto, voz_id, vel, safe_async_run_fn, get_edge_tts_fn):
                     pass
             voz_tecnica = estado_app.catalogo_edge_cache.get(voz_id, "es-MX-DaliaNeural")
 
-        # 2. DESCARGA (Esto baja MP3)
-        try:
-            com = _edge.Communicate(texto, voz_tecnica, rate=tasa)
-            mp3_data = b""
-            async for chunk in com.stream():
-                if chunk["type"] == "audio":
-                    mp3_data += chunk["data"]
-            return mp3_data
-        except Exception as e:
-            print(f"🔥 Error descarga Edge: {e}")
-            return None
+        # 2. DESCARGA (Esto baja MP3) con 1 reintento inteligente ante fallos/rechazo de símbolos
+        import asyncio
+        texto_envio = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", texto).strip()
+        es_voz_cjk = bool(re.match(r"^(zh|ja|ko)-", str(voz_tecnica or ""), re.IGNORECASE))
+
+        def _sanitizar_fallback_edge(txt):
+            limpio = "".join(
+                ch if unicodedata.category(ch)[0] in ("L", "N", "Z", "P") else " "
+                for ch in txt
+            )
+            if not es_voz_cjk:
+                limpio = re.sub(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]+", " ", limpio)
+            return re.sub(r"\s+", " ", limpio).strip()
+
+        backoffs = (0.4, 1.0)
+        for intento in range(3):
+            candidato = texto_envio if intento == 0 else _sanitizar_fallback_edge(texto_envio)
+            if not candidato:
+                return None
+            try:
+                com = _edge.Communicate(candidato, voz_tecnica, rate=tasa)
+                mp3_data = b""
+                async for chunk in com.stream():
+                    if chunk["type"] == "audio":
+                        mp3_data += chunk["data"]
+                if mp3_data:
+                    return mp3_data
+            except Exception as e:
+                if intento < len(backoffs):
+                    await asyncio.sleep(backoffs[intento])
+                    continue
+                print(f"🔥 Error descarga Edge: {e}")
+                return None
+        return None
+
+    def _tiene_contenido_pronunciable(txt):
+        return any(unicodedata.category(ch)[0] in ("L", "N") for ch in str(txt or ""))
+
+    if not _tiene_contenido_pronunciable(texto):
+        return {"pcm": b"", "texto": "", "sr": 24000}
 
     try:
         mp3_bytes = safe_async_run_fn(generar_edge_pcm())
@@ -184,11 +215,12 @@ def _sintetizar_kokoro(texto, voz_id, vel, es_prioridad_max, p, kokoro_engine, e
 
 def _construir_input_feed_piper(voice, texto, vel):
     """Fonemiza el texto y arma el diccionario input_feed para la sesión ONNX de Piper."""
-    from backend.audio.espeak_lock import ESPEAK_GLOBAL_LOCK
+    from backend.audio.espeak_lock import ESPEAK_GLOBAL_LOCK, limpiar_texto_para_espeak
 
     scale = 1.0 / vel
+    texto_seguro = limpiar_texto_para_espeak(texto)
     with ESPEAK_GLOBAL_LOCK:
-        phonemes = voice.phonemize(texto)
+        phonemes = voice.phonemize(texto_seguro)
     id_map = voice.config.phoneme_id_map
     phoneme_ids = []
     for item in phonemes:
@@ -256,7 +288,10 @@ def _asegurar_sesion_piper(path_onnx, nombre, hilos_nitro, es_carga_nueva):
     sess_opts.intra_op_num_threads = hilos_nitro
     sess_opts.inter_op_num_threads = 1
     if es_carga_nueva:
-        estado_app.voces_cargadas[path_onnx] = PiperVoice.load(path_onnx, use_cuda=False)
+        from backend.audio.espeak_lock import ESPEAK_GLOBAL_LOCK
+
+        with ESPEAK_GLOBAL_LOCK:
+            estado_app.voces_cargadas[path_onnx] = PiperVoice.load(path_onnx, use_cuda=False)
     estado_app.voces_cargadas[path_onnx].session = ort.InferenceSession(path_onnx, sess_opts)
     estado_app.voces_cargadas[path_onnx]._hilos_activos = hilos_nitro
 
@@ -355,7 +390,7 @@ def _ejecutar_sintesis_local(texto, voz_id, vel, es_prioridad_max, p, hilos_pres
         return _sintetizar_pocket(texto, voz_id, vel, es_prioridad_max, p, _pocket_engine)
 
     if _es_voz_kokoro(voz_id):
-        res_kokoro, _ = _sintetizar_kokoro(
+        res_kokoro, voz_id = _sintetizar_kokoro(
             texto, voz_id, vel, es_prioridad_max, p, _kokoro_engine, _es_voz_kokoro, hilos_presupuesto
         )
         if res_kokoro is not None:

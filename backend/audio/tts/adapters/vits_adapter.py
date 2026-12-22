@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import os
+import re
 import time
 from typing import Any, Callable
 
 from backend.audio.tts.adapters.audio_utils import (
     compute_pcm_duration_s,
+    expand_numbers_to_words,
     float_audio_to_pcm16,
     parse_prefixed_voice,
+    sanitize_control_chars,
 )
 from backend.audio.tts.adapters.base_onnx import is_module_installed
 from backend.audio.tts.contracts import SynthRequest, SynthResult
@@ -56,7 +59,7 @@ class VitsAdapter:
         synth_runner: RunnerFn | None = None,
         module_checker: ModuleCheckFn | None = None,
         supertonic_dir: str = "supertonic_models",
-        mms_dir: str = "",
+        mms_dir: str = "mms_models",
         coqui_dir: str = "coqui_models",
     ) -> None:
         self._runner = synth_runner
@@ -154,15 +157,58 @@ class VitsAdapter:
         style = model.get_voice_style(voice_name=voice_name)
         speed = float(req.speed or 1.0)
         lang = req.language or "es"
-        wav, _ = model.synthesize(req.text, voice_style=style, lang=lang, speed=speed, total_steps=8)
+        clean_text = sanitize_control_chars(req.text)
+        wav, _ = model.synthesize(clean_text, voice_style=style, lang=lang, speed=speed, total_steps=8)
         sr = int(getattr(model, "sample_rate", 44100))
         return wav, sr
 
+    def _fonemizar_espeak_codepoints(self, text: str, espeak_voice: str) -> list[list[int]]:
+        """Phonemize text into IPA codepoints via piper.espeakbridge for sherpa-onnx VITS."""
+        from piper import espeakbridge  # type: ignore
+        from backend.audio.espeak_lock import (
+            ESPEAK_GLOBAL_LOCK,
+            ensure_espeak_initialized,
+            limpiar_texto_para_espeak,
+        )
+
+        texto_seguro = limpiar_texto_para_espeak(text)
+        if not texto_seguro.strip():
+            return []
+        with ESPEAK_GLOBAL_LOCK:
+            ensure_espeak_initialized()
+            espeakbridge.set_voice(espeak_voice)
+            clauses = espeakbridge.get_phonemes(texto_seguro)
+
+        partes: list[str] = []
+        for phonemes_str, terminator_str, _ in clauses:
+            cleaned = re.sub(r"\([^)]+\)", "", phonemes_str or "").strip()
+            term = terminator_str or ""
+            if cleaned:
+                partes.append(cleaned + term)
+            elif term:
+                partes.append(term)
+        ipa = " ".join(partes).strip()
+        return [[ord(ch) for ch in ipa]] if ipa else []
+
+    def _detect_coqui_espeak_voice(self, model_p: str, lang: str) -> str:
+        """Read the espeak voice from ONNX model metadata or infer from language code."""
+        try:
+            import onnxruntime as ort  # type: ignore
+
+            sess = ort.InferenceSession(model_p, providers=["CPUExecutionProvider"])
+            meta = sess.get_modelmeta().custom_metadata_map or {}
+            if meta.get("has_espeak") == "1" and meta.get("voice"):
+                return str(meta["voice"])
+        except Exception:
+            pass
+        lang_map = {"en": "en-us", "es": "es", "fr": "fr-fr", "de": "de", "it": "it", "pt": "pt-br"}
+        return lang_map.get((lang or "en").strip().lower()[:2], "en-us")
+
     def _synth_coqui_sherpa(self, req: SynthRequest, threads: int, local_dir: str) -> tuple[Any, int]:
+        import sherpa_onnx  # type: ignore
+
         cache_key = ("coqui_sherpa", local_dir, threads)
         if cache_key not in self._models:
-            import sherpa_onnx  # type: ignore
-
             model_p = os.path.join(local_dir, "model.onnx")
             tokens_p = os.path.join(local_dir, "tokens.txt")
             espeak_dir = os.path.join(local_dir, "espeak-ng-data")
@@ -180,12 +226,24 @@ class VitsAdapter:
                 ),
                 max_num_sentences=1,
             )
-            self._models[cache_key] = sherpa_onnx.OfflineTts(cfg)
+            espeak_voice = self._detect_coqui_espeak_voice(model_p, req.language) if data_dir else ""
+            self._models[cache_key] = (sherpa_onnx.OfflineTts(cfg), espeak_voice)
 
-        tts = self._models[cache_key]
+        tts, espeak_voice = self._models[cache_key]
         speed = float(req.speed or 1.0)
-        audio = tts.generate(req.text, sid=0, speed=speed)
+        text_in = sanitize_control_chars(req.text)
+        if not espeak_voice:
+            text_in = expand_numbers_to_words(text_in, req.language)
+        audio = tts.generate(text_in, sid=0, speed=speed)
         samples = getattr(audio, "samples", audio)
+        if len(samples) == 0 and espeak_voice and hasattr(sherpa_onnx, "GenerationConfig"):
+            cps = self._fonemizar_espeak_codepoints(text_in, espeak_voice)
+            if cps:
+                gcfg = sherpa_onnx.GenerationConfig()
+                gcfg.phoneme_codepoints = cps
+                gcfg.speed = speed
+                audio = tts.generate(text_in, gcfg)
+                samples = getattr(audio, "samples", audio)
         return samples, int(audio.sample_rate)
 
     def _synth_coqui(self, req: SynthRequest, threads: int) -> tuple[Any, int]:
@@ -247,7 +305,8 @@ class VitsAdapter:
 
         tts = self._models[cache_key]
         speed = float(req.speed or 1.0)
-        audio = tts.generate(req.text, sid=0, speed=speed)
+        text_in = expand_numbers_to_words(sanitize_control_chars(req.text), req.language)
+        audio = tts.generate(text_in, sid=0, speed=speed)
         samples = getattr(audio, "samples", audio)
         return samples, int(audio.sample_rate)
 
@@ -274,7 +333,8 @@ class VitsAdapter:
             self._models[cache_key] = (tok, model)
 
         tok, model = self._models[cache_key]
-        inputs = tok(req.text, return_tensors="pt")
+        text_in = expand_numbers_to_words(sanitize_control_chars(req.text), req.language)
+        inputs = tok(text_in, return_tensors="pt")
         with torch.no_grad():
             output = model(**inputs).waveform
         sr = int(getattr(model.config, "sampling_rate", 16000))

@@ -611,16 +611,18 @@ def _extraer_globos_con_texto_escenas(
     engine = _get_ocr_engine(alta_precision=es_ocr_alta_precision(), idioma=obtener_idioma_ocr())
     if engine is None:
         return []
+    ocr_fallo = False
     try:
         ocr_pagina = _ejecutar_ocr_una_pasada_pagina(engine, img_bgr)
     except Exception as e:
         logger.warning(f"[COMIC_LAYOUT] Error OCR escenas pág {num_pagina}: {e}")
         ocr_pagina = []
+        ocr_fallo = True
 
     cubetas = asignar_lineas_ocr_a_globos(ocr_pagina, globos_crudos) if ocr_pagina else [[] for _ in globos_crudos]
     globos_con_texto: List[Dict[str, Any]] = []
     for globo, lineas in zip(globos_crudos, cubetas):
-        if not lineas and usar_fallback_recorte:
+        if not lineas and (usar_fallback_recorte or ocr_fallo):
             try:
                 lineas = _ocr_recorte_globo(engine, img_bgr, globo)
             except Exception as e:

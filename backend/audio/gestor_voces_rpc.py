@@ -189,9 +189,12 @@ def _precargar_modelo_piper_favorito(ruta_onnx):
     nombre_modelo = os.path.basename(ruta_onnx)
     eel.actualizar_log_carga(f"Cargando modelo: {nombre_modelo}")
     try:
+        from backend.audio.espeak_lock import ESPEAK_GLOBAL_LOCK
+
         sess_opts = ort.SessionOptions()
         sess_opts.intra_op_num_threads = 2
-        voice = PiperVoice.load(ruta_onnx, use_cuda=False)
+        with ESPEAK_GLOBAL_LOCK:
+            voice = PiperVoice.load(ruta_onnx, use_cuda=False)
         voice.session = ort.InferenceSession(ruta_onnx, sess_opts)
         estado_app.voces_cargadas[ruta_onnx] = voice
     except Exception as e:

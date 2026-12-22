@@ -1,6 +1,6 @@
 # Catálogo de Tests de LiraLoud
 
-Inventario completo de las suites de prueba en `tests/` (**158 archivos**, **871 casos explícitos** + 3 scripts de perfilado/benchmark/aserciones directas), agrupados por dominio funcional.
+Inventario completo de las suites de prueba en `tests/` (**160 archivos**, **884 casos explícitos** + 3 scripts de perfilado/benchmark/aserciones directas), agrupados por dominio funcional.
 
 ---
 
@@ -8,9 +8,9 @@ Inventario completo de las suites de prueba en `tests/` (**158 archivos**, **871
 
 | Dominio | Archivos | Casos | Runners | Cobertura principal |
 | :--- | :---: | :---: | :--- | :--- |
-| [audio_tts](#audio_tts) | 20 | 160 | Python unittest, Node `.mjs` | Motores TTS, router híbrido, concurrencia eSpeak, DSP/EQ/Volumen, Ducking/Pausa inteligente, VoiceLab, Exportador MP3, Modo Teatro audio |
+| [audio_tts](#audio_tts) | 21 | 168 | Python unittest, Node `.mjs` | Motores TTS, router híbrido, concurrencia eSpeak, DSP/EQ/Volumen, Ducking/Pausa inteligente, VoiceLab, Exportador MP3, Modo Teatro audio, robustez multi-motor/multi-idioma |
 | [biblioteca](#biblioteca) | 2 | 59 | Python unittest, Node `.mjs` | Catálogo visual, Gutendex/OpenLibrary, deduplicación, filtros y carriles |
-| [comics](#comics) | 11 | 87 | Python unittest, Node `.mjs` | Detección de viñetas/globos, orden RTL/LTR/Manhwa, overrides, Secuencia de Viñetas, Teatro en cómic |
+| [comics](#comics) | 12 | 92 | Python unittest, Node `.mjs` | Detección de viñetas/globos, orden RTL/LTR/Manhwa, overrides, Secuencia de Viñetas, Teatro en cómic, regresiones OCR/OOM |
 | [core_ui](#core_ui) | 16 | 59 + 1 script | Node `.mjs`, Python unittest/script | Bootstrap, bridge pywebview, runtimeState, i18n, diálogos, filtros Unicode, Zen, Teatro marcaje |
 | [documento_pdf](#documento_pdf) | 25 | 169 | Python unittest, Node `.mjs` | Editor de párrafos/texto, fuentes, Organizar PDF, Guardado Seguro, buscador, subrayador, DocLayout-YOLO, Teatro |
 | [estudio](#estudio) | 8 | 54 | Python unittest, Node `.mjs` | Notas, dictado offline 10 idiomas, capturas/recortes, WebReader, atajos, servidor espejo de extensión, tutorial |
@@ -19,7 +19,7 @@ Inventario completo de las suites de prueba en `tests/` (**158 archivos**, **871
 | [traduccion](#traduccion) | 8 | 45 + 1 script | Python unittest, Node `.mjs` | Traducción in-place de PDF, RPC batch/cancelación, chunking >500, selector con buscador/Mostrar más y privacidad |
 | [ia](#ia) | 1 | 8 | Python unittest | LiraAI RAG: chips multi-idioma, resumen adaptable por género, trazabilidad 1:1, reinicio de chat, solicitudes integradas, prompts JSON, aislamiento/mezcla de fuentes y prueba opcional con Ollama local (`qwen3:4b`) |
 | [e2e](#e2e) | 48 | 151 | Playwright E2E | Integración end-to-end de la SPA Preact v3, modales, motores canvas/audio/PDF, extensión y temas |
-| **Total** | **158** | **871 + 3 scripts** | — | — |
+| **Total** | **160** | **884 + 3 scripts** | — | — |
 
 ---
 
@@ -45,18 +45,19 @@ Inventario completo de las suites de prueba en `tests/` (**158 archivos**, **871
 | [test_audio_karaoke_pure.mjs](../../tests/audio_tts/test_audio_karaoke_pure.mjs) | Node `.mjs` | 6 | Decodificación Base64 a PCM Float32, solapamiento gapless/cola final en Piper y perfiles DSP (Kokoro, Piper, personalizado). |
 | [test_ducking_voicelab_y_cache.py](../../tests/audio_tts/test_ducking_voicelab_y_cache.py) | Python unittest | 6 | Audio Ducking en niveles exactos `10%`/`50%`/`100%` y restauración de sesiones, pausa inteligente (`winsdk` ON/OFF), limpieza real de caché de traducciones (RAM y disco), VoiceLab Kokoro (mezclas y borrado `.bin`) y Pocket Clone (WAV Base64, prueba y eliminación), y persistencia en disco de ajustes avanzados. |
 | [test_eq_perfiles_volumen_y_microfono.mjs](../../tests/audio_tts/test_eq_perfiles_volumen_y_microfono.mjs) | Node `.mjs` | 5 | Todos los perfiles del EQ Kokoro (`cristalino`, `radio`, `estudio`) y Piper (`anti_siseo`, `cristalino`, `radio`, `estudio`), perfil personalizado, escalado lineal de volumen `10%`/`50%`/`100%` y contrato de detección de micrófonos `audioinput` en `selectorMicrofono.ts`. |
-| [test_espeak_concurrency_lock.py](../../tests/audio_tts/test_espeak_concurrency_lock.py) | Python unittest | 3 | Serialización bajo el lock global de eSpeak en Kokoro, Piper/síntesis y Kitten para prevenir crashes por concurrencia. |
+| [test_espeak_concurrency_lock.py](../../tests/audio_tts/test_espeak_concurrency_lock.py) | Python unittest | 5 | Serialización bajo el lock global de eSpeak en Kokoro, Piper/síntesis, Exportador y Kitten, y sanitización de `\x00`/inyecciones de código para prevenir corrupción de `libespeak-ng`. |
 | [test_exportador_audio_escenarios.py](../../tests/audio_tts/test_exportador_audio_escenarios.py) | Python unittest | 5 | Escenarios completos del Exportador de Audio: rango exacto, filtros, abreviaturas, velocidad `2.0x`, límites/layout, Teatro en 3 modos (`Nombre:`, `Marcaje`, `Globos`), traducción (`solo_traduccion`/`aprendizaje`), cortes (`unico`/`pagina`/`seccion`/`duracion`) y ZIP vs suelto. |
 | [test_exportador_mp3_pure.mjs](../../tests/audio_tts/test_exportador_mp3_pure.mjs) | Node `.mjs` | 6 | Validación y normalización de rangos de páginas y construcción de payloads para exportación de audio MP3 y PDF. |
 | [test_exportador_teatro_pure.mjs](../../tests/audio_tts/test_exportador_teatro_pure.mjs) | Node `.mjs` | 5 | Contrato de clases semánticas y ausencia de colores inline en botones de exportación (`ExportadorMP3Modal`, `TabAudio`, `TabPdf`, `diccionario-teatro.css`). |
 | [test_filtros_y_precarga_horno.py](../../tests/audio_tts/test_filtros_y_precarga_horno.py) | Python unittest | 9 | Matriz individual ON vs OFF de los filtros de lectura (`()`, `[]`, `{}`, URLs, superíndices/referencias, subíndices, aislamiento) y hit real de precarga de chunks en `pasteleria_dict` evitando re-síntesis. |
 | [test_lectura_teatro_logica.py](../../tests/audio_tts/test_lectura_teatro_logica.py) | Python unittest | 13 | Suite offline de enrutamiento TTS (Kokoro, Edge, Piper, OneCore), privacidad estricta, diccionario/abreviaturas, Modo Teatro, traductor, exportador, ducking y clonación. |
+| [test_robustez_todos_motores_e_idiomas.py](../../tests/audio_tts/test_robustez_todos_motores_e_idiomas.py) | Python unittest | 4 | Contrato reusable para motores TTS actuales y nuevos (1 voz por motor/idioma en Coqui, Kitten Mini/Pico, Kokoro, MMS, Piper, Pocket, Supertonic y 12 idiomas Edge): filtros activos (`()`, `[]`, URLs), basura fuera de alfabeto (`★ 漢字 Ж 🚀`), inyección de código/bytes nulos `\x00` y lectura de dígitos `1..9` con verificación de duración mínima (`>= 1.5s`). |
 | [test_teatro_marcas_audio.py](../../tests/audio_tts/test_teatro_marcas_audio.py) | Python unittest | 3 | Happy path de síntesis por brocha (`A → B → C`), exportación de audio con 3 voces distintas y prueba de 5 voces en una frase (activado vs. desactivado). |
 | [test_tts_benchmarks_validation.py](../../tests/audio_tts/test_tts_benchmarks_validation.py) | Python unittest | 7 | Integridad de los 7 JSONs de benchmarks TTS, viabilidad en tiempo real de recomendaciones estáticas y topes de hilos (incl. Pocket-TTS). |
 | [test_tts_compat_ui_pure.mjs](../../tests/audio_tts/test_tts_compat_ui_pure.mjs) | Node `.mjs` | 5 | Normalización de metadatos de compatibilidad de voces y resolución de badges visuales en UI. |
 | [test_tts_hybrid_router.py](../../tests/audio_tts/test_tts_hybrid_router.py) | Python unittest | 10 | Registro unificado del catálogo TTS (Piper, Pocket con tope de 2 hilos, Edge bloqueado bajo privacidad estricta, VITS/Coqui). |
 | [test_tts_live_integration.py](../../tests/audio_tts/test_tts_live_integration.py) | Python unittest | 9 | Integración en vivo de `backend/audio/tts` con `sintesis.py`, `streaming.py` y `gestor_voces_rpc.py`: singleton, hilos, slots pesados, métricas de buffer y compatibilidad. |
-| [test_tts_new_adapters.py](../../tests/audio_tts/test_tts_new_adapters.py) | Python unittest | 17 | Conversión float a PCM16, parseo de prefijos de voz, disponibilidad y síntesis en `KittenAdapter`, `VitsAdapter` y `LiveTTSBridge`. |
+| [test_tts_new_adapters.py](../../tests/audio_tts/test_tts_new_adapters.py) | Python unittest | 19 | Conversión float a PCM16, sanitización C0/`\x00`, expansión multilingüe de dígitos a palabras (`num2words`), parseo de prefijos de voz, disponibilidad y síntesis en `KittenAdapter`, `VitsAdapter` y `LiveTTSBridge`. |
 | [test_tts_profiles_core.py](../../tests/audio_tts/test_tts_profiles_core.py) | Python unittest | 11 | Catálogo completo local/híbrido, adaptador unificado de Piper por calidad, preservación de clonación en Pocket y heurística *shielded elbow*. |
 | [test_tts_runtime_control.py](../../tests/audio_tts/test_tts_runtime_control.py) | Python unittest | 8 | Control adaptativo de hilos en tiempo de ejecución: backoff por lag/contención, histéresis según costo de recarga y congelación en recargas extremas. |
 | [test_tts_store_catalog_downloader.py](../../tests/audio_tts/test_tts_store_catalog_downloader.py) | Python unittest | 13 | Catálogo monolingüe de la Tienda de Voces, descargas de Coqui/MMS/Piper, pausa/reanudación/cancelación con limpieza de `.tmp`, eliminación local de `.onnx`/`.json` y listado de instaladas. |

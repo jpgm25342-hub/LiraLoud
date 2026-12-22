@@ -67,6 +67,25 @@ def _resolve_voice_for_language(model: object, requested_voice: str, lang: str) 
     return str(lang_voices[0])
 
 
+def _ensure_kitten_g2p_fallback(lang: str) -> None:
+    """Fall back to Kitten's built-in EspeakG2P if an optional misaki G2P dependency is missing."""
+    espeak_map = {"ja": "ja", "zh": "cmn", "ko": "ko", "vi": "vi"}
+    espeak_lang = espeak_map.get((lang or "").strip().lower())
+    if not espeak_lang:
+        return
+    try:
+        from kittenml.kittentts2_tiny.frontend import espeak as kitten_espeak  # type: ignore
+        from kittenml.kittentts2_tiny.frontend import phonemize_v1  # type: ignore
+    except Exception:
+        return
+    if lang in phonemize_v1._CACHE:
+        return
+    try:
+        phonemize_v1.get_g2p(lang)
+    except (ImportError, ModuleNotFoundError):
+        phonemize_v1._CACHE[lang] = kitten_espeak.EspeakG2P(language=espeak_lang)
+
+
 def _is_mod_available(name: str, check_fn: ModuleCheckFn) -> bool:
     try:
         return check_fn(name)
@@ -152,6 +171,7 @@ class KittenAdapter:
         from backend.audio.espeak_lock import ESPEAK_GLOBAL_LOCK
 
         with ESPEAK_GLOBAL_LOCK:
+            _ensure_kitten_g2p_fallback(lang)
             audio = model.generate(  # type: ignore
                 request.text,
                 voice=voice_name,

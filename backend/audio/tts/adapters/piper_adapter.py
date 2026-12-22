@@ -74,8 +74,10 @@ class PiperAdapter:
     def _load_voice(self, path_onnx: str, threads: int):
         import onnxruntime as ort  # type: ignore
         from piper.voice import PiperVoice  # type: ignore
+        from backend.audio.espeak_lock import ESPEAK_GLOBAL_LOCK
 
-        voice = PiperVoice.load(path_onnx, use_cuda=False)
+        with ESPEAK_GLOBAL_LOCK:
+            voice = PiperVoice.load(path_onnx, use_cuda=False)
         voice.session = ort.InferenceSession(path_onnx, build_onnx_session_options(threads))
         return voice
 

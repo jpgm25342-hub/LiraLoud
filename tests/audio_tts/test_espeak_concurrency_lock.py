@@ -112,6 +112,67 @@ class TestEspeakConcurrencyLock(unittest.TestCase):
         self.assertEqual(errores, [])
         self.assertEqual(max_activos, 1, "KittenAdapter.generate() debe serializar espeak-ng bajo ESPEAK_GLOBAL_LOCK")
 
+    def test_kokoro_fonemiza_inyecciones_codigo_y_null_bytes_sin_romper_espeak(self):
+        from backend.audio.espeak_lock import limpiar_texto_para_espeak
+
+        self.assertNotIn("\x00", limpiar_texto_para_espeak("Hola \x00 mundo \x01\x1f"))
+        payloads = [
+            "Hola \x00 mundo \x01\x02\x1f fin.",
+            "Hola [[6W/p]] [[yH/N]] <script>alert(1)</script>",
+            "'; DROP TABLE users; -- def f(x): return [i for i in range(5)]",
+        ]
+        for p in payloads:
+            ipa = kokoro_engine_global._fonemizar_clausula(p, "es")
+            self.assertIsInstance(ipa, str)
+            self.assertGreater(len(ipa), 0)
+
+    def test_exportador_piper_serializa_phonemize_bajo_espeak_global_lock(self):
+        from backend.audio.exportador_audio import ExportadorAudio
+
+        activos = 0
+        max_activos = 0
+        mu = threading.Lock()
+        import numpy as np
+
+        def _fake_phonemize(_texto):
+            nonlocal activos, max_activos
+            with mu:
+                activos += 1
+                max_activos = max(max_activos, activos)
+            time.sleep(0.03)
+            with mu:
+                activos -= 1
+            return [["a"]]
+
+        fake_voice = SimpleNamespace(
+            phonemize=_fake_phonemize,
+            config=SimpleNamespace(phoneme_id_map={"a": [1]}, sample_rate=22050),
+            session=SimpleNamespace(
+                get_inputs=lambda: [],
+                run=lambda *_a, **_kw: [np.zeros((1, 200), dtype=np.float32)],
+            ),
+        )
+        exp = ExportadorAudio()
+        errores = []
+
+        def _run_exp():
+            try:
+                with patch.object(exp, "esta_activo", return_value=True), \
+                     patch.object(exp, "_obtener_modelo_piper", return_value=fake_voice):
+                    exp.sintetizar_piper("hola mundo", "Local-es-fake.onnx", 1.0)
+            except Exception as e:
+                errores.append(e)
+
+        t1 = threading.Thread(target=_run_exp)
+        t2 = threading.Thread(target=_run_exp)
+        t1.start()
+        t2.start()
+        t1.join()
+        t2.join()
+
+        self.assertEqual(errores, [])
+        self.assertEqual(max_activos, 1, "ExportadorAudioLira.sintetizar_piper() debe serializar voice.phonemize() bajo ESPEAK_GLOBAL_LOCK")
+
 
 if __name__ == "__main__":
     unittest.main()

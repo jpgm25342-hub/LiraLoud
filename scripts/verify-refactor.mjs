@@ -50,6 +50,7 @@ const KNOWN_EXCLUDED_PY = new Set([
   // Live / external / heavy capture suites
   'tests/audio_tts/test_tts_live_integration.py',
   'tests/audio_tts/test_tts_benchmarks_validation.py',
+  'tests/audio_tts/test_robustez_todos_motores_e_idiomas.py',
   'tests/comics/test_secuencia_vinietas_random_captura.py',
   'tests/biblioteca/test_biblioteca_backend.py',
   // Pre-existing failures observed at baseline ec9c92b
@@ -66,6 +67,7 @@ const KNOWN_EXCLUDED_PY = new Set([
 const HEAVY_PY_SUITES = new Set([
   'tests/ocr/test_ocr_flujos_y_idiomas.py',
   'tests/estudio/test_notas_dictado_multidioma.py',
+  'tests/audio_tts/test_robustez_todos_motores_e_idiomas.py',
 ]);
 
 function toRepoRelative(absPath) {

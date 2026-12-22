@@ -197,6 +197,7 @@ webview.start(
     gui="edgechromium",
     http_server=True,
     debug=True,
+    private_mode=False,
     storage_path=liraloud_profile,
     icon=estado_app.icono_path if os.path.exists(estado_app.icono_path) else None,
 )
