@@ -773,17 +773,8 @@ def _estimar_ancho_primera_palabra(texto, tamano):
     return len(palabras[0]) * 0.50 * max(6.0, tamano)
 
 
-def _pueden_unirse_en_parrafo(para_blks, para_metas, cand_blk, cand_meta, obst, is_ocr):
-    """Evalúa todas las reglas conservadoras antes de añadir cand_blk al párrafo en curso."""
-    prev_blk = para_blks[-1]
-    prev_m = para_metas[-1]
-
-    if not (prev_m["horiz"] and cand_meta["horiz"]):
-        return False
-
-    if _es_inicio_lista(cand_blk.get("texto", "")):
-        return False
-
+def _espaciado_vertical_compatible(para_metas, prev_m, cand_meta, is_ocr):
+    """Valida gap vertical, step de baseline y consistencia de interlineado del párrafo."""
     h_ref = max(prev_m["h"], cand_meta["h"], 1.0)
     gap = cand_meta["y0"] - prev_m["y1"]
     step = cand_meta["origin_y"] - prev_m["origin_y"]
@@ -798,7 +789,6 @@ def _pueden_unirse_en_parrafo(para_blks, para_metas, cand_blk, cand_meta, obst, 
     if step < 1.04 * tam_min or step > 2.55 * tam_max:
         return False
 
-    # Consistencia de interlineado respecto al establecido en el párrafo
     if len(para_metas) >= 2:
         steps_prev = [
             para_metas[k + 1]["origin_y"] - para_metas[k]["origin_y"]
@@ -812,76 +802,99 @@ def _pueden_unirse_en_parrafo(para_blks, para_metas, cand_blk, cand_meta, obst, 
         if gap - prev_gap > max(3.5, 0.32 * h_ref):
             return False
 
-    if not _tipografia_compatible(prev_blk, prev_m, cand_blk, cand_meta):
-        return False
+    return True
 
-    if _hay_obstaculo_entre_lineas(prev_m, cand_meta, obst, is_ocr=is_ocr):
-        return False
 
-    # Compatibilidad horizontal y márgenes
-    size_ref = max(tam_max, 8.0)
+def _resolver_modo_margen_parrafo(para_metas, prev_blk, cand_meta, size_ref):
+    """Determina si cand_meta comparte alineación ('left', 'center', 'right') con el párrafo."""
     tol = max(4.0, 0.40 * size_ref)
-    ov_x = min(prev_m["x1"], cand_meta["x1"]) - max(prev_m["x0"], cand_meta["x0"])
-    min_w = max(1.0, min(prev_m["w"], cand_meta["w"]))
-    if ov_x <= 0.0 or (ov_x / min_w < 0.35 and ov_x < 1.5 * size_ref):
-        return False
-
-    modo_margen = None
     if len(para_metas) == 1:
         first_m = para_metas[0]
         if abs(cand_meta["x0"] - first_m["x0"]) <= tol:
-            modo_margen = "left"
-        elif (
+            return "left"
+        if (
             0.0 < (first_m["x0"] - cand_meta["x0"]) <= 3.5 * size_ref
             and (
                 first_m["x1"] >= cand_meta["x0"] + 0.65 * cand_meta["w"]
                 or abs(first_m["x1"] - cand_meta["x1"]) <= max(25.0, 2.5 * size_ref)
             )
         ):
-            modo_margen = "left"
-        elif (
+            return "left"
+        if (
             _es_inicio_lista(prev_blk.get("texto", ""))
             and 0.0 < (cand_meta["x0"] - first_m["x0"]) <= 2.5 * size_ref
             and first_m["x1"] >= cand_meta["x1"] - max(25.0, 2.5 * size_ref)
         ):
-            modo_margen = "left"
-        elif abs(first_m["cx"] - cand_meta["cx"]) <= tol:
-            modo_margen = "center"
-        elif abs(first_m["x1"] - cand_meta["x1"]) <= tol:
-            modo_margen = "right"
-    else:
-        xs0_body = [m["x0"] for m in para_metas[1:]]
-        body_x0 = statistics.median(xs0_body)
-        if (
-            abs(para_metas[0]["x0"] - body_x0) <= tol
-            or 0.0 < (para_metas[0]["x0"] - body_x0) <= 3.5 * size_ref
-            or (body_x0 - para_metas[0]["x0"] >= 4.0 and (body_x0 - para_metas[0]["x0"]) <= min(0.35 * (cand_meta["x1"] - para_metas[0]["x0"]), 60.0))
-        ):
-            if abs(cand_meta["x0"] - body_x0) <= tol:
-                modo_margen = "left"
-        if modo_margen is None and all(abs(m["cx"] - cand_meta["cx"]) <= tol for m in para_metas):
-            modo_margen = "center"
-        if modo_margen is None and all(abs(m["x1"] - cand_meta["x1"]) <= tol for m in para_metas):
-            modo_margen = "right"
+            return "left"
+        if abs(first_m["cx"] - cand_meta["cx"]) <= tol:
+            return "center"
+        if abs(first_m["x1"] - cand_meta["x1"]) <= tol:
+            return "right"
+        return None
 
-    if modo_margen is None:
+    body_x0 = statistics.median([m["x0"] for m in para_metas[1:]])
+    dx_primera = body_x0 - para_metas[0]["x0"]
+    primera_compatible = (
+        abs(para_metas[0]["x0"] - body_x0) <= tol
+        or 0.0 < (para_metas[0]["x0"] - body_x0) <= 3.5 * size_ref
+        or (dx_primera >= 4.0 and dx_primera <= min(0.35 * (cand_meta["x1"] - para_metas[0]["x0"]), 60.0))
+    )
+    if primera_compatible and abs(cand_meta["x0"] - body_x0) <= tol:
+        return "left"
+    if all(abs(m["cx"] - cand_meta["cx"]) <= tol for m in para_metas):
+        return "center"
+    if all(abs(m["x1"] - cand_meta["x1"]) <= tol for m in para_metas):
+        return "right"
+    return None
+
+
+def _es_fin_explicito_parrafo_izquierdo(para_metas, prev_blk, prev_m, cand_blk, cand_meta, size_ref):
+    """Detecta si prev_blk terminó demasiado corto (fin de párrafo) para evitar unir el siguiente."""
+    col_right = max(max(m["x1"] for m in para_metas), cand_meta["x1"])
+    col_left = min(min(m["x0"] for m in para_metas), cand_meta["x0"])
+    first_w = _estimar_ancho_primera_palabra(cand_blk.get("texto", ""), size_ref)
+    sobrante = col_right - prev_m["x1"]
+    txt_prev = prev_blk.get("texto", "").rstrip()
+    if txt_prev.endswith((".", "!", "?", ":", "…", ")", "]", '"', "”", "’")):
+        if sobrante > max(24.0, first_w + 10.0):
+            return True
+    elif sobrante > max(32.0, first_w + 14.0) and sobrante > 0.35 * max(1.0, col_right - col_left):
+        return True
+    if _es_inicio_lista(prev_blk.get("texto", "")) and len(para_metas) == 1:
+        if sobrante > max(28.0, first_w + 12.0):
+            return True
+    return False
+
+
+def _pueden_unirse_en_parrafo(para_blks, para_metas, cand_blk, cand_meta, obst, is_ocr):
+    """Evalúa todas las reglas conservadoras antes de añadir cand_blk al párrafo en curso."""
+    prev_blk = para_blks[-1]
+    prev_m = para_metas[-1]
+
+    if not (prev_m["horiz"] and cand_meta["horiz"]):
+        return False
+    if _es_inicio_lista(cand_blk.get("texto", "")):
+        return False
+    if not _espaciado_vertical_compatible(para_metas, prev_m, cand_meta, is_ocr):
+        return False
+    if not _tipografia_compatible(prev_blk, prev_m, cand_blk, cand_meta):
+        return False
+    if _hay_obstaculo_entre_lineas(prev_m, cand_meta, obst, is_ocr=is_ocr):
         return False
 
-    # Si prev_blk terminó muy corto en modo izquierdo (fin explícito de párrafo), no unir el siguiente
-    if modo_margen == "left":
-        col_right = max(max(m["x1"] for m in para_metas), cand_meta["x1"])
-        col_left = min(min(m["x0"] for m in para_metas), cand_meta["x0"])
-        first_w = _estimar_ancho_primera_palabra(cand_blk.get("texto", ""), size_ref)
-        sobrante = col_right - prev_m["x1"]
-        txt_prev = prev_blk.get("texto", "").rstrip()
-        if txt_prev.endswith((".", "!", "?", ":", "…", ")", "]", '"', "”", "’")):
-            if sobrante > max(24.0, first_w + 10.0):
-                return False
-        elif sobrante > max(32.0, first_w + 14.0) and sobrante > 0.35 * max(1.0, col_right - col_left):
-            return False
-        if _es_inicio_lista(prev_blk.get("texto", "")) and len(para_metas) == 1:
-            if sobrante > max(28.0, first_w + 12.0):
-                return False
+    size_ref = max(max(prev_m["tamano"], cand_meta["tamano"]), 8.0)
+    ov_x = min(prev_m["x1"], cand_meta["x1"]) - max(prev_m["x0"], cand_meta["x0"])
+    min_w = max(1.0, min(prev_m["w"], cand_meta["w"]))
+    if ov_x <= 0.0 or (ov_x / min_w < 0.35 and ov_x < 1.5 * size_ref):
+        return False
+
+    modo_margen = _resolver_modo_margen_parrafo(para_metas, prev_blk, cand_meta, size_ref)
+    if modo_margen is None:
+        return False
+    if modo_margen == "left" and _es_fin_explicito_parrafo_izquierdo(
+        para_metas, prev_blk, prev_m, cand_blk, cand_meta, size_ref
+    ):
+        return False
 
     return True
 
@@ -1090,6 +1103,52 @@ def _debe_emitir_salto_duro(blk_i, blk_next, meta_i, meta_next, para_w, alineaci
     return (w_i + 0.35 * sz + w_first_next) <= limite_ratio * para_w
 
 
+def _anexar_separador_span_limpio(spans_unidos, prev_sp, next_sp, separador):
+    """Inserta un separador ('\\n' o ' ') evitando arrastrar subrayado hacia el span siguiente."""
+    if bool(prev_sp.get("subrayado")) and not (
+        bool(next_sp.get("subrayado")) and prev_sp.get("color") == next_sp.get("color")
+    ):
+        sp_sep = dict(next_sp)
+        sp_sep["texto"] = separador
+        sp_sep["negrita"] = False
+        sp_sep["cursiva"] = False
+        sp_sep["subrayado"] = False
+        spans_unidos.append(sp_sep)
+    else:
+        prev_sp["texto"] = prev_sp.get("texto", "") + separador
+
+
+def _unir_spans_entre_lineas(spans_unidos, line_spans, salto_duro):
+    """Enlaza los spans de una nueva línea con los acumulados respetando guiones suaves y saltos."""
+    if not line_spans:
+        return
+    if not spans_unidos:
+        spans_unidos.extend(line_spans)
+        return
+
+    prev_sp = spans_unidos[-1]
+    next_sp = line_spans[0]
+    prev_txt = prev_sp.get("texto", "")
+    next_txt = next_sp.get("texto", "")
+
+    if prev_txt.endswith("\xad"):
+        prev_sp["texto"] = prev_txt[:-1]
+        next_sp["texto"] = next_txt.lstrip()
+    elif salto_duro:
+        prev_sp["texto"] = prev_txt.rstrip(" \t\xa0")
+        next_sp["texto"] = next_txt.lstrip(" \t\xa0")
+        _anexar_separador_span_limpio(spans_unidos, prev_sp, next_sp, "\n")
+    elif prev_txt.endswith((" ", "\t", "\xa0")) and next_txt.startswith((" ", "\t", "\xa0")):
+        next_sp["texto"] = next_txt.lstrip(" ")
+    elif not prev_txt.endswith((" ", "\t", "\xa0")) and not next_txt.startswith((" ", "\t", "\xa0")):
+        _anexar_separador_span_limpio(spans_unidos, prev_sp, next_sp, " ")
+
+    if next_sp.get("texto", "") != "":
+        spans_unidos.extend(line_spans)
+    elif len(line_spans) > 1:
+        spans_unidos.extend(line_spans[1:])
+
+
 def _unir_textos_y_spans_parrafo(para_blks, para_metas=None, alineacion="left"):
     """Une textos y spans de líneas en un párrafo preservando saltos duros intencionales y estilos."""
     texto_unido = ""
@@ -1124,56 +1183,7 @@ def _unir_textos_y_spans_parrafo(para_blks, para_metas=None, alineacion="left"):
                 texto_unido += " " + txt_ln
 
         line_spans = [dict(sp) for sp in blk.get("spans", []) if sp.get("texto", "") != ""]
-        if not line_spans:
-            continue
-
-        if not spans_unidos:
-            spans_unidos.extend(line_spans)
-            continue
-
-        prev_sp = spans_unidos[-1]
-        next_sp = line_spans[0]
-        prev_txt = prev_sp.get("texto", "")
-        next_txt = next_sp.get("texto", "")
-
-        if prev_txt.endswith("\xad"):
-            prev_sp["texto"] = prev_txt[:-1]
-            next_sp["texto"] = next_txt.lstrip()
-        elif salto_duro:
-            prev_clean = prev_txt.rstrip(" \t\xa0")
-            next_clean = next_txt.lstrip(" \t\xa0")
-            prev_sp["texto"] = prev_clean
-            next_sp["texto"] = next_clean
-            if bool(prev_sp.get("subrayado")) and not (
-                bool(next_sp.get("subrayado")) and prev_sp.get("color") == next_sp.get("color")
-            ):
-                sp_nl = dict(next_sp)
-                sp_nl["texto"] = "\n"
-                sp_nl["negrita"] = False
-                sp_nl["cursiva"] = False
-                sp_nl["subrayado"] = False
-                spans_unidos.append(sp_nl)
-            else:
-                prev_sp["texto"] = prev_clean + "\n"
-        elif prev_txt.endswith((" ", "\t", "\xa0")) and next_txt.startswith((" ", "\t", "\xa0")):
-            next_sp["texto"] = next_txt.lstrip(" ")
-        elif not prev_txt.endswith((" ", "\t", "\xa0")) and not next_txt.startswith((" ", "\t", "\xa0")):
-            if bool(prev_sp.get("subrayado")) and not (
-                bool(next_sp.get("subrayado")) and prev_sp.get("color") == next_sp.get("color")
-            ):
-                sp_esp = dict(next_sp)
-                sp_esp["texto"] = " "
-                sp_esp["negrita"] = False
-                sp_esp["cursiva"] = False
-                sp_esp["subrayado"] = False
-                spans_unidos.append(sp_esp)
-            else:
-                prev_sp["texto"] = prev_txt + " "
-
-        if next_sp.get("texto", "") != "":
-            spans_unidos.extend(line_spans)
-        elif len(line_spans) > 1:
-            spans_unidos.extend(line_spans[1:])
+        _unir_spans_entre_lineas(spans_unidos, line_spans, salto_duro)
 
     return texto_unido.strip(), spans_unidos
 

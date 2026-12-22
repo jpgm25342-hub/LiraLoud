@@ -628,63 +628,60 @@ def _validar_idioma_ui(valor: Any, default: str = "es") -> str:
     return val_str if val_str in VALID_UI_LOCALES else default
 
 
-def obtener_estado_espejo() -> Dict[str, Any]:
-    """Construye el snapshot MirrorStateResponse desde la fuente única de verdad de LiraLoud."""
-    ajustes = _cargar_ajustes()
-    modo_privacidad = obtener_modo_privacidad(ajustes)
-    voz_activa = _cargar_voz_default()
-    velocidad = _clamp_velocidad(ajustes.get("velocidad", 1.0))
-    favoritos_lista = _cargar_favoritos()
-    favoritos_set = set(favoritos_lista)
+def _construir_entrada_voz_espejo(
+    vid: str,
+    nombre: str,
+    tipo_raw: str,
+    modo_privacidad: bool,
+    favoritos_set: set,
+) -> Dict[str, Any]:
+    motor, requiere_nube = clasificar_motor_y_nube(vid, tipo_raw)
+    idioma_iso = _extraer_idioma_voz(vid, nombre)
+    return {
+        "id": vid,
+        "nombre": nombre or vid,
+        "motor": motor,
+        "idioma": idioma_iso,
+        "idioma_nombre": _resolver_nombre_idioma(vid, nombre, idioma_iso),
+        "requiere_nube": requiere_nube,
+        "disponible": not (modo_privacidad and requiere_nube),
+        "favorito": vid in favoritos_set,
+    }
 
-    voces_raw = _obtener_voces_catalogo()
+
+def _construir_catalogo_voces_espejo(
+    voz_activa: str,
+    favoritos_lista: List[str],
+    modo_privacidad: bool,
+) -> Tuple[List[Dict[str, Any]], str]:
+    favoritos_set = set(favoritos_lista)
     voces: List[Dict[str, Any]] = []
     ids_vistos = set()
 
-    for item in voces_raw:
+    for item in _obtener_voces_catalogo():
         vid = str(item.get("id") or "").strip()
         if not vid or vid in ids_vistos:
             continue
         ids_vistos.add(vid)
-        nombre = str(item.get("nombre") or vid)
-        motor, requiere_nube = clasificar_motor_y_nube(vid, str(item.get("tipo") or ""))
-        idioma_iso = _extraer_idioma_voz(vid, nombre)
-        idioma_nombre = _resolver_nombre_idioma(vid, nombre, idioma_iso)
-        es_fav = vid in favoritos_set
-        voces.append({
-            "id": vid,
-            "nombre": nombre,
-            "motor": motor,
-            "idioma": idioma_iso,
-            "idioma_nombre": idioma_nombre,
-            "requiere_nube": requiere_nube,
-            "disponible": not (modo_privacidad and requiere_nube),
-            "favorito": es_fav,
-        })
+        voces.append(_construir_entrada_voz_espejo(
+            vid, str(item.get("nombre") or vid), str(item.get("tipo") or ""),
+            modo_privacidad, favoritos_set,
+        ))
 
     if voz_activa and voz_activa not in ids_vistos:
-        motor, requiere_nube = clasificar_motor_y_nube(voz_activa)
-        idioma_iso = _extraer_idioma_voz(voz_activa, "")
-        idioma_nombre = _resolver_nombre_idioma(voz_activa, "", idioma_iso)
-        es_fav = voz_activa in favoritos_set
-        voces.insert(0, {
-            "id": voz_activa,
-            "nombre": voz_activa,
-            "motor": motor,
-            "idioma": idioma_iso,
-            "idioma_nombre": idioma_nombre,
-            "requiere_nube": requiere_nube,
-            "disponible": not (modo_privacidad and requiere_nube),
-            "favorito": es_fav,
-        })
+        voces.insert(0, _construir_entrada_voz_espejo(
+            voz_activa, "", "", modo_privacidad, favoritos_set,
+        ))
 
-    # Ordenar voces: primero favoritos en el orden exacto de favoritos.json, luego no favoritos en orden original
     fav_rank = {vid: idx for idx, vid in enumerate(favoritos_lista)}
     voces.sort(key=lambda v: (0, fav_rank[v["id"]]) if v["id"] in fav_rank else (1, 0))
+    voz_resuelta = voz_activa or (voces[0]["id"] if voces else "")
+    return voces, voz_resuelta
 
-    if not voz_activa and voces:
-        voz_activa = voces[0]["id"]
 
+def _construir_resumenes_teatro_y_diccionario(
+    ajustes: Dict[str, Any],
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     teatro_data = _cargar_teatro()
     obra_actual = str(ajustes.get("obra_actual") or "General")
     obra_cfg = teatro_data.get(obra_actual, {}) if isinstance(teatro_data.get(obra_actual), dict) else {}
@@ -699,9 +696,20 @@ def obtener_estado_espejo() -> Dict[str, Any]:
     total_abrev = len(_limpiar_diccionario_activo(dicc_raw))
     resumen_dict = f"{total_abrev} abreviaturas activas" if total_abrev > 0 else "Sin abreviaturas"
 
-    pausa = _clamp_pausa(ajustes.get("pausa", 200))
-    tono = _clamp_tono(ajustes.get("tono", 1.0))
-    idioma_ui = _validar_idioma_ui(ajustes.get("idioma_ui", "es"))
+    return (
+        {"activo": teatro_activo, "resumen": resumen_teatro},
+        {"activo": dict_activo_flag, "resumen": resumen_dict},
+    )
+
+
+def obtener_estado_espejo() -> Dict[str, Any]:
+    """Construye el snapshot MirrorStateResponse desde la fuente única de verdad de LiraLoud."""
+    ajustes = _cargar_ajustes()
+    modo_privacidad = obtener_modo_privacidad(ajustes)
+    voces, voz_activa = _construir_catalogo_voces_espejo(
+        _cargar_voz_default(), _cargar_favoritos(), modo_privacidad
+    )
+    teatro_info, dict_info = _construir_resumenes_teatro_y_diccionario(ajustes)
 
     filtros = {
         "omitirUrls": bool(ajustes.get("omitirUrls", True)),
@@ -712,24 +720,46 @@ def obtener_estado_espejo() -> Dict[str, Any]:
         "omitirSubindices": bool(ajustes.get("omitirSubindices", False)),
     }
 
-    seguir_texto = bool(ajustes.get("seguirTexto", True))
-
     return {
         "ok": True,
         "app": "LiraLoud",
         "version": "3.0",
         "modo_privacidad": modo_privacidad,
         "voz_activa_id": voz_activa,
-        "velocidad": velocidad,
-        "pausa": pausa,
-        "tono": tono,
-        "idioma_ui": idioma_ui,
-        "seguir_texto": seguir_texto,
+        "velocidad": _clamp_velocidad(ajustes.get("velocidad", 1.0)),
+        "pausa": _clamp_pausa(ajustes.get("pausa", 200)),
+        "tono": _clamp_tono(ajustes.get("tono", 1.0)),
+        "idioma_ui": _validar_idioma_ui(ajustes.get("idioma_ui", "es")),
+        "seguir_texto": bool(ajustes.get("seguirTexto", True)),
         "voces": voces,
         "filtros": filtros,
-        "teatro": {"activo": teatro_activo, "resumen": resumen_teatro},
-        "diccionario": {"activo": dict_activo_flag, "resumen": resumen_dict},
+        "teatro": teatro_info,
+        "diccionario": dict_info,
     }
+
+
+def _parsear_numero_patch(valor: Any, conv_fn: Any, clamp_fn: Any, msg_error: str) -> Tuple[Optional[Any], Optional[Tuple[int, Dict[str, Any]]]]:
+    if isinstance(valor, bool) or not isinstance(valor, (int, float, str)):
+        return None, (400, {"ok": False, "codigo": "INVALID_PAYLOAD", "error": msg_error})
+    try:
+        return clamp_fn(conv_fn(valor)), None
+    except (TypeError, ValueError):
+        return None, (400, {"ok": False, "codigo": "INVALID_PAYLOAD", "error": msg_error})
+
+
+def _aplicar_filtros_patch(ajustes: Dict[str, Any], filtros_patch: Dict[str, Any]) -> bool:
+    modificado = False
+    for clave in (
+        "omitirUrls", "omitirParen", "omitirCorch",
+        "omitirLlaves", "omitirSuperindices", "omitirSubindices",
+    ):
+        if clave in filtros_patch:
+            valor_bool = bool(filtros_patch[clave])
+            ajustes[clave] = valor_bool
+            if clave == "omitirSuperindices":
+                ajustes["omitirReferencias"] = valor_bool
+            modificado = True
+    return modificado
 
 
 def actualizar_preferencias_espejo(patch: Any) -> Tuple[int, Dict[str, Any]]:
@@ -744,45 +774,23 @@ def actualizar_preferencias_espejo(patch: Any) -> Tuple[int, Dict[str, Any]]:
         voz_id = str(patch.get("voz_id") or "").strip()
         if not voz_id:
             return 400, {"ok": False, "codigo": "VOICE_UNAVAILABLE", "error": "voz_id vacío."}
-        _, requiere_nube = clasificar_motor_y_nube(voz_id)
-        if modo_privacidad and requiere_nube:
-            return 403, {
-                "ok": False,
-                "codigo": "PRIVACY_CLOUD_BLOCKED",
-                "error": f"Modo privacidad activo en LiraLoud: '{voz_id}' requiere nube y está bloqueada.",
-            }
+        err_priv = _validar_voz_privacidad_espejo(voz_id, modo_privacidad)
+        if err_priv:
+            return err_priv
         _guardar_voz_default(voz_id)
 
     ajustes_modificados = False
-    if "velocidad" in patch:
-        try:
-            val_f = float(patch["velocidad"])
-            if isinstance(patch["velocidad"], bool) or not isinstance(patch["velocidad"], (int, float, str)):
-                return 400, {"ok": False, "codigo": "INVALID_PAYLOAD", "error": "velocidad inválida."}
-            ajustes["velocidad"] = _clamp_velocidad(val_f)
+    for campo, conv_fn, clamp_fn, msg_err in (
+        ("velocidad", float, _clamp_velocidad, "velocidad inválida."),
+        ("pausa", int, _clamp_pausa, "pausa debe ser numérico."),
+        ("tono", float, _clamp_tono, "tono debe ser numérico."),
+    ):
+        if campo in patch:
+            val_ok, err = _parsear_numero_patch(patch[campo], conv_fn, clamp_fn, msg_err)
+            if err:
+                return err
+            ajustes[campo] = val_ok
             ajustes_modificados = True
-        except (TypeError, ValueError):
-            return 400, {"ok": False, "codigo": "INVALID_PAYLOAD", "error": "velocidad inválida."}
-
-    if "pausa" in patch:
-        val_pausa = patch["pausa"]
-        if isinstance(val_pausa, bool) or not isinstance(val_pausa, (int, float, str)):
-            return 400, {"ok": False, "codigo": "INVALID_PAYLOAD", "error": "pausa debe ser numérico."}
-        try:
-            ajustes["pausa"] = _clamp_pausa(int(val_pausa))
-            ajustes_modificados = True
-        except (TypeError, ValueError):
-            return 400, {"ok": False, "codigo": "INVALID_PAYLOAD", "error": "pausa debe ser numérico."}
-
-    if "tono" in patch:
-        val_tono = patch["tono"]
-        if isinstance(val_tono, bool) or not isinstance(val_tono, (int, float, str)):
-            return 400, {"ok": False, "codigo": "INVALID_PAYLOAD", "error": "tono debe ser numérico."}
-        try:
-            ajustes["tono"] = _clamp_tono(float(val_tono))
-            ajustes_modificados = True
-        except (TypeError, ValueError):
-            return 400, {"ok": False, "codigo": "INVALID_PAYLOAD", "error": "tono debe ser numérico."}
 
     if "idioma_ui" in patch:
         val_idioma = str(patch.get("idioma_ui") or "").strip().lower()
@@ -810,22 +818,7 @@ def actualizar_preferencias_espejo(patch: Any) -> Tuple[int, Dict[str, Any]]:
         ajustes_modificados = True
 
     if "filtros" in patch and isinstance(patch["filtros"], dict):
-        filtros_patch = patch["filtros"]
-        claves_filtros = (
-            "omitirUrls",
-            "omitirParen",
-            "omitirCorch",
-            "omitirLlaves",
-            "omitirSuperindices",
-            "omitirSubindices",
-        )
-        for clave in claves_filtros:
-            if clave in filtros_patch:
-                valor_bool = bool(filtros_patch[clave])
-                ajustes[clave] = valor_bool
-                if clave == "omitirSuperindices":
-                    ajustes["omitirReferencias"] = valor_bool
-                ajustes_modificados = True
+        ajustes_modificados = _aplicar_filtros_patch(ajustes, patch["filtros"]) or ajustes_modificados
 
     if ajustes_modificados:
         _guardar_ajustes(ajustes)
@@ -1089,24 +1082,46 @@ def mutar_teatro_global(payload: Any) -> Tuple[int, Dict[str, Any]]:
     return 200, obtener_teatro_global()
 
 
+def _validar_voz_privacidad_espejo(
+    voz_id: str,
+    modo_privacidad: bool,
+    prefijo_teatro: bool = False,
+) -> Optional[Tuple[int, Dict[str, Any]]]:
+    _, requiere_nube = clasificar_motor_y_nube(voz_id)
+    if modo_privacidad and requiere_nube:
+        msg = (
+            f"Modo privacidad activo: la voz de teatro '{voz_id}' requiere nube y está bloqueada."
+            if prefijo_teatro
+            else f"Modo privacidad activo en LiraLoud: '{voz_id}' requiere nube y está bloqueada."
+        )
+        return 403, {"ok": False, "codigo": "PRIVACY_CLOUD_BLOCKED", "error": msg}
+    return None
+
+
+def _validar_payload_karaoke(payload: Any) -> Tuple[Optional[Tuple[str, str, str]], Optional[Tuple[int, Dict[str, Any]]]]:
+    if not isinstance(payload, dict):
+        return None, (400, {"ok": False, "codigo": "INVALID_PAYLOAD", "error": "Payload inválido."})
+    sesion_id = str(payload.get("sesion_id") or "").strip()
+    segmento = payload.get("segmento")
+    if not sesion_id or not isinstance(segmento, dict):
+        return None, (400, {"ok": False, "codigo": "INVALID_PAYLOAD", "error": "Faltan sesion_id o segmento."})
+    segment_id = str(segmento.get("segment_id") or "").strip()
+    texto_original = str(segmento.get("texto") or "").strip()
+    if not segment_id or not texto_original:
+        return None, (400, {"ok": False, "codigo": "EMPTY_TEXT", "error": "El segmento no contiene texto."})
+    return (sesion_id, segment_id, texto_original), None
+
+
 def sintetizar_segmento_karaoke(
     payload: Any,
     base_url: str,
     audio_store: AlmacenAudioEfimero = AUDIO_STORE,
 ) -> Tuple[int, Dict[str, Any]]:
     """Preprocesa con reglas reales de LiraLoud, sintetiza WAV y devuelve timestamps palabra por palabra."""
-    if not isinstance(payload, dict):
-        return 400, {"ok": False, "codigo": "INVALID_PAYLOAD", "error": "Payload inválido."}
-
-    sesion_id = str(payload.get("sesion_id") or "").strip()
-    segmento = payload.get("segmento")
-    if not sesion_id or not isinstance(segmento, dict):
-        return 400, {"ok": False, "codigo": "INVALID_PAYLOAD", "error": "Faltan sesion_id o segmento."}
-
-    segment_id = str(segmento.get("segment_id") or "").strip()
-    texto_original = str(segmento.get("texto") or "").strip()
-    if not segment_id or not texto_original:
-        return 400, {"ok": False, "codigo": "EMPTY_TEXT", "error": "El segmento no contiene texto."}
+    campos, err_payload = _validar_payload_karaoke(payload)
+    if err_payload or campos is None:
+        return err_payload  # type: ignore[return-value]
+    sesion_id, segment_id, texto_original = campos
 
     ajustes = _cargar_ajustes()
     estado = obtener_estado_espejo()
@@ -1119,14 +1134,9 @@ def sintetizar_segmento_karaoke(
 
     if not voz_id:
         return 400, {"ok": False, "codigo": "VOICE_UNAVAILABLE", "error": "No hay voz configurada en LiraLoud."}
-
-    _, requiere_nube = clasificar_motor_y_nube(voz_id)
-    if modo_privacidad and requiere_nube:
-        return 403, {
-            "ok": False,
-            "codigo": "PRIVACY_CLOUD_BLOCKED",
-            "error": f"Modo privacidad activo en LiraLoud: '{voz_id}' requiere nube y está bloqueada.",
-        }
+    err_priv = _validar_voz_privacidad_espejo(voz_id, modo_privacidad)
+    if err_priv:
+        return err_priv
 
     filtros_act = _construir_filtros_act(ajustes)
     dict_activo = _limpiar_diccionario_activo(_cargar_diccionario()) if dict_on else {}
@@ -1137,13 +1147,9 @@ def sintetizar_segmento_karaoke(
         return 400, {"ok": False, "codigo": "EMPTY_TEXT", "error": "Sin texto pronunciable tras filtros."}
 
     voz_final = nueva_voz if (teatro_on and nueva_voz) else voz_id
-    _, voz_final_nube = clasificar_motor_y_nube(voz_final)
-    if modo_privacidad and voz_final_nube:
-        return 403, {
-            "ok": False,
-            "codigo": "PRIVACY_CLOUD_BLOCKED",
-            "error": f"Modo privacidad activo: la voz de teatro '{voz_final}' requiere nube y está bloqueada.",
-        }
+    err_priv_teatro = _validar_voz_privacidad_espejo(voz_final, modo_privacidad, prefijo_teatro=True)
+    if err_priv_teatro:
+        return err_priv_teatro
 
     try:
         datos = _cocinar_audio(texto_limpio, voz_final, velocidad, es_prioridad_max=True)
@@ -1159,13 +1165,8 @@ def sintetizar_segmento_karaoke(
     wav_bytes = _pcm_a_wav_bytes(pcm, sr)
     duracion_s = round(len(pcm) / float(max(8000, sr) * 2), 4)
     raw_palabras = _construir_timestamps_alineados(
-        datos,
-        texto_original,
-        dict_activo,
-        duracion_s,
-        filtros_act,
-        modo_teatro=teatro_on,
-        obra_actual=obra_actual,
+        datos, texto_original, dict_activo, duracion_s, filtros_act,
+        modo_teatro=teatro_on, obra_actual=obra_actual,
     )
     palabras = [
         {

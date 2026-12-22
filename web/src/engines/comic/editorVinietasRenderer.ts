@@ -128,25 +128,26 @@ function dibujarIndicadorSfx(l: Lienzo, b: BadgeComic): void {
   ctx.restore();
 }
 
-/** Dibuja viñetas (rojo), globos (cian) y sus números de orden. No dibuja nada durante la lectura. */
-export function dibujarOverlayEditorVinietas(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement): void {
-  if (!overlayEditorVisible()) return;
-  const l = crearLienzo(ctx, canvas);
-  if (!l) return;
-  const { layout, seleccion } = $editorVinietas.get();
-  const { cajaTemp, destino } = leerArrastreEditorVinietas();
-  for (const v of layout.vinietas) {
-    trazarPoligono(l, obtenerPoligonoVinieta(v), COLOR_VINIETA, esMismo(seleccion, 'vinieta', v.id) ? 3 : 2);
-  }
-  for (const g of layout.globos) trazarCaja(l, g.bbox_norm, COLOR_GLOBO, esMismo(seleccion, 'globo', g.id) ? 2.5 : 1.5, true);
-  if (seleccion?.tipo === 'vinieta') {
+function dibujarSeleccionEditor(
+  l: ReturnType<typeof crearLienzo>,
+  layout: ReturnType<typeof $editorVinietas.get>['layout'],
+  seleccion: ReturnType<typeof $editorVinietas.get>['seleccion']
+): void {
+  if (!l || !seleccion) return;
+  if (seleccion.tipo === 'vinieta') {
     const vSel = layout.vinietas.find((v) => v.id === seleccion.id);
     if (vSel) dibujarHandlesPoligono(l, obtenerPoligonoVinieta(vSel), COLOR_VINIETA);
-  } else {
-    const cajaSel = seleccion ? obtenerCaja(layout, seleccion) : null;
-    if (seleccion && cajaSel) dibujarHandles(l, cajaSel, COLOR_GLOBO);
+    return;
   }
-  if (cajaTemp) trazarCaja(l, cajaTemp, COLOR_TEMP, 2, true);
+  const cajaSel = obtenerCaja(layout, seleccion);
+  if (cajaSel) dibujarHandles(l, cajaSel, COLOR_GLOBO);
+}
+
+function dibujarBadgesConSfx(
+  l: NonNullable<ReturnType<typeof crearLienzo>>,
+  layout: ReturnType<typeof $editorVinietas.get>['layout'],
+  destino: ReturnType<typeof leerArrastreEditorVinietas>['destino']
+): void {
   const radioNorm = RADIO_BADGE_CSS / (l.w / l.escala);
   const conSfx = new Set(
     layout.vinietas
@@ -157,4 +158,22 @@ export function dibujarOverlayEditorVinietas(ctx: CanvasRenderingContext2D, canv
     dibujarBadge(l, b, esMismo(destino, b.tipo, b.id));
     if (b.tipo === 'vinieta' && conSfx.has(b.id)) dibujarIndicadorSfx(l, b);
   }
+}
+
+/** Dibuja viñetas (rojo), globos (cian) y sus números de orden. No dibuja nada durante la lectura. */
+export function dibujarOverlayEditorVinietas(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement): void {
+  if (!overlayEditorVisible()) return;
+  const l = crearLienzo(ctx, canvas);
+  if (!l) return;
+  const { layout, seleccion } = $editorVinietas.get();
+  const { cajaTemp, destino } = leerArrastreEditorVinietas();
+  for (const v of layout.vinietas) {
+    trazarPoligono(l, obtenerPoligonoVinieta(v), COLOR_VINIETA, esMismo(seleccion, 'vinieta', v.id) ? 3 : 2);
+  }
+  for (const g of layout.globos) {
+    trazarCaja(l, g.bbox_norm, COLOR_GLOBO, esMismo(seleccion, 'globo', g.id) ? 2.5 : 1.5, true);
+  }
+  dibujarSeleccionEditor(l, layout, seleccion);
+  if (cajaTemp) trazarCaja(l, cajaTemp, COLOR_TEMP, 2, true);
+  dibujarBadgesConSfx(l, layout, destino);
 }

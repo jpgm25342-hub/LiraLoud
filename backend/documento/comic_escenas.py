@@ -599,6 +599,42 @@ def _construir_escenas_desde_override(
     return escenas
 
 
+def _extraer_globos_con_texto_escenas(
+    img_bgr: np.ndarray,
+    globos_crudos: List[Dict[str, Any]],
+    usar_fallback_recorte: bool,
+    num_pagina: int,
+) -> List[Dict[str, Any]]:
+    """Ejecuta RapidOCR 1-pasada y asigna texto reconstruido a cada globo de escena."""
+    if not globos_crudos:
+        return []
+    engine = _get_ocr_engine(alta_precision=es_ocr_alta_precision(), idioma=obtener_idioma_ocr())
+    if engine is None:
+        return []
+    try:
+        ocr_pagina = _ejecutar_ocr_una_pasada_pagina(engine, img_bgr)
+    except Exception as e:
+        logger.warning(f"[COMIC_LAYOUT] Error OCR escenas pág {num_pagina}: {e}")
+        ocr_pagina = []
+
+    cubetas = asignar_lineas_ocr_a_globos(ocr_pagina, globos_crudos) if ocr_pagina else [[] for _ in globos_crudos]
+    globos_con_texto: List[Dict[str, Any]] = []
+    for globo, lineas in zip(globos_crudos, cubetas):
+        if not lineas and usar_fallback_recorte:
+            try:
+                lineas = _ocr_recorte_globo(engine, img_bgr, globo)
+            except Exception as e:
+                logger.warning(f"[COMIC_LAYOUT] Fallback OCR recorte escena falló pág {num_pagina}: {e}")
+        if not lineas:
+            continue
+        ordenadas = ordenar_lineas_en_globo(lineas)
+        partes = [str(it[1]).strip() for it in ordenadas if len(it) >= 2 and str(it[1]).strip()]
+        texto = _unir_guiones_salto_linea(" ".join(partes).strip())
+        if texto:
+            globos_con_texto.append({**globo, "texto": texto})
+    return globos_con_texto
+
+
 def procesar_escenas_vinietas_comic_pagina(
     pixmap_bytes: bytes,
     ancho_pdf: float,
@@ -636,51 +672,21 @@ def procesar_escenas_vinietas_comic_pagina(
         fn_crudos = _facade_attr("_detectar_globos_crudos_rtdetr", _detectar_globos_crudos_rtdetr)
         globos_crudos = fn_crudos(img_rgb, solo_globos=solo_globos)
 
-    globos_con_texto: List[Dict[str, Any]] = []
-    if globos_crudos:
-        engine = _get_ocr_engine(alta_precision=es_ocr_alta_precision(), idioma=obtener_idioma_ocr())
-        if engine is not None:
-            try:
-                ocr_pagina = _ejecutar_ocr_una_pasada_pagina(engine, img_bgr)
-            except Exception as e:
-                logger.warning(f"[COMIC_LAYOUT] Error OCR escenas pág {num_pagina}: {e}")
-                ocr_pagina = []
-            cubetas = asignar_lineas_ocr_a_globos(ocr_pagina, globos_crudos) if ocr_pagina else [[] for _ in globos_crudos]
-            for globo, lineas in zip(globos_crudos, cubetas):
-                if not lineas and override is not None:
-                    try:
-                        lineas = _ocr_recorte_globo(engine, img_bgr, globo)
-                    except Exception as e:
-                        logger.warning(f"[COMIC_LAYOUT] Fallback OCR recorte escena falló pág {num_pagina}: {e}")
-                if not lineas:
-                    continue
-                ordenadas = ordenar_lineas_en_globo(lineas)
-                partes = [str(it[1]).strip() for it in ordenadas if len(it) >= 2 and str(it[1]).strip()]
-                texto = _unir_guiones_salto_linea(" ".join(partes).strip())
-                if texto:
-                    globos_con_texto.append({**globo, "texto": texto})
-
+    globos_con_texto = _extraer_globos_con_texto_escenas(
+        img_bgr, globos_crudos, override is not None, num_pagina
+    )
     scale_x = float(ancho_pdf) / max(1.0, float(w_img))
     scale_y = float(alto_pdf) / max(1.0, float(h_img))
 
     if override is not None:
         escenas = _construir_escenas_desde_override(
-            vinietas_px=vinietas,
-            globos_con_texto=globos_con_texto,
-            ancho_img=float(w_img),
-            alto_img=float(h_img),
-            scale_x=scale_x,
-            scale_y=scale_y,
+            vinietas_px=vinietas, globos_con_texto=globos_con_texto,
+            ancho_img=float(w_img), alto_img=float(h_img), scale_x=scale_x, scale_y=scale_y,
         )
     else:
         escenas = construir_escenas_vinietas_comic(
-            vinietas=vinietas,
-            globos_con_texto=globos_con_texto,
-            direccion=dir_norm,
-            ancho_img=float(w_img),
-            alto_img=float(h_img),
-            scale_x=scale_x,
-            scale_y=scale_y,
+            vinietas=vinietas, globos_con_texto=globos_con_texto, direccion=dir_norm,
+            ancho_img=float(w_img), alto_img=float(h_img), scale_x=scale_x, scale_y=scale_y,
         )
     if doc_path and escenas:
         guardar_escenas_cache_comic(doc_path, num_pagina, escenas, dir_norm, solo_globos=solo_globos)
@@ -751,63 +757,27 @@ def escalar_vinieta_imagen_rgb(
     return salida
 
 
-def renderizar_vinieta_escalada_pagina(
-    pagina: Any,
-    bbox_norm: List[float],
-    max_ancho: int = 1600,
-    max_alto: int = 1080,
-    puntos_norm: Optional[List[List[float]]] = None,
-) -> Dict[str, Any]:
-    """
-    Renderiza un clip nativo PyMuPDF de una sola viñeta directamente a resolución
-    de pantalla (en lugar de recortar y hacer zoom borroso sobre una vista previa).
-    """
-    import base64
-    import time
-    import pymupdf as fitz
-
+def _normalizar_bbox_clip_vinieta(bbox_norm: List[float], pad: float = 0.008):
+    """Valida y acota bbox_norm con padding; retorna ((nx1, ny1, nx2, ny2), error)."""
     if not isinstance(bbox_norm, (list, tuple)) or len(bbox_norm) != 4:
-        return {"ok": False, "error": "bbox_norm inválido"}
+        return None, "bbox_norm inválido"
     try:
         x1, y1, x2, y2 = [float(v) for v in bbox_norm]
     except Exception:
-        return {"ok": False, "error": "Coordenadas bbox_norm inválidas"}
-
-    pad = 0.008
+        return None, "Coordenadas bbox_norm inválidas"
     nx1 = max(0.0, min(1.0, x1 - pad))
     ny1 = max(0.0, min(1.0, y1 - pad))
     nx2 = max(nx1, min(1.0, x2 + pad))
     ny2 = max(ny1, min(1.0, y2 + pad))
     if (nx2 - nx1) <= 0.001 or (ny2 - ny1) <= 0.001:
-        return {"ok": False, "error": "Área de viñeta vacía"}
+        return None, "Área de viñeta vacía"
+    return (nx1, ny1, nx2, ny2), ""
 
-    tw = max(256, min(VINIETA_ESCALADO_MAX_ANCHO, int(max_ancho or 1600)))
-    th = max(256, min(VINIETA_ESCALADO_MAX_ALTO, int(max_alto or 1080)))
 
-    t0 = time.perf_counter()
-    pw = float(pagina.rect.width)
-    ph = float(pagina.rect.height)
-    clip = fitz.Rect(nx1 * pw, ny1 * ph, nx2 * pw, ny2 * ph)
-    scale = min(10.0, max(1.0, min(float(tw) / max(1.0, clip.width), float(th) / max(1.0, clip.height))))
-    pix = pagina.get_pixmap(matrix=fitz.Matrix(scale, scale), clip=clip, alpha=False)
-    arr_rgb = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n).copy()
+def _codificar_vinieta_data_url(escalada: np.ndarray) -> Tuple[Optional[str], str]:
+    """Codifica imagen RGB/RGBA a data URL PNG o JPEG; retorna (data_url, error)."""
+    import base64
 
-    local_pts: Optional[List[List[float]]] = None
-    if isinstance(puntos_norm, (list, tuple)) and len(puntos_norm) >= 3:
-        cw = max(1e-6, nx2 - nx1)
-        ch = max(1e-6, ny2 - ny1)
-        try:
-            local_pts = [
-                [
-                    max(0.0, min(1.0, (float(p[0]) - nx1) / cw)),
-                    max(0.0, min(1.0, (float(p[1]) - ny1) / ch)),
-                ]
-                for p in puntos_norm
-            ]
-        except Exception:
-            local_pts = None
-
-    escalada = escalar_vinieta_imagen_rgb(arr_rgb, max_ancho=tw, max_alto=th, puntos_norm=local_pts)
     if escalada.ndim == 3 and escalada.shape[2] == 4:
         ok_enc, buf = cv2.imencode(".png", cv2.cvtColor(escalada, cv2.COLOR_RGBA2BGRA))
         mime = "image/png"
@@ -819,15 +789,62 @@ def renderizar_vinieta_escalada_pagina(
         )
         mime = "image/jpeg"
     if not ok_enc:
-        return {"ok": False, "error": "Error codificando imagen de viñeta"}
-    dur_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+        return None, "Error codificando imagen de viñeta"
     img_b64 = base64.b64encode(buf.tobytes()).decode("utf-8")
+    return f"data:{mime};base64,{img_b64}", ""
+
+
+def renderizar_vinieta_escalada_pagina(
+    pagina: Any,
+    bbox_norm: List[float],
+    max_ancho: int = 1600,
+    max_alto: int = 1080,
+    puntos_norm: Optional[List[List[float]]] = None,
+) -> Dict[str, Any]:
+    """
+    Renderiza un clip nativo PyMuPDF de una sola viñeta directamente a resolución
+    de pantalla (en lugar de recortar y hacer zoom borroso sobre una vista previa).
+    """
+    import time
+    import pymupdf as fitz
+
+    rect_norm, err_bbox = _normalizar_bbox_clip_vinieta(bbox_norm)
+    if err_bbox or rect_norm is None:
+        return {"ok": False, "error": err_bbox}
+    nx1, ny1, nx2, ny2 = rect_norm
+
+    tw = max(256, min(VINIETA_ESCALADO_MAX_ANCHO, int(max_ancho or 1600)))
+    th = max(256, min(VINIETA_ESCALADO_MAX_ALTO, int(max_alto or 1080)))
+
+    t0 = time.perf_counter()
+    pw, ph = float(pagina.rect.width), float(pagina.rect.height)
+    clip = fitz.Rect(nx1 * pw, ny1 * ph, nx2 * pw, ny2 * ph)
+    scale = min(10.0, max(1.0, min(float(tw) / max(1.0, clip.width), float(th) / max(1.0, clip.height))))
+    pix = pagina.get_pixmap(matrix=fitz.Matrix(scale, scale), clip=clip, alpha=False)
+    arr_rgb = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n).copy()
+
+    local_pts: Optional[List[List[float]]] = None
+    if isinstance(puntos_norm, (list, tuple)) and len(puntos_norm) >= 3:
+        cw, ch = max(1e-6, nx2 - nx1), max(1e-6, ny2 - ny1)
+        try:
+            local_pts = [
+                [max(0.0, min(1.0, (float(p[0]) - nx1) / cw)), max(0.0, min(1.0, (float(p[1]) - ny1) / ch))]
+                for p in puntos_norm
+            ]
+        except Exception:
+            local_pts = None
+
+    escalada = escalar_vinieta_imagen_rgb(arr_rgb, max_ancho=tw, max_alto=th, puntos_norm=local_pts)
+    data_url, err_enc = _codificar_vinieta_data_url(escalada)
+    if err_enc or not data_url:
+        return {"ok": False, "error": err_enc}
+
     eh, ew = escalada.shape[:2]
     return {
         "ok": True,
-        "imagen": f"data:{mime};base64,{img_b64}",
+        "imagen": data_url,
         "ancho": int(ew),
         "alto": int(eh),
-        "duracion_ms": dur_ms,
+        "duracion_ms": round((time.perf_counter() - t0) * 1000.0, 1),
     }
 

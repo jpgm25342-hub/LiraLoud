@@ -797,6 +797,59 @@ def _ocr_recorte_globo(
     return lineas
 
 
+def _decodificar_pixmap_comic(pixmap_bytes: bytes):
+    """Decodifica bytes de imagen a (img_bgr, img_rgb, h_img, w_img) o None si falla."""
+    nparr = np.frombuffer(pixmap_bytes, np.uint8)
+    img_bgr = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+    if img_bgr is None:
+        return None
+    img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
+    h_img, w_img = img_rgb.shape[:2]
+    return img_bgr, img_rgb, h_img, w_img
+
+
+def _extraer_palabras_globos_ocr(
+    engine: Any,
+    img_bgr: np.ndarray,
+    globos: List[Dict[str, Any]],
+    scale_x: float,
+    scale_y: float,
+    usar_fallback_recorte: bool,
+    num_pagina: int,
+) -> Tuple[List[Tuple[float, float, float, float, str, int, int, int]], int]:
+    """Ejecuta OCR en 1 pasada, asigna líneas a cada globo y construye las tuplas finales."""
+    try:
+        ocr_pagina = _ejecutar_ocr_una_pasada_pagina(engine, img_bgr)
+    except Exception as e:
+        logger.warning(f"[COMIC_LAYOUT] Error en OCR 1-pasada pág {num_pagina}: {e}")
+        ocr_pagina = []
+
+    cubetas = asignar_lineas_ocr_a_globos(ocr_pagina, globos) if ocr_pagina else [[] for _ in globos]
+    palabras_totales: List[Tuple[float, float, float, float, str, int, int, int]] = []
+    block_counter = 0
+
+    for globo, lineas_globo in zip(globos, cubetas):
+        if not lineas_globo and usar_fallback_recorte:
+            try:
+                lineas_globo = _ocr_recorte_globo(engine, img_bgr, globo)
+            except Exception as e:
+                logger.warning(f"[COMIC_LAYOUT] Fallback OCR recorte falló pág {num_pagina}: {e}")
+        if not lineas_globo:
+            continue
+        ocr_ordenado = ordenar_lineas_en_globo(lineas_globo)
+        palabras_globo = _convertir_lineas_ocr_a_palabras(ocr_ordenado, scale_x, scale_y)
+        if not palabras_globo:
+            continue
+        for w_idx, item in enumerate(palabras_globo):
+            line_no = int(item[6]) if len(item) > 6 else 0
+            palabras_totales.append(
+                (float(item[0]), float(item[1]), float(item[2]), float(item[3]), str(item[4]), block_counter, line_no, w_idx)
+            )
+        block_counter += 1
+
+    return palabras_totales, block_counter
+
+
 def procesar_ocr_comic_pagina(
     pixmap_bytes: bytes,
     ancho_pdf: float,
@@ -820,12 +873,10 @@ def procesar_ocr_comic_pagina(
             logger.info(f"[COMIC_LAYOUT] Página {num_pagina} recuperada desde caché cómic ({len(cached)} palabras).")
             return cached
 
-    nparr = np.frombuffer(pixmap_bytes, np.uint8)
-    img_bgr = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
-    if img_bgr is None:
+    dec = _decodificar_pixmap_comic(pixmap_bytes)
+    if dec is None:
         return []
-    img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
-    h_img, w_img = img_rgb.shape[:2]
+    img_bgr, img_rgb, h_img, w_img = dec
 
     override = cargar_override_comic_pagina(doc_path, num_pagina) if doc_path else None
     if override is not None:
@@ -843,37 +894,11 @@ def procesar_ocr_comic_pagina(
         logger.warning("[COMIC_LAYOUT] RapidOCR no disponible.")
         return []
 
-    try:
-        ocr_pagina = _ejecutar_ocr_una_pasada_pagina(engine, img_bgr)
-    except Exception as e:
-        logger.warning(f"[COMIC_LAYOUT] Error en OCR 1-pasada pág {num_pagina}: {e}")
-        ocr_pagina = []
-
     scale_x = float(ancho_pdf) / max(1.0, float(w_img))
     scale_y = float(alto_pdf) / max(1.0, float(h_img))
-
-    cubetas = asignar_lineas_ocr_a_globos(ocr_pagina, globos) if ocr_pagina else [[] for _ in globos]
-    palabras_totales: List[Tuple[float, float, float, float, str, int, int, int]] = []
-    block_counter = 0
-
-    for globo, lineas_globo in zip(globos, cubetas):
-        if not lineas_globo and override is not None:
-            try:
-                lineas_globo = _ocr_recorte_globo(engine, img_bgr, globo)
-            except Exception as e:
-                logger.warning(f"[COMIC_LAYOUT] Fallback OCR recorte falló pág {num_pagina}: {e}")
-        if not lineas_globo:
-            continue
-        ocr_ordenado = ordenar_lineas_en_globo(lineas_globo)
-        palabras_globo = _convertir_lineas_ocr_a_palabras(ocr_ordenado, scale_x, scale_y)
-        if not palabras_globo:
-            continue
-        for w_idx, item in enumerate(palabras_globo):
-            line_no = int(item[6]) if len(item) > 6 else 0
-            palabras_totales.append(
-                (float(item[0]), float(item[1]), float(item[2]), float(item[3]), str(item[4]), block_counter, line_no, w_idx)
-            )
-        block_counter += 1
+    palabras_totales, block_counter = _extraer_palabras_globos_ocr(
+        engine, img_bgr, globos, scale_x, scale_y, override is not None, num_pagina
+    )
 
     if doc_path and palabras_totales:
         guardar_palabras_cache_comic(doc_path, num_pagina, palabras_totales, dir_norm, solo_globos=solo_globos)

@@ -94,6 +94,157 @@ interface TabOrdenarPaginasProps {
   onAplicarPdfAbierto: () => void;
 }
 
+interface TarjetaPaginaOrdenarProps {
+  pagina: PaginaOrganizadorItem;
+  idx: number;
+  total: number;
+  procesando: boolean;
+  bloqueadoEliminar: boolean;
+  onIniciarArrastre: (idx: number, e: PointerEvent) => void;
+  onActualizarPaginas: Dispatch<StateUpdater<PaginaOrganizadorItem[]>>;
+}
+
+function TarjetaPaginaOrdenar({
+  pagina,
+  idx,
+  total,
+  procesando,
+  bloqueadoEliminar,
+  onIniciarArrastre,
+  onActualizarPaginas,
+}: TarjetaPaginaOrdenarProps) {
+  return (
+    <div
+      className="org-pagina-card"
+      data-testid="org-pagina-card"
+      data-org-drag-grupo="paginas"
+      data-org-drag-idx={idx}
+      onPointerDown={(e) => onIniciarArrastre(idx, e)}
+    >
+      <div className="org-pagina-cabecera">
+        <InputPosicionPagina
+          idx={idx}
+          total={total}
+          disabled={procesando}
+          onMoverA={(destino) =>
+            onActualizarPaginas((prev) => reordenarPorIndices(prev, idx, destino))
+          }
+        />
+        {pagina.indice !== idx && (
+          <span className="org-pagina-orig">
+            ({t('org-pdf-orig-abr', 'orig.')} {pagina.indice + 1})
+          </span>
+        )}
+        <div className="org-pagina-flechas">
+          <button
+            type="button"
+            className="org-btn-icono-sm"
+            data-testid="btn-org-pagina-izq"
+            aria-label={t('org-pdf-mover-izq', 'Mover a la izquierda')}
+            title={t('org-pdf-mover-izq', 'Mover a la izquierda')}
+            disabled={idx === 0 || procesando}
+            onClick={() => onActualizarPaginas((prev) => moverElementoLista(prev, idx, -1))}
+          >
+            <IconoMoverIzquierda />
+          </button>
+          <button
+            type="button"
+            className="org-btn-icono-sm"
+            data-testid="btn-org-pagina-der"
+            aria-label={t('org-pdf-mover-der', 'Mover a la derecha')}
+            title={t('org-pdf-mover-der', 'Mover a la derecha')}
+            disabled={idx === total - 1 || procesando}
+            onClick={() => onActualizarPaginas((prev) => moverElementoLista(prev, idx, 1))}
+          >
+            <IconoMoverDerecha />
+          </button>
+        </div>
+      </div>
+
+      <div className="org-pagina-miniatura">
+        {pagina.miniatura ? (
+          <img
+            src={pagina.miniatura}
+            alt={`${t('org-pdf-pagina-alt', 'Página')} ${pagina.indice + 1}`}
+            draggable={false}
+          />
+        ) : (
+          <IconoDocumentoPdf />
+        )}
+      </div>
+
+      <button
+        type="button"
+        className="org-btn-eliminar-pagina"
+        data-testid="btn-org-eliminar-pagina"
+        disabled={bloqueadoEliminar}
+        title={
+          total <= 1
+            ? t('org-pdf-minimo-una-pagina', 'El PDF debe conservar al menos 1 página')
+            : t('org-pdf-eliminar-pagina', 'Eliminar')
+        }
+        onClick={() => onActualizarPaginas((prev) => eliminarPaginaLista(prev, idx))}
+      >
+        <IconoEliminarPagina />
+        <span>{t('org-pdf-eliminar-pagina', 'Eliminar')}</span>
+      </button>
+    </div>
+  );
+}
+
+function FooterOrdenarPaginas({
+  esPdfAbierto,
+  sinPaginas,
+  sinCambios,
+  ocupado,
+  onGuardarCopia,
+  onAplicarPdfAbierto,
+}: {
+  esPdfAbierto: boolean;
+  sinPaginas: boolean;
+  sinCambios: boolean;
+  ocupado: boolean;
+  onGuardarCopia: () => void;
+  onAplicarPdfAbierto: () => void;
+}) {
+  return (
+    <div className="org-footer org-footer-columna">
+      {esPdfAbierto && (
+        <p className="org-nota-guardado">
+          {t(
+            'org-pdf-nota-guardado-seguro',
+            'Al aplicar al PDF abierto, se conservará respaldo de Guardado Seguro hasta que confirmes al cerrar o cambiar de archivo.'
+          )}
+        </p>
+      )}
+      <div className="org-footer-acciones">
+        <button
+          type="button"
+          id="btn-org-ordenar-copia"
+          className={`org-btn ${esPdfAbierto ? 'org-btn-secundario' : 'org-btn-primario'}`}
+          disabled={sinPaginas || ocupado}
+          onClick={onGuardarCopia}
+        >
+          <IconoGuardarCopia />
+          <span>{t('org-pdf-btn-guardar-copia', 'Guardar como copia')}</span>
+        </button>
+        {esPdfAbierto && (
+          <button
+            type="button"
+            id="btn-org-ordenar-aplicar"
+            className="org-btn org-btn-primario"
+            disabled={sinCambios || ocupado}
+            onClick={onAplicarPdfAbierto}
+          >
+            <IconoAplicarPdf />
+            <span>{t('org-pdf-btn-aplicar-abierto', 'Aplicar al PDF abierto')}</span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function TabOrdenarPaginas({
   rutaOrigen,
   nombreOrigen,
@@ -186,88 +337,16 @@ export function TabOrdenarPaginas({
 
       <div className="org-paginas-grid" id="org-paginas-grid">
         {paginas.map((pagina, idx) => (
-            <div
-              key={pagina.indice}
-              className="org-pagina-card"
-              data-testid="org-pagina-card"
-              data-org-drag-grupo="paginas"
-              data-org-drag-idx={idx}
-              onPointerDown={(e) => iniciarArrastre(idx, e)}
-            >
-              <div className="org-pagina-cabecera">
-                <InputPosicionPagina
-                  idx={idx}
-                  total={paginas.length}
-                  disabled={procesando}
-                  onMoverA={(destino) =>
-                    onActualizarPaginas((prev) => reordenarPorIndices(prev, idx, destino))
-                  }
-                />
-                {pagina.indice !== idx && (
-                  <span className="org-pagina-orig">
-                    ({t('org-pdf-orig-abr', 'orig.')} {pagina.indice + 1})
-                  </span>
-                )}
-                <div className="org-pagina-flechas">
-                  <button
-                    type="button"
-                    className="org-btn-icono-sm"
-                    data-testid="btn-org-pagina-izq"
-                    aria-label={t('org-pdf-mover-izq', 'Mover a la izquierda')}
-                    title={t('org-pdf-mover-izq', 'Mover a la izquierda')}
-                    disabled={idx === 0 || procesando}
-                    onClick={() =>
-                      onActualizarPaginas((prev) => moverElementoLista(prev, idx, -1))
-                    }
-                  >
-                    <IconoMoverIzquierda />
-                  </button>
-                  <button
-                    type="button"
-                    className="org-btn-icono-sm"
-                    data-testid="btn-org-pagina-der"
-                    aria-label={t('org-pdf-mover-der', 'Mover a la derecha')}
-                    title={t('org-pdf-mover-der', 'Mover a la derecha')}
-                    disabled={idx === paginas.length - 1 || procesando}
-                    onClick={() =>
-                      onActualizarPaginas((prev) => moverElementoLista(prev, idx, 1))
-                    }
-                  >
-                    <IconoMoverDerecha />
-                  </button>
-                </div>
-              </div>
-
-              <div className="org-pagina-miniatura">
-                {pagina.miniatura ? (
-                  <img
-                    src={pagina.miniatura}
-                    alt={`${t('org-pdf-pagina-alt', 'Página')} ${pagina.indice + 1}`}
-                    draggable={false}
-                  />
-                ) : (
-                  <IconoDocumentoPdf />
-                )}
-              </div>
-
-              <button
-                type="button"
-                className="org-btn-eliminar-pagina"
-                data-testid="btn-org-eliminar-pagina"
-                disabled={bloqueadoEliminar}
-                title={
-                  paginas.length <= 1
-                    ? t('org-pdf-minimo-una-pagina', 'El PDF debe conservar al menos 1 página')
-                    : t('org-pdf-eliminar-pagina', 'Eliminar')
-                }
-                onClick={() =>
-                  onActualizarPaginas((prev) => eliminarPaginaLista(prev, idx))
-                }
-              >
-                <IconoEliminarPagina />
-                <span>{t('org-pdf-eliminar-pagina', 'Eliminar')}</span>
-              </button>
-            </div>
+          <TarjetaPaginaOrdenar
+            key={pagina.indice}
+            pagina={pagina}
+            idx={idx}
+            total={paginas.length}
+            procesando={procesando}
+            bloqueadoEliminar={bloqueadoEliminar}
+            onIniciarArrastre={iniciarArrastre}
+            onActualizarPaginas={onActualizarPaginas}
+          />
         ))}
       </div>
 
@@ -294,40 +373,14 @@ export function TabOrdenarPaginas({
         </div>
       )}
 
-      <div className="org-footer org-footer-columna">
-        {esPdfAbierto && (
-          <p className="org-nota-guardado">
-            {t(
-              'org-pdf-nota-guardado-seguro',
-              'Al aplicar al PDF abierto, se conservará respaldo de Guardado Seguro hasta que confirmes al cerrar o cambiar de archivo.'
-            )}
-          </p>
-        )}
-        <div className="org-footer-acciones">
-          <button
-            type="button"
-            id="btn-org-ordenar-copia"
-            className={`org-btn ${esPdfAbierto ? 'org-btn-secundario' : 'org-btn-primario'}`}
-            disabled={paginas.length === 0 || procesando || cargandoMiniaturas}
-            onClick={onGuardarCopia}
-          >
-            <IconoGuardarCopia />
-            <span>{t('org-pdf-btn-guardar-copia', 'Guardar como copia')}</span>
-          </button>
-          {esPdfAbierto && (
-            <button
-              type="button"
-              id="btn-org-ordenar-aplicar"
-              className="org-btn org-btn-primario"
-              disabled={!hayCambios || procesando || cargandoMiniaturas}
-              onClick={onAplicarPdfAbierto}
-            >
-              <IconoAplicarPdf />
-              <span>{t('org-pdf-btn-aplicar-abierto', 'Aplicar al PDF abierto')}</span>
-            </button>
-          )}
-        </div>
-      </div>
+      <FooterOrdenarPaginas
+        esPdfAbierto={esPdfAbierto}
+        sinPaginas={paginas.length === 0}
+        sinCambios={!hayCambios}
+        ocupado={procesando || cargandoMiniaturas}
+        onGuardarCopia={onGuardarCopia}
+        onAplicarPdfAbierto={onAplicarPdfAbierto}
+      />
     </div>
   );
 }

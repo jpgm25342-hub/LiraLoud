@@ -57,6 +57,30 @@ function resolveV3EntryHtmlPlugin(): Plugin {
   };
 }
 
+function resolverChunkManual(id: string): string | undefined {
+  const norm = id.replace(/\\/g, '/');
+  if (norm.includes('/node_modules/preact') || norm.includes('/node_modules/nanostores') || norm.includes('/node_modules/@nanostores')) {
+    return 'vendor-preact';
+  }
+  if (norm.includes('/web/src/i18n/locales/')) {
+    return 'i18n-locales';
+  }
+  if (norm.includes('/web/src/components/liraAI/')) {
+    return 'feature-lira-ai';
+  }
+  if (norm.includes('/web/src/components/config/')) {
+    return 'feature-config';
+  }
+  if (
+    norm.includes('/web/src/components/teatro/') ||
+    norm.includes('/web/src/components/diccionario/') ||
+    norm.includes('/web/src/components/exportadorMP3/')
+  ) {
+    return 'feature-estudio-audio';
+  }
+  return undefined;
+}
+
 export default defineConfig({
   root: WEB_ROOT,
   base: './',
@@ -68,6 +92,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         entryFileNames: 'assets/v3-main.js',
+        manualChunks: resolverChunkManual,
       },
     },
   },

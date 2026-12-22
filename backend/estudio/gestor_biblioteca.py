@@ -400,567 +400,323 @@ def _nombre_archivo_seguro(libro: Dict[str, Any], formato: str) -> str:
     return f"{base}.{ext}"
 
 
+_CATALOGO_CACHE_VERSION = 11
+
+_CLAVES_GENERO_CACHE = (
+    "genero_accion_aventura", "genero_misterio", "genero_terror", "genero_superacion",
+    "genero_ciencia", "genero_filosofia", "genero_historia", "genero_comedia",
+    "genero_ciencia_ficcion", "genero_romance", "genero_psicologia",
+)
+
+_GENEROS_ARCHIVE_SPEC = (
+    ("genero_accion_aventura", "accion_aventura", 14),
+    ("genero_misterio", "misterio", 14),
+    ("genero_terror", "terror", 14),
+    ("genero_superacion", "superacion", 14),
+    ("genero_filosofia", "filosofia", 14),
+    ("genero_historia", "historia", 14),
+    ("genero_comedia", "comedia", 14),
+    ("genero_ciencia_ficcion", "ciencia_ficcion", 14),
+    ("genero_romance", "romance", 14),
+    ("genero_psicologia", "psicologia", 14),
+)
+
+_COMICS_SUBCATS_SPEC = (
+    ("comics_accion_aventura", "accion_aventura"),
+    ("comics_misterio_terror", "misterio_terror"),
+    ("comics_ciencia_ficcion", "ciencia_ficcion"),
+    ("comics_superheroes", "superheroes"),
+    ("comics_comedia", "comedia"),
+    ("comics_romance", "romance"),
+)
+
+_MANGA_SUBCATS_SPEC = (
+    ("manga_accion_aventura", "accion_aventura"),
+    ("manga_misterio_terror", "misterio_terror"),
+    ("manga_comedia", "comedia"),
+    ("manga_ciencia_ficcion", "ciencia_ficcion"),
+    ("manga_fantasia", "fantasia"),
+    ("manga_romance", "romance"),
+    ("manga_slice_of_life", "slice_of_life"),
+    ("manga_deportes", "deportes"),
+    ("manhwa_destacados", "manhwa"),
+)
+
+_CARRILES_CATALOGO_INTERMEDIOS = (
+    ("genero_accion_aventura", "bib-carril-accion-aventura", "libro"),
+    ("genero_misterio", "bib-carril-misterio", "libro"),
+    ("genero_terror", "bib-carril-terror", "libro"),
+    ("genero_superacion", "bib-carril-superacion", "libro"),
+    ("genero_ciencia", "bib-carril-ciencia", "libro"),
+    ("revistas_cientificas", "bib-carril-revistas-cientificas", "libro"),
+    ("genero_filosofia", "bib-carril-filosofia", "libro"),
+    ("genero_historia", "bib-carril-historia", "libro"),
+    ("genero_comedia", "bib-carril-comedia", "libro"),
+    ("genero_ciencia_ficcion", "bib-carril-ciencia-ficcion", "libro"),
+    ("genero_romance", "bib-carril-romance", "libro"),
+    ("genero_psicologia", "bib-carril-psicologia", "libro"),
+    ("comics_gratis", "bib-carril-comics", "comic"),
+    ("comics_accion_aventura", "bib-carril-comics-accion", "comic"),
+    ("comics_misterio_terror", "bib-carril-comics-misterio-terror", "comic"),
+    ("comics_ciencia_ficcion", "bib-carril-comics-scifi", "comic"),
+    ("comics_superheroes", "bib-carril-comics-superheroes", "comic"),
+    ("comics_comedia", "bib-carril-comics-comedia", "comic"),
+    ("comics_romance", "bib-carril-comics-romance", "comic"),
+    ("manga_manhwa", "bib-carril-manga-manhwa", "manga"),
+    ("manga_accion_aventura", "bib-carril-manga-accion", "manga"),
+    ("manga_misterio_terror", "bib-carril-manga-misterio-terror", "manga"),
+    ("manga_comedia", "bib-carril-manga-comedia", "manga"),
+    ("manga_ciencia_ficcion", "bib-carril-manga-scifi", "manga"),
+    ("manga_fantasia", "bib-carril-manga-fantasia", "manga"),
+    ("manga_romance", "bib-carril-manga-romance", "manga"),
+    ("manga_slice_of_life", "bib-carril-manga-slice-of-life", "manga"),
+    ("manga_deportes", "bib-carril-manga-deportes", "manga"),
+    ("manhwa_destacados", "bib-carril-manhwa", "manga"),
+)
+
+_CLAVES_CACHE_SIMPLE = (
+    tuple(k for k, _, _ in _CARRILES_CATALOGO_INTERMEDIOS) + ("catalogo_externo",)
+)
+
+
+def _tiene_cache_catalogo_valido(cache: Dict[str, Any]) -> bool:
+    return bool(
+        cache.get("version") == _CATALOGO_CACHE_VERSION
+        and cache.get("famosos")
+        and cache.get("comics_gratis")
+        and cache.get("manga_manhwa")
+        and any(cache.get(k) for k in _CLAVES_GENERO_CACHE)
+    )
+
+
+def _cargar_secciones_desde_cache(cache: Dict[str, Any]) -> Dict[str, List[Dict[str, Any]]]:
+    sfw = biblioteca_apis.filtrar_contenido_apto
+    secciones: Dict[str, List[Dict[str, Any]]] = {
+        "famosos": sfw([b for b in (cache.get("famosos") or []) if _es_descargable_o_local(b)]),
+        "dominio_publico": sfw([b for b in (cache.get("dominio_publico") or []) if _es_descargable_o_local(b)]),
+        "sugerencias": sfw([b for b in (cache.get("sugerencias") or []) if _es_descargable_o_local(b)]),
+    }
+    for clave in _CLAVES_CACHE_SIMPLE:
+        secciones[clave] = sfw(list(cache.get(clave) or []))
+    return secciones
+
+
+def _descargar_secciones_catalogo_remoto(
+    idioma_ui: str,
+    tema_pref: str,
+    cache: Dict[str, Any],
+) -> Tuple[Dict[str, List[Dict[str, Any]]], List[str], bool]:
+    errores_api: List[str] = []
+
+    def _cargar_gutendex_secuencial() -> Tuple[List[Dict[str, Any]], Optional[str], List[Dict[str, Any]], Optional[str]]:
+        pop, err_p = biblioteca_apis.obtener_famosos_gutendex(idioma_ui)
+        if tema_pref == "fiction" and pop:
+            return pop, err_p, list(pop), None
+        sug, err_s = biblioteca_apis.buscar_por_tema_gutendex(tema_pref, idioma_ui)
+        return pop, err_p, sug, err_s
+
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        fut_gut = pool.submit(_cargar_gutendex_secuencial)
+        fut_ol_trend = pool.submit(biblioteca_apis.obtener_trending_openlibrary)
+        fut_ol_sug = pool.submit(biblioteca_apis.buscar_por_tema_openlibrary, tema_pref)
+        fut_ciencia = pool.submit(biblioteca_apis_extra.obtener_libros_genero_archive, "ciencia", 10)
+        fut_arxiv = pool.submit(biblioteca_apis_globales.obtener_ciencia_arxiv, 8)
+        fut_epmc = pool.submit(biblioteca_apis_globales.obtener_medicina_europepmc, 8)
+        fut_openalex = pool.submit(biblioteca_apis_globales.obtener_revistas_openalex, idioma_ui, 10)
+        fut_openalex_intl = pool.submit(biblioteca_apis_globales.obtener_ciencia_internacional_openalex, 10)
+        fut_se = pool.submit(biblioteca_apis_globales.obtener_standardebooks_recientes, 12)
+        fut_comics = pool.submit(biblioteca_apis_extra.obtener_comics_archive, 1, 14)
+        fut_manga = pool.submit(biblioteca_apis_extra.obtener_mangadex_populares, idioma_ui, 16)
+
+        futs_generos = {
+            clave: pool.submit(biblioteca_apis_extra.obtener_libros_genero_archive, slug, lim)
+            for clave, slug, lim in _GENEROS_ARCHIVE_SPEC
+        }
+        futs_comics = {
+            clave: pool.submit(biblioteca_apis_extra.obtener_comics_subcategoria_archive, slug, 14)
+            for clave, slug in _COMICS_SUBCATS_SPEC
+        }
+        futs_manga = {
+            clave: pool.submit(biblioteca_apis_extra.obtener_mangadex_subcategoria, slug, idioma_ui=idioma_ui, limite=14)
+            for clave, slug in _MANGA_SUBCATS_SPEC
+        }
+
+        gut_pop, err_gut, gut_sug, err_gut_sug = fut_gut.result()
+        ol_trend, err_ol = fut_ol_trend.result()
+        ol_sug, err_sug = fut_ol_sug.result()
+        ciencia_raw, err_ciencia = fut_ciencia.result()
+        arxiv_raw, err_arxiv = fut_arxiv.result()
+        epmc_raw, err_epmc = fut_epmc.result()
+        openalex_raw, err_openalex = fut_openalex.result()
+        openalex_intl_raw, err_openalex_intl = fut_openalex_intl.result()
+        se_raw, err_se = fut_se.result()
+        comics_raw, err_comics = fut_comics.result()
+        manga_raw, err_manga = fut_manga.result()
+
+        for err in (
+            err_gut, err_gut_sug, err_ol, err_sug, err_ciencia, err_arxiv,
+            err_epmc, err_openalex, err_openalex_intl, err_se, err_comics, err_manga,
+        ):
+            if err:
+                errores_api.append(err)
+
+        generos_raw: Dict[str, List[Dict[str, Any]]] = {}
+        for clave, fut in futs_generos.items():
+            raw, err = fut.result()
+            if err:
+                errores_api.append(err)
+            generos_raw[clave] = raw
+
+        comics_sub_raw: Dict[str, List[Dict[str, Any]]] = {}
+        for clave, fut in futs_comics.items():
+            raw, err = fut.result()
+            if err:
+                errores_api.append(err)
+            comics_sub_raw[clave] = raw
+
+        manga_sub_raw: Dict[str, List[Dict[str, Any]]] = {}
+        for clave, fut in futs_manga.items():
+            raw, err = fut.result()
+            if err:
+                errores_api.append(err)
+            manga_sub_raw[clave] = raw
+
+    sfw = biblioteca_apis.filtrar_contenido_apto
+    pool_descargables = sfw(biblioteca_apis.deduplicar_libros(
+        [b for b in (gut_pop + gut_sug + se_raw + ol_trend + ol_sug) if _es_descargable_o_local(b)]
+    ))
+    famosos_desc = sfw([b for b in gut_pop if _es_descargable_o_local(b)]) or sfw(list(se_raw))
+    sugerencias_desc = sfw([b for b in gut_sug if _es_descargable_o_local(b)]) or list(famosos_desc)
+    dominio_pub = sfw(biblioteca_apis.deduplicar_libros(list(se_raw) + list(famosos_desc[10:]))) or list(pool_descargables)
+    ciencia_desc = sfw(biblioteca_apis.deduplicar_libros(
+        [b for b in (ciencia_raw + arxiv_raw) if _es_descargable_o_local(b)]
+    )) or sfw(list(cache.get("genero_ciencia") or []))
+    revistas_combinadas = sorted(
+        biblioteca_apis.deduplicar_libros(
+            [b for b in (openalex_raw + openalex_intl_raw + epmc_raw) if _es_descargable_o_local(b)]
+        ),
+        key=biblioteca_apis_globales._prioridad_pdf_academico,
+    )
+    revistas_desc = sfw(revistas_combinadas) or sfw(list(cache.get("revistas_cientificas") or []))
+    catalogo_externo = sfw(biblioteca_apis.deduplicar_libros(
+        [b for b in (ol_trend + ol_sug + gut_pop + gut_sug) if not _es_descargable_o_local(b)]
+    ))
+
+    secciones: Dict[str, List[Dict[str, Any]]] = {
+        "famosos": famosos_desc,
+        "dominio_publico": dominio_pub,
+        "sugerencias": sugerencias_desc,
+        "genero_ciencia": ciencia_desc,
+        "revistas_cientificas": revistas_desc,
+        "comics_gratis": sfw(list(comics_raw)) or sfw(list(cache.get("comics_gratis") or [])),
+        "manga_manhwa": sfw(list(manga_raw)) or sfw(list(cache.get("manga_manhwa") or [])),
+        "catalogo_externo": catalogo_externo,
+    }
+    for clave, raw in generos_raw.items():
+        secciones[clave] = sfw([b for b in raw if _es_descargable_o_local(b)]) or sfw(list(cache.get(clave) or []))
+    for clave, raw in comics_sub_raw.items():
+        secciones[clave] = sfw(list(raw)) or sfw(list(cache.get(clave) or []))
+    for clave, raw in manga_sub_raw.items():
+        secciones[clave] = sfw(list(raw)) or sfw(list(cache.get(clave) or []))
+
+    hay_datos_nuevos = bool(
+        pool_descargables or catalogo_externo or secciones["comics_gratis"]
+        or secciones["manga_manhwa"] or ciencia_desc or revistas_desc
+        or any(secciones[k] for k in (
+            "genero_filosofia", "genero_historia", "genero_comedia",
+            "genero_ciencia_ficcion", "genero_romance", "genero_psicologia",
+        ))
+    )
+    return secciones, errores_api, hay_datos_nuevos
+
+
+def _construir_carriles_catalogo(
+    secciones: Dict[str, List[Dict[str, Any]]],
+    estado: Dict[str, Any],
+    perfil: Dict[str, Any],
+) -> Tuple[Optional[Dict[str, Any]], List[Dict[str, Any]]]:
+    locales = _leer_libros_locales_solo_lectura()
+    leidos_online = list(estado.get("leidos") or [])
+    seguir_leyendo = _priorizar_descargables(
+        _enriquecer_flags(biblioteca_apis.deduplicar_libros(leidos_online + locales), estado)
+    )
+    favoritos = _priorizar_descargables(_enriquecer_flags(list(estado.get("favoritos") or []), estado))
+    famosos_enr = _enriquecer_flags(secciones["famosos"], estado)
+    dominio_enr = _enriquecer_flags(secciones["dominio_publico"], estado)
+    sugerencias_enr = _enriquecer_flags(secciones["sugerencias"] or secciones["famosos"], estado)
+    externo_enr = _enriquecer_flags(secciones["catalogo_externo"], estado)
+
+    destacado = (
+        (famosos_enr[0] if famosos_enr else None)
+        or (sugerencias_enr[0] if sugerencias_enr else None)
+        or (dominio_enr[0] if dominio_enr else None)
+        or (seguir_leyendo[0] if seguir_leyendo else None)
+        or (favoritos[0] if favoritos else None)
+        or (externo_enr[0] if externo_enr else None)
+    )
+
+    carriles: List[Dict[str, Any]] = [
+        {"id": "seguir_leyendo", "titulo_key": "bib-carril-seguir-leyendo", "categoria": "todos", "libros": seguir_leyendo},
+        {"id": "favoritos", "titulo_key": "bib-carril-favoritos", "categoria": "todos", "libros": favoritos},
+        {
+            "id": "sugerencias",
+            "titulo_key": "bib-carril-sugerencias",
+            "categoria": "libro",
+            "libros": sugerencias_enr,
+            "razon_personalizacion": perfil["razon_personalizacion"],
+        },
+        {"id": "famosos", "titulo_key": "bib-carril-famosos", "categoria": "libro", "libros": famosos_enr},
+    ]
+    for clave, titulo_key, categoria in _CARRILES_CATALOGO_INTERMEDIOS:
+        carriles.append({
+            "id": clave,
+            "titulo_key": titulo_key,
+            "categoria": categoria,
+            "libros": _enriquecer_flags(secciones[clave], estado),
+        })
+    carriles.append({"id": "dominio_publico", "titulo_key": "bib-carril-dominio-publico", "categoria": "libro", "libros": dominio_enr})
+    carriles.append({
+        "id": "catalogo_externo",
+        "titulo_key": "bib-carril-catalogo-externo",
+        "categoria": "libro",
+        "solo_referencia": True,
+        "libros": externo_enr,
+    })
+    return destacado, carriles
+
+
 @eel.expose
 def obtener_catalogo_biblioteca(idioma_ui: str = "es", forzar_refresco: bool = False) -> Dict[str, Any]:
     with _LOCK_BIBLIOTECA:
         estado = _cargar_estado()
         errores_api: List[str] = []
         cache = dict(estado.get("cache_catalogo") or {})
-        tiene_cache = bool(
-            cache.get("version") == 11
-            and cache.get("famosos")
-            and cache.get("comics_gratis")
-            and cache.get("manga_manhwa")
-            and (
-                cache.get("genero_accion_aventura")
-                or cache.get("genero_misterio")
-                or cache.get("genero_terror")
-                or cache.get("genero_superacion")
-                or cache.get("genero_ciencia")
-                or cache.get("genero_filosofia")
-                or cache.get("genero_historia")
-                or cache.get("genero_comedia")
-                or cache.get("genero_ciencia_ficcion")
-                or cache.get("genero_romance")
-                or cache.get("genero_psicologia")
-            )
-        )
 
-        famosos_desc: List[Dict[str, Any]] = []
-        dominio_pub: List[Dict[str, Any]] = []
-        sugerencias_desc: List[Dict[str, Any]] = []
-        accion_desc: List[Dict[str, Any]] = []
-        misterio_desc: List[Dict[str, Any]] = []
-        terror_desc: List[Dict[str, Any]] = []
-        superacion_desc: List[Dict[str, Any]] = []
-        ciencia_desc: List[Dict[str, Any]] = []
-        filosofia_desc: List[Dict[str, Any]] = []
-        historia_desc: List[Dict[str, Any]] = []
-        comedia_desc: List[Dict[str, Any]] = []
-        scifi_desc: List[Dict[str, Any]] = []
-        romance_desc: List[Dict[str, Any]] = []
-        psicologia_desc: List[Dict[str, Any]] = []
-        comics_desc: List[Dict[str, Any]] = []
-        comics_accion_desc: List[Dict[str, Any]] = []
-        comics_misterio_desc: List[Dict[str, Any]] = []
-        comics_scifi_desc: List[Dict[str, Any]] = []
-        comics_super_desc: List[Dict[str, Any]] = []
-        comics_comedia_desc: List[Dict[str, Any]] = []
-        comics_romance_desc: List[Dict[str, Any]] = []
-        manga_desc: List[Dict[str, Any]] = []
-        manga_accion_desc: List[Dict[str, Any]] = []
-        manga_misterio_desc: List[Dict[str, Any]] = []
-        manga_comedia_desc: List[Dict[str, Any]] = []
-        manga_scifi_desc: List[Dict[str, Any]] = []
-        manga_fantasia_desc: List[Dict[str, Any]] = []
-        manga_romance_desc: List[Dict[str, Any]] = []
-        manga_sol_desc: List[Dict[str, Any]] = []
-        manga_deportes_desc: List[Dict[str, Any]] = []
-        manhwa_desc: List[Dict[str, Any]] = []
-        catalogo_externo: List[Dict[str, Any]] = []
-
-        if forzar_refresco or not tiene_cache:
+        if forzar_refresco or not _tiene_cache_catalogo_valido(cache):
             perfil_previo = _calcular_perfil(estado, idioma_ui=idioma_ui)
-            tema_pref = (perfil_previo["temas"][0] if perfil_previo["temas"] else "fiction")
-
-            def _cargar_gutendex_secuencial() -> Tuple[List[Dict[str, Any]], Optional[str], List[Dict[str, Any]], Optional[str]]:
-                pop, err_p = biblioteca_apis.obtener_famosos_gutendex(idioma_ui)
-                if tema_pref == "fiction" and pop:
-                    return pop, err_p, list(pop), None
-                sug, err_s = biblioteca_apis.buscar_por_tema_gutendex(tema_pref, idioma_ui)
-                return pop, err_p, sug, err_s
-
-            with ThreadPoolExecutor(max_workers=12) as pool:
-                fut_gut = pool.submit(_cargar_gutendex_secuencial)
-                fut_ol_trend = pool.submit(biblioteca_apis.obtener_trending_openlibrary)
-                fut_ol_sug = pool.submit(biblioteca_apis.buscar_por_tema_openlibrary, tema_pref)
-                fut_accion = pool.submit(biblioteca_apis_extra.obtener_libros_genero_archive, "accion_aventura", 14)
-                fut_misterio = pool.submit(biblioteca_apis_extra.obtener_libros_genero_archive, "misterio", 14)
-                fut_terror = pool.submit(biblioteca_apis_extra.obtener_libros_genero_archive, "terror", 14)
-                fut_superacion = pool.submit(biblioteca_apis_extra.obtener_libros_genero_archive, "superacion", 14)
-                fut_ciencia = pool.submit(biblioteca_apis_extra.obtener_libros_genero_archive, "ciencia", 10)
-                fut_arxiv = pool.submit(biblioteca_apis_globales.obtener_ciencia_arxiv, 8)
-                fut_epmc = pool.submit(biblioteca_apis_globales.obtener_medicina_europepmc, 8)
-                fut_openalex = pool.submit(biblioteca_apis_globales.obtener_revistas_openalex, idioma_ui, 10)
-                fut_openalex_intl = pool.submit(biblioteca_apis_globales.obtener_ciencia_internacional_openalex, 10)
-                fut_filosofia = pool.submit(biblioteca_apis_extra.obtener_libros_genero_archive, "filosofia", 14)
-                fut_historia = pool.submit(biblioteca_apis_extra.obtener_libros_genero_archive, "historia", 14)
-                fut_comedia = pool.submit(biblioteca_apis_extra.obtener_libros_genero_archive, "comedia", 14)
-                fut_scifi = pool.submit(biblioteca_apis_extra.obtener_libros_genero_archive, "ciencia_ficcion", 14)
-                fut_romance = pool.submit(biblioteca_apis_extra.obtener_libros_genero_archive, "romance", 14)
-                fut_psicologia = pool.submit(biblioteca_apis_extra.obtener_libros_genero_archive, "psicologia", 14)
-                fut_se = pool.submit(biblioteca_apis_globales.obtener_standardebooks_recientes, 12)
-                fut_comics = pool.submit(biblioteca_apis_extra.obtener_comics_archive, 1, 14)
-                fut_comics_acc = pool.submit(biblioteca_apis_extra.obtener_comics_subcategoria_archive, "accion_aventura", 14)
-                fut_comics_mis = pool.submit(biblioteca_apis_extra.obtener_comics_subcategoria_archive, "misterio_terror", 14)
-                fut_comics_sci = pool.submit(biblioteca_apis_extra.obtener_comics_subcategoria_archive, "ciencia_ficcion", 14)
-                fut_comics_sup = pool.submit(biblioteca_apis_extra.obtener_comics_subcategoria_archive, "superheroes", 14)
-                fut_comics_com = pool.submit(biblioteca_apis_extra.obtener_comics_subcategoria_archive, "comedia", 14)
-                fut_comics_rom = pool.submit(biblioteca_apis_extra.obtener_comics_subcategoria_archive, "romance", 14)
-                fut_manga = pool.submit(biblioteca_apis_extra.obtener_mangadex_populares, idioma_ui, 16)
-                fut_manga_acc = pool.submit(biblioteca_apis_extra.obtener_mangadex_subcategoria, "accion_aventura", idioma_ui=idioma_ui, limite=14)
-                fut_manga_mis = pool.submit(biblioteca_apis_extra.obtener_mangadex_subcategoria, "misterio_terror", idioma_ui=idioma_ui, limite=14)
-                fut_manga_com = pool.submit(biblioteca_apis_extra.obtener_mangadex_subcategoria, "comedia", idioma_ui=idioma_ui, limite=14)
-                fut_manga_sci = pool.submit(biblioteca_apis_extra.obtener_mangadex_subcategoria, "ciencia_ficcion", idioma_ui=idioma_ui, limite=14)
-                fut_manga_fan = pool.submit(biblioteca_apis_extra.obtener_mangadex_subcategoria, "fantasia", idioma_ui=idioma_ui, limite=14)
-                fut_manga_rom = pool.submit(biblioteca_apis_extra.obtener_mangadex_subcategoria, "romance", idioma_ui=idioma_ui, limite=14)
-                fut_manga_sol = pool.submit(biblioteca_apis_extra.obtener_mangadex_subcategoria, "slice_of_life", idioma_ui=idioma_ui, limite=14)
-                fut_manga_dep = pool.submit(biblioteca_apis_extra.obtener_mangadex_subcategoria, "deportes", idioma_ui=idioma_ui, limite=14)
-                fut_manhwa = pool.submit(biblioteca_apis_extra.obtener_mangadex_subcategoria, "manhwa", idioma_ui=idioma_ui, limite=14)
-
-                gut_pop, err_gut, gut_sug, err_gut_sug = fut_gut.result()
-                ol_trend, err_ol = fut_ol_trend.result()
-                ol_sug, err_sug = fut_ol_sug.result()
-                accion_raw, err_accion = fut_accion.result()
-                misterio_raw, err_misterio = fut_misterio.result()
-                terror_raw, err_terror = fut_terror.result()
-                superacion_raw, err_superacion = fut_superacion.result()
-                ciencia_raw, err_ciencia = fut_ciencia.result()
-                arxiv_raw, err_arxiv = fut_arxiv.result()
-                epmc_raw, err_epmc = fut_epmc.result()
-                openalex_raw, err_openalex = fut_openalex.result()
-                openalex_intl_raw, err_openalex_intl = fut_openalex_intl.result()
-                filosofia_raw, err_filosofia = fut_filosofia.result()
-                historia_raw, err_historia = fut_historia.result()
-                comedia_raw, err_comedia = fut_comedia.result()
-                scifi_raw, err_scifi = fut_scifi.result()
-                romance_raw, err_romance = fut_romance.result()
-                psicologia_raw, err_psicologia = fut_psicologia.result()
-                se_raw, err_se = fut_se.result()
-                comics_raw, err_comics = fut_comics.result()
-                comics_acc_raw, err_c_acc = fut_comics_acc.result()
-                comics_mis_raw, err_c_mis = fut_comics_mis.result()
-                comics_sci_raw, err_c_sci = fut_comics_sci.result()
-                comics_sup_raw, err_c_sup = fut_comics_sup.result()
-                comics_com_raw, err_c_com = fut_comics_com.result()
-                comics_rom_raw, err_c_rom = fut_comics_rom.result()
-                manga_raw, err_manga = fut_manga.result()
-                manga_acc_raw, err_m_acc = fut_manga_acc.result()
-                manga_mis_raw, err_m_mis = fut_manga_mis.result()
-                manga_com_raw, err_m_com = fut_manga_com.result()
-                manga_sci_raw, err_m_sci = fut_manga_sci.result()
-                manga_fan_raw, err_m_fan = fut_manga_fan.result()
-                manga_rom_raw, err_m_rom = fut_manga_rom.result()
-                manga_sol_raw, err_m_sol = fut_manga_sol.result()
-                manga_dep_raw, err_m_dep = fut_manga_dep.result()
-                manhwa_raw, err_manhwa = fut_manhwa.result()
-
-            for err in (
-                err_gut, err_gut_sug, err_ol, err_sug,
-                err_accion, err_misterio, err_terror, err_superacion,
-                err_ciencia, err_arxiv, err_epmc, err_openalex, err_openalex_intl, err_filosofia, err_historia,
-                err_comedia, err_scifi, err_romance, err_psicologia, err_se,
-                err_comics, err_c_acc, err_c_mis, err_c_sci,
-                err_c_sup, err_c_com, err_c_rom,
-                err_manga, err_m_acc, err_m_mis,
-                err_m_com, err_m_sci, err_m_fan, err_m_rom, err_m_sol, err_m_dep, err_manhwa,
-            ):
-                if err:
-                    errores_api.append(err)
-
-            sfw = biblioteca_apis.filtrar_contenido_apto
-            pool_descargables = sfw(biblioteca_apis.deduplicar_libros(
-                [b for b in (gut_pop + gut_sug + se_raw + ol_trend + ol_sug) if _es_descargable_o_local(b)]
-            ))
-            famosos_desc = sfw([b for b in gut_pop if _es_descargable_o_local(b)]) or sfw(list(se_raw))
-            sugerencias_desc = sfw([b for b in gut_sug if _es_descargable_o_local(b)]) or list(famosos_desc)
-            dominio_pub = sfw(biblioteca_apis.deduplicar_libros(list(se_raw) + list(famosos_desc[10:]))) or list(pool_descargables)
-            accion_desc = sfw([b for b in accion_raw if _es_descargable_o_local(b)]) or sfw(list(cache.get("genero_accion_aventura") or []))
-            misterio_desc = sfw([b for b in misterio_raw if _es_descargable_o_local(b)]) or sfw(list(cache.get("genero_misterio") or []))
-            terror_desc = sfw([b for b in terror_raw if _es_descargable_o_local(b)]) or sfw(list(cache.get("genero_terror") or []))
-            superacion_desc = sfw([b for b in superacion_raw if _es_descargable_o_local(b)]) or sfw(list(cache.get("genero_superacion") or []))
-            ciencia_desc = sfw(biblioteca_apis.deduplicar_libros(
-                [b for b in (ciencia_raw + arxiv_raw) if _es_descargable_o_local(b)]
-            )) or sfw(list(cache.get("genero_ciencia") or []))
-            revistas_combinadas = sorted(
-                biblioteca_apis.deduplicar_libros(
-                    [b for b in (openalex_raw + openalex_intl_raw + epmc_raw) if _es_descargable_o_local(b)]
-                ),
-                key=biblioteca_apis_globales._prioridad_pdf_academico,
+            tema_pref = perfil_previo["temas"][0] if perfil_previo["temas"] else "fiction"
+            secciones, errores_api, hay_datos_nuevos = _descargar_secciones_catalogo_remoto(
+                idioma_ui, tema_pref, cache
             )
-            revistas_cientificas_desc = sfw(revistas_combinadas) or sfw(list(cache.get("revistas_cientificas") or []))
-            filosofia_desc = sfw([b for b in filosofia_raw if _es_descargable_o_local(b)]) or sfw(list(cache.get("genero_filosofia") or []))
-            historia_desc = sfw([b for b in historia_raw if _es_descargable_o_local(b)]) or sfw(list(cache.get("genero_historia") or []))
-            comedia_desc = sfw([b for b in comedia_raw if _es_descargable_o_local(b)]) or sfw(list(cache.get("genero_comedia") or []))
-            scifi_desc = sfw([b for b in scifi_raw if _es_descargable_o_local(b)]) or sfw(list(cache.get("genero_ciencia_ficcion") or []))
-            romance_desc = sfw([b for b in romance_raw if _es_descargable_o_local(b)]) or sfw(list(cache.get("genero_romance") or []))
-            psicologia_desc = sfw([b for b in psicologia_raw if _es_descargable_o_local(b)]) or sfw(list(cache.get("genero_psicologia") or []))
-            comics_desc = sfw(list(comics_raw)) or sfw(list(cache.get("comics_gratis") or []))
-            comics_accion_desc = sfw(list(comics_acc_raw)) or sfw(list(cache.get("comics_accion_aventura") or []))
-            comics_misterio_desc = sfw(list(comics_mis_raw)) or sfw(list(cache.get("comics_misterio_terror") or []))
-            comics_scifi_desc = sfw(list(comics_sci_raw)) or sfw(list(cache.get("comics_ciencia_ficcion") or []))
-            comics_super_desc = sfw(list(comics_sup_raw)) or sfw(list(cache.get("comics_superheroes") or []))
-            comics_comedia_desc = sfw(list(comics_com_raw)) or sfw(list(cache.get("comics_comedia") or []))
-            comics_romance_desc = sfw(list(comics_rom_raw)) or sfw(list(cache.get("comics_romance") or []))
-            manga_desc = sfw(list(manga_raw)) or sfw(list(cache.get("manga_manhwa") or []))
-            manga_accion_desc = sfw(list(manga_acc_raw)) or sfw(list(cache.get("manga_accion_aventura") or []))
-            manga_misterio_desc = sfw(list(manga_mis_raw)) or sfw(list(cache.get("manga_misterio_terror") or []))
-            manga_comedia_desc = sfw(list(manga_com_raw)) or sfw(list(cache.get("manga_comedia") or []))
-            manga_scifi_desc = sfw(list(manga_sci_raw)) or sfw(list(cache.get("manga_ciencia_ficcion") or []))
-            manga_fantasia_desc = sfw(list(manga_fan_raw)) or sfw(list(cache.get("manga_fantasia") or []))
-            manga_romance_desc = sfw(list(manga_rom_raw)) or sfw(list(cache.get("manga_romance") or []))
-            manga_sol_desc = sfw(list(manga_sol_raw)) or sfw(list(cache.get("manga_slice_of_life") or []))
-            manga_deportes_desc = sfw(list(manga_dep_raw)) or sfw(list(cache.get("manga_deportes") or []))
-            manhwa_desc = sfw(list(manhwa_raw)) or sfw(list(cache.get("manhwa_destacados") or []))
-            catalogo_externo = sfw(biblioteca_apis.deduplicar_libros(
-                [b for b in (ol_trend + ol_sug + gut_pop + gut_sug) if not _es_descargable_o_local(b)]
-            ))
-
-            if pool_descargables or catalogo_externo or comics_desc or manga_desc or ciencia_desc or revistas_cientificas_desc or filosofia_desc or historia_desc or comedia_desc or scifi_desc or romance_desc or psicologia_desc:
-                estado["cache_catalogo"] = {
-                    "version": 11,
-                    "famosos": famosos_desc,
-                    "dominio_publico": dominio_pub,
-                    "sugerencias": sugerencias_desc,
-                    "genero_accion_aventura": accion_desc,
-                    "genero_misterio": misterio_desc,
-                    "genero_terror": terror_desc,
-                    "genero_superacion": superacion_desc,
-                    "genero_ciencia": ciencia_desc,
-                    "revistas_cientificas": revistas_cientificas_desc,
-                    "genero_filosofia": filosofia_desc,
-                    "genero_historia": historia_desc,
-                    "genero_comedia": comedia_desc,
-                    "genero_ciencia_ficcion": scifi_desc,
-                    "genero_romance": romance_desc,
-                    "genero_psicologia": psicologia_desc,
-                    "comics_gratis": comics_desc,
-                    "comics_accion_aventura": comics_accion_desc,
-                    "comics_misterio_terror": comics_misterio_desc,
-                    "comics_ciencia_ficcion": comics_scifi_desc,
-                    "comics_superheroes": comics_super_desc,
-                    "comics_comedia": comics_comedia_desc,
-                    "comics_romance": comics_romance_desc,
-                    "manga_manhwa": manga_desc,
-                    "manga_accion_aventura": manga_accion_desc,
-                    "manga_misterio_terror": manga_misterio_desc,
-                    "manga_comedia": manga_comedia_desc,
-                    "manga_ciencia_ficcion": manga_scifi_desc,
-                    "manga_fantasia": manga_fantasia_desc,
-                    "manga_romance": manga_romance_desc,
-                    "manga_slice_of_life": manga_sol_desc,
-                    "manga_deportes": manga_deportes_desc,
-                    "manhwa_destacados": manhwa_desc,
-                    "catalogo_externo": catalogo_externo,
-                }
+            if hay_datos_nuevos:
+                estado["cache_catalogo"] = {"version": _CATALOGO_CACHE_VERSION, **secciones}
                 estado["actualizado_en"] = datetime.now(timezone.utc).isoformat()
             else:
-                famosos_desc = sfw([b for b in (cache.get("famosos") or []) if _es_descargable_o_local(b)])
-                dominio_pub = sfw([b for b in (cache.get("dominio_publico") or []) if _es_descargable_o_local(b)])
-                sugerencias_desc = sfw([b for b in (cache.get("sugerencias") or []) if _es_descargable_o_local(b)])
-                accion_desc = sfw(list(cache.get("genero_accion_aventura") or []))
-                misterio_desc = sfw(list(cache.get("genero_misterio") or []))
-                terror_desc = sfw(list(cache.get("genero_terror") or []))
-                superacion_desc = sfw(list(cache.get("genero_superacion") or []))
-                ciencia_desc = sfw(list(cache.get("genero_ciencia") or []))
-                revistas_cientificas_desc = sfw(list(cache.get("revistas_cientificas") or []))
-                filosofia_desc = sfw(list(cache.get("genero_filosofia") or []))
-                historia_desc = sfw(list(cache.get("genero_historia") or []))
-                comedia_desc = sfw(list(cache.get("genero_comedia") or []))
-                scifi_desc = sfw(list(cache.get("genero_ciencia_ficcion") or []))
-                romance_desc = sfw(list(cache.get("genero_romance") or []))
-                psicologia_desc = sfw(list(cache.get("genero_psicologia") or []))
-                comics_desc = sfw(list(cache.get("comics_gratis") or []))
-                comics_accion_desc = sfw(list(cache.get("comics_accion_aventura") or []))
-                comics_misterio_desc = sfw(list(cache.get("comics_misterio_terror") or []))
-                comics_scifi_desc = sfw(list(cache.get("comics_ciencia_ficcion") or []))
-                comics_super_desc = sfw(list(cache.get("comics_superheroes") or []))
-                comics_comedia_desc = sfw(list(cache.get("comics_comedia") or []))
-                comics_romance_desc = sfw(list(cache.get("comics_romance") or []))
-                manga_desc = sfw(list(cache.get("manga_manhwa") or []))
-                manga_accion_desc = sfw(list(cache.get("manga_accion_aventura") or []))
-                manga_misterio_desc = sfw(list(cache.get("manga_misterio_terror") or []))
-                manga_comedia_desc = sfw(list(cache.get("manga_comedia") or []))
-                manga_scifi_desc = sfw(list(cache.get("manga_ciencia_ficcion") or []))
-                manga_fantasia_desc = sfw(list(cache.get("manga_fantasia") or []))
-                manga_romance_desc = sfw(list(cache.get("manga_romance") or []))
-                manga_sol_desc = sfw(list(cache.get("manga_slice_of_life") or []))
-                manga_deportes_desc = sfw(list(cache.get("manga_deportes") or []))
-                manhwa_desc = sfw(list(cache.get("manhwa_destacados") or []))
-                catalogo_externo = sfw(list(cache.get("catalogo_externo") or []))
+                secciones = _cargar_secciones_desde_cache(cache)
         else:
-            sfw = biblioteca_apis.filtrar_contenido_apto
-            famosos_desc = sfw([b for b in (cache.get("famosos") or []) if _es_descargable_o_local(b)])
-            dominio_pub = sfw([b for b in (cache.get("dominio_publico") or []) if _es_descargable_o_local(b)])
-            sugerencias_desc = sfw([b for b in (cache.get("sugerencias") or []) if _es_descargable_o_local(b)])
-            accion_desc = sfw(list(cache.get("genero_accion_aventura") or []))
-            misterio_desc = sfw(list(cache.get("genero_misterio") or []))
-            terror_desc = sfw(list(cache.get("genero_terror") or []))
-            superacion_desc = sfw(list(cache.get("genero_superacion") or []))
-            ciencia_desc = sfw(list(cache.get("genero_ciencia") or []))
-            revistas_cientificas_desc = sfw(list(cache.get("revistas_cientificas") or []))
-            filosofia_desc = sfw(list(cache.get("genero_filosofia") or []))
-            historia_desc = sfw(list(cache.get("genero_historia") or []))
-            comedia_desc = sfw(list(cache.get("genero_comedia") or []))
-            scifi_desc = sfw(list(cache.get("genero_ciencia_ficcion") or []))
-            romance_desc = sfw(list(cache.get("genero_romance") or []))
-            psicologia_desc = sfw(list(cache.get("genero_psicologia") or []))
-            comics_desc = sfw(list(cache.get("comics_gratis") or []))
-            comics_accion_desc = sfw(list(cache.get("comics_accion_aventura") or []))
-            comics_misterio_desc = sfw(list(cache.get("comics_misterio_terror") or []))
-            comics_scifi_desc = sfw(list(cache.get("comics_ciencia_ficcion") or []))
-            comics_super_desc = sfw(list(cache.get("comics_superheroes") or []))
-            comics_comedia_desc = sfw(list(cache.get("comics_comedia") or []))
-            comics_romance_desc = sfw(list(cache.get("comics_romance") or []))
-            manga_desc = sfw(list(cache.get("manga_manhwa") or []))
-            manga_accion_desc = sfw(list(cache.get("manga_accion_aventura") or []))
-            manga_misterio_desc = sfw(list(cache.get("manga_misterio_terror") or []))
-            manga_comedia_desc = sfw(list(cache.get("manga_comedia") or []))
-            manga_scifi_desc = sfw(list(cache.get("manga_ciencia_ficcion") or []))
-            manga_fantasia_desc = sfw(list(cache.get("manga_fantasia") or []))
-            manga_romance_desc = sfw(list(cache.get("manga_romance") or []))
-            manga_sol_desc = sfw(list(cache.get("manga_slice_of_life") or []))
-            manga_deportes_desc = sfw(list(cache.get("manga_deportes") or []))
-            manhwa_desc = sfw(list(cache.get("manhwa_destacados") or []))
-            catalogo_externo = sfw(list(cache.get("catalogo_externo") or []))
+            secciones = _cargar_secciones_desde_cache(cache)
 
-        modo_offline = bool(errores_api) and not (
-            famosos_desc or dominio_pub or sugerencias_desc or catalogo_externo or comics_desc or manga_desc
+        modo_offline = bool(errores_api) and not any(
+            secciones[k] for k in ("famosos", "dominio_publico", "sugerencias", "catalogo_externo", "comics_gratis", "manga_manhwa")
         )
-        if len(errores_api) >= 3 and not (famosos_desc or sugerencias_desc):
+        if len(errores_api) >= 3 and not (secciones["famosos"] or secciones["sugerencias"]):
             modo_offline = True
 
         perfil = _calcular_perfil(estado, idioma_ui=idioma_ui, modo_offline=modo_offline)
         estado["perfil_usuario"] = perfil
         _guardar_estado(estado)
 
-        locales = _leer_libros_locales_solo_lectura()
-        leidos_online = list(estado.get("leidos") or [])
-        seguir_leyendo = _priorizar_descargables(
-            _enriquecer_flags(biblioteca_apis.deduplicar_libros(leidos_online + locales), estado)
-        )
-        favoritos = _priorizar_descargables(_enriquecer_flags(list(estado.get("favoritos") or []), estado))
-        famosos_enr = _enriquecer_flags(famosos_desc, estado)
-        dominio_enr = _enriquecer_flags(dominio_pub, estado)
-        sugerencias_enr = _enriquecer_flags(sugerencias_desc or famosos_desc, estado)
-        externo_enr = _enriquecer_flags(catalogo_externo, estado)
-
-        destacado = (
-            (famosos_enr[0] if famosos_enr else None)
-            or (sugerencias_enr[0] if sugerencias_enr else None)
-            or (dominio_enr[0] if dominio_enr else None)
-            or (seguir_leyendo[0] if seguir_leyendo else None)
-            or (favoritos[0] if favoritos else None)
-            or (externo_enr[0] if externo_enr else None)
-        )
-
-        carriles = [
-            {
-                "id": "seguir_leyendo",
-                "titulo_key": "bib-carril-seguir-leyendo",
-                "categoria": "todos",
-                "libros": seguir_leyendo,
-            },
-            {
-                "id": "favoritos",
-                "titulo_key": "bib-carril-favoritos",
-                "categoria": "todos",
-                "libros": favoritos,
-            },
-            {
-                "id": "sugerencias",
-                "titulo_key": "bib-carril-sugerencias",
-                "categoria": "libro",
-                "libros": sugerencias_enr,
-                "razon_personalizacion": perfil["razon_personalizacion"],
-            },
-            {
-                "id": "famosos",
-                "titulo_key": "bib-carril-famosos",
-                "categoria": "libro",
-                "libros": famosos_enr,
-            },
-            {
-                "id": "genero_accion_aventura",
-                "titulo_key": "bib-carril-accion-aventura",
-                "categoria": "libro",
-                "libros": _enriquecer_flags(accion_desc, estado),
-            },
-            {
-                "id": "genero_misterio",
-                "titulo_key": "bib-carril-misterio",
-                "categoria": "libro",
-                "libros": _enriquecer_flags(misterio_desc, estado),
-            },
-            {
-                "id": "genero_terror",
-                "titulo_key": "bib-carril-terror",
-                "categoria": "libro",
-                "libros": _enriquecer_flags(terror_desc, estado),
-            },
-            {
-                "id": "genero_superacion",
-                "titulo_key": "bib-carril-superacion",
-                "categoria": "libro",
-                "libros": _enriquecer_flags(superacion_desc, estado),
-            },
-            {
-                "id": "genero_ciencia",
-                "titulo_key": "bib-carril-ciencia",
-                "categoria": "libro",
-                "libros": _enriquecer_flags(ciencia_desc, estado),
-            },
-            {
-                "id": "revistas_cientificas",
-                "titulo_key": "bib-carril-revistas-cientificas",
-                "categoria": "libro",
-                "libros": _enriquecer_flags(revistas_cientificas_desc, estado),
-            },
-            {
-                "id": "genero_filosofia",
-                "titulo_key": "bib-carril-filosofia",
-                "categoria": "libro",
-                "libros": _enriquecer_flags(filosofia_desc, estado),
-            },
-            {
-                "id": "genero_historia",
-                "titulo_key": "bib-carril-historia",
-                "categoria": "libro",
-                "libros": _enriquecer_flags(historia_desc, estado),
-            },
-            {
-                "id": "genero_comedia",
-                "titulo_key": "bib-carril-comedia",
-                "categoria": "libro",
-                "libros": _enriquecer_flags(comedia_desc, estado),
-            },
-            {
-                "id": "genero_ciencia_ficcion",
-                "titulo_key": "bib-carril-ciencia-ficcion",
-                "categoria": "libro",
-                "libros": _enriquecer_flags(scifi_desc, estado),
-            },
-            {
-                "id": "genero_romance",
-                "titulo_key": "bib-carril-romance",
-                "categoria": "libro",
-                "libros": _enriquecer_flags(romance_desc, estado),
-            },
-            {
-                "id": "genero_psicologia",
-                "titulo_key": "bib-carril-psicologia",
-                "categoria": "libro",
-                "libros": _enriquecer_flags(psicologia_desc, estado),
-            },
-            {
-                "id": "comics_gratis",
-                "titulo_key": "bib-carril-comics",
-                "categoria": "comic",
-                "libros": _enriquecer_flags(comics_desc, estado),
-            },
-            {
-                "id": "comics_accion_aventura",
-                "titulo_key": "bib-carril-comics-accion",
-                "categoria": "comic",
-                "libros": _enriquecer_flags(comics_accion_desc, estado),
-            },
-            {
-                "id": "comics_misterio_terror",
-                "titulo_key": "bib-carril-comics-misterio-terror",
-                "categoria": "comic",
-                "libros": _enriquecer_flags(comics_misterio_desc, estado),
-            },
-            {
-                "id": "comics_ciencia_ficcion",
-                "titulo_key": "bib-carril-comics-scifi",
-                "categoria": "comic",
-                "libros": _enriquecer_flags(comics_scifi_desc, estado),
-            },
-            {
-                "id": "comics_superheroes",
-                "titulo_key": "bib-carril-comics-superheroes",
-                "categoria": "comic",
-                "libros": _enriquecer_flags(comics_super_desc, estado),
-            },
-            {
-                "id": "comics_comedia",
-                "titulo_key": "bib-carril-comics-comedia",
-                "categoria": "comic",
-                "libros": _enriquecer_flags(comics_comedia_desc, estado),
-            },
-            {
-                "id": "comics_romance",
-                "titulo_key": "bib-carril-comics-romance",
-                "categoria": "comic",
-                "libros": _enriquecer_flags(comics_romance_desc, estado),
-            },
-            {
-                "id": "manga_manhwa",
-                "titulo_key": "bib-carril-manga-manhwa",
-                "categoria": "manga",
-                "libros": _enriquecer_flags(manga_desc, estado),
-            },
-            {
-                "id": "manga_accion_aventura",
-                "titulo_key": "bib-carril-manga-accion",
-                "categoria": "manga",
-                "libros": _enriquecer_flags(manga_accion_desc, estado),
-            },
-            {
-                "id": "manga_misterio_terror",
-                "titulo_key": "bib-carril-manga-misterio-terror",
-                "categoria": "manga",
-                "libros": _enriquecer_flags(manga_misterio_desc, estado),
-            },
-            {
-                "id": "manga_comedia",
-                "titulo_key": "bib-carril-manga-comedia",
-                "categoria": "manga",
-                "libros": _enriquecer_flags(manga_comedia_desc, estado),
-            },
-            {
-                "id": "manga_ciencia_ficcion",
-                "titulo_key": "bib-carril-manga-scifi",
-                "categoria": "manga",
-                "libros": _enriquecer_flags(manga_scifi_desc, estado),
-            },
-            {
-                "id": "manga_fantasia",
-                "titulo_key": "bib-carril-manga-fantasia",
-                "categoria": "manga",
-                "libros": _enriquecer_flags(manga_fantasia_desc, estado),
-            },
-            {
-                "id": "manga_romance",
-                "titulo_key": "bib-carril-manga-romance",
-                "categoria": "manga",
-                "libros": _enriquecer_flags(manga_romance_desc, estado),
-            },
-            {
-                "id": "manga_slice_of_life",
-                "titulo_key": "bib-carril-manga-slice-of-life",
-                "categoria": "manga",
-                "libros": _enriquecer_flags(manga_sol_desc, estado),
-            },
-            {
-                "id": "manga_deportes",
-                "titulo_key": "bib-carril-manga-deportes",
-                "categoria": "manga",
-                "libros": _enriquecer_flags(manga_deportes_desc, estado),
-            },
-            {
-                "id": "manhwa_destacados",
-                "titulo_key": "bib-carril-manhwa",
-                "categoria": "manga",
-                "libros": _enriquecer_flags(manhwa_desc, estado),
-            },
-            {
-                "id": "dominio_publico",
-                "titulo_key": "bib-carril-dominio-publico",
-                "categoria": "libro",
-                "libros": dominio_enr,
-            },
-            {
-                "id": "catalogo_externo",
-                "titulo_key": "bib-carril-catalogo-externo",
-                "categoria": "libro",
-                "solo_referencia": True,
-                "libros": externo_enr,
-            },
-        ]
-
-        mis_libros = _construir_mis_libros(estado)
-        seguir_leyendo_mis_libros = _construir_seguir_leyendo_mis_libros(estado)
+        destacado, carriles = _construir_carriles_catalogo(secciones, estado, perfil)
 
         return {
             "ok": True,
@@ -976,8 +732,8 @@ def obtener_catalogo_biblioteca(idioma_ui: str = "es", forzar_refresco: bool = F
             "actualizado_en": estado.get("actualizado_en", ""),
             "filtro_explicito": bool(estado.get("filtro_explicito", True)),
             "etiquetas_personalizadas": list(estado.get("etiquetas_personalizadas") or []),
-            "mis_libros": mis_libros,
-            "seguir_leyendo_mis_libros": seguir_leyendo_mis_libros,
+            "mis_libros": _construir_mis_libros(estado),
+            "seguir_leyendo_mis_libros": _construir_seguir_leyendo_mis_libros(estado),
         }
 
 
@@ -1338,6 +1094,96 @@ def marcar_libro_leido_biblioteca(libro: Dict[str, Any]) -> Dict[str, Any]:
     return {"ok": True, "en_leidos": True, "id": lid, "perfil": perfil}
 
 
+def _emitir_progreso_libro(
+    fase: str,
+    activo: bool,
+    porcentaje: int,
+    bytes_descargados: int = 0,
+    bytes_totales: int = 0,
+) -> None:
+    _emitir_progreso_descarga_biblioteca({
+        "activo": activo,
+        "modo": "libro",
+        "fase": fase,
+        "porcentaje": porcentaje,
+        "bytes_descargados": bytes_descargados,
+        "bytes_totales": bytes_totales,
+        "capitulo_actual": 0,
+        "total_capitulos": 0,
+        "pagina_actual": 0,
+        "total_paginas": 0,
+        "capitulo_label": "",
+    })
+
+
+def _abrir_stream_descarga_seguro(
+    url_candidata: str,
+    headers_dl: Dict[str, str],
+) -> Tuple[Optional[Any], str]:
+    url_actual = url_candidata
+    resp = None
+    for _ in range(6):
+        ok_hop, err_hop = _es_host_permitido(url_actual, _HOSTS_DESCARGA_PERMITIDOS)
+        if not ok_hop:
+            return None, err_hop or "Host no permitido"
+        resp = requests.get(
+            url_actual,
+            headers=headers_dl,
+            stream=True,
+            timeout=20,
+            allow_redirects=False,
+        )
+        if resp.status_code in (301, 302, 303, 307, 308):
+            loc = resp.headers.get("Location") or ""
+            if not loc:
+                return None, "Redirección sin destino"
+            url_actual = urljoin(url_actual, loc)
+            continue
+        break
+    if resp is None or resp.status_code != 200:
+        code = resp.status_code if resp is not None else "sin respuesta"
+        return None, f"Error HTTP {code}"
+    return resp, ""
+
+
+def _escribir_stream_descarga_a_tmp(
+    resp: Any,
+    ruta_tmp: str,
+    formato: str,
+    total_esperado: int,
+) -> Tuple[int, str, bool]:
+    """Escribe stream a ruta_tmp. Retorna (bytes_escritos, error_fatal, pdf_invalido)."""
+    total = 0
+    ultimo_emit_bytes = -1
+    cabecera = bytearray()
+    pdf_invalido = False
+    with open(ruta_tmp, "wb") as f:
+        for chunk in resp.iter_content(chunk_size=65536):
+            if not chunk:
+                continue
+            if len(cabecera) < 16:
+                cabecera.extend(chunk[: 16 - len(cabecera)])
+                if formato == "pdf" and len(cabecera) >= 4 and b"%PDF" not in bytes(cabecera):
+                    pdf_invalido = True
+                    break
+            total += len(chunk)
+            if total > _MAX_BYTES_DESCARGA:
+                f.close()
+                if os.path.exists(ruta_tmp):
+                    os.remove(ruta_tmp)
+                return 0, "El archivo supera el límite de 50 MB", False
+            f.write(chunk)
+            if ultimo_emit_bytes < 0 or (total - ultimo_emit_bytes) >= 131072 or (total_esperado > 0 and total >= total_esperado):
+                ultimo_emit_bytes = total
+                pct = (
+                    min(99, round((total * 100) / total_esperado))
+                    if total_esperado > 0
+                    else min(95, round((total / (total + 524288)) * 100))
+                )
+                _emitir_progreso_libro("descargando", True, pct, total, total_esperado)
+    return total, "", pdf_invalido
+
+
 @eel.expose
 def descargar_y_preparar_libro_biblioteca(libro: Dict[str, Any]) -> Dict[str, Any]:
     if not isinstance(libro, dict):
@@ -1355,8 +1201,7 @@ def descargar_y_preparar_libro_biblioteca(libro: Dict[str, Any]) -> Dict[str, An
         resolved_url, err_res = biblioteca_apis_extra.resolver_url_pdf_archive(ident)
         if err_res or not resolved_url:
             return {"ok": False, "ruta_local": "", "formato": "pdf", "id": lid, "error": err_res or "No se pudo resolver PDF de Archive.org"}
-        url = resolved_url
-        formato = "pdf"
+        url, formato = resolved_url, "pdf"
 
     if formato not in _EXTENSIONES_PERMITIDAS:
         return {"ok": False, "ruta_local": "", "formato": formato, "id": lid, "error": "Formato no soportado"}
@@ -1367,8 +1212,7 @@ def descargar_y_preparar_libro_biblioteca(libro: Dict[str, Any]) -> Dict[str, An
 
     dir_destino = os.path.realpath(_dir_libros_biblioteca())
     os.makedirs(dir_destino, exist_ok=True)
-    nombre_archivo = _nombre_archivo_seguro(libro, formato)
-    ruta_final = os.path.realpath(os.path.join(dir_destino, nombre_archivo))
+    ruta_final = os.path.realpath(os.path.join(dir_destino, _nombre_archivo_seguro(libro, formato)))
     if not ruta_final.startswith(dir_destino + os.sep):
         return {"ok": False, "ruta_local": "", "formato": formato, "id": lid, "error": "Ruta de destino inválida"}
 
@@ -1389,42 +1233,13 @@ def descargar_y_preparar_libro_biblioteca(libro: Dict[str, Any]) -> Dict[str, An
     }
     try:
         for url_candidata in candidatas:
-            url_actual = url_candidata
-            resp = None
-            err_intento = ""
-            for _ in range(6):
-                ok_hop, err_hop = _es_host_permitido(url_actual, _HOSTS_DESCARGA_PERMITIDOS)
-                if not ok_hop:
-                    err_intento = err_hop or "Host no permitido"
-                    resp = None
-                    break
-                resp = requests.get(
-                    url_actual,
-                    headers=headers_dl,
-                    stream=True,
-                    timeout=20,
-                    allow_redirects=False,
-                )
-                if resp.status_code in (301, 302, 303, 307, 308):
-                    loc = resp.headers.get("Location") or ""
-                    if not loc:
-                        err_intento = "Redirección sin destino"
-                        resp = None
-                        break
-                    url_actual = urljoin(url_actual, loc)
-                    continue
-                break
-
-            if err_intento:
-                ultimo_error = err_intento
-                continue
-            if resp is None or resp.status_code != 200:
-                code = resp.status_code if resp is not None else "sin respuesta"
-                ultimo_error = f"Error HTTP {code}"
+            resp, err_stream = _abrir_stream_descarga_seguro(url_candidata, headers_dl)
+            if err_stream or resp is None:
+                ultimo_error = err_stream or ultimo_error
                 continue
 
-            cl = resp.headers.get("Content-Length")
             total_esperado = 0
+            cl = resp.headers.get("Content-Length")
             if cl:
                 try:
                     total_esperado = int(cl)
@@ -1433,46 +1248,9 @@ def descargar_y_preparar_libro_biblioteca(libro: Dict[str, Any]) -> Dict[str, An
                 except ValueError:
                     total_esperado = 0
 
-            total = 0
-            ultimo_emit_bytes = -1
-            cabecera = bytearray()
-            pdf_invalido = False
-            with open(ruta_tmp, "wb") as f:
-                for chunk in resp.iter_content(chunk_size=65536):
-                    if not chunk:
-                        continue
-                    if len(cabecera) < 16:
-                        cabecera.extend(chunk[: 16 - len(cabecera)])
-                        if formato == "pdf" and len(cabecera) >= 4 and b"%PDF" not in bytes(cabecera):
-                            pdf_invalido = True
-                            break
-                    total += len(chunk)
-                    if total > _MAX_BYTES_DESCARGA:
-                        f.close()
-                        if os.path.exists(ruta_tmp):
-                            os.remove(ruta_tmp)
-                        return {"ok": False, "ruta_local": "", "formato": formato, "id": lid, "error": "El archivo supera el límite de 50 MB"}
-                    f.write(chunk)
-                    if ultimo_emit_bytes < 0 or (total - ultimo_emit_bytes) >= 131072 or (total_esperado > 0 and total >= total_esperado):
-                        ultimo_emit_bytes = total
-                        pct = (
-                            min(99, round((total * 100) / total_esperado))
-                            if total_esperado > 0
-                            else min(95, round((total / (total + 524288)) * 100))
-                        )
-                        _emitir_progreso_descarga_biblioteca({
-                            "activo": True,
-                            "modo": "libro",
-                            "fase": "descargando",
-                            "porcentaje": pct,
-                            "bytes_descargados": total,
-                            "bytes_totales": total_esperado,
-                            "capitulo_actual": 0,
-                            "total_capitulos": 0,
-                            "pagina_actual": 0,
-                            "total_paginas": 0,
-                            "capitulo_label": "",
-                        })
+            total, err_tam, pdf_invalido = _escribir_stream_descarga_a_tmp(resp, ruta_tmp, formato, total_esperado)
+            if err_tam:
+                return {"ok": False, "ruta_local": "", "formato": formato, "id": lid, "error": err_tam}
 
             if pdf_invalido or total == 0:
                 if os.path.exists(ruta_tmp):
@@ -1485,49 +1263,13 @@ def descargar_y_preparar_libro_biblioteca(libro: Dict[str, Any]) -> Dict[str, An
 
             os.replace(ruta_tmp, ruta_final)
             _registrar_descarga_en_leidos(libro, ruta_final, formato)
-            _emitir_progreso_descarga_biblioteca({
-                "activo": False,
-                "modo": "libro",
-                "fase": "completado",
-                "porcentaje": 100,
-                "bytes_descargados": total,
-                "bytes_totales": total_esperado or total,
-                "capitulo_actual": 0,
-                "total_capitulos": 0,
-                "pagina_actual": 0,
-                "total_paginas": 0,
-                "capitulo_label": "",
-            })
+            _emitir_progreso_libro("completado", False, 100, total, total_esperado or total)
             return {"ok": True, "ruta_local": ruta_final, "formato": formato, "id": lid}
 
-        _emitir_progreso_descarga_biblioteca({
-            "activo": False,
-            "modo": "libro",
-            "fase": "error",
-            "porcentaje": 0,
-            "bytes_descargados": 0,
-            "bytes_totales": 0,
-            "capitulo_actual": 0,
-            "total_capitulos": 0,
-            "pagina_actual": 0,
-            "total_paginas": 0,
-            "capitulo_label": "",
-        })
+        _emitir_progreso_libro("error", False, 0)
         return {"ok": False, "ruta_local": "", "formato": formato, "id": lid, "error": ultimo_error}
     except Exception as exc:
-        _emitir_progreso_descarga_biblioteca({
-            "activo": False,
-            "modo": "libro",
-            "fase": "error",
-            "porcentaje": 0,
-            "bytes_descargados": 0,
-            "bytes_totales": 0,
-            "capitulo_actual": 0,
-            "total_capitulos": 0,
-            "pagina_actual": 0,
-            "total_paginas": 0,
-            "capitulo_label": "",
-        })
+        _emitir_progreso_libro("error", False, 0)
         if os.path.exists(ruta_tmp):
             try:
                 os.remove(ruta_tmp)
@@ -1904,15 +1646,34 @@ def descargar_capitulo_mangadex_biblioteca(
     return res
 
 
-@eel.expose
-def descargar_y_unir_capitulos_mangadex_biblioteca(
-    libro: Dict[str, Any],
-    capitulos: List[Dict[str, Any]],
-    idioma_label: str = "",
-) -> Dict[str, Any]:
-    from backend.documento import organizador_pdf
+def _emitir_progreso_lote_mangadex(
+    fase: str,
+    activo: bool,
+    porcentaje: int,
+    bytes_descargados: int,
+    capitulo_actual: int,
+    total_capitulos: int,
+    pagina_actual: int = 0,
+    total_paginas: int = 0,
+    capitulo_label: str = "",
+) -> None:
+    _emitir_progreso_descarga_biblioteca({
+        "activo": activo,
+        "modo": "lote",
+        "fase": fase,
+        "porcentaje": porcentaje,
+        "bytes_descargados": bytes_descargados,
+        "capitulo_actual": capitulo_actual,
+        "total_capitulos": total_capitulos,
+        "pagina_actual": pagina_actual,
+        "total_paginas": total_paginas,
+        "capitulo_label": capitulo_label,
+    })
 
-    lid = str((libro or {}).get("id") or "mangadex:completo")
+
+def _filtrar_capitulos_mangadex_descargables(
+    capitulos: List[Dict[str, Any]],
+) -> List[Tuple[str, str]]:
     vistos = set()
     validos: List[Tuple[str, str]] = []
     for raw in capitulos or []:
@@ -1924,15 +1685,72 @@ def descargar_y_unir_capitulos_mangadex_biblioteca(
         vistos.add(cid)
         label = str(raw.get("capitulo") or cid[:8]).strip()
         validos.append((cid, label))
+    return validos
 
+
+def _descargar_lote_capitulos_mangadex(
+    libro: Dict[str, Any],
+    validos: List[Tuple[str, str]],
+    tmp_dir_lote: str,
+) -> Tuple[List[str], int, int, str]:
+    rutas_descargadas: List[str] = []
+    ultimo_error = ""
+    fallidos = 0
+    total_caps = len(validos)
+    bytes_acumulados = 0
+    pdfs_existentes = _listar_pdfs_biblioteca()
+
+    for idx_cap, (cid, label) in enumerate(validos):
+        base_bytes = bytes_acumulados
+
+        def _on_prog_lote(pag_actual: int, total_pags: int, bytes_cap: int) -> None:
+            frac = (idx_cap + (pag_actual / max(1, total_pags))) / max(1, total_caps)
+            pct = min(95, round(frac * 95))
+            _emitir_progreso_lote_mangadex(
+                "descargando", True, pct, base_bytes + bytes_cap,
+                idx_cap + 1, total_caps, pag_actual, total_pags, label,
+            )
+
+        ruta_individual_cache = _buscar_pdf_por_prefijo(pdfs_existentes, f"{_prefijo_capitulo_mangadex(cid)}_")
+        if ruta_individual_cache:
+            tam_cache = os.path.getsize(ruta_individual_cache)
+            rutas_descargadas.append(ruta_individual_cache)
+            bytes_acumulados += tam_cache
+            _on_prog_lote(1, 1, tam_cache)
+            continue
+
+        res_cap = _descargar_capitulo_mangadex_a_ruta(
+            libro, cid, label, registrar_leido=False,
+            on_progreso=_on_prog_lote, dir_destino_override=tmp_dir_lote,
+        )
+        if res_cap.get("ok") and res_cap.get("ruta_local"):
+            rutas_descargadas.append(str(res_cap["ruta_local"]))
+            bytes_acumulados += int(res_cap.get("bytes") or 0)
+        else:
+            fallidos += 1
+            ultimo_error = str(res_cap.get("error") or "Error al descargar capítulo")
+            logger.warning(f"[Biblioteca] No se pudo descargar capítulo {cid}: {ultimo_error}")
+
+        if idx_cap + 1 < total_caps and not res_cap.get("desde_cache") and _PAUSA_CAPITULO_MANGADEX_SEG > 0:
+            time.sleep(_PAUSA_CAPITULO_MANGADEX_SEG)
+
+    return rutas_descargadas, bytes_acumulados, fallidos, ultimo_error
+
+
+@eel.expose
+def descargar_y_unir_capitulos_mangadex_biblioteca(
+    libro: Dict[str, Any],
+    capitulos: List[Dict[str, Any]],
+    idioma_label: str = "",
+) -> Dict[str, Any]:
+    from backend.documento import organizador_pdf
+
+    lid = str((libro or {}).get("id") or "mangadex:completo")
+    validos = _filtrar_capitulos_mangadex_descargables(capitulos)
     if len(validos) < 2:
         return {
-            "ok": False,
-            "ruta_local": "",
-            "formato": "pdf",
-            "id": lid,
-            "paginas": 0,
-            "capitulos_unidos": 0,
+            "ok": False, "ruta_local": "", "formato": "pdf", "id": lid,
+            "paginas": 0, "capitulos_unidos": 0,
             "error": "Se requieren al menos 2 capítulos descargables para unir.",
         }
 
@@ -1944,8 +1762,7 @@ def descargar_y_unir_capitulos_mangadex_biblioteca(
         "id": f"md_all_{firma}",
         "titulo": f"{(libro or {}).get('titulo') or 'manga'}_completo_{idioma_limpio}_{len(validos)}caps",
     }
-    nombre_archivo = _nombre_archivo_seguro(libro_unido, "pdf")
-    ruta_final = os.path.realpath(os.path.join(dir_destino, nombre_archivo))
+    ruta_final = os.path.realpath(os.path.join(dir_destino, _nombre_archivo_seguro(libro_unido, "pdf")))
     if not ruta_final.startswith(dir_destino + os.sep):
         return {"ok": False, "ruta_local": "", "formato": "pdf", "id": lid, "paginas": 0, "capitulos_unidos": 0, "error": "Ruta de destino inválida"}
 
@@ -1959,138 +1776,38 @@ def descargar_y_unir_capitulos_mangadex_biblioteca(
         if n_pags > 0:
             _registrar_descarga_en_leidos(libro or {"id": lid}, ruta_final, "pdf")
             return {
-                "ok": True,
-                "ruta_local": ruta_final,
-                "formato": "pdf",
-                "id": lid,
-                "paginas": n_pags,
-                "capitulos_unidos": len(validos),
-                "capitulos_fallidos": 0,
+                "ok": True, "ruta_local": ruta_final, "formato": "pdf", "id": lid,
+                "paginas": n_pags, "capitulos_unidos": len(validos), "capitulos_fallidos": 0,
             }
 
-    rutas_descargadas: List[str] = []
-    ultimo_error = ""
-    fallidos = 0
     total_caps = len(validos)
-    bytes_acumulados = 0
-    pdfs_existentes = _listar_pdfs_biblioteca()
-
     with tempfile.TemporaryDirectory(prefix="lira_md_lote_") as tmp_dir_lote:
-        for idx_cap, (cid, label) in enumerate(validos):
-            base_bytes = bytes_acumulados
-
-            def _on_prog_lote(pag_actual: int, total_pags: int, bytes_cap: int) -> None:
-                frac = (idx_cap + (pag_actual / max(1, total_pags))) / max(1, total_caps)
-                pct = min(95, round(frac * 95))
-                _emitir_progreso_descarga_biblioteca({
-                    "activo": True,
-                    "modo": "lote",
-                    "fase": "descargando",
-                    "porcentaje": pct,
-                    "bytes_descargados": base_bytes + bytes_cap,
-                    "capitulo_actual": idx_cap + 1,
-                    "total_capitulos": total_caps,
-                    "pagina_actual": pag_actual,
-                    "total_paginas": total_pags,
-                    "capitulo_label": label,
-                })
-
-            ruta_individual_cache = _buscar_pdf_por_prefijo(pdfs_existentes, f"{_prefijo_capitulo_mangadex(cid)}_")
-            if ruta_individual_cache:
-                tam_cache = os.path.getsize(ruta_individual_cache)
-                rutas_descargadas.append(ruta_individual_cache)
-                bytes_acumulados += tam_cache
-                _on_prog_lote(1, 1, tam_cache)
-                continue
-
-            res_cap = _descargar_capitulo_mangadex_a_ruta(
-                libro,
-                cid,
-                label,
-                registrar_leido=False,
-                on_progreso=_on_prog_lote,
-                dir_destino_override=tmp_dir_lote,
-            )
-            if res_cap.get("ok") and res_cap.get("ruta_local"):
-                rutas_descargadas.append(str(res_cap["ruta_local"]))
-                bytes_acumulados += int(res_cap.get("bytes") or 0)
-            else:
-                fallidos += 1
-                ultimo_error = str(res_cap.get("error") or "Error al descargar capítulo")
-                logger.warning(f"[Biblioteca] No se pudo descargar capítulo {cid}: {ultimo_error}")
-
-            if idx_cap + 1 < total_caps and not res_cap.get("desde_cache") and _PAUSA_CAPITULO_MANGADEX_SEG > 0:
-                time.sleep(_PAUSA_CAPITULO_MANGADEX_SEG)
+        rutas_descargadas, bytes_acumulados, fallidos, ultimo_error = _descargar_lote_capitulos_mangadex(
+            libro, validos, tmp_dir_lote
+        )
 
         if len(rutas_descargadas) < 2:
-            _emitir_progreso_descarga_biblioteca({
-                "activo": False,
-                "modo": "lote",
-                "fase": "error",
-                "porcentaje": 0,
-                "bytes_descargados": bytes_acumulados,
-                "capitulo_actual": total_caps,
-                "total_capitulos": total_caps,
-                "pagina_actual": 0,
-                "total_paginas": 0,
-                "capitulo_label": "",
-            })
+            _emitir_progreso_lote_mangadex("error", False, 0, bytes_acumulados, total_caps, total_caps)
             return {
-                "ok": False,
-                "ruta_local": "",
-                "formato": "pdf",
-                "id": lid,
-                "paginas": 0,
-                "capitulos_unidos": len(rutas_descargadas),
+                "ok": False, "ruta_local": "", "formato": "pdf", "id": lid,
+                "paginas": 0, "capitulos_unidos": len(rutas_descargadas),
                 "error": ultimo_error or "No se pudieron descargar suficientes capítulos para unir.",
             }
 
-        _emitir_progreso_descarga_biblioteca({
-            "activo": True,
-            "modo": "lote",
-            "fase": "uniendo",
-            "porcentaje": 96,
-            "bytes_descargados": bytes_acumulados,
-            "capitulo_actual": total_caps,
-            "total_capitulos": total_caps,
-            "pagina_actual": 0,
-            "total_paginas": 0,
-            "capitulo_label": "",
-        })
-
+        _emitir_progreso_lote_mangadex("uniendo", True, 96, bytes_acumulados, total_caps, total_caps)
         try:
             resultado = organizador_pdf.juntar_pdfs_en_archivo(rutas_descargadas, ruta_final)
             _registrar_descarga_en_leidos(libro or {"id": lid}, resultado["ruta"], "pdf")
-            _emitir_progreso_descarga_biblioteca({
-                "activo": False,
-                "modo": "lote",
-                "fase": "completado",
-                "porcentaje": 100,
-                "bytes_descargados": bytes_acumulados,
-                "capitulo_actual": total_caps,
-                "total_capitulos": total_caps,
-                "pagina_actual": 0,
-                "total_paginas": 0,
-                "capitulo_label": "",
-            })
+            _emitir_progreso_lote_mangadex("completado", False, 100, bytes_acumulados, total_caps, total_caps)
             return {
-                "ok": True,
-                "ruta_local": resultado["ruta"],
-                "formato": "pdf",
-                "id": lid,
-                "paginas": resultado["total_paginas"],
-                "capitulos_unidos": resultado["archivos_unidos"],
+                "ok": True, "ruta_local": resultado["ruta"], "formato": "pdf", "id": lid,
+                "paginas": resultado["total_paginas"], "capitulos_unidos": resultado["archivos_unidos"],
                 "capitulos_fallidos": fallidos,
             }
         except Exception as exc:
             return {
-                "ok": False,
-                "ruta_local": "",
-                "formato": "pdf",
-                "id": lid,
-                "paginas": 0,
-                "capitulos_unidos": 0,
-                "error": str(exc),
+                "ok": False, "ruta_local": "", "formato": "pdf", "id": lid,
+                "paginas": 0, "capitulos_unidos": 0, "error": str(exc),
             }
 
 

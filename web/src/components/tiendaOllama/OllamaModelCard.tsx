@@ -19,6 +19,39 @@ export interface OllamaModelCardProps {
   onCancelar: (nombre: string) => void;
 }
 
+function resolverEstadoProgresoCard(
+  progreso: ProgresoTarjetaOllama | undefined,
+  enCurso: boolean,
+  estaPausado: boolean,
+  ultimoPct: number
+): { visible: boolean; color: string; texto: string } {
+  if (progreso?.visible) {
+    return { visible: true, color: progreso.color, texto: progreso.texto };
+  }
+  if (enCurso) {
+    return {
+      visible: true,
+      color: '#0984e3',
+      texto: estaPausado ? `Pausado (${ultimoPct}%)` : `Descargando (${ultimoPct}%)`,
+    };
+  }
+  return { visible: false, color: '#0984e3', texto: '' };
+}
+
+function resolverTextoBotonCard(
+  enCurso: boolean,
+  estaPausado: boolean,
+  yaInstalado: boolean,
+  progreso: ProgresoTarjetaOllama | undefined
+): string {
+  if (enCurso) return estaPausado ? 'Pausado' : 'Descargando...';
+  if (yaInstalado) return 'Usar modelo';
+  if (progreso?.visible && progreso.color === '#d63031' && progreso.texto !== 'Cancelado') {
+    return 'Reintentar';
+  }
+  return 'Instalar y Usar';
+}
+
 export function OllamaModelCard({
   modelo,
   yaInstalado,
@@ -37,28 +70,9 @@ export function OllamaModelCard({
     estadoDescarga === 'descargando' || estadoDescarga === 'pausado';
   const estaPausado = estadoDescarga === 'pausado';
 
-  const progVisible = Boolean(progreso?.visible) || enCurso;
-  const progColor = progreso?.visible ? progreso.color : '#0984e3';
-  const progTexto = progreso?.visible
-    ? progreso.texto
-    : enCurso
-      ? estaPausado
-        ? `Pausado (${ultimoPct}%)`
-        : `Descargando (${ultimoPct}%)`
-      : '';
-
-  let textoBoton = 'Instalar y Usar';
-  if (enCurso) {
-    textoBoton = estaPausado ? 'Pausado' : 'Descargando...';
-  } else if (yaInstalado) {
-    textoBoton = 'Usar modelo';
-  } else if (
-    progreso?.visible &&
-    progreso.color === '#d63031' &&
-    progreso.texto !== 'Cancelado'
-  ) {
-    textoBoton = 'Reintentar';
-  }
+  const { visible: progVisible, color: progColor, texto: progTexto } =
+    resolverEstadoProgresoCard(progreso, enCurso, estaPausado, ultimoPct);
+  const textoBoton = resolverTextoBotonCard(enCurso, estaPausado, yaInstalado, progreso);
 
   return (
     <div style="border:1px solid #dfe6e9; border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; background:#fff;">

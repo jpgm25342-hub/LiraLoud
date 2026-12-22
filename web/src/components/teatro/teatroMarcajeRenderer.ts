@@ -6,6 +6,7 @@ import {
   esModoTeatroComic,
   normalizarRangoIndices,
   type BBoxGloboTeatro,
+  type MarcaTeatroRango,
 } from './teatroMarcajePure';
 import {
   $colorMarcajeActivo,
@@ -175,6 +176,60 @@ function dibujarGloboMarcado(
   }
 }
 
+function dibujarOverlayMarcajeComic(
+  ctx: CanvasRenderingContext2D,
+  z: number,
+  datos: DatosPaginaPdf,
+  marcasPag: MarcaTeatroRango[],
+  palabraHover: PalabraPdf | null | undefined
+): void {
+  for (const marca of marcasPag) {
+    if (marca.tipo !== 'globo' || !marca.bbox) continue;
+    dibujarGloboMarcado(ctx, z, marca.bbox, resolverColorDePersonaje(marca.personaje), marca.personaje);
+  }
+  if (!palabraHover?.bbox) return;
+  const cx = (palabraHover.bbox[0] + palabraHover.bbox[2]) * 0.5;
+  const cy = (palabraHover.bbox[1] + palabraHover.bbox[3]) * 0.5;
+  const hoverGlobo = buscarGloboBboxEnPunto(datos, cx, cy);
+  if (!hoverGlobo) return;
+  ctx.save();
+  ctx.strokeStyle = hexToRGBA($colorMarcajeActivo.get(), 0.9);
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 4]);
+  ctx.strokeRect(
+    hoverGlobo[0] * z - 4,
+    hoverGlobo[1] * z - 4,
+    (hoverGlobo[2] - hoverGlobo[0]) * z + 8,
+    (hoverGlobo[3] - hoverGlobo[1]) * z + 8
+  );
+  ctx.restore();
+}
+
+function dibujarOverlayMarcajeTexto(
+  ctx: CanvasRenderingContext2D,
+  z: number,
+  datos: DatosPaginaPdf,
+  pagina: number,
+  marcasPag: MarcaTeatroRango[],
+  palabraHover: PalabraPdf | null | undefined
+): void {
+  if (!datos.palabras) return;
+  const palabras = datos.palabras as unknown as PalabraPdf[];
+  for (const marca of marcasPag) {
+    if (marca.tipo === 'globo') continue;
+    dibujarRangoPalabras(ctx, z, palabras, marca.inicio, marca.fin, resolverColorDePersonaje(marca.personaje), false);
+  }
+  const inicioPend = $inicioMarcajePendiente.get();
+  const esPreviewActivo =
+    $herramientaMarcajeTeatro.get() === 'marcar' &&
+    inicioPend !== null &&
+    $paginaInicioMarcaje.get() === pagina;
+  if (!esPreviewActivo) return;
+  const hoverIdx = encontrarIndicePalabraEnDatos(datos, palabraHover);
+  const finPreview = hoverIdx !== -1 ? hoverIdx : inicioPend;
+  dibujarRangoPalabras(ctx, z, palabras, inicioPend, finPreview, $colorMarcajeActivo.get(), true);
+}
+
 export function dibujarOverlayMarcajeTeatro(
   ctx: CanvasRenderingContext2D,
   z: number,
@@ -189,59 +244,10 @@ export function dibujarOverlayMarcajeTeatro(
   const marcasPag = $marcasTeatroBorrador.get()[String(pagina)] ?? [];
 
   if (esModoTeatroComic($modoLectura.get())) {
-    // Colorear cada globo de diálogo asignado
-    for (const marca of marcasPag) {
-      if (marca.tipo !== 'globo' || !marca.bbox) continue;
-      const color = resolverColorDePersonaje(marca.personaje);
-      dibujarGloboMarcado(ctx, z, marca.bbox, color, marca.personaje);
-    }
-    // Previsualizar globo bajo el cursor si está sobre una palabra
-    if (palabraHover?.bbox) {
-      const cx = (palabraHover.bbox[0] + palabraHover.bbox[2]) * 0.5;
-      const cy = (palabraHover.bbox[1] + palabraHover.bbox[3]) * 0.5;
-      const hoverGlobo = buscarGloboBboxEnPunto(datos, cx, cy);
-      if (hoverGlobo) {
-        ctx.save();
-        ctx.strokeStyle = hexToRGBA($colorMarcajeActivo.get(), 0.9);
-        ctx.lineWidth = 2;
-        ctx.setLineDash([5, 4]);
-        ctx.strokeRect(
-          hoverGlobo[0] * z - 4,
-          hoverGlobo[1] * z - 4,
-          (hoverGlobo[2] - hoverGlobo[0]) * z + 8,
-          (hoverGlobo[3] - hoverGlobo[1]) * z + 8
-        );
-        ctx.restore();
-      }
-    }
+    dibujarOverlayMarcajeComic(ctx, z, datos, marcasPag, palabraHover);
     return;
   }
-
-  if (!datos.palabras) return;
-  const palabras = datos.palabras as unknown as PalabraPdf[];
-
-  for (const marca of marcasPag) {
-    if (marca.tipo === 'globo') continue;
-    const color = resolverColorDePersonaje(marca.personaje);
-    dibujarRangoPalabras(ctx, z, palabras, marca.inicio, marca.fin, color, false);
-  }
-
-  const herramienta = $herramientaMarcajeTeatro.get();
-  const inicioPend = $inicioMarcajePendiente.get();
-  const pagPend = $paginaInicioMarcaje.get();
-  if (herramienta === 'marcar' && inicioPend !== null && pagPend === pagina) {
-    const hoverIdx = encontrarIndicePalabraEnDatos(datos, palabraHover);
-    const finPreview = hoverIdx !== -1 ? hoverIdx : inicioPend;
-    dibujarRangoPalabras(
-      ctx,
-      z,
-      palabras,
-      inicioPend,
-      finPreview,
-      $colorMarcajeActivo.get(),
-      true
-    );
-  }
+  dibujarOverlayMarcajeTexto(ctx, z, datos, pagina, marcasPag, palabraHover);
 }
 
 export function manejarClickMarcajeTeatroEnCanvas(

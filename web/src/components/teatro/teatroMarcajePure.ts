@@ -241,50 +241,53 @@ export function clonarMapaMarcasTeatro(mapa: MapaMarcasTeatro): MapaMarcasTeatro
   return copia;
 }
 
+function normalizarMarcaGlobo(
+  pagKey: string,
+  rec: Record<string, unknown>,
+  personaje: string
+): MarcaTeatroRango | null {
+  if (!Array.isArray(rec.bbox) || rec.bbox.length < 4) return null;
+  const nums = rec.bbox.slice(0, 4).map(Number);
+  if (!nums.every(Number.isFinite)) return null;
+  const bbox: BBoxGloboTeatro = [
+    Math.min(nums[0], nums[2]),
+    Math.min(nums[1], nums[3]),
+    Math.max(nums[0], nums[2]),
+    Math.max(nums[1], nums[3]),
+  ];
+  const id =
+    typeof rec.id === 'string' && rec.id
+      ? rec.id
+      : `g_${pagKey}_${Math.round(bbox[0])}_${Math.round(bbox[1])}`;
+  return { id, tipo: 'globo', bbox, inicio: 0, fin: 0, personaje };
+}
+
+function normalizarItemMarcaTeatro(
+  pagKey: string,
+  item: unknown
+): MarcaTeatroRango | null {
+  if (typeof item !== 'object' || item === null) return null;
+  const rec = item as Record<string, unknown>;
+  const personaje = limpiarNombrePersonajeTeatro(String(rec.personaje ?? ''));
+  if (!personaje) return null;
+  if (rec.tipo === 'globo') return normalizarMarcaGlobo(pagKey, rec, personaje);
+
+  const ini = Number(rec.inicio);
+  const fin = Number(rec.fin);
+  if (!Number.isFinite(ini) || !Number.isFinite(fin)) return null;
+  const [a, b] = normalizarRangoIndices(ini, fin);
+  const id = typeof rec.id === 'string' && rec.id ? rec.id : `m_${pagKey}_${a}_${b}`;
+  return { id, inicio: a, fin: b, personaje };
+}
+
 export function normalizarMapaMarcasTeatro(raw: unknown): MapaMarcasTeatro {
   if (typeof raw !== 'object' || raw === null) return {};
   const out: MapaMarcasTeatro = {};
   for (const [pagKey, lista] of Object.entries(raw as Record<string, unknown>)) {
     if (!Array.isArray(lista)) continue;
-    const validas: MarcaTeatroRango[] = [];
-    for (const item of lista) {
-      if (typeof item !== 'object' || item === null) continue;
-      const rec = item as Record<string, unknown>;
-      const personaje = limpiarNombrePersonajeTeatro(String(rec.personaje ?? ''));
-      if (!personaje) continue;
-
-      if (rec.tipo === 'globo' && Array.isArray(rec.bbox) && rec.bbox.length >= 4) {
-        const nums = rec.bbox.slice(0, 4).map(Number);
-        if (nums.every(Number.isFinite)) {
-          const bbox: BBoxGloboTeatro = [
-            Math.min(nums[0], nums[2]),
-            Math.min(nums[1], nums[3]),
-            Math.max(nums[0], nums[2]),
-            Math.max(nums[1], nums[3]),
-          ];
-          validas.push({
-            id: typeof rec.id === 'string' && rec.id ? rec.id : `g_${pagKey}_${Math.round(bbox[0])}_${Math.round(bbox[1])}`,
-            tipo: 'globo',
-            bbox,
-            inicio: 0,
-            fin: 0,
-            personaje,
-          });
-        }
-        continue;
-      }
-
-      const ini = Number(rec.inicio);
-      const fin = Number(rec.fin);
-      if (!Number.isFinite(ini) || !Number.isFinite(fin)) continue;
-      const [a, b] = normalizarRangoIndices(ini, fin);
-      validas.push({
-        id: typeof rec.id === 'string' && rec.id ? rec.id : `m_${pagKey}_${a}_${b}`,
-        inicio: a,
-        fin: b,
-        personaje,
-      });
-    }
+    const validas = lista
+      .map((item) => normalizarItemMarcaTeatro(pagKey, item))
+      .filter((m): m is MarcaTeatroRango => m !== null);
     if (validas.length > 0) {
       out[String(pagKey)] = validas;
     }
