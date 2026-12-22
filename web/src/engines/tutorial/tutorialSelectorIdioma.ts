@@ -28,50 +28,6 @@ const IDIOMAS_DISPONIBLES_TOUR: IdiomaOpcionTour[] = [
   { code: 'bn', label: 'বাংলা (Bengali)' },
 ];
 
-const ESTILOS_SELECTOR_IDIOMA = `
-  #lira-modal-idioma-inicial {
-    position: fixed; inset: 0; z-index: 98000; display: flex;
-    align-items: center; justify-content: center;
-    background: rgba(15, 23, 42, 0.62); backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px); animation: liraFadeInIdioma 0.22s ease-out;
-  }
-  @keyframes liraFadeInIdioma {
-    from { opacity: 0; transform: scale(0.97); }
-    to { opacity: 1; transform: scale(1); }
-  }
-  .lira-idioma-card {
-    width: 500px; max-width: calc(100vw - 32px); background: #ffffff; color: var(--ui-ink);
-    border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    padding: 24px; display: flex; flex-direction: column; gap: 16px;
-  }
-  .lira-idioma-header { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; }
-  .lira-idioma-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--ui-subcard); color: var(--ui-ink); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .lira-idioma-title { margin: 0; font-size: 17px; font-weight: 700; color: var(--ui-ink); }
-  .lira-idioma-desc { margin: 3px 0 0 0; font-size: 12px; color: var(--ui-ink-muted); line-height: 1.4; }
-  .lira-idioma-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-height: 310px; overflow-y: auto; padding-right: 2px; }
-  .lira-idioma-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: var(--ui-card); color: var(--ui-ink); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.16s ease; user-select: none; }
-  .lira-idioma-item:hover { background: var(--ui-subcard); border-color: var(--ui-ink-muted); }
-  .lira-idioma-item.activo { background: #eff6ff; border-color: #3b82f6; color: #1d4ed8; box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25); }
-  .lira-idioma-radio-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #94a3b8; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .lira-idioma-item.activo .lira-idioma-radio-dot { border-color: #2563eb; }
-  .lira-idioma-item.activo .lira-idioma-radio-dot::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #2563eb; }
-  .lira-idioma-footer { display: flex; justify-content: flex-end; padding-top: 8px; border-top: 1px solid #e2e8f0; }
-  .lira-idioma-btn-continuar { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 22px; border-radius: 8px; border: 1px solid transparent; background: #2563eb; color: #ffffff; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.18s ease; }
-  .lira-idioma-btn-continuar:hover { background: #1d4ed8; transform: translateY(-1px); }
-  body.ui-dark-mode .lira-idioma-card { background: #161b22; color: #e6edf3; border-color: #30363d; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7); }
-  body.ui-dark-mode .lira-idioma-header, body.ui-dark-mode .lira-idioma-footer { border-color: #30363d; }
-  body.ui-dark-mode .lira-idioma-icon { background: #21262d; color: #e6edf3; border: 1px solid #30363d; }
-  body.ui-dark-mode .lira-idioma-title { color: #f0f6fc; }
-  body.ui-dark-mode .lira-idioma-desc { color: #8b949e; }
-  body.ui-dark-mode .lira-idioma-item { background: #0d1117; border-color: #30363d; color: #c9d1d9; }
-  body.ui-dark-mode .lira-idioma-item:hover { background: #21262d; border-color: #484f58; color: #f0f6fc; }
-  body.ui-dark-mode .lira-idioma-item.activo { background: #21262d; border-color: #58a6ff; color: #ffffff; box-shadow: 0 0 0 1px rgba(88, 166, 255, 0.3); }
-  body.ui-dark-mode .lira-idioma-item.activo .lira-idioma-radio-dot { border-color: #58a6ff; }
-  body.ui-dark-mode .lira-idioma-item.activo .lira-idioma-radio-dot::after { background: #58a6ff; }
-  body.ui-dark-mode .lira-idioma-btn-continuar { background: #21262d; color: #f0f6fc; border-color: #484f58; }
-  body.ui-dark-mode .lira-idioma-btn-continuar:hover { background: #30363d; border-color: #8b949e; color: #ffffff; }
-`;
-
 function obtenerListaIdiomasSelectorInicial(): IdiomaOpcionTour[] {
   const radiosMenu = Array.from(document.querySelectorAll<HTMLInputElement>('#tab-idioma input[name="radio-idioma"]'));
   if (radiosMenu.length === 0) return IDIOMAS_DISPONIBLES_TOUR;
@@ -79,14 +35,6 @@ function obtenerListaIdiomasSelectorInicial(): IdiomaOpcionTour[] {
     code: r.value,
     label: (r.parentElement ? r.parentElement.textContent : r.value)?.trim() || r.value,
   }));
-}
-
-function inyectarEstilosSelectorIdiomaInicial(): void {
-  if (document.getElementById('lira-idioma-inicial-styles')) return;
-  const st = document.createElement('style');
-  st.id = 'lira-idioma-inicial-styles';
-  st.textContent = ESTILOS_SELECTOR_IDIOMA;
-  document.head.appendChild(st);
 }
 
 function actualizarTextosModalIdiomaInicial(overlay: HTMLElement): void {
@@ -156,7 +104,6 @@ export function mostrarSelectorIdiomaInicial(
   const checkedRadio = document.querySelector<HTMLInputElement>('input[name="radio-idioma"]:checked');
   let idiomaSeleccionado = getTutorialHostWindow()?.currentLanguage || checkedRadio?.value || 'es';
 
-  inyectarEstilosSelectorIdiomaInicial();
   const overlay = crearOverlaySelectorIdioma();
   document.body.appendChild(overlay);
 

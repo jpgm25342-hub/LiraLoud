@@ -96,7 +96,7 @@ function actualizarIconosSoloLectura(btn: HTMLElement, modo: ModoLectura): void 
   const iconOn = btn.querySelector('.icon-voz-on');
   const iconOff = btn.querySelector('.icon-voz-off');
   if (iconOn instanceof Element) {
-    (iconOn as HTMLElement | SVGElement).style.display = esSinLectura ? 'none' : 'inline-block';
+    (iconOn as HTMLElement | SVGElement).style.display = (esSinLectura || esComic) ? 'none' : 'inline-block';
   }
   if (iconOff instanceof Element) {
     (iconOff as HTMLElement | SVGElement).style.display = esSinLectura ? 'inline-block' : 'none';
@@ -112,6 +112,11 @@ function actualizarIconosSoloLectura(btn: HTMLElement, modo: ModoLectura): void 
 
 function sincronizarBotonesComic(modo: ModoLectura): void {
   const esComic = modo === 'comic';
+  document.body.classList.toggle('modo-comic-activo', esComic);
+  const subdock = document.getElementById('zen-comic-subdock');
+  if (subdock) {
+    subdock.classList.toggle('activo', esComic);
+  }
   const btnDir = document.getElementById('btn-direccion-comic');
   if (btnDir) {
     btnDir.style.display = esComic ? 'inline-flex' : 'none';

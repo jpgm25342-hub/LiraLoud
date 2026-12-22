@@ -2,7 +2,7 @@
    MODAL IN-APP DE CRÉDITOS Y AVISO LEGAL
    ========================================== */
 .modal-creditos-overlay {
-    z-index: 2147483647 !important;
+    z-index: 2147483647;
     align-items: center;
     justify-content: center;
     padding: 20px;
@@ -183,4 +183,5 @@
     background: var(--ui-hover-bg);
     color: var(--ui-hover-ink);
 }
+
 

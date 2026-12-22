@@ -22,7 +22,6 @@ const KNOWN_STALE_MJS = new Set([
   'tests/temas_paleta/test_features_palette_pure.mjs',
   'tests/temas_paleta/test_lira_ai_palette_pure.mjs',
   'tests/temas_paleta/test_modals_base_palette_pure.mjs',
-  'tests/temas_paleta/test_no_hardcoded_css_colors_pure.mjs',
   'tests/temas_paleta/test_no_white_leak_pure.mjs',
   'tests/temas_paleta/test_overlays_ocr_theme_pure.mjs',
   'tests/temas_paleta/test_shell_zen_palette_pure.mjs',

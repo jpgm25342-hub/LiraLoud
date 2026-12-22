@@ -1,7 +1,7 @@
 #modal-organizar-pdf {
   position: fixed;
   inset: 0;
-  z-index: 110000 !important;
+  z-index: 110000;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -63,29 +63,29 @@
   height: 22px;
 }
 
-.org-modal-icono .svg-icon-ordenar-pdf {
+#modal-organizar-pdf .org-modal-icono .svg-icon-ordenar-pdf {
   width: 24px;
   height: 24px;
-  fill: none !important;
-  stroke: currentColor !important;
+  fill: none;
+  stroke: currentColor;
   display: block;
   flex-shrink: 0;
 }
 
-.svg-icon-unir-pdf {
+#modal-organizar-pdf .svg-icon-unir-pdf {
   width: 18px;
   height: 18px;
-  fill: none !important;
-  stroke: currentColor !important;
+  fill: none;
+  stroke: currentColor;
   display: block;
   flex-shrink: 0;
 }
 
-.svg-icon-reordenar-paginas {
+#modal-organizar-pdf .svg-icon-reordenar-paginas {
   width: 18px;
   height: 18px;
-  fill: none !important;
-  stroke: currentColor !important;
+  fill: none;
+  stroke: currentColor;
   display: block;
   flex-shrink: 0;
 }
@@ -502,8 +502,8 @@
 
 #modal-organizar-pdf.org-dragging,
 #modal-organizar-pdf.org-dragging * {
-  cursor: grabbing !important;
-  user-select: none !important;
+  cursor: grabbing;
+  user-select: none;
 }
 
 .org-drag-ghost {
@@ -700,3 +700,4 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+

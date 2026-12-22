@@ -17,12 +17,12 @@
 
 body.ui-dark-mode .link-footer-config,
 body.ui-dark-mode .link-footer-config span {
-    color: var(--ui-ink-muted) !important;
+    color: var(--ui-ink-muted);
 }
 
 body.ui-dark-mode .link-footer-config:hover,
 body.ui-dark-mode .link-footer-config:hover span {
-    color: var(--ui-ink) !important;
+    color: var(--ui-ink);
     opacity: 1;
 }
 
@@ -158,37 +158,37 @@ select:focus {
 /* Canvas modo oscuro (Filtro sepia de lectura Windows Night Light) */
 canvas.canvas-dark-mode {
     filter: invert(0.93) hue-rotate(180deg) sepia(0.35) contrast(0.95) brightness(0.95);
-    box-shadow: var(--ui-shadow-page) !important;
+    box-shadow: var(--ui-shadow-page);
 }
 
 /* Reglas genuinas de Dark Mode */
 body.ui-dark-mode {
-    background-color: var(--ui-canvas) !important;
+    background-color: var(--ui-canvas);
     color-scheme: dark;
 }
 
 body.ui-dark-mode .fila-filtros {
-    color: var(--ui-svg-main) !important;
+    color: var(--ui-svg-main);
 }
 
 /* 1. Cambia el corazón rojo (#FF5A16) a negro en modo oscuro */
 /* 2. Cambia el borde blanco del corazón (el path con la clase kofi-heart) a gris */
 /* Alternancia de Iconos de Tema (Sol/Luna) en Configuración Avanzada */
-.icon-tema-luna {
-    display: none !important;
+svg.icon-tema-luna {
+    display: none;
 }
 
-body.ui-dark-mode .icon-tema-sol {
-    display: none !important;
+body.ui-dark-mode svg.icon-tema-sol {
+    display: none;
 }
 
-body.ui-dark-mode .icon-tema-luna {
-    display: inline-block !important;
+body.ui-dark-mode svg.icon-tema-luna {
+    display: inline-block;
 }
 
 body.modo-pdf #btn-reparto-teatro,
 body.modo-pdf #btn-nuevo-reparto {
-    display: none !important;
+    display: none;
 }
 
 /* ========================================== */
@@ -293,14 +293,14 @@ body.modo-pdf #btn-nuevo-reparto {
 }
 
 .sub-palabra.sub-activa {
-    color: var(--ui-active-ink) !important;
-    font-weight: 700 !important;
+    color: var(--ui-active-ink);
+    font-weight: 700;
     background: var(--ui-active-bg);
     border: 1px solid var(--ui-divider);
     box-shadow: var(--ui-focus-ring);
     transform: scale(1.04) translateY(-0.5px);
     text-shadow: none;
-    opacity: 1 !important;
+    opacity: 1;
 }
 
 /* =====================================================
@@ -350,3 +350,4 @@ body.modo-pdf #btn-nuevo-reparto {
 #visor-container { flex: 1; overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: 20px; position: relative; }
 #pdf-crop-wrapper { overflow: hidden; display: inline-block; position: relative; transition: width 0.15s ease, height 0.15s ease; }
 canvas { background: var(--ui-pdf-page-bg); box-shadow: var(--ui-shadow-page); display: block; }
+

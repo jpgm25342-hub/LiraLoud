@@ -303,6 +303,7 @@ body.ui-dark-mode {
     --ui-border: #3a4350;
     --ui-border-strong: #556070;
     --ui-border-subtle: rgba(255, 255, 255, 0.12);
+    --ui-transparent: transparent;
     --ui-backdrop: rgba(0, 0, 0, 0.65);
     --ui-backdrop-strong: rgba(0, 0, 0, 0.8);
     --ui-backdrop-subtle: rgba(0, 0, 0, 0.45);

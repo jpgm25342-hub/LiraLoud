@@ -266,8 +266,8 @@
 }
 
 .editor-sfx-mini.danger:hover {
-  color: #ef4444;
-  border-color: #ef4444;
+  color: var(--ui-danger);
+  border-color: var(--ui-danger);
 }
 
 .editor-sfx-vacio,
@@ -278,5 +278,6 @@
 }
 
 .editor-sfx-error {
-  color: #ef4444;
+  color: var(--ui-danger);
 }
+

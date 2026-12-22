@@ -1,6 +1,6 @@
 # Catálogo de Tests de LiraLoud
 
-Inventario completo de las suites de prueba en `tests/` (**160 archivos**, **884 casos explícitos** + 3 scripts de perfilado/benchmark/aserciones directas), agrupados por dominio funcional.
+Inventario completo de las suites de prueba en `tests/` (**161 archivos**, **886 casos explícitos** + 3 scripts de perfilado/benchmark/aserciones directas), agrupados por dominio funcional.
 
 ---
 
@@ -15,11 +15,11 @@ Inventario completo de las suites de prueba en `tests/` (**160 archivos**, **884
 | [documento_pdf](#documento_pdf) | 25 | 169 | Python unittest, Node `.mjs` | Editor de párrafos/texto, fuentes, Organizar PDF, Guardado Seguro, buscador, subrayador, DocLayout-YOLO, Teatro |
 | [estudio](#estudio) | 8 | 54 | Python unittest, Node `.mjs` | Notas, dictado offline 10 idiomas, capturas/recortes, WebReader, atajos, servidor espejo de extensión, tutorial |
 | [ocr](#ocr) | 4 | 19 + 1 script | Python unittest/script, Node `.mjs` | Auto-OCR, Forzar OCR híbrido, batch rango/completo, alta precisión, 9 idiomas y benchmark Dev/Holdout |
-| [temas_paleta](#temas_paleta) | 15 | 60 | Node `.mjs` | Contratos CSS `--ui-*`, tema café/oscuro acromático, cero colores hardcodeados y fugas blancas |
+| [temas_paleta](#temas_paleta) | 16 | 62 | Node `.mjs` | Contratos CSS `--ui-*`, tema café/oscuro acromático, cero colores hardcodeados, ratchet de `!important` y fugas blancas |
 | [traduccion](#traduccion) | 8 | 45 + 1 script | Python unittest, Node `.mjs` | Traducción in-place de PDF, RPC batch/cancelación, chunking >500, selector con buscador/Mostrar más y privacidad |
 | [ia](#ia) | 1 | 8 | Python unittest | LiraAI RAG: chips multi-idioma, resumen adaptable por género, trazabilidad 1:1, reinicio de chat, solicitudes integradas, prompts JSON, aislamiento/mezcla de fuentes y prueba opcional con Ollama local (`qwen3:4b`) |
 | [e2e](#e2e) | 48 | 151 | Playwright E2E | Integración end-to-end de la SPA Preact v3, modales, motores canvas/audio/PDF, extensión y temas |
-| **Total** | **160** | **884 + 3 scripts** | — | — |
+| **Total** | **161** | **886 + 3 scripts** | — | — |
 
 ---
 
@@ -183,7 +183,8 @@ Inventario completo de las suites de prueba en `tests/` (**160 archivos**, **884
 | [test_features_palette_pure.mjs](../../tests/temas_paleta/test_features_palette_pure.mjs) | Node `.mjs` | 5 | Paleta semántica en `diccionario-teatro.css`, `ia-panel.css` y `notas.css` (sin contenedores blancos fríos ni colores hardcodeados fuera de acentos permitidos). |
 | [test_lira_ai_palette_pure.mjs](../../tests/temas_paleta/test_lira_ai_palette_pure.mjs) | Node `.mjs` | 3 | Token `--ui-mode-ia` (Warm Café en claro, gris neutro en oscuro) y cero colores hardcodeados en `ia-panel.css` y TSX/TS de LiraAI. |
 | [test_modals_base_palette_pure.mjs](../../tests/temas_paleta/test_modals_base_palette_pure.mjs) | Node `.mjs` | 5 | Paleta limpia en `config-modal.css`, `modals.css` y `tutorial.css` sin avisos/botones con colores fijos ni fondos blancos fríos. |
-| [test_no_hardcoded_css_colors_pure.mjs](../../tests/temas_paleta/test_no_hardcoded_css_colors_pure.mjs) | Node `.mjs` | 2 | Regla global: ningún CSS fuera de `web/css/core/variables.css` declara colores hardcodeados y todo `var(--ui-*)` existe en claro y oscuro. |
+| [test_no_css_important_budget_pure.mjs](../../tests/temas_paleta/test_no_css_important_budget_pure.mjs) | Node `.mjs` | 2 | Guardián de `!important` en `web/css/**`: exige `0 !important` en los 24 archivos CSS de estilos (solo permite los 4 de accesibilidad `prefers-reduced-motion` en `01-core/variables.css`). |
+| [test_no_hardcoded_css_colors_pure.mjs](../../tests/temas_paleta/test_no_hardcoded_css_colors_pure.mjs) | Node `.mjs` | 2 | Regla global activa en `verify:fast`: ningún CSS fuera de `web/css/01-core/variables.css` declara colores hardcodeados y todo `var(--ui-*)` existe en claro y oscuro. |
 | [test_no_white_leak_pure.mjs](../../tests/temas_paleta/test_no_white_leak_pure.mjs) | Node `.mjs` | 4 | Cero fugas de blanco frío/grisáceo en `menus-overlays.css` y `modals.css`, usando tokens semánticos en barras flotantes. |
 | [test_overlays_ocr_theme_pure.mjs](../../tests/temas_paleta/test_overlays_ocr_theme_pure.mjs) | Node `.mjs` | 4 | Consumo de `var(--ui-*)` en `tutorial.css`, `config-modal.css`, `pdf-editor-ocr.css` y `zen-mode.css`, eliminando fuentes `Arial` fijas. |
 | [test_shell_zen_palette_pure.mjs](../../tests/temas_paleta/test_shell_zen_palette_pure.mjs) | Node `.mjs` | 5 | Eliminación de colores fijos y blancos fríos en `toolbar-sidebar.css`, `zen-mode.css` y `SidebarIzquierda`. |

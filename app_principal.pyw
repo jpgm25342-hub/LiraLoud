@@ -34,6 +34,7 @@ except Exception:
 
 # 3. Protocolo de identidad híbrida (EXE congelado vs Script de desarrollo)
 from backend.core.estado_global import estado_app
+from backend.core.http_server import LiraHttpServer
 from backend.core.webview_bridge import eel, puente_webview
 
 if len(sys.argv) > 1:
@@ -85,6 +86,7 @@ iniciar_fuerza_laboral()
 
 os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = (
     "--autoplay-policy=no-user-gesture-required "
+    "--disable-http-cache "
     "--disable-background-timer-throttling "
     "--disable-backgrounding-occluded-windows "
     "--disable-renderer-backgrounding "
@@ -196,6 +198,7 @@ liraloud_profile = os.path.join(os.environ.get("LOCALAPPDATA", ""), "LiraLoudPro
 webview.start(
     gui="edgechromium",
     http_server=True,
+    server=LiraHttpServer,
     debug=True,
     private_mode=False,
     storage_path=liraloud_profile,

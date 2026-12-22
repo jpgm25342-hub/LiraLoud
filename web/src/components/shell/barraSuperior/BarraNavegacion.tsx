@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'preact/hooks';
 import { abrirLanzador } from '../../../engines/herramientas';
+import { solicitarReproducirSecuencia } from '../../../engines/audio/secuenciaVinietasTrigger';
 import { mostrarAvisoModoTeatro } from '../../teatro';
 import {
   agregarCorteV,
@@ -13,6 +14,7 @@ import {
   toggleEditarVinietas,
 } from './barraAcciones';
 import { IconoEditarVinietas } from './IconoEditarVinietas';
+import { IconoSecuencia } from './IconoSecuencia';
 import {
   IconoArchivoPdf,
   IconoBocinaTache,
@@ -22,9 +24,6 @@ import {
   IconoVozOn,
 } from './IconosBarraNav';
 import { IconoModoComic, SelectorModoLecturaPopover } from './SelectorModoLecturaPopover';
-
-const ESTILO_BTN_NAV =
-  'display:flex; align-items:center; justify-content:center; padding:5px; background:transparent; border:none; cursor:pointer;';
 
 interface BotonLimiteDef {
   id?: string;
@@ -63,6 +62,13 @@ function BotonSoloLectura() {
         <span data-i18n="btn-modo-libro">Libro</span>
       </button>
       <SelectorModoLecturaPopover abierto={popoverAbierto} onCerrar={cerrarPopover} />
+    </>
+  );
+}
+
+function SubdockComic() {
+  return (
+    <div className="zen-comic-subdock" id="zen-comic-subdock">
       <button
         type="button"
         id="btn-direccion-comic"
@@ -73,6 +79,7 @@ function BotonSoloLectura() {
       >
         LTR →
       </button>
+      <span className="zen-comic-subdock-sep" aria-hidden="true" />
       <button
         type="button"
         id="btn-editar-vinietas"
@@ -86,19 +93,31 @@ function BotonSoloLectura() {
         <IconoEditarVinietas />
         <span data-i18n="btn-editar-vinietas">Editar viñetas</span>
       </button>
-    </>
+      <span className="zen-comic-subdock-sep" aria-hidden="true" />
+      <button
+        type="button"
+        id="btn-reproducir-secuencia"
+        className="btn-secuencia-vinietas oculto-modo"
+        onClick={() => solicitarReproducirSecuencia()}
+        title="Reproducir secuencia de viñetas"
+        data-i18n-title="btn-reproducir-secuencia-title"
+      >
+        <IconoSecuencia />
+        <span data-i18n="btn-reproducir-secuencia">Secuencia</span>
+      </button>
+    </div>
   );
 }
 
 function Paginacion() {
   return (
-    <div className="paginacion-container" style="display:flex; align-items:center;">
-      <button type="button" className="btn-nav custom-nav-btn" onClick={() => irAPagina(-1)} style={ESTILO_BTN_NAV}>
+    <div className="paginacion-container">
+      <button type="button" className="btn-nav custom-nav-btn" onClick={() => irAPagina(-1)}>
         <IconoFlechaNav invertida />
       </button>
-      <input type="number" id="input-pagina-actual" defaultValue="0" onChange={irAPaginaDirecta} style="width:40px; margin:0 5px;" />
+      <input type="number" id="input-pagina-actual" defaultValue="0" onChange={irAPaginaDirecta} />
       <span id="total-paginas-texto">/ --</span>
-      <button type="button" className="btn-nav custom-nav-btn" onClick={() => irAPagina(1)} style={ESTILO_BTN_NAV}>
+      <button type="button" className="btn-nav custom-nav-btn" onClick={() => irAPagina(1)}>
         <IconoFlechaNav />
       </button>
     </div>
@@ -133,19 +152,22 @@ function CajaLimites() {
 export function BarraNavegacion() {
   return (
     <>
-      <BotonSoloLectura />
-      <button
-        type="button"
-        id="btn-zen-teatro-aviso"
-        className="btn-zen-teatro-aviso"
-        onClick={() => mostrarAvisoModoTeatro()}
-        title="Modo Teatro activo"
-        data-i18n-title="ttl-teatro-activo-aviso"
-        aria-label="Modo Teatro activo"
-      >
-        <IconoTeatroAviso />
-      </button>
-      <button type="button" className="btn-principal" id="btn-pdf" onClick={() => abrirLanzador()} style="display:flex; align-items:center; gap:5px; justify-content:center;">
+      <div className="zen-grupo-modo-izq">
+        <BotonSoloLectura />
+        <button
+          type="button"
+          id="btn-zen-teatro-aviso"
+          className="btn-zen-teatro-aviso"
+          onClick={() => mostrarAvisoModoTeatro()}
+          title="Modo Teatro activo"
+          data-i18n-title="ttl-teatro-activo-aviso"
+          aria-label="Modo Teatro activo"
+        >
+          <IconoTeatroAviso />
+        </button>
+      </div>
+      <SubdockComic />
+      <button type="button" className="btn-principal" id="btn-pdf" onClick={() => abrirLanzador()}>
         <IconoArchivoPdf /> <span data-i18n="btn-pdf">PDF</span>
       </button>
       <Paginacion />

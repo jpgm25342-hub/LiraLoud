@@ -125,7 +125,7 @@
 
 #visor-container.modo-cuadro-texto-activo,
 #visor-container.modo-cuadro-texto-activo #lienzo-pdf {
-    cursor: url("data:image/svg+xml;utf8,<svg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'><path fill-rule='evenodd' clip-rule='evenodd' d='M8.25 9C8.25 8.58579 8.58579 8.25 9 8.25H15C15.4142 8.25 15.75 8.58579 15.75 9C15.75 9.41421 15.4142 9.75 15 9.75H12.75V15C12.75 15.4142 12.4142 15.75 12 15.75C11.5858 15.75 11.25 15.4142 11.25 15V9.75H9C8.58579 9.75 8.25 9.41421 8.25 9Z' fill='%232980b9'></path><path fill-rule='evenodd' clip-rule='evenodd' d='M5.85986 3.26307C5.56645 2.5232 4.84432 2 4 2C2.89543 2 2 2.89543 2 4C2 4.84433 2.5232 5.56645 3.26307 5.85986C3.25449 5.90526 3.25 5.9521 3.25 6L3.25 18C3.25 18.0479 3.25449 18.0947 3.26307 18.1401C2.5232 18.4335 2 19.1557 2 20C2 21.1046 2.89543 22 4 22C4.84433 22 5.56645 21.4768 5.85986 20.7369C5.90526 20.7455 5.9521 20.75 6 20.75H18C18.0479 20.75 18.0947 20.7455 18.1401 20.7369C18.4335 21.4768 19.1557 22 20 22C21.1046 22 22 21.1046 22 20C22 19.1557 21.4768 18.4335 20.7369 18.1401C20.7455 18.0947 20.75 18.0479 20.75 18L20.75 6C20.75 5.9521 20.7455 5.90526 20.7369 5.85986C21.4768 5.56645 22 4.84433 22 4C22 2.89543 21.1046 2 20 2C19.1557 2 18.4335 2.5232 18.1401 3.26307C18.0947 3.25449 18.0479 3.25 18 3.25H6C5.9521 3.25 5.90526 3.25449 5.85986 3.26307ZM4.73693 5.85986C4.74551 5.90526 4.75 5.9521 4.75 6L4.75 18C4.75 18.0479 4.74551 18.0947 4.73693 18.1401C5.24875 18.3431 5.65689 18.7512 5.85986 19.2631C5.90526 19.2545 5.9521 19.25 6 19.25H18C18.0479 19.25 18.0947 19.2545 18.1401 19.2631C18.3431 18.7512 18.7512 18.3431 19.2631 18.1401C19.2545 18.0947 19.25 18.0479 19.25 18V6C19.25 5.9521 19.2545 5.90526 19.2631 5.85986C18.7512 5.65689 18.3431 5.24875 18.1401 4.73693C18.0947 4.74551 18.0479 4.75 18 4.75H6C5.9521 4.75 5.90526 4.74551 5.85986 4.73693C5.65689 5.24875 5.24875 5.65689 4.73693 5.85986Z' fill='%232980b9'/></svg>") 12 12, crosshair !important;
+    cursor: url("data:image/svg+xml;utf8,<svg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'><path fill-rule='evenodd' clip-rule='evenodd' d='M8.25 9C8.25 8.58579 8.58579 8.25 9 8.25H15C15.4142 8.25 15.75 8.58579 15.75 9C15.75 9.41421 15.4142 9.75 15 9.75H12.75V15C12.75 15.4142 12.4142 15.75 12 15.75C11.5858 15.75 11.25 15.4142 11.25 15V9.75H9C8.58579 9.75 8.25 9.41421 8.25 9Z' fill='%232980b9'></path><path fill-rule='evenodd' clip-rule='evenodd' d='M5.85986 3.26307C5.56645 2.5232 4.84432 2 4 2C2.89543 2 2 2.89543 2 4C2 4.84433 2.5232 5.56645 3.26307 5.85986C3.25449 5.90526 3.25 5.9521 3.25 6L3.25 18C3.25 18.0479 3.25449 18.0947 3.26307 18.1401C2.5232 18.4335 2 19.1557 2 20C2 21.1046 2.89543 22 4 22C4.84433 22 5.56645 21.4768 5.85986 20.7369C5.90526 20.7455 5.9521 20.75 6 20.75H18C18.0479 20.75 18.0947 20.7455 18.1401 20.7369C18.4335 21.4768 19.1557 22 20 22C21.1046 22 22 21.1046 22 20C22 19.1557 21.4768 18.4335 20.7369 18.1401C20.7455 18.0947 20.75 18.0479 20.75 18L20.75 6C20.75 5.9521 20.7455 5.90526 20.7369 5.85986C21.4768 5.56645 22 4.84433 22 4C22 2.89543 21.1046 2 20 2C19.1557 2 18.4335 2.5232 18.1401 3.26307C18.0947 3.25449 18.0479 3.25 18 3.25H6C5.9521 3.25 5.90526 3.25449 5.85986 3.26307ZM4.73693 5.85986C4.74551 5.90526 4.75 5.9521 4.75 6L4.75 18C4.75 18.0479 4.74551 18.0947 4.73693 18.1401C5.24875 18.3431 5.65689 18.7512 5.85986 19.2631C5.90526 19.2545 5.9521 19.25 6 19.25H18C18.0479 19.25 18.0947 19.2545 18.1401 19.2631C18.3431 18.7512 18.7512 18.3431 19.2631 18.1401C19.2545 18.0947 19.25 18.0479 19.25 18V6C19.25 5.9521 19.2545 5.90526 19.2631 5.85986C18.7512 5.65689 18.3431 5.24875 18.1401 4.73693C18.0947 4.74551 18.0479 4.75 18 4.75H6C5.9521 4.75 5.90526 4.74551 5.85986 4.73693C5.65689 5.24875 5.24875 5.65689 4.73693 5.85986Z' fill='%232980b9'/></svg>") 12 12, crosshair;
 }
 
 /* ==========================================================================
@@ -178,25 +178,25 @@
     transition: all 0.15s ease;
 }
 .editor-format-btn:hover {
-    background: var(--ui-hover-bg) !important;
-    border-color: var(--ui-hover-ink) !important;
-    color: var(--ui-hover-ink) !important;
+    background: var(--ui-hover-bg);
+    border-color: var(--ui-hover-ink);
+    color: var(--ui-hover-ink);
 }
 .editor-format-btn.activo {
-    background: var(--ui-active-bg) !important;
-    border-color: var(--ui-active-bg) !important;
-    color: var(--ui-active-ink) !important;
+    background: var(--ui-active-bg);
+    border-color: var(--ui-active-bg);
+    color: var(--ui-active-ink);
 }
 
 .editor-format-btn.color-apply.activo {
-    border-color: var(--ui-divider) !important;
+    border-color: var(--ui-divider);
     box-shadow: var(--ui-focus-ring);
 }
 
 .btn-cancelar:hover {
-    background: var(--ui-hover-bg) !important;
-    border-color: var(--ui-divider) !important;
-    color: var(--ui-hover-ink) !important;
+    background: var(--ui-hover-bg);
+    border-color: var(--ui-divider);
+    color: var(--ui-hover-ink);
 }
 
 .editor-tooltip {
@@ -557,7 +557,7 @@ body:not(.ui-dark-mode) {
 /* Responsive */
 @media (max-width: 400px) {
     .editor-wrapper {
-        min-width: 300px !important;
+        min-width: 300px;
     }
     .editor-toolbar {
         gap: 2px;
@@ -615,7 +615,7 @@ body:not(.ui-dark-mode) .tool-svg {
 
 #visor-container.modo-cuadro-texto-activo,
 #visor-container.modo-cuadro-texto-activo #lienzo-pdf {
-    cursor: url("data:image/svg+xml;utf8,<svg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'><path fill-rule='evenodd' clip-rule='evenodd' d='M8.25 9C8.25 8.58579 8.58579 8.25 9 8.25H15C15.4142 8.25 15.75 8.58579 15.75 9C15.75 9.41421 15.4142 9.75 15 9.75H12.75V15C12.75 15.4142 12.4142 15.75 12 15.75C11.5858 15.75 11.25 15.4142 11.25 15V9.75H9C8.58579 9.75 8.25 9.41421 8.25 9Z' fill='%232980b9'></path><path fill-rule='evenodd' clip-rule='evenodd' d='M5.85986 3.26307C5.56645 2.5232 4.84432 2 4 2C2.89543 2 2 2.89543 2 4C2 4.84433 2.5232 5.56645 3.26307 5.85986C3.25449 5.90526 3.25 5.9521 3.25 6L3.25 18C3.25 18.0479 3.25449 18.0947 3.26307 18.1401C2.5232 18.4335 2 19.1557 2 20C2 21.1046 2.89543 22 4 22C4.84433 22 5.56645 21.4768 5.85986 20.7369C5.90526 20.7455 5.9521 20.75 6 20.75H18C18.0479 20.75 18.0947 20.7455 18.1401 20.7369C18.4335 21.4768 19.1557 22 20 22C21.1046 22 22 21.1046 22 20C22 19.1557 21.4768 18.4335 20.7369 18.1401C20.7455 18.0947 20.75 18.0479 20.75 18L20.75 6C20.75 5.9521 20.7455 5.90526 20.7369 5.85986C21.4768 5.56645 22 4.84433 22 4C22 2.89543 21.1046 2 20 2C19.1557 2 18.4335 2.5232 18.1401 3.26307C18.0947 3.25449 18.0479 3.25 18 3.25H6C5.9521 3.25 5.90526 3.25449 5.85986 3.26307ZM4.73693 5.85986C4.74551 5.90526 4.75 5.9521 4.75 6L4.75 18C4.75 18.0479 4.74551 18.0947 4.73693 18.1401C5.24875 18.3431 5.65689 18.7512 5.85986 19.2631C5.90526 19.2545 5.9521 19.25 6 19.25H18C18.0479 19.25 18.0947 19.2545 18.1401 19.2631C18.3431 18.7512 18.7512 18.3431 19.2631 18.1401C19.2545 18.0947 19.25 18.0479 19.25 18V6C19.25 5.9521 19.2545 5.90526 19.2631 5.85986C18.7512 5.65689 18.3431 5.24875 18.1401 4.73693C18.0947 4.74551 18.0479 4.75 18 4.75H6C5.9521 4.75 5.90526 4.74551 5.85986 4.73693C5.65689 5.24875 5.24875 5.65689 4.73693 5.85986Z' fill='%232980b9'/></svg>") 12 12, crosshair !important;
+    cursor: url("data:image/svg+xml;utf8,<svg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'><path fill-rule='evenodd' clip-rule='evenodd' d='M8.25 9C8.25 8.58579 8.58579 8.25 9 8.25H15C15.4142 8.25 15.75 8.58579 15.75 9C15.75 9.41421 15.4142 9.75 15 9.75H12.75V15C12.75 15.4142 12.4142 15.75 12 15.75C11.5858 15.75 11.25 15.4142 11.25 15V9.75H9C8.58579 9.75 8.25 9.41421 8.25 9Z' fill='%232980b9'></path><path fill-rule='evenodd' clip-rule='evenodd' d='M5.85986 3.26307C5.56645 2.5232 4.84432 2 4 2C2.89543 2 2 2.89543 2 4C2 4.84433 2.5232 5.56645 3.26307 5.85986C3.25449 5.90526 3.25 5.9521 3.25 6L3.25 18C3.25 18.0479 3.25449 18.0947 3.26307 18.1401C2.5232 18.4335 2 19.1557 2 20C2 21.1046 2.89543 22 4 22C4.84433 22 5.56645 21.4768 5.85986 20.7369C5.90526 20.7455 5.9521 20.75 6 20.75H18C18.0479 20.75 18.0947 20.7455 18.1401 20.7369C18.4335 21.4768 19.1557 22 20 22C21.1046 22 22 21.1046 22 20C22 19.1557 21.4768 18.4335 20.7369 18.1401C20.7455 18.0947 20.75 18.0479 20.75 18L20.75 6C20.75 5.9521 20.7455 5.90526 20.7369 5.85986C21.4768 5.56645 22 4.84433 22 4C22 2.89543 21.1046 2 20 2C19.1557 2 18.4335 2.5232 18.1401 3.26307C18.0947 3.25449 18.0479 3.25 18 3.25H6C5.9521 3.25 5.90526 3.25449 5.85986 3.26307ZM4.73693 5.85986C4.74551 5.90526 4.75 5.9521 4.75 6L4.75 18C4.75 18.0479 4.74551 18.0947 4.73693 18.1401C5.24875 18.3431 5.65689 18.7512 5.85986 19.2631C5.90526 19.2545 5.9521 19.25 6 19.25H18C18.0479 19.25 18.0947 19.2545 18.1401 19.2631C18.3431 18.7512 18.7512 18.3431 19.2631 18.1401C19.2545 18.0947 19.25 18.0479 19.25 18V6C19.25 5.9521 19.2545 5.90526 19.2631 5.85986C18.7512 5.65689 18.3431 5.24875 18.1401 4.73693C18.0947 4.74551 18.0479 4.75 18 4.75H6C5.9521 4.75 5.90526 4.74551 5.85986 4.73693C5.65689 5.24875 5.24875 5.65689 4.73693 5.85986Z' fill='%232980b9'/></svg>") 12 12, crosshair;
 }
 
 /* ==========================================================================
@@ -747,14 +747,14 @@ body:not(.ui-dark-mode) .tool-svg {
 /* ========================================== */
 .editor-modo-figura,
 .editor-modo-figura #lienzo-pdf {
-    cursor: crosshair !important;
+    cursor: crosshair;
 }
 
 .editor-modo-texto,
 .editor-modo-texto #lienzo-pdf,
 .editor-modo-texto #lira-pdf-text-editor-layer.activo,
 .editor-editando-texto {
-    cursor: text !important;
+    cursor: text;
 }
 
 .editor-editando-texto {
@@ -771,34 +771,34 @@ body:not(.ui-dark-mode) .tool-svg {
 body.editor-arrastrando,
 body.editor-arrastrando *,
 .editor-elemento-arrastrable.manipulando {
-    cursor: grabbing !important;
+    cursor: grabbing;
 }
 
 body.editor-redimensionando-nwse,
 body.editor-redimensionando-nwse * {
-    cursor: nwse-resize !important;
+    cursor: nwse-resize;
 }
 
 body.editor-redimensionando-nesw,
 body.editor-redimensionando-nesw * {
-    cursor: nesw-resize !important;
+    cursor: nesw-resize;
 }
 
 body.editor-redimensionando-ns,
 body.editor-redimensionando-ns * {
-    cursor: ns-resize !important;
+    cursor: ns-resize;
 }
 
 body.editor-redimensionando-ew,
 body.editor-redimensionando-ew * {
-    cursor: ew-resize !important;
+    cursor: ew-resize;
 }
 
 /* Cursor y badge para Rotación Libre */
 #lira-mover-elementos-layer.mover-rotacion-libre-activa,
 #lira-mover-elementos-layer.mover-rotacion-libre-activa .mover-el-box,
 #visor-container.mover-rotacion-libre-activa {
-    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%232980b9' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a9 9 0 1 1-2.64-6.36'/><polyline points='21 3 21 9 15 9'/></svg>") 12 12, grab !important;
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%232980b9' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 12a9 9 0 1 1-2.64-6.36'/><polyline points='21 3 21 9 15 9'/></svg>") 12 12, grab;
 }
 
 .mover-angulo-badge {
@@ -911,8 +911,8 @@ body.editor-redimensionando-ew * {
 #group-anadir-figura.active,
 #btn-anadir-figura.activo,
 #btn-anadir-figura.active {
-    background-color: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background-color: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
 }
 
 
@@ -971,13 +971,13 @@ body.editor-redimensionando-ew * {
 .btn-sin-relleno,
 .btn-cerrar-toolbar-fig,
 .btn-cerrar-popover-fig {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 0 !important;
-    line-height: 0 !important;
-    flex-shrink: 0 !important;
-    box-sizing: border-box !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
     cursor: pointer;
     background: transparent;
     transition: all 0.15s ease;
@@ -988,31 +988,31 @@ body.editor-redimensionando-ew * {
     height: 28px;
     border: 1px solid transparent;
     border-radius: 5px;
-    color: var(--ui-ink) !important;
+    color: var(--ui-ink);
 }
 
 .btn-figura-tipo:hover {
     background: var(--ui-hover-bg);
-    color: var(--ui-hover-ink) !important;
+    color: var(--ui-hover-ink);
 }
 
 .btn-figura-tipo.activo {
-    background: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
-    border-color: var(--ui-divider) !important;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    border-color: var(--ui-divider);
 }
 
 /* Forzar renderizado y tamaño visible de los SVGs */
 .toolbar-figuras-flotante svg,
 .popover-estilo-figura svg {
-    display: block !important;
-    width: 16px !important;
-    height: 16px !important;
-    min-width: 14px !important;
-    min-height: 14px !important;
-    stroke: currentColor !important;
-    fill: none !important;
-    overflow: visible !important;
+    display: block;
+    width: 16px;
+    height: 16px;
+    min-width: 14px;
+    min-height: 14px;
+    stroke: currentColor;
+    fill: none;
+    overflow: visible;
 }
 
 .toolbar-figuras-item input[type="color"] {
@@ -1040,18 +1040,18 @@ body.editor-redimensionando-ew * {
     height: 24px;
     border: 1px solid var(--ui-border);
     border-radius: 4px;
-    color: var(--ui-ink) !important;
+    color: var(--ui-ink);
 }
 
 .btn-sin-relleno:hover {
     background: var(--ui-hover-bg);
-    color: var(--ui-hover-ink) !important;
+    color: var(--ui-hover-ink);
 }
 
 .btn-sin-relleno.activo {
-    background: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
-    border-color: var(--ui-divider) !important;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    border-color: var(--ui-divider);
 }
 
 .btn-cerrar-toolbar-fig {
@@ -1059,12 +1059,12 @@ body.editor-redimensionando-ew * {
     height: 24px;
     border: 1px solid transparent;
     border-radius: 4px;
-    color: var(--ui-ink) !important;
+    color: var(--ui-ink);
 }
 
 .btn-cerrar-toolbar-fig:hover {
-    background: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
 }
 
 /* Preview de dibujo de figura */
@@ -1094,16 +1094,16 @@ body.editor-redimensionando-ew * {
 }
 
 .popover-estilo-figura.arrastrando {
-    opacity: 0.55 !important;
+    opacity: 0.55;
 }
 
 .popover-estilo-figura.manipulando-figura,
 body.manipulando-elemento .popover-estilo-figura {
-    opacity: 0.45 !important;
+    opacity: 0.45;
 }
 
 .mover-el-box.manipulando {
-    opacity: 0.45 !important;
+    opacity: 0.45;
 }
 
 #figura-recien-creada-box {
@@ -1115,7 +1115,7 @@ body.manipulando-elemento .popover-estilo-figura {
 }
 
 #figura-recien-creada-box.manipulando {
-    opacity: 1 !important;
+    opacity: 1;
 }
 
 .popover-fig-header {
@@ -1144,12 +1144,12 @@ body.manipulando-elemento .popover-estilo-figura {
     height: 20px;
     border: none;
     border-radius: 3px;
-    color: var(--ui-ink) !important;
+    color: var(--ui-ink);
 }
 
 .btn-cerrar-popover-fig:hover {
-    background: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
 }
 
 .popover-fig-body {
@@ -1262,7 +1262,7 @@ body.dark-mode .popover-estilo-figura {
    MODALES OCR (DECISIÓN, PROGRESO Y RANGO CON VISTAS PREVIAS DUALES)
    ========================================================================== */
 .modal-ocr-overlay {
-    z-index: 105000 !important;
+    z-index: 105000;
 }
 
 .modal-ocr-card {
@@ -1901,3 +1901,4 @@ body.dark-mode .popover-estilo-figura {
 @keyframes ocrSpin {
     to { transform: rotate(360deg); }
 }
+

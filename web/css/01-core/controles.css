@@ -16,7 +16,7 @@ button {
     padding: 6px 16px;
     font-weight: bold;
     transition: 0.2s;
-    color: var(--ui-active-ink);
+    color: var(--ui-ink);
 }
 
 
@@ -30,8 +30,8 @@ button {
 
 /* Tesis: Aclarado del tono base para mantener la identidad visual */
 .btn-principal:hover {
-    background-color: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background-color: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
     transform: translateY(-2px);
     border-color: var(--ui-divider);
 }
@@ -44,8 +44,8 @@ button {
 }
 
 .btn-secundario:hover {
-    background-color: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background-color: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
     border-color: var(--ui-divider);
 }
 
@@ -57,8 +57,8 @@ button#btn-dicc.btn-secundario {
 }
 
 button#btn-dicc.btn-secundario:hover {
-    background-color: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background-color: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
     transform: translateY(-2px);
     box-shadow: var(--ui-shadow-sm);
 }
@@ -71,8 +71,8 @@ button#btn-dicc.btn-secundario:hover {
 }
 
 #btn-dicc:hover {
-    background: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
     transform: translateY(-1px);
     box-shadow: var(--ui-shadow-sm);
 }
@@ -89,8 +89,8 @@ button#btn-dicc.btn-secundario:hover {
 }
 
 #btn-teatro:hover {
-    background-color: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background-color: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
     transform: translateY(-1px);
     box-shadow: var(--ui-shadow-card);
 }
@@ -102,8 +102,8 @@ button#btn-dicc.btn-secundario:hover {
 }
 
 #btn-ia:hover {
-    background-color: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background-color: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
     transform: translateY(-1px);
     box-shadow: var(--ui-shadow-card);
 }
@@ -128,8 +128,8 @@ button#btn-dicc.btn-secundario:hover {
 }
 
 #btn-menu-ocr:hover {
-    background-color: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background-color: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
     transform: translateY(-2px);
     box-shadow: var(--ui-shadow-sm);
 }
@@ -153,7 +153,7 @@ button#btn-dicc.btn-secundario:hover {
 }
 
 .dropdown-ocr-menu.activo {
-    display: flex !important;
+    display: flex;
 }
 
 @keyframes animDropdownOcr {
@@ -213,15 +213,15 @@ button#btn-dicc.btn-secundario:hover {
 }
 
 .dropdown-ocr-item.tool-active-underline {
-    text-decoration: underline !important;
-    text-decoration-thickness: 2px !important;
-    text-underline-offset: 4px !important;
-    font-weight: 700 !important;
-    color: var(--ui-active-bg) !important;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    font-weight: 700;
+    color: var(--ui-active-bg);
 }
 
 .dropdown-ocr-item.tool-active-underline svg {
-    color: var(--ui-active-bg) !important;
+    color: var(--ui-active-bg);
 }
 
 /* Botón Engranaje (Config) */
@@ -241,7 +241,7 @@ button#btn-dicc.btn-secundario:hover {
 }
 
 .btn-engranaje:hover {
-    color: var(--ui-hover-ink) !important;
+    color: var(--ui-hover-ink);
     transform: rotate(180deg) scale(1.1);
 }
 
@@ -260,7 +260,7 @@ button#btn-dicc.btn-secundario:hover {
 .btn-mini {
     background: var(--ui-card);
     border: 1px solid var(--ui-divider);
-    border-radius: 50% !important;
+    border-radius: 50%;
     color: var(--ui-ink);
     width: 24px;
     height: 24px;
@@ -460,7 +460,7 @@ input[type="checkbox"]:not(.switch-individual) {
 }
 
 .fila-termino:has(.switch-individual:not(:checked)) .col-sigla {
-    color: var(--ui-ink-muted) !important;
+    color: var(--ui-ink-muted);
 }
 
 /* Ajuste visual para cuando una fila está desactivada */
@@ -478,7 +478,7 @@ input[type="checkbox"]:not(.switch-individual) {
     /* AGREGAR ESTO: */
     transition: font-size 0.1s ease-out;
     /* Hace el zoom super fluido */
-    display: flex;
+    display: none;
     /* Asegura centrado vertical */
     align-items: center;
     /* Centra el texto si la caja crece */
@@ -487,25 +487,25 @@ input[type="checkbox"]:not(.switch-individual) {
 
 /* Botón Ko-fi */
 .btn-kofi:hover {
-    background: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
     transform: scale(1.05);
 }
 
 .btn-kofi:hover svg {
-    color: var(--ui-hover-svg-bg) !important;
+    color: var(--ui-hover-svg-bg);
 }
 
 .btn-kofi:hover svg path[fill="var(--ui-svg-main)"] {
-    fill: var(--ui-hover-svg-main) !important;
+    fill: var(--ui-hover-svg-main);
 }
 
 .btn-kofi:hover svg path[fill="var(--ui-svg-bg)"] {
-    fill: var(--ui-hover-svg-bg) !important;
+    fill: var(--ui-hover-svg-bg);
 }
 
 .btn-kofi:hover svg path[fill="var(--ui-accent-warm)"] {
-    fill: var(--ui-hover-svg-main) !important;
+    fill: var(--ui-hover-svg-main);
 }
 
 .svg-icon {
@@ -514,3 +514,4 @@ input[type="checkbox"]:not(.switch-individual) {
     vertical-align: middle;
     display: inline-block;
 }
+

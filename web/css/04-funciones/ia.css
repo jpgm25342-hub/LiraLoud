@@ -555,14 +555,14 @@
 [data-testid="btn-ia-guardar-prompt"]:hover,
 [data-testid="btn-ia-ejecutar-ahora"]:hover,
 .ia-prompt-saved-card button:first-child:hover {
-    background: var(--ui-control-hover-bg) !important;
-    color: var(--ui-control-ink) !important;
-    border-color: var(--ui-control-hover-bg) !important;
+    background: var(--ui-control-hover-bg);
+    color: var(--ui-control-ink);
+    border-color: var(--ui-control-hover-bg);
 }
 
 .ia-prompt-saved-card button:not(:first-child):hover {
-    background: var(--ui-card) !important;
-    color: var(--ui-ink) !important;
+    background: var(--ui-card);
+    color: var(--ui-ink);
 }
 
 .ia-resultado-cuerpo {
@@ -833,7 +833,7 @@
     font-size: 13px;
     font-weight: 600;
     box-shadow: var(--ui-shadow-modal);
-    z-index: 2147483647 !important; /* Capa más alta para estar por encima de modales de configuración */
+    z-index: 2147483647; /* Capa más alta para estar por encima de modales de configuración */
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -923,9 +923,9 @@
 /* Estado activo de lectura (con pulso) */
 .ia-btn-reading,
 .btn-mini.ia-btn-reading {
-    background: var(--ui-accent-warm) !important;
-    color: var(--ui-control-ink) !important;
-    border-color: var(--ui-accent-warm) !important;
+    background: var(--ui-accent-warm);
+    color: var(--ui-control-ink);
+    border-color: var(--ui-accent-warm);
     animation: iaPulseAudio 1.5s infinite ease-in-out;
 }
 
@@ -957,9 +957,9 @@
 
 /* Palabra activa (se está pronunciando en este milisegundo) */
 .ia-k-palabra.ia-k-palabra-activa {
-    background: var(--ui-mode-ia) !important;
-    color: var(--ui-control-ink) !important;
-    font-weight: 700 !important;
+    background: var(--ui-mode-ia);
+    color: var(--ui-control-ink);
+    font-weight: 700;
     box-shadow: 0 0 10px var(--ui-divider);
     border-radius: 4px;
     padding: 2px 5px;
@@ -978,7 +978,7 @@
 /* Contenedor en modo lectura activa */
 .ia-burbuja.ia-lectura-activa,
 .ia-resultado-cuerpo.ia-lectura-activa {
-    border-color: var(--ui-mode-ia) !important;
+    border-color: var(--ui-mode-ia);
     box-shadow: 0 0 0 2px var(--ui-divider);
 }
 
@@ -1048,10 +1048,10 @@
 .ia-burbuja li.ia-bloque-reproduciendo,
 #ia-resultado-cuerpo p.ia-bloque-reproduciendo,
 #ia-resultado-cuerpo li.ia-bloque-reproduciendo {
-    background: var(--ui-hover-bg) !important;
-    border-left: 3px solid var(--ui-accent-warm) !important;
-    padding-left: 8px !important;
-    border-radius: 0 5px 5px 0 !important;
+    background: var(--ui-hover-bg);
+    border-left: 3px solid var(--ui-accent-warm);
+    padding-left: 8px;
+    border-radius: 0 5px 5px 0;
 }
 
 /* ==========================================================================
@@ -1201,8 +1201,8 @@
 
 body.ui-dark-mode .ia-mensaje.ai .ia-burbuja mark,
 body.ui-dark-mode #ia-resultado-cuerpo mark {
-    background: var(--ui-active-bg) !important;
-    color: var(--ui-active-ink) !important;
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
     border-radius: 3px;
     padding: 0 3px;
 }
@@ -1249,3 +1249,4 @@ body.ui-dark-mode #ia-resultado-cuerpo mark {
     color: var(--ui-control-ink);
     border-color: var(--ui-control-hover-bg);
 }
+

@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '../..');
 const CSS_ROOT = path.join(ROOT, 'web', 'css');
-const VARIABLES_CSS_PATH = path.join(CSS_ROOT, 'core', 'variables.css');
+const VARIABLES_CSS_PATH = path.join(CSS_ROOT, '01-core', 'variables.css');
 
 const NAMED_COLORS = [
     'white', 'black', 'red', 'blue', 'green', 'yellow', 'orange', 'purple', 'pink',
@@ -131,7 +131,7 @@ function extractBlockTokens(css, selectorPattern) {
     return tokens;
 }
 
-test('No CSS file outside web/css/core/variables.css contains hardcoded color values', () => {
+test('No CSS file outside web/css/01-core/variables.css contains hardcoded color values', () => {
     const files = walkCss(CSS_ROOT).filter((f) => path.resolve(f) !== path.resolve(VARIABLES_CSS_PATH));
     const violations = [];
 

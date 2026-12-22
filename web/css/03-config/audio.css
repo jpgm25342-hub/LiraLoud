@@ -15,8 +15,8 @@ button:has(> span[data-i18n="btn-limpiar-cache-trad"]) {
   gap: 6px;
   margin-left: auto;
   margin-right: auto;
-  background: var(--ui-control-bg) !important;
-  color: var(--ui-control-ink) !important;
+  background: var(--ui-control-bg);
+  color: var(--ui-control-ink);
   transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
               transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
               box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -24,7 +24,7 @@ button:has(> span[data-i18n="btn-limpiar-cache-trad"]) {
 
 #btn-limpiar-cache-btn:hover,
 button:has(> span[data-i18n="btn-limpiar-cache-trad"]):hover {
-  background: var(--ui-control-hover-bg) !important;
+  background: var(--ui-control-hover-bg);
   transform: translateY(-1px);
   box-shadow: var(--ui-shadow-control);
 }
@@ -70,8 +70,8 @@ button:has(> span[data-i18n="btn-limpiar-cache-trad"]):hover {
 .btn-voz-lab-grabar:hover,
 .btn-voz-lab-probar:hover,
 .btn-voz-lab-guardar:hover {
-    background: var(--ui-control-hover-bg) !important;
-    color: var(--ui-control-ink) !important;
+    background: var(--ui-control-hover-bg);
+    color: var(--ui-control-ink);
     transform: translateY(-1px);
     box-shadow: var(--ui-shadow-card);
 }
@@ -81,7 +81,7 @@ button:has(> span[data-i18n="btn-limpiar-cache-trad"]):hover {
 .btn-voz-lab-grabar:hover svg,
 .btn-voz-lab-probar:hover svg,
 .btn-voz-lab-guardar:hover svg {
-    color: var(--ui-control-ink) !important;
+    color: var(--ui-control-ink);
 }
 
 .btn-voz-lab-cargar-pocket:active,
@@ -111,9 +111,9 @@ button:has(> span[data-i18n="btn-limpiar-cache-trad"]):hover {
 }
 
 .btn-voz-item-test:hover {
-    background: var(--ui-hover-bg) !important;
-    border-color: var(--ui-hover-ink) !important;
-    color: var(--ui-hover-ink) !important;
+    background: var(--ui-hover-bg);
+    border-color: var(--ui-hover-ink);
+    color: var(--ui-hover-ink);
     transform: scale(1.05);
 }
 
@@ -134,9 +134,9 @@ button:has(> span[data-i18n="btn-limpiar-cache-trad"]):hover {
 }
 
 .btn-voz-item-delete:hover {
-    background: var(--ui-accent-warm) !important;
-    border-color: var(--ui-accent-warm) !important;
-    color: var(--ui-control-ink) !important;
+    background: var(--ui-accent-warm);
+    border-color: var(--ui-accent-warm);
+    color: var(--ui-control-ink);
     transform: scale(1.08);
 }
 
@@ -169,3 +169,4 @@ button:has(> span[data-i18n="btn-limpiar-cache-trad"]):hover {
     border-color: var(--ui-hover-ink);
     color: var(--ui-hover-ink);
 }
+

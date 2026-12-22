@@ -3,7 +3,7 @@
 .bib-modal-overlay {
     position: fixed;
     inset: 0;
-    z-index: 110000 !important;
+    z-index: 110000;
     background: var(--ui-backdrop-strong);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -1341,9 +1341,9 @@
 .bib-age-error {
     padding: 9px 12px;
     border-radius: 10px;
-    border: 1px solid var(--ui-danger-border);
-    background: var(--ui-danger-bg);
-    color: var(--ui-danger-ink);
+    border: 1px solid var(--ui-danger);
+    background: var(--ui-danger-tint);
+    color: var(--ui-danger);
     font-size: 0.84rem;
 }
 
@@ -1641,3 +1641,4 @@
         height: 200px;
     }
 }
+

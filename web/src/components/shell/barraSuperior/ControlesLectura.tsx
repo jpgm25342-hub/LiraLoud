@@ -16,7 +16,6 @@ const ESTILO_INPUT_COMBO =
   'width:100%; padding:6px; border: 1px solid var(--ui-divider); border-radius: 4px; font-size: 12px; box-sizing: border-box; background: var(--ui-input-bg); color: var(--ui-ink);';
 const ESTILO_SELECT_COMBO =
   'display:none; position:absolute; width:100%; z-index:2000; background:var(--ui-panel); color:var(--ui-ink); border:1px solid var(--ui-divider);';
-const ESTILO_BTN_REPRODUCTOR = 'display:flex; align-items:center; justify-content:center;';
 
 interface SliderDef {
   tipo: string;
@@ -94,16 +93,16 @@ function ControlSlider({ tipo, titulo, i18nTitulo, etiqueta, i18nEtiqueta, rango
 
 export function ControlesLectura() {
   return (
-    <div className="fila-ajustes" style="display: flex; align-items: center; gap: 15px; background: var(--ui-canvas); padding: 10px; border-bottom: 2px solid var(--ui-divider);">
-      <div id="texto-lectura" style="display: none !important;" data-i18n="lbl-listo">Listo.</div>
+    <div className="fila-ajustes">
+      <div id="texto-lectura" data-i18n="lbl-listo">Listo.</div>
       <ComboIdioma />
       <ComboVoz />
       {SLIDERS.map((s) => <ControlSlider key={s.tipo} {...s} />)}
-      <div className="fila-controles" style="display: flex; align-items: center; gap: 10px;">
-        <button type="button" className="btn-reproductor" id="btn-play" onClick={() => togglePlayPause()} title="Leer" data-i18n-title="btn-leer" style={ESTILO_BTN_REPRODUCTOR}>
+      <div className="fila-controles">
+        <button type="button" className="btn-reproductor" id="btn-play" onClick={() => togglePlayPause()} title="Leer" data-i18n-title="btn-leer">
           <IconoPlay />
         </button>
-        <button type="button" className="btn-reproductor" id="btn-stop" onClick={() => detenerLectura()} title="Detener" data-i18n-title="btn-detener" style={ESTILO_BTN_REPRODUCTOR}>
+        <button type="button" className="btn-reproductor" id="btn-stop" onClick={() => detenerLectura()} title="Detener" data-i18n-title="btn-detener">
           <IconoStop />
         </button>
         <ZenEdicionBar />

@@ -31,7 +31,7 @@
     transition: top 0.3s cubic-bezier(0.16, 1, 0.3, 1), left 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     animation: tourCardPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     box-sizing: border-box;
-    z-index: 100010 !important;
+    z-index: 100010;
 }
 
 @keyframes tourCardPop {
@@ -131,7 +131,7 @@
 
 .tour-btn-demo {
     background: var(--ui-control-bg);
-    color: var(--ui-control-ink) !important;
+    color: var(--ui-control-ink);
     border: 1px solid var(--ui-divider);
     box-shadow: var(--ui-shadow-control);
     transition: all 0.2s ease;
@@ -146,8 +146,8 @@
 
 body.tour-guia-activo #banner-container,
 body.tour-activo-lanzador #banner-container {
-    z-index: 92000 !important;
-    position: relative !important;
+    z-index: 92000;
+    position: relative;
 }
 
 #lira-lanzador-overlay.activo,
@@ -156,117 +156,117 @@ body.tour-activo-zen-voz #zen-panel-voz.zen-active,
 body.tour-activo-zen-menu #zen-panel-menu.zen-active,
 #zen-panel-menu.zen-active,
 #zen-panel-menu.zen-active .zen-dropdown-popup {
-    z-index: 95000 !important;
+    z-index: 95000;
 }
 
 .tour-spotlight-active {
-    position: relative !important;
-    z-index: 95000 !important;
+    position: relative;
+    z-index: 95000;
     border-radius: 8px;
-    pointer-events: auto !important;
-    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out !important;
+    pointer-events: auto;
+    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out;
 }
 
 /* Switch / Checkbox individual iluminado durante el tutorial */
 .switch-individual.tour-spotlight-active,
 input[type="checkbox"].tour-spotlight-active {
-    border: 2px solid var(--ui-accent-warm) !important;
-    border-radius: 12px !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    accent-color: var(--ui-control-bg) !important;
-    animation: tourBlinkPulse 1.0s infinite alternate ease-in-out !important;
-    position: relative !important;
-    z-index: 100000 !important;
-    pointer-events: auto !important;
-    flex-shrink: 0 !important;
+    border: 2px solid var(--ui-accent-warm);
+    border-radius: 12px;
+    box-shadow: var(--ui-focus-ring);
+    accent-color: var(--ui-control-bg);
+    animation: tourBlinkPulse 1.0s infinite alternate ease-in-out;
+    position: relative;
+    z-index: 100000;
+    pointer-events: auto;
+    flex-shrink: 0;
 }
 
 
 
 .switch-individual:checked.tour-spotlight-active {
-    background: var(--ui-active-bg) !important;
+    background: var(--ui-active-bg);
 }
 
 .switch-individual:not(:checked).tour-spotlight-active {
-    background: var(--ui-subcard) !important;
+    background: var(--ui-subcard);
 }
 
 .switch-individual.tour-spotlight-active::after,
 body.ui-dark-mode .switch-individual.tour-spotlight-active::after {
-    background: var(--ui-control-ink) !important;
-    top: 0px !important;
-    left: 0px !important;
-    box-shadow: var(--ui-glow-light) !important;
+    background: var(--ui-control-ink);
+    top: 0px;
+    left: 0px;
+    box-shadow: var(--ui-glow-light);
 }
 
 .switch-individual:checked.tour-spotlight-active::after,
 body.ui-dark-mode .switch-individual:checked.tour-spotlight-active::after {
-    transform: translateX(10px) !important;
+    transform: translateX(10px);
 }
 
 .switch-individual:not(:checked).tour-spotlight-active::after,
 body.ui-dark-mode .switch-individual:not(:checked).tour-spotlight-active::after {
-    transform: translateX(0px) !important;
+    transform: translateX(0px);
 }
 
 .fila-termino.tour-spotlight-active {
-    border: 2px solid var(--ui-hover-ink) !important;
-    background: var(--ui-hover-bg) !important;
-    box-shadow: 0 0 0 3px var(--ui-hover-bg), 0 0 18px var(--ui-hover-ink) !important;
-    z-index: 99999 !important;
+    border: 2px solid var(--ui-hover-ink);
+    background: var(--ui-hover-bg);
+    box-shadow: 0 0 0 3px var(--ui-hover-bg), 0 0 18px var(--ui-hover-ink);
+    z-index: 99999;
 }
 
 body.ui-dark-mode .fila-termino.tour-spotlight-active {
-    border: 2px solid var(--ui-accent-warm) !important;
-    background: var(--ui-control-bg) !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    z-index: 99999 !important;
+    border: 2px solid var(--ui-accent-warm);
+    background: var(--ui-control-bg);
+    box-shadow: var(--ui-focus-ring);
+    z-index: 99999;
 }
 
 /* Durante los pasos del diccionario, teatro o IA en el tutorial, mantener el panel en el lado derecho y por encima del overlay para que no se vea opacado y #tour-card a la izquierda no lo tape */
 body.tour-diccionario-abierto #modal-diccionario,
 body.tour-teatro-abierto #modal-teatro,
 body.tour-ia-abierto #modal-ia {
-    justify-content: flex-end !important;
-    padding-right: 24px !important;
-    z-index: 95000 !important;
-    box-sizing: border-box !important;
+    justify-content: flex-end;
+    padding-right: 24px;
+    z-index: 95000;
+    box-sizing: border-box;
 }
 
 /* Configuración Avanzada mantiene su centrado original durante el tutorial */
 body.tour-config-abierto #modalConfig {
-    justify-content: center !important;
-    align-items: center !important;
-    padding-right: 0 !important;
-    z-index: 100000 !important;
-    box-sizing: border-box !important;
+    justify-content: center;
+    align-items: center;
+    padding-right: 0;
+    z-index: 100000;
+    box-sizing: border-box;
 }
 
 /* Pestañas de Configuración Avanzada iluminadas durante el tutorial */
 #modalConfig .tab-btn.tour-spotlight-active {
-    background: var(--ui-control-bg) !important;
-    background-color: var(--ui-control-bg) !important;
-    color: var(--ui-control-ink) !important;
-    border: 2px solid var(--ui-accent-warm) !important;
-    border-radius: 6px !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    animation: tourBlinkPulse 1.15s infinite alternate ease-in-out !important;
-    position: relative !important;
-    z-index: 100005 !important;
-    pointer-events: auto !important;
+    background: var(--ui-control-bg);
+    background-color: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    border: 2px solid var(--ui-accent-warm);
+    border-radius: 6px;
+    box-shadow: var(--ui-focus-ring);
+    animation: tourBlinkPulse 1.15s infinite alternate ease-in-out;
+    position: relative;
+    z-index: 100005;
+    pointer-events: auto;
 }
 
 body.ui-dark-mode #modalConfig .tab-btn.tour-spotlight-active {
-    background: var(--ui-active-bg) !important;
-    background-color: var(--ui-active-bg) !important;
-    color: var(--ui-active-ink) !important;
-    border: 2px solid var(--ui-accent-warm) !important;
-    border-radius: 6px !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    animation: tourBlinkPulse 1.15s infinite alternate ease-in-out !important;
-    position: relative !important;
-    z-index: 100005 !important;
-    pointer-events: auto !important;
+    background: var(--ui-active-bg);
+    background-color: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    border: 2px solid var(--ui-accent-warm);
+    border-radius: 6px;
+    box-shadow: var(--ui-focus-ring);
+    animation: tourBlinkPulse 1.15s infinite alternate ease-in-out;
+    position: relative;
+    z-index: 100005;
+    pointer-events: auto;
 }
 
 #modalConfig .tab-btn.tour-spotlight-active span,
@@ -281,45 +281,45 @@ body.tour-traductor-abierto #details-traduccion-main .zen-dropdown-popup,
 body.tour-traductor-abierto #zen-panel-menu,
 body.tour-traductor-abierto #zen-details-traduccion,
 body.tour-traductor-abierto #zen-details-traduccion .zen-dropdown-popup {
-    z-index: 95000 !important;
+    z-index: 95000;
 }
 
 body.tour-gestor-abierto #modal-subrayados {
-    display: block !important;
-    z-index: 95000 !important;
-    pointer-events: auto !important;
-    background: transparent !important;
+    display: block;
+    z-index: 95000;
+    pointer-events: auto;
+    background: transparent;
 }
 body.tour-gestor-abierto #panel-subrayados {
-    right: 0px !important;
-    z-index: 95001 !important;
-    pointer-events: auto !important;
-    box-shadow: var(--ui-shadow-drawer) !important;
+    right: 0px;
+    z-index: 95001;
+    pointer-events: auto;
+    box-shadow: var(--ui-shadow-drawer);
 }
 
 body.tour-nota-rapida-abierta #panel-nota-rapida {
-    display: flex !important;
-    z-index: 95001 !important;
-    pointer-events: auto !important;
-    box-shadow: var(--ui-shadow-modal) !important;
+    display: flex;
+    z-index: 95001;
+    pointer-events: auto;
+    box-shadow: var(--ui-shadow-modal);
 }
 
 body.tour-notas-abierto #modal-notas {
-    display: flex !important;
-    z-index: 95000 !important;
-    pointer-events: auto !important;
-    background: var(--ui-backdrop-subtle) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    display: flex;
+    z-index: 95000;
+    pointer-events: auto;
+    background: var(--ui-backdrop-subtle);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
 }
 body.tour-notas-abierto #panel-notas {
-    z-index: 95001 !important;
-    pointer-events: auto !important;
-    box-shadow: var(--ui-shadow-modal) !important;
+    z-index: 95001;
+    pointer-events: auto;
+    box-shadow: var(--ui-shadow-modal);
 }
 body.tour-notas-abierto #panel-nota-rapida {
-    z-index: 95001 !important;
-    pointer-events: auto !important;
+    z-index: 95001;
+    pointer-events: auto;
 }
 
 #btn-highlight.tour-spotlight-active,
@@ -332,13 +332,13 @@ body.tour-notas-abierto #panel-nota-rapida {
 #btn-gestor-extraccion-zen.tour-spotlight-active,
 #btn-zen-summary-edicion.tour-spotlight-active,
 body.modo-minimalista #btn-zen-summary-edicion.tour-spotlight-active {
-    position: relative !important;
-    z-index: 99999 !important;
-    border: 2px solid var(--ui-accent-warm) !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    border-radius: 6px !important;
-    animation: none !important;
-    pointer-events: auto !important;
+    position: relative;
+    z-index: 99999;
+    border: 2px solid var(--ui-accent-warm);
+    box-shadow: var(--ui-focus-ring);
+    border-radius: 6px;
+    animation: none;
+    pointer-events: auto;
 }
 
 
@@ -349,16 +349,16 @@ body.modo-minimalista #btn-zen-summary-edicion.tour-spotlight-active {
 #btn-nota-rapida-cuaderno.tour-spotlight-active,
 #panel-nota-rapida .notas-btn-close.tour-spotlight-active,
 #modal-notas .notas-btn-close.tour-spotlight-active {
-    position: relative !important;
-    z-index: 99999 !important;
-    border: 2px solid var(--ui-accent-warm) !important;
-    background: var(--ui-control-bg) !important;
-    background-color: var(--ui-control-bg) !important;
-    color: var(--ui-control-ink) !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out !important;
-    border-radius: 6px !important;
-    pointer-events: auto !important;
+    position: relative;
+    z-index: 99999;
+    border: 2px solid var(--ui-accent-warm);
+    background: var(--ui-control-bg);
+    background-color: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    box-shadow: var(--ui-focus-ring);
+    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out;
+    border-radius: 6px;
+    pointer-events: auto;
 }
 
 
@@ -369,27 +369,27 @@ body.modo-minimalista #btn-zen-summary-edicion.tour-spotlight-active {
 #btn-gestor-notas.tour-spotlight-active svg *,
 #btn-nota-rapida-cuaderno.tour-spotlight-active svg,
 #btn-nota-rapida-cuaderno.tour-spotlight-active svg * {
-    fill: var(--ui-control-ink) !important;
-    stroke: var(--ui-control-ink) !important;
-    color: var(--ui-control-ink) !important;
+    fill: var(--ui-control-ink);
+    stroke: var(--ui-control-ink);
+    color: var(--ui-control-ink);
 }
 
 body.tour-guia-activo #color-palette {
-    z-index: 99999 !important;
+    z-index: 99999;
 }
 
 .fila-actor.tour-spotlight-active {
-    border: 2px solid var(--ui-hover-ink) !important;
-    background: var(--ui-hover-bg) !important;
-    box-shadow: 0 0 0 3px var(--ui-hover-bg), 0 0 18px var(--ui-hover-ink) !important;
-    z-index: 99999 !important;
+    border: 2px solid var(--ui-hover-ink);
+    background: var(--ui-hover-bg);
+    box-shadow: 0 0 0 3px var(--ui-hover-bg), 0 0 18px var(--ui-hover-ink);
+    z-index: 99999;
 }
 
 body.ui-dark-mode .fila-actor.tour-spotlight-active {
-    border: 2px solid var(--ui-accent-warm) !important;
-    background: var(--ui-control-bg) !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    z-index: 99999 !important;
+    border: 2px solid var(--ui-accent-warm);
+    background: var(--ui-control-bg);
+    box-shadow: var(--ui-focus-ring);
+    z-index: 99999;
 }
 
 /* Efecto redondeado y resplandor azul eléctrico para botones mini y botones circulares Zen */
@@ -415,17 +415,17 @@ body.modo-minimalista #btn-zen-descarga-mp3.tour-spotlight-active,
 body.modo-minimalista #btn-zen-summary-ocr.tour-spotlight-active,
 body.modo-minimalista #btn-config.tour-spotlight-active,
 body.modo-minimalista #btn-zen-menu.tour-spotlight-active {
-    border-radius: 50% !important;
-    border: 2px solid var(--ui-accent-warm) !important;
-    background: var(--ui-control-bg) !important;
-    background-color: var(--ui-control-bg) !important;
-    color: var(--ui-control-ink) !important;
-    fill: var(--ui-control-ink) !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out !important;
-    position: relative !important;
-    z-index: 99999 !important;
-    pointer-events: auto !important;
+    border-radius: 50%;
+    border: 2px solid var(--ui-accent-warm);
+    background: var(--ui-control-bg);
+    background-color: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    fill: var(--ui-control-ink);
+    box-shadow: var(--ui-focus-ring);
+    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out;
+    position: relative;
+    z-index: 99999;
+    pointer-events: auto;
 }
 
 
@@ -452,11 +452,11 @@ body.modo-minimalista #btn-zen-menu.tour-spotlight-active {
 #btn-config.tour-spotlight-active svg *,
 .zen-color-swatch.tour-spotlight-active,
 .color-option.tour-spotlight-active {
-    outline: 3px solid var(--ui-accent-warm) !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    transform: scale(1.2) !important;
-    z-index: 100001 !important;
-    animation: none !important;
+    outline: 3px solid var(--ui-accent-warm);
+    box-shadow: var(--ui-focus-ring);
+    transform: scale(1.2);
+    z-index: 100001;
+    animation: none;
 }
 
 /* Efecto redondeado tipo cápsula / círculo para campos de idioma, voz y botones Zen */
@@ -465,57 +465,57 @@ body.modo-minimalista #btn-zen-menu.tour-spotlight-active {
 #busqueda-idioma-live.tour-spotlight-active,
 #busqueda-voz-live.tour-spotlight-active,
 #btn-zen-voz.tour-spotlight-active {
-    border-radius: 25px !important;
+    border-radius: 25px;
 }
 
 #busqueda-idioma-live.tour-spotlight-active,
 #busqueda-voz-live.tour-spotlight-active {
-    border: 2px solid var(--ui-accent-warm) !important;
-    outline: none !important;
-    background-color: var(--ui-input-bg) !important;
+    border: 2px solid var(--ui-accent-warm);
+    outline: none;
+    background-color: var(--ui-input-bg);
 }
 
 /* Opciones desplegables por encima del campo con foco durante el tour */
 body.tour-guia-activo #filtro-idioma,
 body.tour-guia-activo #selector-voz-live {
-    z-index: 96000 !important;
+    z-index: 96000;
 }
 
 /* Quitar oscurecimiento del visor durante la fase de lectura para máxima nitidez */
 body.tour-paso-lectura #visor-container,
 body.tour-paso-lectura #pdf-crop-wrapper,
 body.tour-paso-lectura #lienzo-pdf {
-    position: relative !important;
-    z-index: 92000 !important;
+    position: relative;
+    z-index: 92000;
 }
 
 /* En Modo Minimalista, asegurar que la barra Zen y sus popups desplegables queden siempre por encima del visor */
 body.modo-minimalista #banner-container,
 body.tour-guia-activo.modo-minimalista #banner-container {
-    position: relative !important;
-    z-index: 95000 !important;
+    position: relative;
+    z-index: 95000;
 }
 .zen-dropdown-popup,
 #zen-details-edicion-bar .zen-dropdown-popup,
 body.tour-guia-activo .zen-dropdown-popup {
-    z-index: 99999 !important;
+    z-index: 99999;
 }
 
 .zen-dropdown-popup.tour-spotlight-active {
-    position: absolute !important;
-    z-index: 99999 !important;
+    position: absolute;
+    z-index: 99999;
 }
 
 body.tour-guia-activo .fila-filtros.tour-spotlight-active {
     background: var(--ui-panel-glass);
     padding: 6px 10px;
     border-radius: 8px;
-    z-index: 95000 !important;
+    z-index: 95000;
 }
 
 /* Subtítulos de traducción siempre por encima de cualquier capa del tutorial */
 .subtitulo-traduccion-overlay {
-    z-index: 105000 !important;
+    z-index: 105000;
 }
 
 /* Indicador visual de ratón animado sobre la palabra objetivo */
@@ -609,17 +609,17 @@ body.tour-guia-activo .fila-filtros.tour-spotlight-active {
 }
 
 body.tour-guia-activo #menu-contextual {
-    z-index: 99999 !important;
+    z-index: 99999;
 }
 
 #opcion-leer.tour-spotlight-active {
-    box-shadow: var(--ui-focus-ring) !important;
-    background: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
-    border-radius: 6px !important;
-    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out !important;
-    position: relative !important;
-    z-index: 100000 !important;
+    box-shadow: var(--ui-focus-ring);
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    border-radius: 6px;
+    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out;
+    position: relative;
+    z-index: 100000;
 }
 
 .tour-mouse-divider {
@@ -1179,7 +1179,7 @@ body.tour-guia-activo #menu-contextual {
 }
 
 .highlight-pulse-ui {
-    animation: pulseBorder 1.5s infinite alternate !important;
+    animation: pulseBorder 1.5s infinite alternate;
 }
 
 @keyframes pulseBorder {
@@ -1266,12 +1266,185 @@ body.tour-guia-activo #menu-contextual {
 }
 
 .btn-tutorial-action.finish-btn {
-    background: var(--ui-active-bg) !important;
-    color: var(--ui-active-ink) !important;
-    box-shadow: var(--ui-shadow-card) !important;
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    box-shadow: var(--ui-shadow-card);
 }
 
 .btn-tutorial-action.finish-btn:hover {
-    background: var(--ui-hover-ink) !important;
+    background: var(--ui-hover-ink);
 }
+
+/* =========================================================================
+   MODAL INICIAL DE SELECCION DE IDIOMA DEL TUTORIAL
+   ========================================================================= */
+
+#lira-modal-idioma-inicial {
+    position: fixed;
+    inset: 0;
+    z-index: 98000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ui-backdrop);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: liraFadeInIdioma 0.22s ease-out;
+}
+
+@keyframes liraFadeInIdioma {
+    from {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.lira-idioma-card {
+    width: 500px;
+    max-width: calc(100vw - 32px);
+    background: var(--ui-panel);
+    color: var(--ui-ink);
+    border-radius: 14px;
+    border: 1px solid var(--ui-border);
+    box-shadow: var(--ui-shadow-modal);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.lira-idioma-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--ui-border-subtle);
+    padding-bottom: 12px;
+}
+
+.lira-idioma-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--ui-subcard);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.lira-idioma-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ui-ink);
+}
+
+.lira-idioma-desc {
+    margin: 3px 0 0 0;
+    font-size: 12px;
+    color: var(--ui-ink-muted);
+    line-height: 1.4;
+}
+
+.lira-idioma-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    max-height: 310px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.lira-idioma-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-card);
+    color: var(--ui-ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    user-select: none;
+}
+
+.lira-idioma-item:hover {
+    background: var(--ui-hover-bg);
+    border-color: var(--ui-hover-ink);
+    color: var(--ui-hover-ink);
+}
+
+.lira-idioma-item.activo {
+    background: var(--ui-active-bg);
+    border-color: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    box-shadow: var(--ui-shadow-active);
+}
+
+.lira-idioma-radio-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--ui-ink-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.lira-idioma-item:hover .lira-idioma-radio-dot {
+    border-color: var(--ui-hover-ink);
+}
+
+.lira-idioma-item.activo .lira-idioma-radio-dot {
+    border-color: var(--ui-active-ink);
+}
+
+.lira-idioma-item.activo .lira-idioma-radio-dot::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ui-active-ink);
+}
+
+.lira-idioma-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 8px;
+    border-top: 1px solid var(--ui-border-subtle);
+}
+
+.lira-idioma-btn-continuar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    box-shadow: var(--ui-shadow-card);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.lira-idioma-btn-continuar:hover {
+    background: var(--ui-control-hover-bg);
+    transform: translateY(-1px);
+}
+
+
 

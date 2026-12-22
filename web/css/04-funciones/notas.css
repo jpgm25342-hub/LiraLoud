@@ -502,9 +502,9 @@
 }
 
 .notas-fmt-btn.activo {
-    background: var(--ui-active-bg) !important;
-    border-color: var(--ui-active-bg) !important;
-    color: var(--ui-active-ink) !important;
+    background: var(--ui-active-bg);
+    border-color: var(--ui-active-bg);
+    color: var(--ui-active-ink);
     box-shadow: var(--ui-shadow-active);
 }
 
@@ -548,7 +548,7 @@
 }
 
 .notas-btn-ia:hover svg {
-    color: var(--ui-control-ink) !important;
+    color: var(--ui-control-ink);
 }
 
 
@@ -636,14 +636,14 @@
 
 /* Estado Grabando / Escuchando (Pulsación Roja) */
 .notas-btn-mic.grabando {
-    background: var(--ui-accent-warm) !important;
-    border-color: var(--ui-accent-warm) !important;
-    color: var(--ui-control-ink) !important;
+    background: var(--ui-accent-warm);
+    border-color: var(--ui-accent-warm);
+    color: var(--ui-control-ink);
     animation: pulseMic 1.2s infinite ease-in-out;
 }
 
 .notas-btn-mic.grabando svg {
-    fill: var(--ui-control-ink) !important;
+    fill: var(--ui-control-ink);
     animation: micWave 0.8s infinite alternate ease-in-out;
 }
 
@@ -680,10 +680,10 @@
     outline: none;
     background: transparent;
     box-sizing: border-box;
-    user-select: text !important;
-    -webkit-user-select: text !important;
-    cursor: text !important;
-    pointer-events: auto !important;
+    user-select: text;
+    -webkit-user-select: text;
+    cursor: text;
+    pointer-events: auto;
 }
 
 .notas-content-editable[placeholder]:empty:before {
@@ -799,7 +799,7 @@
     z-index: 999998;
     overflow: hidden;
     box-sizing: border-box;
-    pointer-events: auto !important;
+    pointer-events: auto;
     animation: fadeInNotaRapida 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -869,9 +869,9 @@
     background: var(--ui-input-bg);
     color: var(--ui-ink);
     box-sizing: border-box;
-    user-select: text !important;
-    -webkit-user-select: text !important;
-    cursor: text !important;
+    user-select: text;
+    -webkit-user-select: text;
+    cursor: text;
 }
 
 .nota-rapida-input-titulo:focus {
@@ -901,10 +901,10 @@
     overflow-y: auto;
     background: var(--ui-input-bg);
     box-sizing: border-box;
-    user-select: text !important;
-    -webkit-user-select: text !important;
-    cursor: text !important;
-    pointer-events: auto !important;
+    user-select: text;
+    -webkit-user-select: text;
+    cursor: text;
+    pointer-events: auto;
 }
 
 .nota-rapida-editor[placeholder]:empty:before {
@@ -924,5 +924,6 @@
     background: var(--ui-card);
     border-top: 1px solid var(--ui-divider);
 }
+
 
 
