@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildSync } from 'esbuild';
@@ -136,4 +137,15 @@ test('esMensajeErrorExportMp3 detecta icono de error en respuesta string', async
   assert.equal(esMensajeErrorExportMp3('Audio guardado con exito'), false);
   assert.equal(esMensajeErrorExportMp3(null), false);
   assert.equal(esMensajeErrorExportMp3({ ok: false }), false);
+});
+
+test('exportadorRuntime.ts y exportadorTypes.ts retirados sin imports *Legacy en callers', () => {
+  assert.equal(fs.existsSync(path.join(ROOT, 'web/src/core/runtime/exportadorRuntime.ts')), false);
+  assert.equal(fs.existsSync(path.join(ROOT, 'web/src/core/runtime/exportadorTypes.ts')), false);
+
+  const storeSrc = fs.readFileSync(path.join(ROOT, 'web/src/components/exportadorMP3/exportadorMP3Store.ts'), 'utf8');
+  const tabSrc = fs.readFileSync(path.join(ROOT, 'web/src/components/exportadorMP3/ExportadorMP3TabAudio.tsx'), 'utf8');
+
+  assert.equal(/exportadorRuntime|ExportLegacy/.test(storeSrc), false);
+  assert.equal(/exportadorRuntime|ExportLegacy/.test(tabSrc), false);
 });
