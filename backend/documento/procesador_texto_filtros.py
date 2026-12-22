@@ -101,9 +101,11 @@ def _aplicar_teatro_a_texto(texto, obra_actual, filtros=None):
 
 def _combinar_diccionario_libro(diccionario_activo):
     """Combina diccionario_activo con las reglas exclusivas del libro activo si existen."""
-    if not isinstance(diccionario_activo, dict) or not diccionario_activo:
-        return {}
-    dicc = {k: v for k, v in diccionario_activo.items() if k != "📖 Este Libro"}
+    dicc = (
+        {k: v for k, v in diccionario_activo.items() if k != "📖 Este Libro"}
+        if isinstance(diccionario_activo, dict)
+        else {}
+    )
     try:
         app_state = _facade_attr("estado_app", estado_app)
         if app_state.doc and getattr(app_state.doc, "name", None):

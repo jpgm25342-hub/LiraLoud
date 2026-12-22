@@ -176,3 +176,40 @@ test('normalizarPalabrasRapidas y construirDatosPaginaSoloLectura construyen pay
   assert.equal(datos.palabras?.length, 2);
   assert.deepEqual(datos.oraciones, []);
 });
+
+test('aplicarMascaraParentesisPure: matriz individual ON vs OFF para cada filtro', async () => {
+  const { aplicarMascaraParentesisPure } = await filtrosPurePromise;
+  const allOff = {
+    saltarUrls: false,
+    saltarParen: false,
+    saltarCorch: false,
+    saltarLlaves: false,
+    saltarBarras: false,
+    saltarSup: false,
+    saltarSub: false,
+  };
+
+  const casos = [
+    { flag: 'saltarParen', palabras: ['Hola', '(safdsf)', 'mundo'], token: 'safdsf', esperadoOff: 'Hola (safdsf) mundo' },
+    { flag: 'saltarCorch', palabras: ['Hola', '[safdsf]', 'mundo'], token: 'safdsf', esperadoOff: 'Hola [safdsf] mundo' },
+    { flag: 'saltarLlaves', palabras: ['Hola', '{safdsf}', 'mundo'], token: 'safdsf', esperadoOff: 'Hola {safdsf} mundo' },
+    { flag: 'saltarUrls', palabras: ['Ver', 'https://ejemplo.org', 'hoy'], token: 'ejemplo', esperadoOff: 'Ver https://ejemplo.org hoy' },
+    { flag: 'saltarSup', palabras: ['Dato¹²', 'fin'], token: '¹', esperadoOff: 'Dato¹² fin' },
+    { flag: 'saltarSub', palabras: ['H₂O', 'puro'], token: '₂', esperadoOff: 'H₂O puro' },
+    { flag: 'saltarBarras', palabras: ['uno/dos'], token: '/', esperadoOff: 'uno/dos' },
+  ];
+
+  for (const c of casos) {
+    const resOn = aplicarMascaraParentesisPure(
+      c.palabras.map((texto) => ({ texto, yaLeida: false })),
+      { ...allOff, [c.flag]: true }
+    );
+    assert.equal(resOn.textoClean.includes(c.token), false, `${c.flag}=true debe filtrar "${c.token}"`);
+
+    const resOff = aplicarMascaraParentesisPure(
+      c.palabras.map((texto) => ({ texto, yaLeida: false })),
+      { ...allOff }
+    );
+    assert.equal(resOff.textoClean, c.esperadoOff, `${c.flag}=false debe conservar "${c.token}"`);
+  }
+});

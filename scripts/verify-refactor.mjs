@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DOMINIOS_VALIDOS, resolverDominiosAfectados } from './verify-impact.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -56,6 +57,15 @@ const KNOWN_EXCLUDED_PY = new Set([
   'tests/audio_tts/test_tts_store_catalog_downloader.py',
   'tests/documento_pdf/test_gestor_fuentes_dinamico.py',
   'tests/estudio/test_extension_mirror.py',
+]);
+
+/**
+ * Heavy real-model inference suites (9-language RapidOCR, 10-language Whisper).
+ * Skipped during broad `--fast` runs; always executed on `--full` or matching `--domain`.
+ */
+const HEAVY_PY_SUITES = new Set([
+  'tests/ocr/test_ocr_flujos_y_idiomas.py',
+  'tests/estudio/test_notas_dictado_multidioma.py',
 ]);
 
 function toRepoRelative(absPath) {
@@ -119,47 +129,100 @@ function runStep(label, command, args, extraEnv = {}) {
   console.log(`[verify-refactor] OK (${secs}s) ${label}`);
 }
 
-function runMjsSuite() {
-  const allMjs = walkFiles(TESTS_DIR, (name) => name.endsWith('.mjs'));
+function perteneceADominios(relPath, dominiosFiltro) {
+  if (!dominiosFiltro || dominiosFiltro.size === 0) return true;
+  const m = relPath.match(/^tests\/([^/]+)\//);
+  return Boolean(m && dominiosFiltro.has(m[1]));
+}
+
+function runMjsSuite(dominiosFiltro = null) {
+  const allMjs = walkFiles(TESTS_DIR, (name) => name.endsWith('.mjs')).filter((f) =>
+    perteneceADominios(f, dominiosFiltro)
+  );
   const active = allMjs.filter((f) => !KNOWN_STALE_MJS.has(f));
   const skipped = allMjs.filter((f) => KNOWN_STALE_MJS.has(f));
   console.log(
     `[verify-refactor] Node .mjs suites: ${active.length} active, ${skipped.length} known-stale skipped`
   );
+  if (active.length === 0) return;
   runStep(`Node unit tests (${active.length} files)`, process.execPath, ['--test', ...active]);
 }
 
-function runPyFastSuite() {
-  const allPy = walkFiles(TESTS_DIR, (name) => /^test_.*\.py$/.test(name));
-  const active = allPy.filter((f) => !KNOWN_EXCLUDED_PY.has(f));
-  const skipped = allPy.filter((f) => KNOWN_EXCLUDED_PY.has(f));
-  console.log(
-    `[verify-refactor] Python unittest suites: ${active.length} active, ${skipped.length} excluded/known-stale`
+function runPyFastSuite(dominiosFiltro = null, incluirPesados = false) {
+  const allPy = walkFiles(TESTS_DIR, (name) => /^test_.*\.py$/.test(name)).filter((f) =>
+    perteneceADominios(f, dominiosFiltro)
   );
+  const active = allPy.filter(
+    (f) => !KNOWN_EXCLUDED_PY.has(f) && (incluirPesados || !HEAVY_PY_SUITES.has(f))
+  );
+  const skipped = allPy.filter((f) => !active.includes(f));
+  console.log(
+    `[verify-refactor] Python unittest suites: ${active.length} active, ${skipped.length} excluded/heavy`
+  );
+  if (active.length === 0) return;
   const pythonBin = resolvePythonBin();
-  runStep(`Python fast unittest (${active.length} modules)`, pythonBin, [
+  runStep(`Python unittest (${active.length} modules)`, pythonBin, [
     '-m',
     'unittest',
     ...active,
   ]);
 }
 
+function parseArgs(argv) {
+  let mode = '--fast';
+  let dominios = null;
+  let dryRun = false;
+  for (const arg of argv) {
+    if (arg === '--dry-run') {
+      dryRun = true;
+    } else if (arg.startsWith('--domain=')) {
+      const lista = arg.slice('--domain='.length).split(',').map((s) => s.trim()).filter(Boolean);
+      for (const d of lista) {
+        if (!DOMINIOS_VALIDOS.includes(d)) {
+          console.error(`Dominio inválido: '${d}'. Válidos: ${DOMINIOS_VALIDOS.join(', ')}`);
+          process.exit(2);
+        }
+      }
+      dominios = new Set(lista);
+    } else if (['--fast', '--full', '--mjs-only', '--py-only', '--changed'].includes(arg)) {
+      mode = arg;
+    } else {
+      console.error(
+        'Uso: node scripts/verify-refactor.mjs [--fast|--full|--changed|--mjs-only|--py-only] [--domain=d1,d2] [--dry-run]'
+      );
+      process.exit(2);
+    }
+  }
+  return { mode, dominios, dryRun };
+}
+
 function main() {
-  const mode = process.argv[2] ?? '--fast';
-  const allowed = new Set(['--fast', '--full', '--mjs-only', '--py-only']);
-  if (!allowed.has(mode)) {
-    console.error(`Uso: node scripts/verify-refactor.mjs [--fast|--full|--mjs-only|--py-only]`);
-    process.exit(2);
+  const { mode, dominios: domArg, dryRun } = parseArgs(process.argv.slice(2));
+  const totalStart = Date.now();
+  let dominiosFiltro = domArg;
+
+  if (mode === '--changed') {
+    const impacto = resolverDominiosAfectados(REPO_ROOT);
+    console.log(
+      `[verify-refactor] Git modificados: ${impacto.modificados.length} | Dependientes Graphify: +${impacto.dependientesGraphify}`
+    );
+    console.log(
+      `[verify-refactor] Dominios afectados: ${impacto.dominios.length ? impacto.dominios.join(', ') : '(ninguno)'}`
+    );
+    if (impacto.dominios.length === 0) {
+      console.log('[verify-refactor] Sin dominios de código afectados; nada que ejecutar.');
+      return;
+    }
+    dominiosFiltro = new Set(impacto.dominios);
+    if (dryRun) return;
   }
 
-  const totalStart = Date.now();
-
   if (mode === '--mjs-only') {
-    runMjsSuite();
+    runMjsSuite(dominiosFiltro);
     return;
   }
   if (mode === '--py-only') {
-    runPyFastSuite();
+    runPyFastSuite(dominiosFiltro, Boolean(dominiosFiltro));
     return;
   }
 
@@ -169,8 +232,8 @@ function main() {
   ]);
   runStep('V3 architecture rules', process.execPath, ['scripts/check-v3-rules.mjs']);
   runStep('Cyclomatic complexity check', process.execPath, ['scripts/check-v3-cc.mjs']);
-  runMjsSuite();
-  runPyFastSuite();
+  runMjsSuite(dominiosFiltro);
+  runPyFastSuite(dominiosFiltro, mode === '--full' || Boolean(domArg));
 
   if (mode === '--full') {
     runStep('Frontend production build (vite build)', process.execPath, [

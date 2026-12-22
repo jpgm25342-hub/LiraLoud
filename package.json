@@ -17,6 +17,7 @@
     "check:logs": "node scripts/check-logs.mjs",
     "verify": "node scripts/check-v3-rules.mjs && node scripts/check-v3-cc.mjs && tsc --noEmit && vite build && playwright test",
     "verify:fast": "node scripts/verify-refactor.mjs --fast",
+    "verify:changed": "node scripts/verify-refactor.mjs --changed",
     "verify:full": "node scripts/verify-refactor.mjs --full"
   },
   "dependencies": {
