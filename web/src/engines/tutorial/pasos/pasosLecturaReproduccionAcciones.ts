@@ -137,7 +137,7 @@ function procesarTickSub0Paso3(ctx: ContextoPaso3, isReproduciendo: boolean): vo
       ctx.lecturaActivaDetectada = true;
       tutorialHooks.removerMouseHintPaso3();
       actualizarBurbujaCardTour(
-        `<span style="color:#38bdf8; font-weight:bold;">🎙️ ¡Excelente!</span> ${getTourText('tour-paso3-escuchando', 'Escuchando la lectura punto a punto con karaoke sincronizado...')}`
+        `<span style="color:var(--ui-hover-ink); font-weight:bold;">🎙️ ¡Excelente!</span> ${getTourText('tour-paso3-escuchando', 'Escuchando la lectura punto a punto con karaoke sincronizado...')}`
       );
     }
     ctx.tiempoLecturaSub0 += 100;
@@ -194,7 +194,7 @@ function manejarClicCanvasSub0(e: MouseEvent, ctx: ContextoPaso3): void {
   if (!ctx.lecturaActivaDetectada) {
     ctx.lecturaActivaDetectada = true;
     actualizarBurbujaCardTour(
-      `<span style="color:#38bdf8; font-weight:bold;">🎙️ ¡Excelente!</span> ${getTourText('tour-paso3-escuchando', 'Escuchando la lectura punto a punto con karaoke sincronizado...')}`
+      `<span style="color:var(--ui-hover-ink); font-weight:bold;">🎙️ ¡Excelente!</span> ${getTourText('tour-paso3-escuchando', 'Escuchando la lectura punto a punto con karaoke sincronizado...')}`
     );
   }
 }

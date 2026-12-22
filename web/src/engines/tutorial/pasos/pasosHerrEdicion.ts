@@ -80,7 +80,7 @@ function accionPaso10k(siguiente: () => void): void {
     getUmbralSilencio: () => 4,
     onRestaurarSiVacio: () => tutorialHooks.cargarDemoTraduccion(),
     onPrimerTickLectura: () => { tutorialHooks.detenerAudioTutorial(); tutorialHooks.removerMouseHintPaso3(); },
-    onTickLectura: () => actualizarBurbujaCardTour(`<span style="color:#38bdf8; font-weight:bold;">🌐 ¡Traduciendo y Leyendo en Vivo!</span><br>📄 <b>Original:</b> <i>"${cfg.textoDoc}"</i><br>🔊 <b>Traducción:</b> <span style="color:#22c55e; font-weight:bold;">"${cfg.textoTraducido}"</span>`),
+    onTickLectura: () => actualizarBurbujaCardTour(`<span style="color:var(--ui-hover-ink); font-weight:bold;">🌐 ¡Traduciendo y Leyendo en Vivo!</span><br>📄 <b>Original:</b> <i>"${cfg.textoDoc}"</i><br>🔊 <b>Traducción:</b> <span style="color:var(--ui-success); font-weight:bold;">"${cfg.textoTraducido}"</span>`),
     onCompletado: finalizar,
   });
 }

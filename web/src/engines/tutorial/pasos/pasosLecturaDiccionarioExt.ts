@@ -186,7 +186,7 @@ function accionPaso8c(siguiente: () => void): void {
     },
     onPrimerTickLectura: () => {
       tutorialHooks.removerMouseHintPaso3();
-      actualizarBurbujaCardTour(`<span style="color:#38bdf8; font-weight:bold;">🎙️ ¡Comprobando lectura!</span><br>✅ <b>${cfg.siglaExtra}</b> ➔ <i>"${cfg.significadoExtra}"</i><br>⏸️ <b>${cfg.siglaEjemplo}</b> ➔ se lee tal cual: <i>"${cfg.siglaEjemplo}"</i>`);
+      actualizarBurbujaCardTour(`<span style="color:var(--ui-hover-ink); font-weight:bold;">🎙️ ¡Comprobando lectura!</span><br>✅ <b>${cfg.siglaExtra}</b> ➔ <i>"${cfg.significadoExtra}"</i><br>⏸️ <b>${cfg.siglaEjemplo}</b> ➔ se lee tal cual: <i>"${cfg.siglaEjemplo}"</i>`);
     },
     onCompletado: () => {
       tutorialHooks.removerMouseHintPaso3();
@@ -224,7 +224,7 @@ export const PASOS_LECTURA_DICCIONARIO_EXT: PasoTour[] = [
       if (tutorialState.subEtapaPaso8b === 2) {
         const cfg = cfgAbrev();
         const textoParcial = cfg.texto.replace(new RegExp(`\\b${cfg.siglaExtra}\\b`, 'g'), cfg.significadoExtra);
-        return `<div style="line-height:1.45;"><b>🔄 Nuevo Estado de Conversión:</b><br>✅ <b>${cfg.siglaExtra}:</b> Activa (se leerá <i>"${cfg.significadoExtra}"</i>)<br>⏸️ <b>${cfg.siglaEjemplo}:</b> Desactivada (se leerá literal <i>"${cfg.siglaEjemplo}"</i>)<br>🔊 <b>La voz leerá:</b> <span style="color:#38bdf8; font-weight:600;">"${textoParcial}"</span></div>`;
+        return `<div style="line-height:1.45;"><b>🔄 Nuevo Estado de Conversión:</b><br>✅ <b>${cfg.siglaExtra}:</b> Activa (se leerá <i>"${cfg.significadoExtra}"</i>)<br>⏸️ <b>${cfg.siglaEjemplo}:</b> Desactivada (se leerá literal <i>"${cfg.siglaEjemplo}"</i>)<br>🔊 <b>La voz leerá:</b> <span style="color:var(--ui-hover-ink); font-weight:600;">"${textoParcial}"</span></div>`;
       }
       return getTourText('tour-paso5-5-detalle', '💡 <i>Puedes activar o desactivar palabras individuales o bloques enteros con un clic según el libro que estés leyendo.</i>');
     },
@@ -243,7 +243,7 @@ export const PASOS_LECTURA_DICCIONARIO_EXT: PasoTour[] = [
     getDetalleExtra: () => {
       const cfg = cfgAbrev();
       const textoParcial = cfg.texto.replace(new RegExp(`\\b${cfg.siglaExtra}\\b`, 'g'), cfg.significadoExtra);
-      return `<div style="line-height:1.45;">📄 <b>En PDF:</b> <i>"${cfg.texto}"</i><br>🔊 <b>Voz ahora:</b> <span style="color:#38bdf8; font-weight:600;">"${textoParcial}"</span></div>`;
+      return `<div style="line-height:1.45;">📄 <b>En PDF:</b> <i>"${cfg.texto}"</i><br>🔊 <b>Voz ahora:</b> <span style="color:var(--ui-hover-ink); font-weight:600;">"${textoParcial}"</span></div>`;
     },
     accionCondicional: accionPaso8c,
   },

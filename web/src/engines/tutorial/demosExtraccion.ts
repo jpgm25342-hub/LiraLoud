@@ -249,7 +249,7 @@ function obtenerTextoExitoSubrayado(
   cfg: { exitoSubrayadoAzul?: string; exitoSubrayadoRosa?: string; exitoSubrayado?: string }
 ): string {
   if (esAzul) {
-    return cfg.exitoSubrayadoAzul || '<span style="color:#00ffff; font-weight:bold;">✔ 1ª Oración Subrayada en Azul</span>';
+    return cfg.exitoSubrayadoAzul || '<span style="color:var(--ui-hover-ink); font-weight:bold;">✔ 1ª Oración Subrayada en Azul</span>';
   }
   return cfg.exitoSubrayadoRosa || cfg.exitoSubrayado || '';
 }
@@ -274,7 +274,7 @@ export function simularSubrayadoDemo(color: string, siguiente?: () => void): voi
 function mostrarFlashCapturaDemo(): void {
   const visorEl = document.getElementById('visor-container') || document.body;
   const flash = document.createElement('div');
-  flash.style.cssText = 'position:absolute;inset:0;background:rgba(255,255,255,0.7);z-index:99999;pointer-events:none;transition:opacity 0.4s ease;';
+  flash.style.cssText = 'position:absolute;inset:0;background:var(--ui-panel-glass);z-index:99999;pointer-events:none;transition:opacity 0.4s ease;';
   visorEl.appendChild(flash);
   setTimeout(() => {
     flash.style.opacity = '0';

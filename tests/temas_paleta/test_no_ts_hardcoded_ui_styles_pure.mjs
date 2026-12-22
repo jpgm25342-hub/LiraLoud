@@ -32,21 +32,10 @@ const ALLOWED_USER_SWATCH_FILES = new Set([
 ]);
 
 /**
- * Ratchet estricto para fugas legadas pendientes de migracion a CSS `--ui-*`.
- * Todos los demas archivos de `web/src/` tienen presupuesto 0.
+ * Ratchet estricto en 0 absoluto: ningun archivo de `web/src/` puede contener
+ * colores hardcodeados en estilos UI (HTML inline, JSX, `.style.*` o `<style>`).
  */
-const TS_UI_COLOR_BUDGET_BY_FILE = Object.freeze({
-  'web/src/engines/tutorial/demosExtraccion.ts': 10,
-  'web/src/engines/tutorial/pasos/pasosHerrNotas.ts': 4,
-  'web/src/engines/tutorial/pasos/pasosHerrEdicion.ts': 1,
-  'web/src/engines/tutorial/pasos/pasosHerrExtraccion.ts': 3,
-  'web/src/engines/tutorial/pasos/pasosLecturaDiccionario.ts': 3,
-  'web/src/engines/tutorial/pasos/pasosLecturaDiccionarioExt.ts': 3,
-  'web/src/engines/tutorial/pasos/pasosHerrOcrConfig.ts': 2,
-  'web/src/engines/tutorial/pasos/pasosLecturaReproduccionAcciones.ts': 2,
-  'web/src/engines/tutorial/pasos/pasosLecturaTeatro.ts': 2,
-  'web/src/engines/tutorial/pasos/pasosLecturaInicio.ts': 1,
-});
+const TS_UI_COLOR_BUDGET_BY_FILE = Object.freeze({});
 
 function walkTsFiles(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

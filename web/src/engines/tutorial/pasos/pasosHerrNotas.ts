@@ -38,11 +38,11 @@ function actualizarTarjetaNotaRapidaAbierta(avanzarAlSiguiente: () => void): voi
   if (!bodyEl) return;
   const instDiv = bodyEl.children[0] as HTMLElement | undefined;
   if (instDiv) {
-    instDiv.innerHTML = getTourText('tour-paso9-6-abierta-inst', "<b>¡Nota Rápida abierta!</b> Observa cómo queda vinculada automáticamente a la <b>Página 1</b> de tu documento.<br><br>Ahora <b>ciérrala</b> (pulsando <kbd style='background:#1e293b; padding:2px 6px; border-radius:4px; border:1px solid #0284c7; color:#38bdf8; font-weight:bold;'>Alt + N</kbd> o en la <b>X</b>) para continuar hacia el Cuaderno.");
+    instDiv.innerHTML = getTourText('tour-paso9-6-abierta-inst', "<b>¡Nota Rápida abierta!</b> Observa cómo queda vinculada automáticamente a la <b>Página 1</b> de tu documento.<br><br>Ahora <b>ciérrala</b> (pulsando <kbd style='background:var(--ui-elevated); padding:2px 6px; border-radius:4px; border:1px solid var(--ui-border-strong); color:var(--ui-ink); font-weight:bold;'>Alt + N</kbd> o en la <b>X</b>) para continuar hacia el Cuaderno.");
   }
   const bubble = bodyEl.querySelector<HTMLElement>('.tutorial-speech-bubble');
   if (bubble) {
-    bubble.innerHTML = `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${getTourText('tour-paso9-6-abierta-tip', '<i>Las notas rápidas te permiten escribir ideas al instante sin interrumpir tu lectura ni tapar el texto.</i>')}</div><button id="btn-tour-continuar-rapida" class="btn-tour-accion" style="margin-top:6px; width:100%; background:linear-gradient(135deg, #10b981, #059669); color:white; border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${getTourText('tour-paso9-6-btn-continuar', 'Siguiente: Cuaderno de Notas')}</button></div>`;
+    bubble.innerHTML = `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${getTourText('tour-paso9-6-abierta-tip', '<i>Las notas rápidas te permiten escribir ideas al instante sin interrumpir tu lectura ni tapar el texto.</i>')}</div><button id="btn-tour-continuar-rapida" class="btn-tour-accion" style="margin-top:6px; width:100%; background:var(--ui-active-bg); color:var(--ui-active-ink); border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${getTourText('tour-paso9-6-btn-continuar', 'Siguiente: Cuaderno de Notas')}</button></div>`;
     const btnCont = document.getElementById('btn-tour-continuar-rapida');
     if (btnCont) {
       btnCont.onclick = () => {
@@ -170,14 +170,14 @@ export const PASOS_HERR_NOTAS: PasoTour[] = [
     getInstruccion: () => {
       if (esMinimalistaDom()) {
         return tutorialState.subEtapaZenNotaRapida === 0
-          ? "Para tomar apuntes al vuelo, tus notas quedarán vinculadas a la página actual. Abre el <b>Menú Principal (☰)</b> (iluminado en azul) o pulsa directamente <kbd style='background:#1e293b; padding:2px 6px; border-radius:4px; border:1px solid #0284c7; color:#38bdf8; font-weight:bold;'>Alt + N</kbd>."
+          ? "Para tomar apuntes al vuelo, tus notas quedarán vinculadas a la página actual. Abre el <b>Menú Principal (☰)</b> (iluminado en azul) o pulsa directamente <kbd style='background:var(--ui-elevated); padding:2px 6px; border-radius:4px; border:1px solid var(--ui-border-strong); color:var(--ui-ink); font-weight:bold;'>Alt + N</kbd>."
           : "Ahora haz clic en <b>'Nota Rápida'</b> iluminado en azul.";
       }
       return cfgExtr().instNotaRapida;
     },
     getDetalleExtra: () => {
       const cfg = cfgExtr();
-      return `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${cfg.detalleNotaRapida}</div><div style="background:rgba(2, 132, 199, 0.12); border:1px solid #0284c7; border-radius:6px; padding:7px 10px; font-size:12px; margin-bottom:10px; display:flex; align-items:center; gap:8px;"><span style="font-size:16px;">⌨️</span><span>${getTourText('tour-paso9-6-atajo', 'Atajo global: <b style="color:#38bdf8;">Alt + N</b> abre o cierra tu Nota Rápida estés donde estés.')}</span></div><button id="btn-tour-abrir-nota-rapida" class="btn-tour-accion" style="margin-top:4px; width:100%; background:linear-gradient(135deg, #0284c7, #2563eb); color:white; border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${cfg.btnAbrirNotaRapida}</button></div>`;
+      return `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${cfg.detalleNotaRapida}</div><div style="background:var(--ui-hover-bg); border:1px solid var(--ui-hover-ink); color:var(--ui-ink); border-radius:6px; padding:7px 10px; font-size:12px; margin-bottom:10px; display:flex; align-items:center; gap:8px;"><span style="font-size:16px;">⌨️</span><span>${getTourText('tour-paso9-6-atajo', 'Atajo global: <b style="color:var(--ui-hover-ink);">Alt + N</b> abre o cierra tu Nota Rápida estés donde estés.')}</span></div><button id="btn-tour-abrir-nota-rapida" class="btn-tour-accion" style="margin-top:4px; width:100%; background:var(--ui-control-bg); color:var(--ui-control-ink); border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${cfg.btnAbrirNotaRapida}</button></div>`;
     },
     accionCondicional: accionPaso10q,
   },

@@ -171,7 +171,7 @@ function accionPaso9d(siguiente: () => void): void {
       const idx = getTutorialHostWindow()?.indiceOracion ?? 0;
       if (idx >= 1) vioSegunda = true;
       const actorActual = idx >= 1 ? cfg.actorEjemplo : cfg.actorPreRegistrado;
-      actualizarBurbujaCardTour(`<span style="color:#38bdf8; font-weight:bold;">🎭 ¡Modo Teatro en acción!</span><br>🎙️ <b>Hablando ahora:</b> <code>${actorActual}</code><br>✨ <i>Nota cómo el cambio de voz ocurre automáticamente al detectar los dos puntos (:).</i>`);
+      actualizarBurbujaCardTour(`<span style="color:var(--ui-hover-ink); font-weight:bold;">🎭 ¡Modo Teatro en acción!</span><br>🎙️ <b>Hablando ahora:</b> <code>${actorActual}</code><br>✨ <i>Nota cómo el cambio de voz ocurre automáticamente al detectar los dos puntos (:).</i>`);
     },
     onCompletado: () => {
       tutorialHooks.removerMouseHintPaso3();
@@ -298,7 +298,7 @@ export const PASOS_LECTURA_TEATRO: PasoTour[] = [
     },
     getDetalleExtra: () => {
       const cfg = cfgTeatro();
-      return `<div style="line-height:1.45;">🎬 <b>Línea 1 (${cfg.actorPreRegistrado}):</b> <i>"${cfg.lineas[0].replace(/^[^:]+:\s*/, '')}"</i><br>🎭 <b>Línea 2 (${cfg.actorEjemplo}):</b> <span style="color:#38bdf8; font-weight:600;">"${cfg.lineas[1].replace(/^[^:]+:\s*/, '')}"</span></div>`;
+      return `<div style="line-height:1.45;">🎬 <b>Línea 1 (${cfg.actorPreRegistrado}):</b> <i>"${cfg.lineas[0].replace(/^[^:]+:\s*/, '')}"</i><br>🎭 <b>Línea 2 (${cfg.actorEjemplo}):</b> <span style="color:var(--ui-hover-ink); font-weight:600;">"${cfg.lineas[1].replace(/^[^:]+:\s*/, '')}"</span></div>`;
     },
     accionCondicional: accionPaso9d,
   },

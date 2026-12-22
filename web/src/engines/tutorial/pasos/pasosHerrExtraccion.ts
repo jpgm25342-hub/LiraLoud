@@ -238,7 +238,7 @@ export const PASOS_HERR_EXTRACCION: PasoTour[] = [
     },
     getDetalleExtra: () => {
       const cfg = cfgExtr();
-      return `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${cfg.detalleRecorte}</div><button id="btn-tour-hacer-recorte" class="btn-tour-accion" style="margin-top:6px; width:100%; background:linear-gradient(135deg, #0284c7, #2563eb); color:white; border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${cfg.btnRecortar}</button></div>`;
+      return `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${cfg.detalleRecorte}</div><button id="btn-tour-hacer-recorte" class="btn-tour-accion" style="margin-top:6px; width:100%; background:var(--ui-control-bg); color:var(--ui-control-ink); border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${cfg.btnRecortar}</button></div>`;
     },
     accionCondicional: accionPaso10n,
   },
@@ -274,7 +274,7 @@ export const PASOS_HERR_EXTRACCION: PasoTour[] = [
     },
     getDetalleExtra: () => {
       const cfg = cfgExtr();
-      return `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${cfg.detalleAbrirGestor}</div><button id="btn-tour-abrir-gestor" class="btn-tour-accion" style="margin-top:6px; width:100%; background:linear-gradient(135deg, #0284c7, #2563eb); color:white; border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${cfg.btnAbrirGestor}</button></div>`;
+      return `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${cfg.detalleAbrirGestor}</div><button id="btn-tour-abrir-gestor" class="btn-tour-accion" style="margin-top:6px; width:100%; background:var(--ui-control-bg); color:var(--ui-control-ink); border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${cfg.btnAbrirGestor}</button></div>`;
     },
     accionCondicional: accionPaso10o,
   },
@@ -288,7 +288,7 @@ export const PASOS_HERR_EXTRACCION: PasoTour[] = [
     getInstruccion: () => cfgExtr().instGestor,
     getDetalleExtra: () => {
       const cfg = cfgExtr();
-      return `<div style="line-height:1.45;"><div style="margin-bottom:10px;">${cfg.detalleGestor}</div><button id="btn-tour-gestor-siguiente" class="btn-tour-accion" style="margin-top:6px; width:100%; background:linear-gradient(135deg, #0284c7, #2563eb); color:white; border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${cfg.btnGestorSiguiente}</button></div>`;
+      return `<div style="line-height:1.45;"><div style="margin-bottom:10px;">${cfg.detalleGestor}</div><button id="btn-tour-gestor-siguiente" class="btn-tour-accion" style="margin-top:6px; width:100%; background:var(--ui-control-bg); color:var(--ui-control-ink); border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${cfg.btnGestorSiguiente}</button></div>`;
     },
     accionCondicional: accionPaso10p,
   },

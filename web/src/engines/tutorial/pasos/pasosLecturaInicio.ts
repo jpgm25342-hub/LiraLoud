@@ -255,7 +255,7 @@ export const PASOS_LECTURA_INICIO: PasoTour[] = [
     getDetalleExtra: () => {
       if (tutorialState.subEtapaPaso2 >= 3) {
         const txtCont = getTourText('tour-paso2-contador-10s', "⏱️ Avanzando al Paso 3 en {s}s... (o pulsa 'Siguiente ➔')").replace('{s}', '10');
-        return `<div id="tour-contador-10s" style="font-weight:bold; color:#38bdf8;">${txtCont}</div>`;
+        return `<div id="tour-contador-10s" style="font-weight:bold; color:var(--ui-hover-ink);">${txtCont}</div>`;
       }
       if (tutorialState.subEtapaPaso2 === 2) {
         return getTourText('tour-paso2-det-voces', '• 🌐 <b>Voces Online (Globo):</b> Requieren internet; gran entonación y variedad de acentos.<br>• 💻 <b>Voces Offline (Locales):</b> Sin internet (🪈 <b>Flauta:</b> ultra rápidas en Avanzados · ❤️ <b>Corazón</b> y 👝 <b>Bolsillo:</b> ya instaladas, más pesadas).');
