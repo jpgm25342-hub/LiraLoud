@@ -255,6 +255,7 @@ class RAGConsultasSubpreguntasMixin:
         total_subpreguntas: int,
         temperatura: float = 0.2,
         cb_sec=None,
+        contexto_extra: str = "",
     ) -> Dict[str, Any]:
         """Recupera evidencia híbrida y genera la respuesta trazable para una subpregunta."""
         titulo = sub.get("titulo", f"Sección {idx + 1}")
@@ -263,6 +264,11 @@ class RAGConsultasSubpreguntasMixin:
         bloque_sub_ctx, sub_fuentes = self._recuperar_y_formatear_contexto_subpregunta(
             doc_id, idx, preg_text, chunks_guardados, total_subpreguntas
         )
+        if contexto_extra and contexto_extra.strip():
+            bloque_sub_ctx = (
+                f"--- APUNTES Y SUBRAYADOS DEL USUARIO ---\n{contexto_extra.strip()}\n\n"
+                f"--- FRAGMENTOS DEL DOCUMENTO PDF ---\n{bloque_sub_ctx}"
+            )
 
         if idx == 0:
             system_sub = (
@@ -475,7 +481,8 @@ class RAGConsultasSubpreguntasMixin:
         subpreguntas: List[Dict[str, str]],
         modo_salida: str = "trazabilidad",
         temperatura: float = 0.2,
-        pregunta_original: str = ""
+        pregunta_original: str = "",
+        contexto_extra: str = "",
     ) -> Dict[str, Any]:
         """
         Ejecuta las sub-preguntas de forma concurrente usando recuperación híbrida
@@ -512,6 +519,7 @@ class RAGConsultasSubpreguntasMixin:
                     total_subpreguntas=total_subpreguntas,
                     temperatura=temperatura,
                     cb_sec=_cb_parcial,
+                    contexto_extra=contexto_extra,
                 )
                 secciones.append(sec_res)
                 bloques_previos.append(f"{encabezado_sec}{sec_res['respuesta']}")
@@ -525,6 +533,7 @@ class RAGConsultasSubpreguntasMixin:
                     nombre_doc_limpio=nombre_doc_limpio,
                     total_subpreguntas=total_subpreguntas,
                     temperatura=temperatura,
+                    contexto_extra=contexto_extra,
                 )
                 for i, s in enumerate(subpreguntas)
             ]

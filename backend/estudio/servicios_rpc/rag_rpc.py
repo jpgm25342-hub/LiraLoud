@@ -186,6 +186,8 @@ def _despachar_solicitud_rag(
             doc_id=doc_id,
             enfoque=_ENFOQUES_RESUMEN_RAG[tipo_solicitud],
             modo_salida=modo_salida,
+            contexto_extra=contexto_extra,
+            ignorar_pdf=ignorar_pdf,
         )
     if tipo_solicitud in _PLANTILLAS_SOLICITUD_RAG:
         return _get_rag().preguntar_al_documento(
