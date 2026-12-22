@@ -22,6 +22,8 @@ from backend.documento.procesador_columnas import (
 )
 from backend.documento.procesador_segmentacion import (
     _SIGLAS_PROTEGIDAS,
+    _normalizar_clave_actor_teatro,
+    _es_inicio_cue_teatro_en_indice,
     _pretokenizar_palabras,
     _es_titulo_aislado_linea,
     _detectar_senales_salto_editorial,
@@ -66,7 +68,9 @@ def _cargar_actores_teatro_normalizados(obra_actual_seg):
         reparto_seg = _obtener_reparto_teatro_activo(obra_actual_seg)
         for a_k, a_v in reparto_seg.items():
             if isinstance(a_v, dict) and a_v.get("on", True):
-                actores_teatro_norm.add(a_k.rstrip(":").strip().lower())
+                clave_norm = _normalizar_clave_actor_teatro(a_k)
+                if clave_norm:
+                    actores_teatro_norm.add(clave_norm)
     except Exception:
         pass
     return actores_teatro_norm
@@ -370,8 +374,21 @@ def procesar_oraciones_de_palabras(
             if pers_sig != personaje_acumulado:
                 corte_por_marca = True
 
-        # Cortar si termina en punto legítimo, o si es un salto de párrafo real, o un título aislado, o borde de marca
-        cortar_ahora = ((es_final or es_salto) and not esperar) or es_titulo_aislado or corte_por_marca
+        # Corte en modo clásico 'Nombre:' (soporta 'Nombre :', '—Nombre:', nombres compuestos y no se bloquea por abreviaturas previas)
+        corte_teatro_cue = False
+        if (
+            modo_teatro_seg
+            and teatro_modo_captura == "dos_puntos"
+            and parentesis_abiertos == 0
+            and len(texto_acumulado) > 0
+            and i + 1 < len(palabras)
+        ):
+            corte_teatro_cue = _es_inicio_cue_teatro_en_indice(
+                palabras, i + 1, cfg_transicion["actores_teatro_norm"], texto_acumulado=texto_acumulado
+            )
+
+        # Cortar si termina en punto legítimo, o si es un salto de párrafo real, o un título aislado, o borde de marca/cue teatro
+        cortar_ahora = ((es_final or es_salto) and not esperar) or es_titulo_aislado or corte_por_marca or corte_teatro_cue
 
         if cortar_ahora:
             voz_emit = (

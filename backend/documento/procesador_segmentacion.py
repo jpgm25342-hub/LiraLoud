@@ -1,5 +1,71 @@
 # LiraLoud - Reglas puras de pretokenización, geometría local y transiciones de segmentación
 import re
+import unicodedata
+
+
+def _normalizar_clave_actor_teatro(texto):
+    """Normaliza nombre de personaje (sin guiones iniciales, sin ':' final, sin acentos, minúsculas)."""
+    s = re.sub(r'^[\s\-—–•·*>]+', '', str(texto or '')).rstrip(':').strip()
+    s = re.sub(r'\s+', ' ', s)
+    s_nfkd = unicodedata.normalize('NFKD', s)
+    return ''.join(ch for ch in s_nfkd if not unicodedata.combining(ch)).lower()
+
+
+def _es_inicio_cue_teatro_en_indice(palabras, idx_sig, actores_teatro_norm, texto_acumulado=None):
+    """Detecta si palabras[idx_sig..] inicia un pie de personaje en modo 'Nombre:' (soporta 'Nombre :', '—Nombre:', y nombres compuestos)."""
+    if idx_sig < 0 or idx_sig >= len(palabras):
+        return False
+    tok0_raw = str(palabras[idx_sig][4]).strip()
+    tok0_sin_guion = re.sub(r'^[\s\-—–•·*>]+', '', tok0_raw).strip()
+    if not tok0_sin_guion:
+        return False
+
+    # No cortar en medio de un nombre compuesto que ya comenzó en texto_acumulado (ej. ['Don'] + 'Quijote:')
+    if texto_acumulado and actores_teatro_norm and len(texto_acumulado) <= 3:
+        combinado = ' '.join(list(texto_acumulado) + [tok0_sin_guion])
+        if _normalizar_clave_actor_teatro(combinado) in actores_teatro_norm:
+            return False
+
+    # 1) Token único con ':' pegado ("Sergio:", "—María:")
+    if tok0_sin_guion.endswith(':') and len(tok0_sin_guion) > 1:
+        base_raw = tok0_sin_guion[:-1].strip()
+        if actores_teatro_norm and _normalizar_clave_actor_teatro(base_raw) in actores_teatro_norm:
+            return True
+        if re.match(r'^[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚáéíóúñÑ0-9_]{0,20}$', base_raw):
+            return True
+
+    # 2) Token único seguido de ':' separado ("Sergio" + ":")
+    if idx_sig + 1 < len(palabras) and str(palabras[idx_sig + 1][4]).strip() == ':':
+        if actores_teatro_norm and _normalizar_clave_actor_teatro(tok0_sin_guion) in actores_teatro_norm:
+            return True
+        if re.match(r'^[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚáéíóúñÑ0-9_]{0,20}$', tok0_sin_guion):
+            return True
+
+    # 3) Nombres compuestos en el reparto ("Don Quijote:", "Don Quijote :") hasta 4 palabras
+    if actores_teatro_norm:
+        partes = [tok0_sin_guion]
+        max_fin = min(len(palabras), idx_sig + 4)
+        for j in range(idx_sig + 1, max_fin):
+            tj = str(palabras[j][4]).strip()
+            if not tj:
+                break
+            if tj.endswith(':') and len(tj) > 1:
+                cand = ' '.join(partes + [tj[:-1].strip()])
+                if _normalizar_clave_actor_teatro(cand) in actores_teatro_norm:
+                    return True
+                break
+            if tj == ':':
+                cand = ' '.join(partes)
+                if _normalizar_clave_actor_teatro(cand) in actores_teatro_norm:
+                    return True
+                break
+            partes.append(tj)
+            if j + 1 < len(palabras) and str(palabras[j + 1][4]).strip() == ':':
+                cand = ' '.join(partes)
+                if _normalizar_clave_actor_teatro(cand) in actores_teatro_norm:
+                    return True
+
+    return False
 
 
 def _pretokenizar_palabras(palabras):
@@ -84,16 +150,6 @@ def _detectar_senales_salto_editorial(
     )
 
     es_salto = bool(es_nueva_linea and tiene_sangria_sig and es_final)
-
-    if cfg["modo_teatro_seg"] and parentesis_abiertos == 0 and len(texto_acumulado) > 0:
-        sig_clean = siguiente_txt.strip()
-        if sig_clean.endswith(':'):
-            sig_base = sig_clean[:-1].strip().lower()
-            actores_teatro_norm = cfg["actores_teatro_norm"]
-            es_actor_conocido = bool(actores_teatro_norm and sig_base in actores_teatro_norm)
-            es_cue_teatro = bool(re.match(r'^[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚáéíóúñÑ0-9_]{0,20}:$', sig_clean))
-            if es_actor_conocido or es_cue_teatro:
-                es_salto = True
 
     return es_salto, es_titulo_aislado, tiene_sangria_sig
 

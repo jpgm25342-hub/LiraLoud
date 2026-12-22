@@ -124,3 +124,17 @@ test('calcularLimitesHorno, esVozLocalSegura y sanitizarMotorTraduccionPrivacida
   assert.equal(k.sanitizarMotorTraduccionPrivacidad('hibrido', true), 'offline');
   assert.equal(k.sanitizarMotorTraduccionPrivacidad('online', false), 'online');
 });
+
+test('karaokeSecuencia solo activa tieneMarcaTeatro en modo marcaje/comic (no bloquea dos_puntos)', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const src = fs.readFileSync(
+    path.resolve(process.cwd(), 'web/src/engines/audio/karaokeSecuencia.ts'),
+    'utf8'
+  );
+  assert.match(
+    src,
+    /const\s+tieneMarcaTeatro\s*=\s*Boolean\(\s*esModoMarcaje\s*&&\s*oracion\.personaje_teatro\s*\)/,
+    'tieneMarcaTeatro debe requerir esModoMarcaje para no desactivar el detector Nombre: del backend en modo dos_puntos'
+  );
+});

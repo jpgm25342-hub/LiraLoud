@@ -112,6 +112,7 @@ def obtener_pagina_data(
             "chk-subindices": ajustes_json.get("omitirSubindices", False),
             "modo_teatro": bool(ajustes_json.get("teatro_activo", False)),
             "obra_actual": str(ajustes_json.get("obra_actual", "General") or "General"),
+            "teatro_modo_captura": str(ajustes_json.get("teatro_modo_captura") or "dos_puntos"),
         }
 
         es_texto_escrito = getattr(estado_app, "tipo_documento", "pdf") == "texto_escrito"

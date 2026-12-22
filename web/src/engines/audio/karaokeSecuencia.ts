@@ -192,7 +192,7 @@ async function lanzarOracionEnSecuencia(
   const esModoMarcaje =
     teatroActivo &&
     ($modoCapturaTeatro.get() === 'marcaje' || $modoLectura.get() === 'comic');
-  const tieneMarcaTeatro = Boolean(teatroActivo && oracion.personaje_teatro);
+  const tieneMarcaTeatro = Boolean(esModoMarcaje && oracion.personaje_teatro);
   const vozCandidata =
     tieneMarcaTeatro && oracion.voz_teatro
       ? oracion.voz_teatro

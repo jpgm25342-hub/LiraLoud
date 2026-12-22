@@ -97,6 +97,7 @@ def _obtener_diccionario_y_reemplazo_cacheado(texto_hilo, teatro_on, obra_actual
     dict_activo = _cache_diccionario_ram["data"]
 
     ajustes_act = cargar_ajustes_lectura()
+    teatro_modo_captura = str(ajustes_act.get('teatro_modo_captura') or 'dos_puntos')
     filtros_act = {
         'chk-urls': ajustes_act.get('omitirUrls', False),
         'chk-paren': ajustes_act.get('omitirParen', False),
@@ -106,11 +107,24 @@ def _obtener_diccionario_y_reemplazo_cacheado(texto_hilo, teatro_on, obra_actual
         'chk-referencias': ajustes_act.get('omitirSuperindices', ajustes_act.get('omitirReferencias', True)),
         'chk-superindices': ajustes_act.get('omitirSuperindices', ajustes_act.get('omitirReferencias', True)),
         'chk-subindices': ajustes_act.get('omitirSubindices', False),
+        'teatro_modo_captura': teatro_modo_captura,
     }
     lang_filtro_iso = (idioma_filtro or "").strip().lower()[:2]
+    if bool(teatro_on):
+        # En Modo Teatro resolvemos siempre en vivo para respetar cambios de modo captura, obra o reparto sin caché obsoleta
+        texto_limpio, nueva_voz = aplicar_reemplazos(
+            texto_hilo,
+            dict_activo,
+            filtros_act,
+            True,
+            obra_actual,
+            idioma_filtro=idioma_filtro,
+        )
+        return texto_limpio, nueva_voz, dict_activo, lang_filtro_iso
+
     clave_reemp = (
         texto_hilo,
-        bool(teatro_on),
+        False,
         obra_actual,
         lang_filtro_iso,
         tuple(sorted(filtros_act.items())),

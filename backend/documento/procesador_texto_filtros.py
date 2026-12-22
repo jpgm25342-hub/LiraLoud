@@ -53,22 +53,35 @@ def _obtener_reparto_teatro_activo(obra_actual):
     return {}
 
 
-def _aplicar_teatro_a_texto(texto, obra_actual):
+def _aplicar_teatro_a_texto(texto, obra_actual, filtros=None):
     """Detecta un pie de personaje en Modo Teatro por 'Nombre:' y devuelve (texto, voz). Inactivo en modo 'marcaje'."""
     voz_detectada = None
     try:
-        ajustes = _facade_attr("cargar_ajustes_lectura", cargar_ajustes_lectura)()
-        if str(ajustes.get("teatro_modo_captura") or "dos_puntos") == "marcaje":
+        modo_captura = None
+        if isinstance(filtros, dict) and filtros.get("teatro_modo_captura"):
+            modo_captura = str(filtros.get("teatro_modo_captura"))
+        if not modo_captura:
+            ajustes = _facade_attr("cargar_ajustes_lectura", cargar_ajustes_lectura)()
+            modo_captura = str(ajustes.get("teatro_modo_captura") or "dos_puntos")
+        if modo_captura == "marcaje":
             return texto, None
         reparto = _facade_attr("_obtener_reparto_teatro_activo", _obtener_reparto_teatro_activo)(obra_actual)
         app_state = _facade_attr("estado_app", estado_app)
         regex_fn = _facade_attr("crear_regex_inmune_acentos", crear_regex_inmune_acentos)
-        for actor_key, data in reparto.items():
-            if not data.get("on", True):
+        actores_ordenados = sorted(
+            reparto.items(),
+            key=lambda kv: len(str(kv[0]).rstrip(":").strip()),
+            reverse=True,
+        )
+        for actor_key, data in actores_ordenados:
+            if not isinstance(data, dict) or not data.get("on", True):
+                continue
+            actor_limpio = str(actor_key).rstrip(":").strip()
+            if not actor_limpio:
                 continue
 
-            patron_nombre = regex_fn(actor_key)
-            # Regex de francotirador tolerante a guiones/viñetas iniciales
+            patron_nombre = regex_fn(actor_limpio)
+            # Regex de francotirador tolerante a guiones/viñetas iniciales y espacio antes de ':'
             regex_combate = rf"^\s*[-—–•·*>\s]*(?:(?:[\w\d]+\s+){{0,3}})?\b{patron_nombre}\s*[:](?:\s*,\s*)?"
             match = re.search(regex_combate, texto, re.IGNORECASE)
 
@@ -163,7 +176,7 @@ def aplicar_reemplazos(texto, diccionario_activo, filtros=None, modo_teatro=Fals
 
     # 🎭 BLOQUE TEATRO (Consolidado: teatro.json + libros_reglas.json)
     if modo_teatro:
-        texto, voz_detectada = _aplicar_teatro_a_texto(texto, obra_actual)
+        texto, voz_detectada = _aplicar_teatro_a_texto(texto, obra_actual, filtros=filtros)
 
     # ✂️ FILTROS ESTRUCTURALES, PROTECCIÓN DECIMAL Y SUPER/SUBÍNDICES
     texto = _aplicar_filtros_estructurales_texto(texto, filtros)

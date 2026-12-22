@@ -243,7 +243,7 @@ def _segmentar_y_filtrar_oraciones_pagina(doc, num, palabras_raw, dict_activo, f
         )
     else:
         estado_app.snapshot_oraciones_raw = procesar_oraciones_de_palabras(
-            palabras_raw, None, estructura_ia=est_ia, pagina_actual=int(num)
+            palabras_raw, None, filtros_externos=filtros_ui, estructura_ia=est_ia, pagina_actual=int(num)
         )
 
     es_comic = getattr(estado_app, "modo_lectura", "libro") == "comic"
