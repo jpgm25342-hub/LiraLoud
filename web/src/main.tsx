@@ -24,7 +24,7 @@ import {
 } from './engines/herramientas';
 import { inicializarMotorPdf } from './engines/pdf';
 import { inicializarMotorSubrayador } from './engines/subrayador';
-import { inicializarMotorTutorial } from './engines/tutorial';
+import { inicializarMotorTutorialLazy } from './engines/tutorial/tutorialLazy';
 import { inicializarMotorVisor } from './engines/visor';
 import { applyTranslations, inicializarI18n } from './i18n';
 
@@ -60,5 +60,5 @@ inicializarMotorSubrayador();
 poblarSelectoresIdiomaOCR();
 inicializarZenModeListeners();
 applyTranslations();
-inicializarMotorTutorial();
+inicializarMotorTutorialLazy();
 inicializarBootstrap();

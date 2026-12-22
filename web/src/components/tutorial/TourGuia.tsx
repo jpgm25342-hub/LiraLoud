@@ -9,7 +9,7 @@ import {
   retrocederPasoTutorial,
   saltarTutorial,
   toggleAudioTutorial,
-} from '../../engines/tutorial';
+} from '../../engines/tutorial/tutorialLazy';
 
 export function TourGuia() {
   return (
