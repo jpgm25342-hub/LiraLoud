@@ -1,4 +1,5 @@
-import { getServicioApp, invocarServicioApp } from '../../core/appServices';
+import { invocarServicioApp } from '../../core/appServices';
+import { poblarSelectIdiomas } from '../../core/estadoCatalogos';
 import {
   sincronizarEstadoEngine,
 } from '../../core/runtime/engineRuntimeOps';
@@ -78,8 +79,7 @@ export function cargarVocesSistema(): void {
   if (!selIdioma) return;
   const valorPrevio = selIdioma.value;
   selIdioma.replaceChildren();
-  const poblarIdiomas = getServicioApp<(sel: HTMLSelectElement) => void>('poblarSelectIdiomas');
-  if (typeof poblarIdiomas === 'function') poblarIdiomas(selIdioma);
+  poblarSelectIdiomas(selIdioma);
   if (valorPrevio) selIdioma.value = valorPrevio;
   const selModal = getSelectEl('modal-filtro-idioma');
   if (selModal) clonarOpcionesSelect(selIdioma, selModal);

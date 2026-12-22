@@ -327,3 +327,22 @@ test('vocesRuntime.ts ha sido retirado y sus callers no tienen imports *Legacy',
     assert.equal(/\b[a-zA-Z0-9_]+Legacy\b/.test(src), false, `${rel} no debe usar símbolos *Legacy`);
   }
 });
+
+test('gestorVocesEngine y exportadorMP3Store importan poblarSelectIdiomas directamente de estadoCatalogos', () => {
+  for (const rel of [
+    'web/src/engines/audio/gestorVocesEngine.ts',
+    'web/src/components/exportadorMP3/exportadorMP3Store.ts',
+  ]) {
+    const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    assert.equal(
+      src.includes("getServicioApp") && src.includes("'poblarSelectIdiomas'"),
+      false,
+      `${rel} no debe buscar poblarSelectIdiomas en appServices (no se registra ahí)`
+    );
+    assert.match(
+      src,
+      /import\s*\{[^}]*poblarSelectIdiomas[^}]*\}\s*from\s*['"][^'"]*estadoCatalogos['"]/,
+      `${rel} debe importar poblarSelectIdiomas directamente desde estadoCatalogos`
+    );
+  }
+});

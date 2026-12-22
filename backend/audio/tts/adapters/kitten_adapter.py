@@ -149,12 +149,15 @@ class KittenAdapter:
         voice_name = _resolve_voice_for_language(model, requested_voice, lang)
         t0 = time.perf_counter()
         speed = float(request.speed or 1.0)
-        audio = model.generate(  # type: ignore
-            request.text,
-            voice=voice_name,
-            language=lang,
-            speed=speed,
-        )
+        from backend.audio.espeak_lock import ESPEAK_GLOBAL_LOCK
+
+        with ESPEAK_GLOBAL_LOCK:
+            audio = model.generate(  # type: ignore
+                request.text,
+                voice=voice_name,
+                language=lang,
+                speed=speed,
+            )
         inf_s = max(0.001, time.perf_counter() - t0)
 
         sr = int(getattr(model, "sample_rate", 24000))

@@ -211,9 +211,14 @@ export async function resegmentarPaginaActualTeatro(): Promise<void> {
       (leerDictSeccionActualUiLegacy() as DiccionarioData | null) ??
       win.diccionario_usuario ??
       {};
+    const filtrosTeatro = {
+      modo_teatro: $teatroActivoGlobal.get(),
+      obra_actual: $obraActualTeatro.get(),
+      teatro_modo_captura: $modoCapturaTeatro.get(),
+    };
     const nuevas = await bridge.reaplicar_filtros_desde_snapshot(
       dictActivo,
-      null,
+      filtrosTeatro,
       true
     )();
     const datos = leerDatosPaginaAudioLegacy() ?? win.datosPagina;

@@ -134,8 +134,13 @@ def _obtener_diccionario_y_reemplazo_cacheado(texto_hilo, teatro_on, obra_actual
 
 def _preparar_texto_y_voz_streaming(texto_hilo, voz_hilo, teatro_on, obra_actual, idioma_filtro=""):
     """Refresca caché de diccionario/reemplazos, valida texto útil y resuelve la voz activa (teatro/HUD)."""
+    obra_norm = str(obra_actual or "General")
+    if teatro_on and getattr(estado_app, "_ultima_obra_teatro", None) != obra_norm:
+        estado_app.voz_teatro_persistente = None
+        estado_app._ultima_obra_teatro = obra_norm
+
     texto_limpio, nueva_voz, dict_activo, lang_filtro_iso = _obtener_diccionario_y_reemplazo_cacheado(
-        texto_hilo, teatro_on, obra_actual, idioma_filtro
+        texto_hilo, teatro_on, obra_norm, idioma_filtro
     )
 
     tiene_texto_valido = bool(texto_limpio and re.search(r'\w', texto_limpio))

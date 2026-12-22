@@ -634,7 +634,7 @@ def procesar_escenas_vinietas_comic_pagina(
             img_rgb, detectar_vinietas_rfdetr(img_rgb, direccion=dir_norm)
         )
         fn_crudos = _facade_attr("_detectar_globos_crudos_rtdetr", _detectar_globos_crudos_rtdetr)
-    globos_crudos = fn_crudos(img_rgb, solo_globos=solo_globos)
+        globos_crudos = fn_crudos(img_rgb, solo_globos=solo_globos)
 
     globos_con_texto: List[Dict[str, Any]] = []
     if globos_crudos:

@@ -423,22 +423,28 @@ def reaplicar_filtros_desde_snapshot(dict_activo, filtros=None, resegmentar=Fals
     if not estado_app.snapshot_oraciones_raw:
         return None
 
-    # Handshake de filtros
-    if filtros is None:
-        ajustes = cargar_ajustes_lectura()
-        filtros = {
-            'chk-urls': ajustes.get('omitirUrls', False),
-            'chk-paren': ajustes.get('omitirParen', False),
-            'chk-corch': ajustes.get('omitirCorch', False),
-            'chk-llaves': ajustes.get('omitirLlaves', False),
-            'chk-referencias': ajustes.get('omitirReferencias', True),
-            'usarBloquesNativos': ajustes.get('usarBloquesNativos', True),
-            'sensibilidadSalto': float(ajustes.get('sensibilidadSalto', 0.5)),
-            'detectarSangria': ajustes.get('detectarSangria', True),
-            'modo_teatro': bool(ajustes.get('teatro_activo', False)),
-            'obra_actual': str(ajustes.get('obra_actual', 'General') or 'General'),
-            'teatro_modo_captura': str(ajustes.get('teatro_modo_captura') or 'dos_puntos'),
-        }
+    estado_app.voz_teatro_persistente = None
+
+    # Handshake de filtros (siempre completa valores base desde ajustes y aplica overrides explícitos)
+    ajustes = cargar_ajustes_lectura()
+    filtros_base = {
+        'chk-urls': ajustes.get('omitirUrls', False),
+        'chk-paren': ajustes.get('omitirParen', False),
+        'chk-corch': ajustes.get('omitirCorch', False),
+        'chk-llaves': ajustes.get('omitirLlaves', False),
+        'chk-referencias': ajustes.get('omitirReferencias', True),
+        'usarBloquesNativos': ajustes.get('usarBloquesNativos', True),
+        'sensibilidadSalto': float(ajustes.get('sensibilidadSalto', 0.5)),
+        'detectarSangria': ajustes.get('detectarSangria', True),
+        'modo_teatro': bool(ajustes.get('teatro_activo', False)),
+        'obra_actual': str(ajustes.get('obra_actual', 'General') or 'General'),
+        'teatro_modo_captura': str(ajustes.get('teatro_modo_captura') or 'dos_puntos'),
+    }
+    if isinstance(filtros, dict):
+        filtros = {**filtros_base, **filtros}
+    else:
+        filtros = filtros_base
+    estado_app._ultima_obra_teatro = str(filtros.get('obra_actual', 'General') or 'General')
 
     # RE-ENSAMBLAJE (Segmentación en vivo)
     if resegmentar and estado_app.snapshot_palabras_raw:

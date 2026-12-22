@@ -75,7 +75,8 @@ class KokoroTimestampEngine(KokoroFonemasMixin):
         os.makedirs(os.path.join(self.models_dir, "onnx"), exist_ok=True)
 
         self._lock = threading.RLock()
-        self._espeak_lock = threading.Lock()
+        from backend.audio.espeak_lock import ESPEAK_GLOBAL_LOCK
+        self._espeak_lock = ESPEAK_GLOBAL_LOCK
         self._espeak_initialized = False
 
         self.session: Optional[ort.InferenceSession] = None

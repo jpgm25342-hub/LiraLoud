@@ -111,8 +111,11 @@ class PiperAdapter:
 
     @staticmethod
     def _run_piper_session(voice, text: str, speed: float, np_mod) -> bytes:
+        from backend.audio.espeak_lock import ESPEAK_GLOBAL_LOCK
+
         scale = 1.0 / max(0.25, float(speed or 1.0))
-        phonemes = voice.phonemize(text)
+        with ESPEAK_GLOBAL_LOCK:
+            phonemes = voice.phonemize(text)
         id_map = voice.config.phoneme_id_map
         pids = _flatten_phoneme_ids(phonemes, id_map)
         final_ids = [0]

@@ -104,6 +104,31 @@ class TestComicLayoutCaracterizacion(unittest.TestCase):
         self.assertEqual(len(layout["vinietas"]), 1)
         self.assertIsInstance(layout["globos"], list)
 
+    def test_procesar_escenas_con_override_no_lanza_unboundlocal_fn_crudos(self):
+        import cv2
+
+        img = np.full((600, 800, 3), 255, dtype=np.uint8)
+        ok_enc, png_buf = cv2.imencode(".png", img)
+        self.assertTrue(ok_enc)
+        override_fake = {
+            "vinietas": [{"id": "v1", "orden": 0, "bbox_norm": [0.05, 0.05, 0.95, 0.95]}],
+            "globos": [{"id": "g1", "orden": 0, "bbox_norm": [0.1, 0.1, 0.4, 0.3], "vinieta_id": "v1", "label": "text_bubble"}],
+        }
+        with patch("backend.documento.comic_escenas.cargar_override_comic_pagina", return_value=override_fake), \
+             patch("backend.documento.comic_escenas._get_ocr_engine", return_value=None), \
+             patch("backend.documento.comic_escenas.guardar_escenas_cache_comic"):
+            escenas = cle.procesar_escenas_vinietas_comic_pagina(
+                pixmap_bytes=png_buf.tobytes(),
+                ancho_pdf=800.0,
+                alto_pdf=600.0,
+                doc_path="demo_comic.pdf",
+                num_pagina=0,
+                direccion="ltr",
+                forzar=True,
+            )
+        self.assertEqual(len(escenas), 1)
+        self.assertEqual(escenas[0]["indice"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

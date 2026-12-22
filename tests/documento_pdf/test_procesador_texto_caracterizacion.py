@@ -195,6 +195,46 @@ class TestProcesadorTextoCaracterizacion(unittest.TestCase):
         self.assertTrue(callable(getattr(puente_webview.api_container, "_obtener_reparto_teatro_activo", None)))
         self.assertTrue(callable(getattr(puente_webview.api_container, "reaplicar_filtros_desde_snapshot", None)))
 
+    def test_cambio_obra_teatro_resetea_voz_persistente_y_actualiza_snapshot(self):
+        from backend.audio.motor_audio.streaming import _preparar_texto_y_voz_streaming
+        from backend.core.estado_global import estado_app
+
+        prev_voz = getattr(estado_app, "voz_teatro_persistente", None)
+        prev_obra = getattr(estado_app, "_ultima_obra_teatro", None)
+        prev_orac = estado_app.snapshot_oraciones_raw
+        prev_pal = estado_app.snapshot_palabras_raw
+        prev_doc = estado_app.doc
+        try:
+            estado_app.voz_teatro_persistente = "voz_actor_este_libro"
+            estado_app._ultima_obra_teatro = "Este Libro"
+            with patch("backend.audio.motor_audio.streaming.cargar_ajustes_lectura", return_value={}), \
+                 patch("backend.audio.motor_audio.streaming.cargar_diccionario", return_value={}), \
+                 patch("backend.audio.motor_audio.streaming.aplicar_reemplazos", return_value=("Hola mundo sin cue", None)):
+                _, voz_usada, _ = _preparar_texto_y_voz_streaming(
+                    "Hola mundo sin cue", "voz_hud_general", True, "General"
+                )
+            self.assertEqual(voz_usada, "voz_hud_general")
+            self.assertIsNone(estado_app.voz_teatro_persistente)
+
+            estado_app.voz_teatro_persistente = "voz_vieja"
+            estado_app.snapshot_oraciones_raw = [
+                {"texto": "Hola.", "rects": [[0, 0, 10, 10]], "palabras": [{"texto": "Hola.", "bbox": [0, 0, 10, 10]}]}
+            ]
+            estado_app.snapshot_palabras_raw = [(0.0, 0.0, 10.0, 10.0, "Hola.", 0, 0, 0)]
+            estado_app.doc = None
+            with patch.object(pt, "cargar_ajustes_lectura", return_value={"obra_actual": "Este Libro", "teatro_activo": True, "teatro_modo_captura": "dos_puntos"}):
+                nuevas = pt.reaplicar_filtros_desde_snapshot(
+                    {}, {"obra_actual": "General", "modo_teatro": True, "teatro_modo_captura": "dos_puntos"}, resegmentar=True
+                )
+            self.assertIsInstance(nuevas, list)
+            self.assertIsNone(estado_app.voz_teatro_persistente)
+        finally:
+            estado_app.voz_teatro_persistente = prev_voz
+            estado_app._ultima_obra_teatro = prev_obra
+            estado_app.snapshot_oraciones_raw = prev_orac
+            estado_app.snapshot_palabras_raw = prev_pal
+            estado_app.doc = prev_doc
+
 
 if __name__ == "__main__":
     unittest.main()

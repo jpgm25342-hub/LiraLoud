@@ -184,8 +184,11 @@ def _sintetizar_kokoro(texto, voz_id, vel, es_prioridad_max, p, kokoro_engine, e
 
 def _construir_input_feed_piper(voice, texto, vel):
     """Fonemiza el texto y arma el diccionario input_feed para la sesión ONNX de Piper."""
+    from backend.audio.espeak_lock import ESPEAK_GLOBAL_LOCK
+
     scale = 1.0 / vel
-    phonemes = voice.phonemize(texto)
+    with ESPEAK_GLOBAL_LOCK:
+        phonemes = voice.phonemize(texto)
     id_map = voice.config.phoneme_id_map
     phoneme_ids = []
     for item in phonemes:

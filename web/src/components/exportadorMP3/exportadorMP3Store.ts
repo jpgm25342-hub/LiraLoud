@@ -1,5 +1,6 @@
 import { map } from 'nanostores';
 import { getServicioApp } from '../../core/appServices';
+import { poblarSelectIdiomas } from '../../core/estadoCatalogos';
 import { getEelBridge } from '../../core/webviewBridge';
 import { abrirComboSelect, filtrarComboSelect, seleccionarComboSelect } from '../../engines/audio/combosLiveEngine';
 import { clonarOpcionesSelect, poblarSelectVocesSimples, recolectarVocesDisponibles } from '../../engines/audio/gestorVocesEngine';
@@ -64,8 +65,7 @@ export function cargarVocesSistemaMp3(): void {
   if (!selIdioma) return;
   const valorPrevio = selIdioma.value;
   selIdioma.replaceChildren();
-  const poblarIdiomas = getServicioApp<(sel: HTMLSelectElement) => void>('poblarSelectIdiomas');
-  if (typeof poblarIdiomas === 'function') poblarIdiomas(selIdioma);
+  poblarSelectIdiomas(selIdioma);
   selIdioma.value = valorPrevio || 'es';
   filtrarVocesPorIdiomaMp3();
 }
@@ -93,9 +93,8 @@ function poblarDestinoTraduccionMp3(): void {
   const selGlobalDest = getSelect('sel-traduccion-destino');
   if (!selDest) return;
   if (selDest.options.length === 0) {
-    const poblarIdiomas = getServicioApp<(sel: HTMLSelectElement) => void>('poblarSelectIdiomas');
-    if (typeof poblarIdiomas === 'function') poblarIdiomas(selDest);
-    else if (selGlobalDest) clonarOpcionesSelect(selGlobalDest, selDest);
+    poblarSelectIdiomas(selDest);
+    if (selDest.options.length === 0 && selGlobalDest) clonarOpcionesSelect(selGlobalDest, selDest);
   }
   if (selGlobalDest?.value) selDest.value = selGlobalDest.value;
 }
