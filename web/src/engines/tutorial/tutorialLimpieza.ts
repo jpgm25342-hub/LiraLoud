@@ -4,10 +4,19 @@
  */
 
 import { cerrarTiendaVoces } from '../../components/tiendaVoces/tiendaVocesStore';
+import { $modoCapturaTeatro } from '../../components/teatro/teatroState';
+import {
+  $inicioMarcajePendiente,
+  $marcasTeatroBorrador,
+  $marcasTeatroGuardadas,
+  $modoMarcajeTeatroActivo,
+  $paginaInicioMarcaje,
+} from '../../components/teatro/teatroMarcajeStore';
 import { cerrarExploradorSimuladoTutorial } from './tutorialExploradorSimulado';
 import { limpiarInterceptorPaso1 } from './pasos/pasosLecturaInicio';
 import { tutorialHooks } from './tutorialHooks';
 import { detenerStoryboardPaso } from './tutorialStoryboard';
+import { desinstalarListenerScrollHintsTutorial } from './tutorialHintsScroll';
 import {
   cerrarMenuOcrTour,
   cerrarModalDescargaTour,
@@ -123,6 +132,12 @@ function cerrarPanelesNotasYGestorAjenos(pasoActualId: string): void {
   }
 }
 
+const PASOS_BROCHA_TEATRO_TOUR = new Set([
+  'paso_m4_brocha_activar',
+  'paso_m4_brocha_pintar',
+  'paso_m4_brocha_probar',
+]);
+
 function cerrarPanelesAjenosAlPasoTutorial(pasoActualId: string): void {
   const estaEnTraductor = pasoActualId.includes('trad') || pasoActualId === 'paso_10k_probar_traductor';
   if (!estaEnTraductor) {
@@ -139,6 +154,18 @@ function cerrarPanelesAjenosAlPasoTutorial(pasoActualId: string): void {
     const modalCfg = document.getElementById('modalConfig');
     if (modalCfg) modalCfg.style.display = 'none';
   }
+  if (!esTutorialActivo() || tutorialState.hubAbierto || !PASOS_BROCHA_TEATRO_TOUR.has(pasoActualId)) {
+    limpiarEstadoBrochaTeatroTutorial();
+  }
+}
+
+export function limpiarEstadoBrochaTeatroTutorial(): void {
+  $modoMarcajeTeatroActivo.set(false);
+  $inicioMarcajePendiente.set(null);
+  $paginaInicioMarcaje.set(null);
+  $marcasTeatroBorrador.set({});
+  $marcasTeatroGuardadas.set({});
+  $modoCapturaTeatro.set('dos_puntos');
 }
 
 export function limpiarListenersCondicionales(): void {
@@ -152,6 +179,7 @@ export function limpiarListenersCondicionales(): void {
   limpiarListenersPaso3Y4Tutorial();
   tutorialHooks.removerMouseHintPaso3();
   tutorialHooks.removerKeyboardHint();
+  desinstalarListenerScrollHintsTutorial();
   syncTutorialLegacy({
     tutorialGuiaCorteV: null,
     tutorialGuiaLimiteH: null,

@@ -4,9 +4,10 @@
  */
 
 import { atajoLegibleAgregarLimite, getTourText, teclasDelAtajo } from './tutorialDatos';
+import { calcularPosicionHintEnVisorPure, instalarListenerScrollHintsTutorial } from './tutorialHintsScroll';
 import { tutorialHooks } from './tutorialHooks';
 import { esTutorialActivo, getTutorialHostWindow, tutorialState } from './tutorialState';
-import type { PalabraDemoTutorial } from './types';
+import type { OpcionesKeyboardHint, PalabraDemoTutorial } from './types';
 
 const PASOS_MOUSE_HINT_COORD = new Set([
   'paso_3_leer_y_pausar',
@@ -18,6 +19,8 @@ const PASOS_MOUSE_HINT_COORD = new Set([
   'paso_8c_comprobar_desactivado',
   'paso_9b_explicar_dos_puntos',
   'paso_9d_probar_teatro',
+  'paso_m4_brocha_pintar',
+  'paso_m4_brocha_probar',
   'paso_10k_probar_traductor',
   'paso_10l_subrayar_azul',
   'paso_10m_subrayar_rosa',
@@ -102,6 +105,22 @@ function puedeMostrarMouseHintEnCoordenadas(): boolean {
   return !estaLecturaActivaTour();
 }
 
+function reposicionarHintsActivosEnScroll(): void {
+  if (!esTutorialActivo()) return;
+  const m = tutorialState.ultimoHintMouse;
+  if (m && document.getElementById('tour-mouse-hint')) {
+    if (m.tipo === 'elemento' && m.el) {
+      posicionarMouseHintEnElemento(m.el, m.textoBadge, m.tipoClick);
+    } else if (m.tipo === 'coordenadas' && typeof m.pdfX === 'number' && typeof m.pdfY === 'number') {
+      posicionarMouseHintEnCoordenadas(m.pdfX, m.pdfY, m.textoBadge, m.tipoClick);
+    }
+  }
+  const k = tutorialState.ultimoHintKbd;
+  if (k && document.getElementById('tour-keyboard-hint')) {
+    posicionarKeyboardHint(k.pdfX, k.pdfY, k.textoBadge, k.onClickCallback, k.opciones);
+  }
+}
+
 export function posicionarMouseHintEnElemento(
   el: HTMLElement | null,
   textoBadge: string | null = null,
@@ -113,11 +132,16 @@ export function posicionarMouseHintEnElemento(
   if (r.width === 0 && r.height === 0) return;
 
   const hint = asegurarMouseHintDOM(textoBadge || 'Haz clic aquí', tipoClick);
+  if (r.bottom < 0 || r.top > window.innerHeight) {
+    hint.style.display = 'none';
+    return;
+  }
   const screenX = r.left + r.width / 2;
   const screenY = r.bottom + 8;
   hint.style.left = `${Math.max(10, Math.round(screenX - 14))}px`;
   hint.style.top = `${Math.max(10, Math.round(screenY))}px`;
   hint.style.display = 'block';
+  instalarListenerScrollHintsTutorial(reposicionarHintsActivosEnScroll);
 }
 
 export function posicionarMouseHintEnCoordenadas(
@@ -145,11 +169,23 @@ export function posicionarMouseHintEnCoordenadas(
   if (!canvas || !datos) return;
 
   const canvasRect = canvas.getBoundingClientRect();
-  const scaleX = canvasRect.width / (datos.ancho_pagina_pdf || 800);
-  const scaleY = canvasRect.height / (datos.alto_pagina_pdf || 1100);
-  hint.style.left = `${Math.max(10, Math.round(canvasRect.left + pdfX * scaleX - 14))}px`;
-  hint.style.top = `${Math.max(10, Math.round(canvasRect.top + pdfY * scaleY - 56))}px`;
-  hint.style.display = 'block';
+  const visorRect = document.getElementById('visor-container')?.getBoundingClientRect() || null;
+  const pos = calcularPosicionHintEnVisorPure({
+    pdfX,
+    pdfY,
+    anchoPdf: datos.ancho_pagina_pdf || 800,
+    altoPdf: datos.alto_pagina_pdf || 1100,
+    canvasRect,
+    visorRect,
+    offsetX: 14,
+    offsetY: 56,
+    minLeft: 10,
+    minTop: 10,
+  });
+  hint.style.left = `${pos.left}px`;
+  hint.style.top = `${pos.top}px`;
+  hint.style.display = pos.visible ? 'block' : 'none';
+  instalarListenerScrollHintsTutorial(reposicionarHintsActivosEnScroll);
 }
 
 function buscarPalabraSecuencialHint(
@@ -220,28 +256,52 @@ function asegurarKeyboardHintDOM(keysHtml: string): HTMLElement {
   return kbdHint;
 }
 
+function construirHtmlMouseCompactoHint(tipoClick: 'izquierdo' | 'derecho'): string {
+  const clase = tipoClick === 'derecho' ? 'click-derecho' : 'click-izquierdo';
+  return `
+    <div class="tour-mouse-icon tour-mouse-icon-compact ${clase}">
+      <div class="tour-click-ripple"></div>
+      <div class="tour-mouse-left-btn"></div>
+      <div class="tour-mouse-right-btn"></div>
+      <div class="tour-mouse-divider"></div>
+      <div class="tour-mouse-wheel"></div>
+      <div class="tour-mouse-arrow-down"></div>
+    </div>
+  `.trim();
+}
+
+function construirHtmlTeclasHint(opciones?: OpcionesKeyboardHint): string {
+  const teclas = opciones?.teclas?.length ? opciones.teclas : teclasDelAtajo();
+  const keysHtml = teclas
+    .map((k) => `<span class="tour-kbd-btn">${k}</span>`)
+    .join('<span class="tour-kbd-plus">+</span>');
+  if (!opciones?.conMouse) return keysHtml;
+  return `${keysHtml}<span class="tour-kbd-plus">+</span>${construirHtmlMouseCompactoHint(opciones.conMouse)}`;
+}
+
 export function posicionarKeyboardHint(
   pdfX = 390,
   pdfY = 220,
   textoBadge: string | null = null,
-  onClickCallback: (() => void) | null = null
+  onClickCallback: (() => void) | null = null,
+  opciones?: OpcionesKeyboardHint
 ): void {
   if (!esTutorialActivo()) {
     removerKeyboardHint();
     return;
   }
-  tutorialState.ultimoHintKbd = { pdfX, pdfY, textoBadge, onClickCallback };
-  const keysHtml = teclasDelAtajo()
-    .map((k) => `<span class="tour-kbd-btn">${k}</span>`)
-    .join('<span class="tour-kbd-plus">+</span>');
+  tutorialState.ultimoHintKbd = { pdfX, pdfY, textoBadge, onClickCallback, opciones };
+  const keysHtml = construirHtmlTeclasHint(opciones);
   const kbdHint = asegurarKeyboardHintDOM(keysHtml);
+  const esClickeable = typeof onClickCallback === 'function';
+  kbdHint.classList.toggle('tour-keyboard-passive', !esClickeable);
 
   renderizarTourHintBadge(
     document.getElementById('tour-keyboard-badge-text'),
     textoBadge || `${atajoLegibleAgregarLimite()} (o clic aquí)`,
-    'teclado'
+    opciones?.conMouse ? 'cursor' : 'teclado'
   );
-  kbdHint.onclick = typeof onClickCallback === 'function'
+  kbdHint.onclick = esClickeable
     ? (e: MouseEvent) => { e.stopPropagation(); onClickCallback(); }
     : null;
 
@@ -249,16 +309,30 @@ export function posicionarKeyboardHint(
   const datos = getTutorialHostWindow()?.datosPagina;
   if (canvas && datos) {
     const canvasRect = canvas.getBoundingClientRect();
-    const scaleX = canvasRect.width / (datos.ancho_pagina_pdf || 800);
-    const scaleY = canvasRect.height / (datos.alto_pagina_pdf || 1100);
-    kbdHint.style.left = `${Math.max(15, Math.round(canvasRect.left + pdfX * scaleX - 160))}px`;
-    kbdHint.style.top = `${Math.max(15, Math.round(canvasRect.top + pdfY * scaleY - 55))}px`;
+    const visorRect = document.getElementById('visor-container')?.getBoundingClientRect() || null;
+    const pos = calcularPosicionHintEnVisorPure({
+      pdfX,
+      pdfY,
+      anchoPdf: datos.ancho_pagina_pdf || 800,
+      altoPdf: datos.alto_pagina_pdf || 1100,
+      canvasRect,
+      visorRect,
+      offsetX: 160,
+      offsetY: 55,
+      minLeft: 15,
+      minTop: 15,
+    });
+    kbdHint.style.left = `${pos.left}px`;
+    kbdHint.style.top = `${pos.top}px`;
+    kbdHint.style.transform = '';
+    kbdHint.style.display = pos.visible ? 'block' : 'none';
   } else {
     kbdHint.style.left = '50%';
     kbdHint.style.top = '30%';
     kbdHint.style.transform = 'translate(-50%, -50%)';
+    kbdHint.style.display = 'block';
   }
-  kbdHint.style.display = 'block';
+  instalarListenerScrollHintsTutorial(reposicionarHintsActivosEnScroll);
 }
 
 export function removerKeyboardHint(): void {

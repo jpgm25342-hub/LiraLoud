@@ -12,6 +12,7 @@ import {
 } from './tutorialMotor';
 import { getTutorialHostWindow } from './tutorialState';
 import type { BootstrapSubmoduloTour } from './types';
+import { cargarDemoTeatroBrocha } from './demosTeatroBrocha';
 
 const CLASES_BODY_TRANSITORIAS = [
   'tour-traductor-abierto',
@@ -90,6 +91,7 @@ const BOOTSTRAP_HANDLERS: Record<BootstrapSubmoduloTour, () => void> = {
   demo_limites: () => tutorialHooks.cargarDemoPaso4Limites('columnas'),
   demo_diccionario: () => tutorialHooks.cargarDemoAbreviaturas(),
   demo_teatro: () => tutorialHooks.cargarDemoTeatro(),
+  demo_teatro_brocha: () => cargarDemoTeatroBrocha(),
   demo_traduccion: () => tutorialHooks.cargarDemoTraduccion(),
   demo_extraccion: () => {
     tutorialHooks.activarMocksTutorialExtraccion();

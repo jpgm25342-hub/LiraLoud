@@ -52,6 +52,18 @@ export function resolverCuesActivosPure(
   return { revelados, actualId };
 }
 
+export function resolverIndiceEscenaActivaPure(
+  escenasCues: string[][],
+  actualId: string | null
+): number {
+  if (!Array.isArray(escenasCues) || escenasCues.length === 0) return -1;
+  if (actualId) {
+    const idx = escenasCues.findIndex((cues) => Array.isArray(cues) && cues.includes(actualId));
+    if (idx >= 0) return idx;
+  }
+  return 0;
+}
+
 interface StoryboardRuntimeState {
   stageEl: HTMLElement | null;
   cues: StoryboardCueResuelto[];
@@ -79,6 +91,27 @@ function limpiarFallbackTimer(): void {
   }
 }
 
+function sincronizarEscenasDOM(stage: HTMLElement, actualId: string | null): void {
+  const sceneEls = stage.querySelectorAll<HTMLElement>('.tour-anim-scene[data-scene-cues]');
+  if (sceneEls.length === 0) return;
+
+  const escenasCues = Array.from(sceneEls).map((el) =>
+    (el.getAttribute('data-scene-cues') || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+  );
+  const idxActivo = resolverIndiceEscenaActivaPure(escenasCues, actualId);
+
+  sceneEls.forEach((el, idx) => {
+    if (idx === idxActivo) {
+      el.classList.add('scene-active');
+    } else {
+      el.classList.remove('scene-active');
+    }
+  });
+}
+
 function aplicarProgresoDOM(progreso01: number): void {
   const stage = state.stageEl;
   if (!stage || !stage.isConnected) return;
@@ -102,6 +135,8 @@ function aplicarProgresoDOM(progreso01: number): void {
       el.classList.remove('cue-current');
     }
   });
+
+  sincronizarEscenasDOM(stage, actualId);
 }
 
 function iniciarFallbackClock(): void {

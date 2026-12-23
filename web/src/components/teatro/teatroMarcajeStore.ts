@@ -36,6 +36,7 @@ import {
   leerDictSeccionActualUiLegacy,
 } from '../../core/runtime/uiControlesRuntime';
 import { mostrarAlertaLegacy } from '../../core/runtime/uiRuntimeOps';
+import { esTutorialActivoLegacy } from '../../core/runtime/uiRuntimeHelpers';
 import type { DiccionarioData } from '../../types/bridge';
 
 export const $modoMarcajeTeatroActivo = atom<boolean>(false);
@@ -112,7 +113,9 @@ export async function cargarMarcasTeatroDesdeBackend(nombreLibro?: string): Prom
 }
 
 export async function iniciarModoMarcajeTeatro(personaje: string): Promise<void> {
-  await cargarMarcasTeatroDesdeBackend();
+  if (!esTutorialActivoLegacy()) {
+    await cargarMarcasTeatroDesdeBackend();
+  }
   const nombreLimpio = limpiarNombrePersonajeTeatro(personaje);
   $personajeMarcajeActivo.set(nombreLimpio);
   $colorMarcajeActivo.set(resolverColorDePersonaje(personaje));
@@ -203,6 +206,7 @@ export function manejarClickPalabraMarcaje(
 }
 
 export async function resegmentarPaginaActualTeatro(): Promise<void> {
+  if (esTutorialActivoLegacy()) return;
   const bridge = getEelBridge();
   const win = getWinMarcaje();
   if (typeof bridge?.reaplicar_filtros_desde_snapshot !== 'function') return;
@@ -241,6 +245,10 @@ export async function establecerModoCapturaTeatro(modo: ModoCapturaTeatro): Prom
   // En modo cómic la lógica queda bloqueada a globos de diálogo; no permite pasar a 'dos_puntos' ni 'marcaje'
   if (esModoTeatroComic($modoLectura.get())) return;
   $modoCapturaTeatro.set(modo);
+  if (esTutorialActivoLegacy()) {
+    redibujarVisorMarcaje();
+    return;
+  }
   await persistirAjustesTeatro({ teatro_modo_captura: modo });
   await resegmentarPaginaActualTeatro();
   redibujarVisorMarcaje();
@@ -312,6 +320,17 @@ export async function eliminarMarcasDePersonajeTeatro(
 
 export async function guardarBorradorMarcajeTeatro(nombreLibro?: string): Promise<boolean> {
   const borrador = clonarMapaMarcasTeatro($marcasTeatroBorrador.get());
+  if (esTutorialActivoLegacy()) {
+    $marcasTeatroGuardadas.set(borrador);
+    $modoCapturaTeatro.set('marcaje');
+    if (Object.keys(borrador).length > 0) $teatroActivoGlobal.set(true);
+    $modoMarcajeTeatroActivo.set(false);
+    $inicioMarcajePendiente.set(null);
+    $paginaInicioMarcaje.set(null);
+    $avisoMarcajeTeatro.set(null);
+    redibujarVisorMarcaje();
+    return true;
+  }
   const bridge = getEelBridge();
   if (typeof bridge?.guardar_marcas_teatro === 'function') {
     try {

@@ -3,6 +3,7 @@
  * Licensed under the Apache License, Version 2.0
  */
 
+import { abrirDiccionario, cerrarDiccionario } from '../../components/diccionario/diccionarioStore';
 import { prepararContextoSubmoduloTutorial } from './tutorialBootstrap';
 import { tutorialHooks } from './tutorialHooks';
 import {
@@ -95,9 +96,7 @@ function avanzarPaso8bDesactivarAbrev(): boolean {
     }
     const modalDicc = document.getElementById('modal-diccionario');
     if (modalDicc && modalDicc.style.display !== 'flex') {
-      const abrir = getTutorialHostWindow()?.abrirDiccionario;
-      if (typeof abrir === 'function') abrir();
-      else modalDicc.style.display = 'flex';
+      abrirDiccionario();
     }
     tutorialState.subEtapaPaso8b = 1;
     return true;
@@ -108,6 +107,7 @@ function avanzarPaso8bDesactivarAbrev(): boolean {
     return true;
   }
   tutorialHooks.asegurarEstadoDiccionarioTutorial(false, false);
+  cerrarDiccionario();
   const modalDicc = document.getElementById('modal-diccionario');
   if (modalDicc) modalDicc.style.display = 'none';
   return false;

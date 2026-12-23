@@ -4,6 +4,7 @@
  */
 
 import { tutorialHooks } from './tutorialHooks';
+import { instalarListenerScrollHintsTutorial } from './tutorialHintsScroll';
 import {
   CLASES_MODAL_DERECHO_TOUR,
   calcularPosicionRelativaTour,
@@ -215,7 +216,8 @@ function posicionarCardRightPanel(
   cardHeight: number
 ): void {
   const claseModal = resolverClaseModalDerechoTour(paso.id);
-  if (claseModal) {
+  const omitirModalDerecho = paso.id === 'paso_8b_desactivar_abreviatura' && tutorialState.subEtapaPaso8b === 0;
+  if (claseModal && !omitirModalDerecho) {
     posicionarCardModalDerechoTour(card, claseModal, cardHeight);
     return;
   }
@@ -311,7 +313,7 @@ function reposicionarHintsEnResize(): void {
   reposicionarMouseHintEnResize();
   const k = tutorialState.ultimoHintKbd;
   if (k && document.getElementById('tour-keyboard-hint')) {
-    tutorialHooks.posicionarKeyboardHint(k.pdfX, k.pdfY, k.textoBadge, k.onClickCallback);
+    tutorialHooks.posicionarKeyboardHint(k.pdfX, k.pdfY, k.textoBadge, k.onClickCallback, k.opciones);
   }
 }
 
@@ -330,6 +332,7 @@ export function reposicionarTutorialEnResize(): void {
     posicionarCardTour(card, paso, targets[0] || document.body);
   }
   reposicionarHintsEnResize();
+  instalarListenerScrollHintsTutorial(reposicionarHintsEnResize);
 }
 
 export function inicializarResizeTutorialListener(): void {

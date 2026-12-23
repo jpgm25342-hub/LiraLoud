@@ -7,6 +7,8 @@ import { abrirTiendaVoces } from '../../../components/tiendaVoces/tiendaVocesSto
 import { getTourText } from '../tutorialDatos';
 import { tutorialHooks } from '../tutorialHooks';
 import type { PasoTour } from '../types';
+import { PASOS_LECTURA_TEATRO_BROCHA } from './pasosLecturaTeatroBrocha';
+import { PASOS_MODULOS_5 } from './pasosModulos5';
 import { esMinimalistaDom } from './pasosLecturaHelpers';
 import {
   obtenerInstruccionFiltrosPaso3,
@@ -255,6 +257,43 @@ export const PASOS_MODULOS_NUEVOS: PasoTour[] = [
       ),
   },
   {
+    id: 'paso_m3_auto_limites',
+    animacionId: 'anim-auto-layout-clic-derecho',
+    autoAvanzarTrasLectura: true,
+    storyboardCues: [
+      { id: 'cue_columnas', palabraClave: 'columnas', adelantoPct: 0.03, fallbackPct: 0.06 },
+      { id: 'cue_encabezado', palabraClave: 'encabezados', adelantoPct: 0.03, fallbackPct: 0.14 },
+      { id: 'cue_pie', palabraClave: 'pie', adelantoPct: 0.03, fallbackPct: 0.22 },
+      { id: 'cue_auto_scan', palabraClave: 'automáticamente', adelantoPct: 0.03, fallbackPct: 0.36 },
+      { id: 'cue_lento_manual', palabraClave: 'lento', adelantoPct: 0.03, fallbackPct: 0.58 },
+      { id: 'cue_clic_derecho', palabraClave: 'clic derecho', adelantoPct: 0.03, fallbackPct: 0.72 },
+    ],
+    getTargets: () => {
+      if (esMinimalistaDom()) {
+        const zen = document.getElementById('btn-auto-layout')
+          || document.getElementById('zen-details-limites')
+          || document.getElementById('btn-zen-menu');
+        return zen ? [zen] : [];
+      }
+      const btn = document.getElementById('btn-auto-layout')
+        || document.getElementById('box-limites-toolbar');
+      return btn ? [btn] : [];
+    },
+    posicion: 'below-offset',
+    getTitulo: () =>
+      getTourText('tour-paso-m3-auto-titulo', 'Límites automáticos y desactivación con clic derecho'),
+    getInstruccion: () =>
+      getTourText(
+        'tour-paso-m3-auto-inst',
+        '¿Qué pasa cuando abres un PDF con varias columnas, encabezados repetitivos o notas al pie? Por defecto, LiraLoud analiza cada página y <b>ajusta los filtros y límites de diseño automáticamente</b> al pasar de hoja para que la voz lea en orden limpio. Sin embargo, si notas que este ajuste automático te <b>va lento</b> en tu equipo o prefieres <b>delimitar las páginas manualmente</b>, puedes hacer <b>clic derecho</b> sobre el botón de <b>Auto-Layout</b> —el icono del robot en la barra de límites— para desactivarlo al navegar. Con <b>clic izquierdo</b> solo analizas la página actual. Ahora veamos cómo colocar esos límites manualmente, empezando por las columnas.'
+      ),
+    getDetalleExtra: () =>
+      getTourText(
+        'tour-paso-m3-auto-extra',
+        'Clic derecho en Auto-Layout activa o desactiva el ajuste automático al pasar de página; clic izquierdo analiza únicamente la hoja actual.'
+      ),
+  },
+  {
     id: 'paso_estilo_zen',
     animacionId: 'anim-modo-zen',
     targetSelector: '#btn-zen-menu, #chk-modo-zen, #btn-config',
@@ -284,6 +323,55 @@ export const PASOS_MODULOS_NUEVOS: PasoTour[] = [
       ),
   },
   {
+    id: 'paso_m4_abrev_intro',
+    animacionId: 'anim-m4-abreviaturas-intro',
+    autoAvanzarTrasLectura: true,
+    posicion: 'below-offset',
+    getTargets: () => {
+      const btnZen = document.getElementById('btn-zen-dicc') || document.getElementById('btn-zen-menu');
+      const btnDesk = document.getElementById('btn-dicc');
+      return [btnZen?.offsetParent ? btnZen : btnDesk];
+    },
+    storyboardCues: [
+      { id: 'cue_abrev_problema', palabraClave: 'siglas', fallbackPct: 0.06, adelantoPct: 0.03 },
+      { id: 'cue_abrev_diccionario', palabraClave: 'Diccionario', fallbackPct: 0.22, adelantoPct: 0.03 },
+      { id: 'cue_abrev_biblioteca', palabraClave: 'biblioteca', fallbackPct: 0.38, adelantoPct: 0.03 },
+      { id: 'cue_abrev_bloques', palabraClave: 'activar', fallbackPct: 0.56, adelantoPct: 0.03 },
+      { id: 'cue_abrev_este_libro', palabraClave: 'Este Libro', fallbackPct: 0.74, adelantoPct: 0.03 },
+      { id: 'cue_abrev_original', palabraClave: 'PDF original', fallbackPct: 0.88, adelantoPct: 0.03 },
+    ],
+    getTitulo: () => getTourText('tour-paso-m4-abrev-intro-titulo', 'Tu biblioteca de pronunciación'),
+    getInstruccion: () =>
+      getTourText(
+        'tour-paso-m4-abrev-intro-inst',
+        '¿Qué pasa si un documento trae siglas o abreviaturas como Dr., ONU o cap. que la voz lee literal? Para eso existe el <b>Diccionario</b>. En lugar de mezclar todo en una lista gigante, las reglas se organizan en una <b>biblioteca por bloques</b> temáticos que podés activar o desactivar según lo que estés leyendo. Y si querés reglas solo para el archivo actual, la pestaña <b>Este Libro</b> las guarda sin alterar tu PDF original. Ahora probémoslo en vivo creando tu primera abreviatura.'
+      ),
+  },
+  {
+    id: 'paso_m4_teatro_intro',
+    animacionId: 'anim-m4-teatro-modos',
+    autoAvanzarTrasLectura: true,
+    posicion: 'below-offset',
+    getTargets: () => {
+      const btnZen = document.getElementById('btn-zen-teatro') || document.getElementById('btn-zen-menu');
+      const btnDesk = document.getElementById('btn-teatro');
+      return [btnZen?.offsetParent ? btnZen : btnDesk];
+    },
+    storyboardCues: [
+      { id: 'cue_teatro_guion', palabraClave: 'Modo Teatro', fallbackPct: 0.08, adelantoPct: 0.03 },
+      { id: 'cue_teatro_dospuntos', palabraClave: 'dos puntos', fallbackPct: 0.28, adelantoPct: 0.03 },
+      { id: 'cue_teatro_novela', palabraClave: 'novela', fallbackPct: 0.5, adelantoPct: 0.03 },
+      { id: 'cue_teatro_brocha', palabraClave: 'Modo Brocha', fallbackPct: 0.66, adelantoPct: 0.03 },
+      { id: 'cue_teatro_pintar', palabraClave: 'pintas', fallbackPct: 0.82, adelantoPct: 0.03 },
+    ],
+    getTitulo: () => getTourText('tour-paso-m4-teatro-intro-titulo', 'Dos formas de dar voz a tus personajes'),
+    getInstruccion: () =>
+      getTourText(
+        'tour-paso-m4-teatro-intro-inst',
+        'Ya dominás las abreviaturas; ahora pasemos a los diálogos. ¿Qué pasa si leés un guion con varios personajes? Con <b>Modo Teatro</b>, LiraLoud detecta automáticamente el formato con dos puntos para asignar una voz distinta a cada actor. ¿Y qué pasa si leés una novela con guiones de diálogo donde no aparecen los dos puntos? Ahí activás el <b>Modo Brocha</b> de marcaje: elegís el color del personaje, pintas el inicio y el fin del diálogo sobre la página y guardás. Empecemos practicando el flujo base en Modo Teatro.'
+      ),
+  },
+  {
     id: 'paso_comic_vinietas',
     animacionId: 'anim-comic-vinietas',
     targetSelector: '#zen-comic-subdock, #btn-editar-vinietas, #editor-vinietas-bar, #btn-solo-lectura',
@@ -307,4 +395,6 @@ export const PASOS_MODULOS_NUEVOS: PasoTour[] = [
         'Podés reproducir las viñetas en <b>secuencia</b> o dejarlo en <b>solo lectura</b>. Además, si lo combinás con el <b>Modo Teatro</b>, cada personaje del cómic tendrá su propia voz.'
       ),
   },
+  ...PASOS_LECTURA_TEATRO_BROCHA,
+  ...PASOS_MODULOS_5,
 ];

@@ -54,12 +54,23 @@ export type AnimacionTourId =
   | 'anim-tienda-recorrido'
   | 'anim-eq-ducking'
   | 'anim-tienda-clonacion'
+  | 'anim-auto-layout-clic-derecho'
   | 'anim-margenes-auto'
+  | 'anim-m4-abreviaturas-intro'
+  | 'anim-m4-teatro-modos'
+  | 'anim-m5-ia-motores'
+  | 'anim-m5-trad-motores'
+  | 'anim-m5-trad-documento'
   | 'anim-modo-zen'
   | 'anim-estilo-preferencias'
   | 'anim-ocr-audiolibro'
   | 'anim-comic-vinietas'
   | 'anim-comic-teatro';
+
+export interface OpcionesKeyboardHint {
+  teclas?: string[];
+  conMouse?: 'izquierdo' | 'derecho' | null;
+}
 
 export type FormatoSubmoduloTour = 'practica' | 'animacion' | 'mixto';
 
@@ -70,6 +81,7 @@ export type BootstrapSubmoduloTour =
   | 'demo_limites'
   | 'demo_diccionario'
   | 'demo_teatro'
+  | 'demo_teatro_brocha'
   | 'demo_ia'
   | 'demo_traduccion'
   | 'demo_extraccion'
@@ -329,7 +341,13 @@ export interface TutorialBridgeCallbacks {
   posicionarMouseHintEnElemento: (el: HTMLElement | null, textoBadge?: string | null, tipoClick?: 'izquierdo' | 'derecho') => void;
   posicionarMouseHintEnCoordenadas: (pdfX: number, pdfY: number, textoBadge?: string | null, tipoClick?: 'izquierdo' | 'derecho') => void;
   posicionarMouseHintPaso3: (palabraBuscar?: string, textoBadge?: string | null, tipoClick?: 'izquierdo' | 'derecho') => void;
-  posicionarKeyboardHint: (pdfX?: number, pdfY?: number, textoBadge?: string | null, onClickCallback?: (() => void) | null) => void;
+  posicionarKeyboardHint: (
+    pdfX?: number,
+    pdfY?: number,
+    textoBadge?: string | null,
+    onClickCallback?: (() => void) | null,
+    opciones?: OpcionesKeyboardHint
+  ) => void;
   removerKeyboardHint: () => void;
   removerMouseHintPaso3: () => void;
   mostrarSelectorIdiomaInicial: () => void;

@@ -3,7 +3,7 @@
  * Licensed under the Apache License, Version 2.0
  */
 
-import type { PasoTour } from './types';
+import type { OpcionesKeyboardHint, PasoTour } from './types';
 
 export interface TutorialHooksRegistry {
   getPasosTour: () => PasoTour[];
@@ -37,7 +37,8 @@ export interface TutorialHooksRegistry {
     pdfX?: number,
     pdfY?: number,
     textoBadge?: string | null,
-    onClickCallback?: (() => void) | null
+    onClickCallback?: (() => void) | null,
+    opciones?: OpcionesKeyboardHint
   ) => void;
   removerKeyboardHint: () => void;
   removerMouseHintPaso3: () => void;

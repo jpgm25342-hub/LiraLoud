@@ -3,6 +3,16 @@
  * Licensed under the Apache License, Version 2.0
  */
 
+import {
+  renderAnimAutoLayoutClicDerecho,
+  renderAnimM4AbreviaturasIntro,
+  renderAnimM4TeatroModos,
+} from './animaciones/animacionesModulos3y4';
+import {
+  renderAnimM5IaMotores,
+  renderAnimM5TradMotores,
+  renderAnimM5TradDocumento,
+} from './animaciones/animacionesModulo5';
 import type { AnimacionTourId } from './types';
 
 export const ANIMACIONES_TOUR_IDS: readonly AnimacionTourId[] = [
@@ -15,7 +25,13 @@ export const ANIMACIONES_TOUR_IDS: readonly AnimacionTourId[] = [
   'anim-tienda-recorrido',
   'anim-eq-ducking',
   'anim-tienda-clonacion',
+  'anim-auto-layout-clic-derecho',
   'anim-margenes-auto',
+  'anim-m4-abreviaturas-intro',
+  'anim-m4-teatro-modos',
+  'anim-m5-ia-motores',
+  'anim-m5-trad-motores',
+  'anim-m5-trad-documento',
   'anim-modo-zen',
   'anim-estilo-preferencias',
   'anim-ocr-audiolibro',
@@ -270,18 +286,19 @@ function renderAnimTiendaClonacion(): string {
 
 function renderAnimMargenesAuto(): string {
   return `
-    <div class="tour-anim tour-anim-margenes-auto" aria-hidden="true">
+    <div class="tour-anim-stage tour-anim tour-anim-margenes-auto" aria-hidden="true">
       <svg viewBox="0 0 180 96" class="tour-anim-svg-escena" fill="none">
         <rect x="24" y="6" width="132" height="84" rx="6" class="tour-anim-hoja" stroke="currentColor" stroke-width="1.5"/>
-        <line x1="32" y1="20" x2="148" y2="20" class="tour-anim-linea-margen-top" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
-        <line x1="32" y1="76" x2="148" y2="76" class="tour-anim-linea-margen-bot" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
-        <rect x="38" y="28" width="104" height="8" rx="2" class="tour-anim-texto-bloque"/>
-        <rect x="38" y="42" width="96" height="8" rx="2" class="tour-anim-texto-bloque"/>
-        <rect x="38" y="56" width="84" height="8" rx="2" class="tour-anim-texto-bloque"/>
-        <circle cx="90" cy="20" r="4" class="tour-anim-handle"/>
-        <circle cx="90" cy="76" r="4" class="tour-anim-handle"/>
+        <rect x="34" y="10" width="112" height="7" rx="2" class="tour-anim-margen-omitido" data-cue="cue_margen_header"/>
+        <line x1="32" y1="22" x2="148" y2="22" class="tour-anim-linea-margen-top" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3" data-cue="cue_margen_bajar"/>
+        <line x1="32" y1="76" x2="148" y2="76" class="tour-anim-linea-margen-bot" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3" data-cue="cue_margen_bajar"/>
+        <rect x="38" y="30" width="104" height="8" rx="2" class="tour-anim-texto-bloque"/>
+        <rect x="38" y="44" width="96" height="8" rx="2" class="tour-anim-texto-bloque"/>
+        <rect x="38" y="58" width="84" height="8" rx="2" class="tour-anim-texto-bloque"/>
+        <circle cx="90" cy="22" r="4" class="tour-anim-handle" data-cue="cue_margen_shift"/>
+        <circle cx="90" cy="76" r="4" class="tour-anim-handle" data-cue="cue_margen_shift"/>
       </svg>
-      <div class="tour-anim-caption">Auto-detección · Ajuste manual · Activar/desactivar</div>
+      <div class="tour-anim-caption" data-cue="cue_margen_shift">Shift + Clic izquierdo: baja todas las columnas juntas</div>
     </div>
   `.trim();
 }
@@ -409,7 +426,13 @@ const RENDER_ANIMACION_MAP: Record<AnimacionTourId, () => string> = {
   'anim-tienda-recorrido': renderAnimTiendaRecorrido,
   'anim-eq-ducking': renderAnimEqDucking,
   'anim-tienda-clonacion': renderAnimTiendaClonacion,
+  'anim-auto-layout-clic-derecho': renderAnimAutoLayoutClicDerecho,
   'anim-margenes-auto': renderAnimMargenesAuto,
+  'anim-m4-abreviaturas-intro': renderAnimM4AbreviaturasIntro,
+  'anim-m4-teatro-modos': renderAnimM4TeatroModos,
+  'anim-m5-ia-motores': renderAnimM5IaMotores,
+  'anim-m5-trad-motores': renderAnimM5TradMotores,
+  'anim-m5-trad-documento': renderAnimM5TradDocumento,
   'anim-modo-zen': renderAnimModoZen,
   'anim-estilo-preferencias': renderAnimEstiloPreferencias,
   'anim-ocr-audiolibro': renderAnimOcrAudiolibro,

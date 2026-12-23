@@ -4,6 +4,7 @@
  */
 
 import { registrarServiciosApp } from '../../core/appServices';
+export { calcularPosicionHintEnVisorPure } from './tutorialHintsScroll';
 import {
   CALIBRACION_POR_IDIOMA,
   DEMO_ABREVIATURAS_POR_IDIOMA,
@@ -59,6 +60,7 @@ import {
   normalizarTextoBusquedaTour,
   reiniciarStoryboardPaso,
   resolverCuesActivosPure,
+  resolverIndiceEscenaActivaPure,
   sincronizarProgresoStoryboardAudio,
 } from './tutorialStoryboard';
 import {
@@ -122,6 +124,10 @@ import {
   quitarResaltadoTour,
   sincronizarSpotlightPaso1,
 } from './tutorialMotor';
+export {
+  aplicarMarcasBrochaADemoPure,
+  cargarDemoTeatroBrocha,
+} from './demosTeatroBrocha';
 import {
   MODULOS_TUTORIAL,
   calcularProgresoTutorial,
@@ -416,6 +422,7 @@ export {
   normalizarTextoBusquedaTour,
   calcularProgresoPalabraPure,
   resolverCuesActivosPure,
+  resolverIndiceEscenaActivaPure,
   iniciarStoryboardPaso,
   sincronizarProgresoStoryboardAudio,
   completarStoryboardPaso,

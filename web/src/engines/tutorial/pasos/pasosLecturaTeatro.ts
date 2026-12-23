@@ -3,6 +3,7 @@
  * Licensed under the Apache License, Version 2.0
  */
 
+import { cerrarTeatro } from '../../../components/teatro/teatroStore';
 import { DEMO_TEATRO_POR_IDIOMA } from '../datos';
 import { detectarIdiomaTutorialActivo, getTourText } from '../tutorialDatos';
 import { tutorialHooks } from '../tutorialHooks';
@@ -17,6 +18,7 @@ import {
   actualizarBurbujaCardTour,
   esMinimalistaDom,
   esPasoActivoTour,
+  esperarFinNarracionYEjecutar,
   iniciarMonitorLecturaDemoTour,
   registrarListenerUnicoTour,
   vincularAperturaModalDesdeZenONormal,
@@ -73,7 +75,7 @@ function accionPaso9b(siguiente: () => void): void {
       if (tutorialState.intervalPaso6) clearInterval(tutorialState.intervalPaso6);
       tutorialState.intervalPaso6 = null;
       tutorialHooks.removerMouseHintPaso3();
-      setTimeout(() => siguiente(), 120);
+      esperarFinNarracionYEjecutar(() => esPasoActivoTour('paso_9b_explicar_dos_puntos'), siguiente, 120);
     }
   }, 80);
 }
@@ -88,8 +90,9 @@ function vincularCierreSub1Paso9c(siguiente: () => void): void {
     if (yaCerrado) return;
     yaCerrado = true;
     tutorialHooks.asegurarEstadoTeatroTutorial(true, false);
+    cerrarTeatro();
     if (modalTeatro) modalTeatro.style.display = 'none';
-    setTimeout(() => siguiente(), 100);
+    esperarFinNarracionYEjecutar(() => esPasoActivoTour('paso_9c_asignar_voz_teatro'), siguiente, 100);
   };
   registrarListenerUnicoTour(btnListo, avanzar);
   btnCerrar?.addEventListener('click', avanzar, { once: true });
@@ -197,7 +200,7 @@ export const PASOS_LECTURA_TEATRO: PasoTour[] = [
       return btn ? [btn] : [];
     },
     posicion: 'adaptable-paso-1',
-    getTitulo: () => getTourText('tour-paso6-titulo', '🎭 Paso 6: Abrir Modo Teatro'),
+    getTitulo: () => getTourText('tour-paso6-titulo', 'Abrir Modo Teatro'),
     getInstruccion: () => {
       if (esMinimalistaDom()) {
         return tutorialState.subEtapaZenTeatro === 0
@@ -230,7 +233,7 @@ export const PASOS_LECTURA_TEATRO: PasoTour[] = [
       return el ? [el] : [];
     },
     posicion: 'right-panel',
-    getTitulo: () => getTourText('tour-paso6-1-titulo', '🎯 Paso 6.1: Capturar Personaje en Pantalla'),
+    getTitulo: () => getTourText('tour-paso6-1-titulo', 'Capturar personaje en pantalla'),
     getInstruccion: () => {
       const cfg = cfgTeatro();
       return getTourText('tour-paso6-1-instruccion', `El Modo Teatro te permite cambiar la voz conforme lees para que LiraLoud detecte automáticamente un cambio de voz cuando un nombre va seguido de dos puntos (<code>:</code>). Para escoger el cambio de voces, haz clic sobre <code>${cfg.actorEjemplo}</code> en el documento para capturarlo.`, cfg as unknown as Record<string, unknown>);
@@ -268,7 +271,7 @@ export const PASOS_LECTURA_TEATRO: PasoTour[] = [
     },
     posicion: 'right-panel',
     getTitulo: () => tutorialState.subEtapaPaso9c === 0
-      ? getTourText('tour-paso6-2-titulo', '🎙️ Paso 6.2: Elegir Voz y Guardar Personaje')
+      ? getTourText('tour-paso6-2-titulo', 'Elegir voz y guardar personaje')
       : getTourText('tour-paso6-2-titulo-b', '✅ ¡Personaje Guardado! Cierra el Panel'),
     getInstruccion: () => {
       const cfg = cfgTeatro();
@@ -290,7 +293,7 @@ export const PASOS_LECTURA_TEATRO: PasoTour[] = [
     targetSelector: '#visor-container',
     posicion: 'top-right',
     sinSpotlightAnim: true,
-    getTitulo: () => getTourText('tour-paso6-3-titulo', '🔊 Paso 6.3: Prueba Final en Modo Teatro'),
+    getTitulo: () => getTourText('tour-paso6-3-titulo', 'Prueba final en Modo Teatro'),
     getInstruccion: () => {
       const cfg = cfgTeatro();
       return getTourText('tour-paso6-3-instruccion', `Ahora haz clic en el primer diálogo del documento y escucha cómo LiraLoud alterna automáticamente las voces entre el Narrador y <code>${cfg.actorEjemploSinDosPuntos}</code>.`, cfg as unknown as Record<string, unknown>);

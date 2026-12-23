@@ -49,6 +49,24 @@ export function encontrarIndicePalabraEnDatos(
   );
 }
 
+function encontrarIndicePalabraPorCoords(
+  datos: DatosPaginaPdf | null | undefined,
+  pdfCoords?: { pdfX: number; pdfY: number } | null
+): number {
+  if (!datos?.palabras || !pdfCoords) return -1;
+  const lista = datos.palabras as unknown as PalabraPdf[];
+  const pad = 4;
+  return lista.findIndex(
+    (p) =>
+      Boolean(p.bbox) &&
+      p.bbox.length >= 4 &&
+      pdfCoords.pdfX >= p.bbox[0] - pad &&
+      pdfCoords.pdfX <= p.bbox[2] + pad &&
+      pdfCoords.pdfY >= p.bbox[1] - pad &&
+      pdfCoords.pdfY <= p.bbox[3] + pad
+  );
+}
+
 function dibujarPillEtiqueta(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -274,7 +292,8 @@ export function manejarClickMarcajeTeatroEnCanvas(
     return true;
   }
 
-  const wordIndex = encontrarIndicePalabraEnDatos(datos, palabraHover);
+  const idxHover = encontrarIndicePalabraEnDatos(datos, palabraHover);
+  const wordIndex = idxHover !== -1 ? idxHover : encontrarIndicePalabraPorCoords(datos, pdfCoords);
   if (wordIndex === -1) return true;
   manejarClickPalabraMarcaje(pagina, wordIndex);
   return true;

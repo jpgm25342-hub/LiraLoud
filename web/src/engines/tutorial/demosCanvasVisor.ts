@@ -109,7 +109,7 @@ function construirOracionesCalibracion(
   return [{ texto, rects: [[60, 140, 740, curY + 15]], indice_global: 0, palabras }];
 }
 
-function publicarDatosPaginaDemo(
+export function publicarDatosPaginaDemo(
   datos: DatosPaginaDemoTutorial,
   cortesV: number[] = [],
   limitesH: Record<string, [number, number]> = { '0': [0, 1100] },

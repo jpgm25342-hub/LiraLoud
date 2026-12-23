@@ -9,6 +9,7 @@ import type {
   DemoCapturaTutorial,
   DemoSubrayadoTutorial,
   ModoEjecucionTutorial,
+  OpcionesKeyboardHint,
   TutorialEstadoLegacyParcial,
   TutorialHostWindowView,
 } from './types';
@@ -27,6 +28,7 @@ export interface HintKeyboardSnapshot {
   pdfY: number;
   textoBadge: string | null;
   onClickCallback: (() => void) | null;
+  opciones?: OpcionesKeyboardHint;
 }
 
 export interface TutorialRuntimeState {

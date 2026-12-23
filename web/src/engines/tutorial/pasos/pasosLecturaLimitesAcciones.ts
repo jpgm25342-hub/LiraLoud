@@ -19,6 +19,7 @@ import {
 import {
   actualizarBurbujaCardTour,
   esMinimalistaDom,
+  esperarFinNarracionYEjecutar,
   estaReproduciendoLecturaTour,
   registrarListenerUnicoTour,
   setBotonSiguienteHabilitadoTour,
@@ -178,8 +179,12 @@ function procesarVerificacionLectura4a(
   if (!estado.lecturaIniciada || estado.verificada) return;
   estado.verificada = true;
   if (tutorialState.intervalPaso4) { clearInterval(tutorialState.intervalPaso4); tutorialState.intervalPaso4 = null; }
-  actualizarBurbujaCardTour(getTourText('tour-paso4a-verificado', '✅ <b>¡Comprobado!</b> La lectura fue de columna en columna. Avanzando a los límites horizontales...'));
-  setTimeout(() => { if (esTutorialActivo() && tutorialState.pasoActual === 3) siguiente(); }, 1200);
+  actualizarBurbujaCardTour(getTourText('tour-paso4a-verificado', '<b>¡Comprobado!</b> La lectura avanzó columna por columna en orden natural. Ahora pasemos a los límites horizontales para omitir encabezados y pies de página.'));
+  esperarFinNarracionYEjecutar(
+    () => esTutorialActivo() && tutorialState.pasoActual === 3,
+    siguiente,
+    1200
+  );
 }
 
 function completarSegundoCorte4a(estado: { exito: boolean }): void {
@@ -189,14 +194,16 @@ function completarSegundoCorte4a(estado: { exito: boolean }): void {
   syncTutorialLegacy({ tutorialGuiaCorteV: null });
   getTutorialHostWindow()?.dibujar?.();
   if (tutorialState.intervalPaso4) { clearInterval(tutorialState.intervalPaso4); tutorialState.intervalPaso4 = null; }
-  actualizarBurbujaCardTour(getTourText('tour-paso4a-exito2', '🎉 <b>¡Excelente maquetación de 3 columnas!</b><br><br><i>Ahora comprobemos que la lectura va de columna en columna...</i>'));
+  actualizarBurbujaCardTour(getTourText('tour-paso4a-exito2', '<b>¡Excelente maquetación de 3 columnas!</b><br><br><i>Ahora comprobemos que la lectura avanza columna por columna...</i>'));
   setBotonSiguienteHabilitadoTour(true);
-  setTimeout(() => {
-    if (esTutorialActivo() && tutorialState.pasoActual === 3) {
+  esperarFinNarracionYEjecutar(
+    () => esTutorialActivo() && tutorialState.pasoActual === 3,
+    () => {
       tutorialState.subEtapaPaso4a = 4;
       tutorialHooks.renderizarPasoTour();
-    }
-  }, 1400);
+    },
+    1400
+  );
 }
 
 function verificarPrimerCorteEnZona4a(cortes: number[], onSegundoCorte: () => void): void {
@@ -243,7 +250,16 @@ export function ejecutarAccionPaso4b(siguiente: () => void): void {
   });
   getTutorialHostWindow()?.dibujar?.();
   document.body.classList.add('tour-paso-lectura');
-  setTimeout(() => tutorialHooks.posicionarMouseHintEnCoordenadas(390, 12, getTourText('tour-paso4b-badge-arrastrar-abajo', '↕️ Shift + Arrastra hacia abajo'), 'izquierdo'), 120);
+  tutorialHooks.removerMouseHintPaso3();
+  setTimeout(() => {
+    tutorialHooks.posicionarKeyboardHint(
+      390,
+      128,
+      getTourText('tour-paso4b-badge-arrastrar-abajo', 'Shift + Clic y arrastra hacia abajo'),
+      null,
+      { teclas: ['Shift'], conMouse: 'izquierdo' }
+    );
+  }, 120);
 
   let completado = false;
   if (tutorialState.intervalPaso4) clearInterval(tutorialState.intervalPaso4);
@@ -253,6 +269,7 @@ export function ejecutarAccionPaso4b(siguiente: () => void): void {
       tutorialState.intervalPaso4 = null;
       syncTutorialLegacy({ tutorialGuiaLimiteH: null });
       tutorialHooks.removerMouseHintPaso3();
+      tutorialHooks.removerKeyboardHint();
       return;
     }
     if (completado || !cumpleLimitesHorizontales4b()) return;
@@ -260,10 +277,15 @@ export function ejecutarAccionPaso4b(siguiente: () => void): void {
     syncTutorialLegacy({ tutorialGuiaLimiteH: null });
     getTutorialHostWindow()?.dibujar?.();
     tutorialHooks.removerMouseHintPaso3();
+    tutorialHooks.removerKeyboardHint();
     if (tutorialState.intervalPaso4) { clearInterval(tutorialState.intervalPaso4); tutorialState.intervalPaso4 = null; }
-    actualizarBurbujaCardTour(getTourText('tour-paso4b-exito', '🎉 <b>¡Límites horizontales colocados con éxito!</b> El encabezado ya no se leerá. Avanzando al paso de exclusión con Alt + Clic...'));
+    actualizarBurbujaCardTour(getTourText('tour-paso4b-exito', '<b>¡Listo!</b> El encabezado quedó fuera de la zona de lectura. Ahora veamos cómo excluir bloques puntuales dentro de una columna.'));
     setBotonSiguienteHabilitadoTour(true);
-    setTimeout(() => { if (esTutorialActivo() && tutorialState.pasoActual === 4) siguiente(); }, 1200);
+    esperarFinNarracionYEjecutar(
+      () => esTutorialActivo() && tutorialState.pasoActual === 4,
+      siguiente,
+      1200
+    );
   }, 180);
 }
 
@@ -287,7 +309,16 @@ export function ejecutarAccionPaso4c(siguiente: () => void): void {
   });
   getTutorialHostWindow()?.dibujar?.();
   document.body.classList.add('tour-paso-lectura');
-  setTimeout(() => tutorialHooks.posicionarMouseHintEnCoordenadas(545, 435, getTourText('tour-paso4c-badge-excluir', 'Alt + Clic y arrastra'), 'izquierdo'), 120);
+  tutorialHooks.removerMouseHintPaso3();
+  setTimeout(() => {
+    tutorialHooks.posicionarKeyboardHint(
+      640,
+      405,
+      getTourText('tour-paso4c-badge-excluir', 'Alt + Clic y arrastra'),
+      null,
+      { teclas: ['Alt'], conMouse: 'izquierdo' }
+    );
+  }, 120);
 
   let completado = false;
   if (tutorialState.intervalPaso4) clearInterval(tutorialState.intervalPaso4);
@@ -297,6 +328,7 @@ export function ejecutarAccionPaso4c(siguiente: () => void): void {
       tutorialState.intervalPaso4 = null;
       syncTutorialLegacy({ tutorialGuiaZonaExcluida: null });
       tutorialHooks.removerMouseHintPaso3();
+      tutorialHooks.removerKeyboardHint();
       return;
     }
     if (completado) return;
@@ -306,9 +338,14 @@ export function ejecutarAccionPaso4c(siguiente: () => void): void {
     syncTutorialLegacy({ tutorialGuiaZonaExcluida: null });
     getTutorialHostWindow()?.dibujar?.();
     tutorialHooks.removerMouseHintPaso3();
+    tutorialHooks.removerKeyboardHint();
     if (tutorialState.intervalPaso4) { clearInterval(tutorialState.intervalPaso4); tutorialState.intervalPaso4 = null; }
-    actualizarBurbujaCardTour(getTourText('tour-paso4c-exito', '🎉 <b>¡Excelente! Has creado una zona de exclusión sobre el anuncio.</b> Avanzando al Paso 5 (Abreviaturas)...'));
+    actualizarBurbujaCardTour(getTourText('tour-paso4c-exito', '<b>¡Excelente!</b> Creaste una zona de exclusión sobre el anuncio. Ya dominas el control de página y márgenes de LiraLoud.'));
     setBotonSiguienteHabilitadoTour(true);
-    setTimeout(() => { if (esTutorialActivo() && tutorialState.pasoActual === 5) siguiente(); }, 1200);
+    esperarFinNarracionYEjecutar(
+      () => esTutorialActivo() && tutorialState.pasoActual === 5,
+      siguiente,
+      1200
+    );
   }, 200);
 }
