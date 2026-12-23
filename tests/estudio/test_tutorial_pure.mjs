@@ -165,7 +165,7 @@ test('tutorialModulos: estructura Sifu M1–M9, navegación inteligente y cálcu
   assert.deepEqual(subIds('m1'), ['m1_que_es', 'm1_abrir', 'm1_lectura_filtros', 'm1_modos_lectura']);
   assert.deepEqual(subIds('m2'), ['m2_motores_voz', 'm2_idioma_voz', 'm2_tienda_clonacion']);
   assert.deepEqual(subIds('m3'), ['m3_columnas', 'm3_margenes', 'm3_excluir']);
-  assert.deepEqual(subIds('m4'), ['m4_diccionario', 'm4_teatro']);
+  assert.deepEqual(subIds('m4'), ['m4_diccionario', 'm4_teatro', 'm4_teatro_brocha']);
   assert.deepEqual(subIds('m5'), ['m5_ia', 'm5_traductor']);
   assert.deepEqual(subIds('m6'), ['m6_subrayado', 'm6_recortes', 'm6_notas']);
   assert.deepEqual(subIds('m7'), ['m7_modo_zen', 'm7_temas_atajos']);
@@ -174,7 +174,7 @@ test('tutorialModulos: estructura Sifu M1–M9, navegación inteligente y cálcu
 
   // Sin dictado de voz en M6
   const todosSubIds = m.MODULOS_TUTORIAL.flatMap((mod) => mod.submodulos.map((s) => s.id));
-  assert.equal(todosSubIds.length, 23);
+  assert.equal(todosSubIds.length, 24);
   assert.equal(todosSubIds.some((id) => id.includes('dictado')), false);
 
   // Navegación siguiente módulo / submódulo
@@ -189,13 +189,15 @@ test('tutorialModulos: estructura Sifu M1–M9, navegación inteligente y cálcu
   progreso = m.marcarSubmoduloCompletadoPure(progreso, 'm4_diccionario');
   assert.deepEqual(progreso.modulos_completados, []);
   progreso = m.marcarSubmoduloCompletadoPure(progreso, 'm4_teatro');
+  assert.deepEqual(progreso.modulos_completados, []);
+  progreso = m.marcarSubmoduloCompletadoPure(progreso, 'm4_teatro_brocha');
   assert.deepEqual(progreso.modulos_completados, ['m4']);
 
   const resumen = m.calcularProgresoTutorial(progreso);
   assert.equal(resumen.modulosCompletados, 1);
   assert.equal(resumen.totalModulos, 9);
-  assert.equal(resumen.submodulosCompletados, 2);
-  assert.equal(resumen.totalSubmodulos, 23);
+  assert.equal(resumen.submodulosCompletados, 3);
+  assert.equal(resumen.totalSubmodulos, 24);
   assert.equal(resumen.siguienteModuloRecomendadoId, 'm1');
 });
 
@@ -215,11 +217,26 @@ test('tutorialModulos y PASOS_TOUR_GUI: cero pasoIds colgantes', async () => {
   assert.deepEqual(faltantes, [], `Faltan pasoIds en PASOS_TOUR_GUI: ${faltantes.join(', ')}`);
 });
 
-test('tutorialAnimaciones: 15 animaciones válidas sin colores hardcodeados', async () => {
+test('tutorialAnimaciones: 16 animaciones válidas sin colores hardcodeados', async () => {
   const m = await tutorialMod;
-  assert.equal(m.ANIMACIONES_TOUR_IDS.length, 15);
+  assert.equal(m.ANIMACIONES_TOUR_IDS.length, 21);
+  assert.ok(m.ANIMACIONES_TOUR_IDS.includes('anim-m5-ia-motores'), 'Debe incluir anim-m5-ia-motores');
+  assert.ok(m.ANIMACIONES_TOUR_IDS.includes('anim-m5-trad-motores'), 'Debe incluir anim-m5-trad-motores');
+  assert.ok(m.ANIMACIONES_TOUR_IDS.includes('anim-m5-trad-documento'), 'Debe incluir anim-m5-trad-documento');
   assert.ok(m.ANIMACIONES_TOUR_IDS.includes('anim-modos-escenarios'), 'Debe incluir anim-modos-escenarios');
   assert.ok(m.ANIMACIONES_TOUR_IDS.includes('anim-eq-ducking'), 'Debe incluir anim-eq-ducking');
+  assert.ok(
+    m.ANIMACIONES_TOUR_IDS.includes('anim-auto-layout-clic-derecho'),
+    'Debe incluir anim-auto-layout-clic-derecho'
+  );
+  assert.ok(
+    m.ANIMACIONES_TOUR_IDS.includes('anim-m4-abreviaturas-intro'),
+    'Debe incluir anim-m4-abreviaturas-intro'
+  );
+  assert.ok(
+    m.ANIMACIONES_TOUR_IDS.includes('anim-m4-teatro-modos'),
+    'Debe incluir anim-m4-teatro-modos'
+  );
   const patronesColor = [/#[0-9a-f]{3,8}\b/i, /\brgba?\s*\(/i, /\bhsla?\s*\(/i];
   for (const id of m.ANIMACIONES_TOUR_IDS) {
     const html = m.renderizarAnimacionTourHtml(id);
@@ -434,6 +451,354 @@ test('Módulo 2 (T12): secuencia m2_tienda_clonacion, autoAvanzarTrasLectura, st
   const idxEq = inst.indexOf('Ecualizador');
   const idxDucking = inst.indexOf('Ducking');
   assert.ok(idxEq !== -1 && idxDucking !== -1 && idxEq < idxDucking, 'Ecualizador debe presentarse antes de Ducking');
+});
+
+test('Módulo 3 (T15): auto-layout clic derecho, storyboard sincronizado, hint tecla+clic horizontal y congruencia narrativa', async () => {
+  const m = await tutorialMod;
+  const fs = await import('node:fs');
+
+  const subColumnas = m.obtenerSubmoduloPorId('m3_columnas');
+  assert.deepEqual(subColumnas?.pasoIds, ['paso_m3_auto_limites', 'paso_4a_limites_columnas']);
+
+  const pasoAuto = m.PASOS_TOUR_GUI.find((p) => p.id === 'paso_m3_auto_limites');
+  assert.ok(pasoAuto, 'Debe existir paso_m3_auto_limites');
+  assert.equal(pasoAuto.animacionId, 'anim-auto-layout-clic-derecho');
+  assert.equal(pasoAuto.autoAvanzarTrasLectura, true);
+  assert.ok(Array.isArray(pasoAuto.storyboardCues) && pasoAuto.storyboardCues.length >= 3);
+  const instAuto = pasoAuto.getInstruccion().toLowerCase();
+  assert.ok(instAuto.includes('autom'), 'paso_m3_auto_limites debe explicar ajuste automático');
+  assert.ok(instAuto.includes('lento') || instAuto.includes('manual'), 'debe explicar opción si va lento o manual');
+  assert.ok(instAuto.includes('clic derecho'), 'debe explicar cómo desactivar con clic derecho');
+
+  const animAutoHtml = m.renderizarAnimacionTourHtml('anim-auto-layout-clic-derecho');
+  assert.ok(animAutoHtml.includes('data-cue='), 'anim-auto-layout-clic-derecho debe tener cues sincronizados');
+
+  const paso4b = m.PASOS_TOUR_GUI.find((p) => p.id === 'paso_4b_limites_horizontales');
+  assert.ok(Array.isArray(paso4b.storyboardCues) && paso4b.storyboardCues.length >= 2, 'paso_4b debe tener storyboardCues');
+
+  const esJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'web/src/i18n/locales/es.json'), 'utf8'));
+  const enJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'web/src/i18n/locales/en.json'), 'utf8'));
+  for (const key of ['tour-paso4a-titulo', 'tour-paso4b-titulo', 'tour-paso4c-titulo']) {
+    assert.equal(/Paso 4\./i.test(esJson[key] || ''), false, `${key} (ES) no debe usar numeración heredada Paso 4.x`);
+    assert.equal(/Step 4\./i.test(enJson[key] || ''), false, `${key} (EN) no debe usar numeración heredada Step 4.x`);
+  }
+  assert.equal(esJson['tour-paso4b-detalle'].includes('<b></b>'), false, 'tour-paso4b-detalle (ES) no debe tener <b></b> vacío');
+  assert.equal(enJson['tour-paso4b-detalle'].includes('<b></b>'), false, 'tour-paso4b-detalle (EN) no debe tener <b></b> vacío');
+  assert.ok(esJson['tour-paso4b-instruccion'].includes('Shift'), 'tour-paso4b-instruccion (ES) debe mencionar Shift');
+  assert.ok(enJson['tour-paso4b-instruccion'].includes('Shift'), 'tour-paso4b-instruccion (EN) debe mencionar Shift');
+  assert.equal(/Paso 5|Abreviaturas/i.test(esJson['tour-paso4c-exito'] || ''), false, 'tour-paso4c-exito no debe romper narrativa hablando del Paso 5');
+
+  const css = fs.readFileSync(path.join(process.cwd(), 'web/css/04-funciones/tutorial.css'), 'utf8');
+  assert.ok(css.includes('.tour-anim-auto-layout-clic-derecho'), 'tutorial.css debe estilizar .tour-anim-auto-layout-clic-derecho');
+  assert.ok(css.includes('.tour-keyboard-passive'), 'tutorial.css debe estilizar .tour-keyboard-passive');
+  assert.ok(css.includes('.tour-mouse-icon-compact'), 'tutorial.css debe estilizar .tour-mouse-icon-compact');
+
+  const accionesLimites = fs.readFileSync(
+    path.join(process.cwd(), 'web/src/engines/tutorial/pasos/pasosLecturaLimitesAcciones.ts'),
+    'utf8'
+  );
+  assert.ok(
+    accionesLimites.includes("teclas: ['Shift']") && accionesLimites.includes("conMouse: 'izquierdo'"),
+    'paso_4b debe invocar posicionarKeyboardHint con combo animado Shift + clic izquierdo'
+  );
+});
+
+test('tutorialStoryboard (T17): resolverIndiceEscenaActivaPure y 3 escenas full-frame en anim-auto-layout-clic-derecho', async () => {
+  const m = await tutorialMod;
+
+  assert.equal(typeof m.resolverIndiceEscenaActivaPure, 'function', 'resolverIndiceEscenaActivaPure debe exportarse');
+  assert.equal(m.resolverIndiceEscenaActivaPure([], null), -1);
+  const escenas = [
+    ['cue_columnas', 'cue_encabezado', 'cue_pie'],
+    ['cue_auto_scan'],
+    ['cue_lento_manual', 'cue_clic_derecho'],
+  ];
+  assert.equal(m.resolverIndiceEscenaActivaPure(escenas, null), 0);
+  assert.equal(m.resolverIndiceEscenaActivaPure(escenas, 'cue_desconocido'), 0);
+  assert.equal(m.resolverIndiceEscenaActivaPure(escenas, 'cue_encabezado'), 0);
+  assert.equal(m.resolverIndiceEscenaActivaPure(escenas, 'cue_auto_scan'), 1);
+  assert.equal(m.resolverIndiceEscenaActivaPure(escenas, 'cue_clic_derecho'), 2);
+
+  const animAutoHtml = m.renderizarAnimacionTourHtml('anim-auto-layout-clic-derecho');
+  assert.ok(animAutoHtml.includes('tour-anim-scenes'), 'Debe usar contenedor .tour-anim-scenes');
+  const sceneMatches = animAutoHtml.match(/class="tour-anim-scene(?:\s|")[^>]*data-scene-cues="/g) || [];
+  assert.equal(sceneMatches.length, 3, 'Debe renderizar 3 escenas .tour-anim-scene[data-scene-cues]');
+  for (const cueId of [
+    'cue_columnas',
+    'cue_encabezado',
+    'cue_pie',
+    'cue_auto_scan',
+    'cue_lento_manual',
+    'cue_clic_derecho',
+  ]) {
+    assert.ok(animAutoHtml.includes(cueId), `anim-auto-layout-clic-derecho debe incluir ${cueId}`);
+  }
+});
+
+test('Módulo 4 (T18): intros .tour-anim-scenes de 3 escenas, pasoIds, índice 6 estable, copy ES/EN sin Paso 5/6 y claveIconoPasoTour', async () => {
+  const m = await tutorialMod;
+  const fs = await import('node:fs');
+
+  const subDicc = m.obtenerSubmoduloPorId('m4_diccionario');
+  assert.deepEqual(subDicc?.pasoIds, [
+    'paso_m4_abrev_intro',
+    'paso_6_abrir_abreviaturas',
+    'paso_7a_campo_sigla',
+    'paso_7b_campo_significado',
+    'paso_8_leer_abreviatura',
+    'paso_8b_desactivar_abreviatura',
+    'paso_8c_comprobar_desactivado',
+  ]);
+
+  const subTeatro = m.obtenerSubmoduloPorId('m4_teatro');
+  assert.deepEqual(subTeatro?.pasoIds, [
+    'paso_m4_teatro_intro',
+    'paso_9a_abrir_teatro',
+    'paso_9b_explicar_dos_puntos',
+    'paso_9c_asignar_voz_teatro',
+    'paso_9d_probar_teatro',
+  ]);
+
+  assert.equal(
+    m.PASOS_TOUR_GUI[6]?.id,
+    'paso_6_abrir_abreviaturas',
+    'paso_6_abrir_abreviaturas debe mantenerse en el índice 6 de PASOS_TOUR_GUI'
+  );
+
+  for (const [id, animId] of [
+    ['paso_m4_abrev_intro', 'anim-m4-abreviaturas-intro'],
+    ['paso_m4_teatro_intro', 'anim-m4-teatro-modos'],
+  ]) {
+    const paso = m.PASOS_TOUR_GUI.find((p) => p.id === id);
+    assert.ok(paso, `Debe existir ${id}`);
+    assert.equal(paso.animacionId, animId);
+    assert.equal(paso.autoAvanzarTrasLectura, true);
+    assert.equal(paso.posicion, 'below-offset');
+    assert.ok(Array.isArray(paso.storyboardCues) && paso.storyboardCues.length >= 5);
+
+    const html = m.renderizarAnimacionTourHtml(animId);
+    assert.ok(html.includes('tour-anim-scenes'), `${animId} debe usar .tour-anim-scenes`);
+    const scenes = html.match(/class="tour-anim-scene(?:\s|")[^>]*data-scene-cues="/g) || [];
+    assert.equal(scenes.length, 3, `${animId} debe tener 3 escenas .tour-anim-scene[data-scene-cues]`);
+  }
+
+  const pasoAbrev = m.PASOS_TOUR_GUI.find((p) => p.id === 'paso_m4_abrev_intro');
+  const instAbrev = pasoAbrev.getInstruccion();
+  assert.ok(/biblioteca/i.test(instAbrev), 'paso_m4_abrev_intro debe explicar la biblioteca');
+  assert.ok(instAbrev.includes('Este Libro'), 'paso_m4_abrev_intro debe explicar Este Libro');
+
+  const pasoTeatro = m.PASOS_TOUR_GUI.find((p) => p.id === 'paso_m4_teatro_intro');
+  const instTeatro = pasoTeatro.getInstruccion();
+  assert.ok(instTeatro.includes('Modo Brocha') || instTeatro.includes('Marcaje'), 'paso_m4_teatro_intro debe explicar Modo Brocha / Marcaje');
+
+  assert.equal(m.claveIconoPasoTour('paso_m4_abrev_intro'), 'diccionario');
+  assert.equal(m.claveIconoPasoTour('paso_m4_teatro_intro'), 'teatro');
+
+  const esJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'web/src/i18n/locales/es.json'), 'utf8'));
+  const enJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'web/src/i18n/locales/en.json'), 'utf8'));
+  const m4TitleKeys = [
+    'tour-paso5-titulo',
+    'tour-paso5-1-titulo',
+    'tour-paso5-2-titulo',
+    'tour-paso5-3-titulo',
+    'tour-paso5-4-titulo-a',
+    'tour-paso5-4-titulo-b',
+    'tour-paso5-5-titulo',
+    'tour-paso6-titulo',
+    'tour-paso6-1-titulo',
+    'tour-paso6-2-titulo',
+    'tour-paso6-3-titulo',
+  ];
+  for (const key of m4TitleKeys) {
+    assert.equal(/Paso [56]/i.test(esJson[key] || ''), false, `${key} (ES) no debe contener Paso 5/6`);
+    assert.equal(/Step [56]/i.test(enJson[key] || ''), false, `${key} (EN) no debe contener Step 5/6`);
+  }
+});
+
+test('T20: calcularPosicionHintEnVisorPure, coherencia narrativa M4, abrirDiccionario en paso_8b y modularización M3/M4', async () => {
+  const m = await tutorialMod;
+  const fs = await import('node:fs');
+
+  assert.equal(typeof m.calcularPosicionHintEnVisorPure, 'function', 'calcularPosicionHintEnVisorPure debe exportarse desde tutorial/index.ts');
+
+  const basePos = m.calcularPosicionHintEnVisorPure({
+    pdfX: 100,
+    pdfY: 200,
+    anchoPdf: 500,
+    altoPdf: 800,
+    canvasRect: { left: 100, top: 300, width: 500, height: 800 },
+    visorRect: { left: 50, top: 80, right: 900, bottom: 700 },
+    offsetX: 14,
+    offsetY: 56,
+  });
+  assert.equal(basePos.left, 186);
+  assert.equal(basePos.top, 444);
+  assert.equal(basePos.visible, true);
+
+  const scrolledDownPos = m.calcularPosicionHintEnVisorPure({
+    pdfX: 100,
+    pdfY: 200,
+    anchoPdf: 500,
+    altoPdf: 800,
+    canvasRect: { left: 100, top: 150, width: 500, height: 800 },
+    visorRect: { left: 50, top: 80, right: 900, bottom: 700 },
+    offsetX: 14,
+    offsetY: 56,
+  });
+  assert.equal(scrolledDownPos.top, 294);
+  assert.equal(scrolledDownPos.visible, true);
+
+  const clippedAbove = m.calcularPosicionHintEnVisorPure({
+    pdfX: 100,
+    pdfY: 200,
+    anchoPdf: 500,
+    altoPdf: 800,
+    canvasRect: { left: 100, top: -200, width: 500, height: 800 },
+    visorRect: { left: 50, top: 80, right: 900, bottom: 700 },
+    offsetX: 14,
+    offsetY: 56,
+  });
+  assert.equal(clippedAbove.visible, false);
+
+  const clippedBelow = m.calcularPosicionHintEnVisorPure({
+    pdfX: 100,
+    pdfY: 200,
+    anchoPdf: 500,
+    altoPdf: 800,
+    canvasRect: { left: 100, top: 600, width: 500, height: 800 },
+    visorRect: { left: 50, top: 80, right: 900, bottom: 700 },
+    offsetX: 14,
+    offsetY: 56,
+  });
+  assert.equal(clippedBelow.visible, false);
+
+  const esJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'web/src/i18n/locales/es.json'), 'utf8'));
+  const enJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'web/src/i18n/locales/en.json'), 'utf8'));
+
+  assert.equal(/^\s*¡?Bien hecho/i.test(esJson['tour-paso5-instruccion'] || ''), false, 'tour-paso5-instruccion no debe iniciar con ¡Bien hecho!');
+  assert.equal(/^\s*¡?Bien hecho/i.test(esJson['tour-paso5-zen-menu'] || ''), false, 'tour-paso5-zen-menu no debe iniciar con ¡Bien hecho!');
+  assert.equal(/^\s*Well done/i.test(enJson['tour-paso5-instruccion'] || ''), false, 'tour-paso5-instruccion (EN) no debe iniciar con Well done!');
+  assert.equal(/^\s*Well done/i.test(enJson['tour-paso5-zen-menu'] || ''), false, 'tour-paso5-zen-menu (EN) no debe iniciar con Well done!');
+
+  assert.equal(/^\s*¡?Excelente/i.test(esJson['tour-paso6-instruccion'] || ''), false, 'tour-paso6-instruccion no debe iniciar con ¡Excelente!');
+  assert.equal(/^\s*¡?Excelente/i.test(esJson['tour-paso6-zen-menu'] || ''), false, 'tour-paso6-zen-menu no debe iniciar con ¡Excelente!');
+  assert.equal(/^\s*Excellent/i.test(enJson['tour-paso6-instruccion'] || ''), false, 'tour-paso6-instruccion (EN) no debe iniciar con Excellent!');
+  assert.equal(/^\s*Excellent/i.test(enJson['tour-paso6-zen-menu'] || ''), false, 'tour-paso6-zen-menu (EN) no debe iniciar con Excellent!');
+
+  const extTs = fs.readFileSync(path.join(process.cwd(), 'web/src/engines/tutorial/pasos/pasosLecturaDiccionarioExt.ts'), 'utf8');
+  assert.ok(extTs.includes('abrirDiccionario'), 'pasosLecturaDiccionarioExt.ts debe importar y usar abrirDiccionario');
+  assert.equal(extTs.includes('window.abrirDiccionario'), false, 'pasosLecturaDiccionarioExt.ts no debe depender de window.abrirDiccionario');
+
+  const animTs = fs.readFileSync(path.join(process.cwd(), 'web/src/engines/tutorial/tutorialAnimaciones.ts'), 'utf8');
+  const animLineCount = animTs.split('\n').length;
+  assert.ok(animLineCount < 460, `tutorialAnimaciones.ts debe mantenerse conciso (< 460 líneas, actual: ${animLineCount})`);
+  assert.ok(fs.existsSync(path.join(process.cwd(), 'web/src/engines/tutorial/animaciones/animacionesModulos3y4.ts')), 'Debe existir animacionesModulos3y4.ts');
+});
+
+test('Módulo 4.3 · Modo Brocha (T22): aplicarMarcasBrochaADemoPure, pasoIds, índices, guard en teatroMarcajeStore y limpieza', async () => {
+  const m = await tutorialMod;
+  const fs = await import('node:fs');
+
+  assert.equal(typeof m.aplicarMarcasBrochaADemoPure, 'function', 'Debe exportar aplicarMarcasBrochaADemoPure');
+
+  const oraciones = [
+    { texto: 'La tormenta iluminó el puente.', inicio: 0, fin: 4 },
+    { texto: '—¡Mira allá arriba!—', inicio: 5, fin: 7 },
+  ];
+  const marcasPagina = [{ inicio: 5, fin: 7, personaje: 'Sofía' }];
+  const actors = { Sofía: { voz: 'es-MX-DaliaNeural' } };
+  const tagged = m.aplicarMarcasBrochaADemoPure(oraciones, marcasPagina, actors);
+  assert.equal(tagged[0].personaje_teatro, undefined, 'La oración del narrador no debe etiquetarse');
+  assert.equal(tagged[1].personaje_teatro, 'Sofía', 'La oración pintada debe etiquetarse con Sofía');
+  assert.equal(tagged[1].voz_teatro, 'es-MX-DaliaNeural', 'La oración pintada debe recibir voz_teatro');
+
+  const subBrocha = m.obtenerSubmoduloPorId('m4_teatro_brocha');
+  assert.deepEqual(subBrocha?.pasoIds, [
+    'paso_m4_brocha_activar',
+    'paso_m4_brocha_pintar',
+    'paso_m4_brocha_probar',
+  ]);
+
+  assert.equal(m.PASOS_TOUR_GUI[0]?.id, 'paso_1_lanzador');
+  assert.equal(m.PASOS_TOUR_GUI[6]?.id, 'paso_6_abrir_abreviaturas');
+  assert.equal(m.PASOS_TOUR_GUI[m.PASOS_TOUR_GUI.length - 1]?.id, 'paso_12_final');
+
+  assert.equal(m.resolverClaseModalDerechoTour('paso_m4_brocha_activar'), 'tour-teatro-abierto');
+  assert.equal(m.claveIconoPasoTour('paso_m4_brocha_pintar'), 'teatro');
+
+  const marcajeStoreTs = fs.readFileSync(path.join(process.cwd(), 'web/src/components/teatro/teatroMarcajeStore.ts'), 'utf8');
+  assert.ok(marcajeStoreTs.includes('esTutorialActivoLegacy'), 'teatroMarcajeStore.ts debe proteger guardar_marcas_teatro con esTutorialActivoLegacy');
+
+  const limpiezaTs = fs.readFileSync(path.join(process.cwd(), 'web/src/engines/tutorial/tutorialLimpieza.ts'), 'utf8');
+  assert.ok(limpiezaTs.includes('$modoMarcajeTeatroActivo'), 'tutorialLimpieza.ts debe resetear $modoMarcajeTeatroActivo');
+});
+
+test('Módulo 5 (T24): intros/cierre .tour-anim-scenes de 3 escenas, pasoIds, índice 6 estable, copy ES/EN sin Paso 7/8 y claveIconoPasoTour', async () => {
+  const m = await tutorialMod;
+  const fs = await import('node:fs');
+
+  const subIa = m.obtenerSubmoduloPorId('m5_ia');
+  assert.equal(subIa?.pasoIds[0], 'paso_m5_ia_intro');
+  const subTrad = m.obtenerSubmoduloPorId('m5_traductor');
+  assert.equal(subTrad?.pasoIds[0], 'paso_m5_trad_motores');
+  assert.equal(subTrad?.pasoIds[subTrad.pasoIds.length - 1], 'paso_m5_trad_documento');
+
+  for (const id of ['paso_m5_ia_intro', 'paso_m5_trad_motores', 'paso_m5_trad_documento']) {
+    const paso = m.PASOS_TOUR_GUI.find((p) => p.id === id);
+    assert.ok(paso, `Debe existir ${id}`);
+    assert.equal(paso.autoAvanzarTrasLectura, true, `${id} debe tener autoAvanzarTrasLectura: true`);
+    assert.ok((paso.storyboardCues?.length ?? 0) >= 3, `${id} debe tener >= 3 storyboardCues`);
+    const html = m.renderizarAnimacionTourHtml(paso.animacionId);
+    assert.ok(html.includes('tour-anim-scenes'), `${id} debe renderizar .tour-anim-scenes`);
+    const sceneCount = (html.match(/data-scene-cues=/g) || []).length;
+    assert.equal(sceneCount, 3, `${id} debe tener 3 .tour-anim-scene`);
+    assert.equal(/#[0-9a-fA-F]{3,8}|rgb\(|hsl\(/i.test(html), false, `${id} no debe tener colores hardcodeados`);
+  }
+
+  const pasoIaIntro = m.PASOS_TOUR_GUI.find((p) => p.id === 'paso_m5_ia_intro');
+  const txtIa = pasoIaIntro.getInstruccion();
+  assert.ok(/Ollama/i.test(txtIa) && /descargar/i.test(txtIa), 'paso_m5_ia_intro debe explicar Ollama y que requiere descargarlo');
+  assert.ok(/Gemini|Groq|OpenRouter|OpenAI|DeepSeek/i.test(txtIa), 'paso_m5_ia_intro debe mencionar APIs en la nube');
+
+  const pasoTradMotores = m.PASOS_TOUR_GUI.find((p) => p.id === 'paso_m5_trad_motores');
+  const txtTrad = pasoTradMotores.getInstruccion();
+  assert.ok(/Google Translate/i.test(txtTrad), 'paso_m5_trad_motores debe explicar Google Translate');
+  assert.ok(/Argos Translate/i.test(txtTrad) && /descargar/i.test(txtTrad), 'paso_m5_trad_motores debe explicar Argos Translate y descarga de paquetes');
+  assert.ok(/H[íi]brido/i.test(txtTrad), 'paso_m5_trad_motores debe explicar el modo Híbrido');
+
+  const pasoTradDoc = m.PASOS_TOUR_GUI.find((p) => p.id === 'paso_m5_trad_documento');
+  const txtDoc = pasoTradDoc.getInstruccion();
+  assert.ok(/P[áa]gina actual/i.test(txtDoc) && /rango/i.test(txtDoc) && /Todas las p[áa]ginas/i.test(txtDoc), 'paso_m5_trad_documento debe explicar página actual, rango y todas las páginas');
+
+  assert.equal(m.claveIconoPasoTour('paso_m5_ia_intro'), 'ia');
+  assert.equal(m.claveIconoPasoTour('paso_m5_trad_motores'), 'traduccion');
+  assert.equal(m.claveIconoPasoTour('paso_m5_trad_documento'), 'traduccion');
+
+  assert.equal(m.PASOS_TOUR_GUI[6]?.id, 'paso_6_abrir_abreviaturas');
+  assert.equal(m.PASOS_TOUR_GUI[m.PASOS_TOUR_GUI.length - 1]?.id, 'paso_12_final');
+
+  const esJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'web/src/i18n/locales/es.json'), 'utf8'));
+  const enJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'web/src/i18n/locales/en.json'), 'utf8'));
+  for (const [k, v] of Object.entries(esJson)) {
+    if (k.startsWith('tour-paso10') && k.includes('titulo')) {
+      assert.equal(/Paso\s*[78]/i.test(String(v)), false, `es.json ${k} no debe contener Paso 7/8`);
+    }
+  }
+  for (const [k, v] of Object.entries(enJson)) {
+    if (k.startsWith('tour-paso10') && k.includes('titulo')) {
+      assert.equal(/Step\s*[78]/i.test(String(v)), false, `en.json ${k} no debe contener Step 7/8`);
+    }
+  }
+  for (const [k, v] of Object.entries(esJson)) {
+    if (k.startsWith('tour-paso7-') || k.startsWith('tour-traductor-')) {
+      assert.equal(/en azul/i.test(String(v)), false, `es.json ${k} no debe contener "en azul"`);
+    }
+  }
+  for (const [k, v] of Object.entries(enJson)) {
+    if (k.startsWith('tour-paso7-') || k.startsWith('tour-traductor-')) {
+      assert.equal(/in blue/i.test(String(v)), false, `en.json ${k} no debe contener "in blue"`);
+    }
+  }
 });
 
 
