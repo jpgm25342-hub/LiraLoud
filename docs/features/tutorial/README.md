@@ -12,7 +12,7 @@ status: current
 
 # Tutorial & Onboarding Guide
 
-An interactive, multilingual tour and onboarding guide for LIRALOUD2. It walks new and returning users through core reading, TTS playback, column/margin boundary customization, phonetic dictionary corrections, theatrical dialogue attribution, AI assistance, translation subtitles, and document editing tools using animated DOM spotlights, interactive click/hotkey hints, and localized audio narration.
+An interactive, multilingual, Sifu-style modular training hub and onboarding guide for LIRALOUD2. It organizes learning into 9 Big Modules (`M1`–`M9`) and 23 Submodules (`tutorialModulos.ts`, including 4 submodules in `M1`) rendered as a clean vertical accordion list (one expanded module panel at a time, bottom **Ver tutorial completo** / **Saltar tutorial** actions, and no technical format pills), with per-module/submodule progress persistence, smart end-of-block transition screens, automatic submodule context bootstrap, and human multi-slide lessons combining interactive practice with 13 pure SVG/CSS micro-animations (`tutorialAnimaciones.ts`), audio-synced interactive video cues (`tutorialStoryboard.ts`), a safe simulated PDF explorer for Step 1 (`tutorialExploradorSimulado.ts`), DOM spotlights, click/hotkey hints, and localized audio narration.
 
 ## Purpose & Users
 
@@ -64,7 +64,11 @@ flowchart TB
 
 | Component | Responsibility | Code |
 |---|---|---|
-| `TourGuia.tsx` | Declarative DOM markup for tour overlay, floating step card, audio repeat/toggle buttons, and skip button | `web/src/components/tutorial/TourGuia.tsx:TourGuia` |
+| `TourGuia.tsx` | Declarative DOM markup for tour overlay, `#btn-tour-hub` menu button, floating step card, audio repeat/toggle buttons, and skip button | `web/src/components/tutorial/TourGuia.tsx:TourGuia` |
+| `tutorialHub.ts` | Sifu-style Modular Hub (`#tour-hub-overlay`) with 9 Big Modules (`M1`–`M9`), 22 Submodules, progress bar, and `#tour-cierre-overlay` transition card | `web/src/engines/tutorial/tutorialHub.ts` |
+| `tutorialModulos.ts` | Curriculum registry defining `M1`–`M9`, 22 submodules, and pedagogy formats (`practica`, `animacion`, `mixto`) | `web/src/engines/tutorial/tutorialModulos.ts` |
+| `tutorialAnimaciones.ts` | 9 zero-hardcoded-color SVG/CSS micro-animations for conceptual features | `web/src/engines/tutorial/tutorialAnimaciones.ts` |
+| `tutorialBootstrap.ts` | Automatic submodule context bootstrap (loads demo PDF, closes unrelated modals, opens target panels/tabs) | `web/src/engines/tutorial/tutorialBootstrap.ts` |
 | `tutorialSelectorIdioma.ts` | Language picker modal injected on first app launch (`#lira-modal-idioma-inicial`) | `web/src/engines/tutorial/tutorialSelectorIdioma.ts:mostrarSelectorIdiomaInicial` |
 | `tutorialCicloVida.ts` | Tutorial lifecycle controller (start, pause, skip, completion cleanup, demo data teardown, reload) | `web/src/engines/tutorial/tutorialCicloVida.ts:abrirTutorial`, `cerrarTutorial` |
 | `tutorialMotor.ts` | Spotlight coordinates calculation, responsive card placement, and DOM panel manipulation | `web/src/engines/tutorial/tutorialMotor.ts:sincronizarSpotlightPaso1` |

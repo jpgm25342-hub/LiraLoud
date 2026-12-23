@@ -14,9 +14,9 @@ status: current
 
 # Flows
 
-## 1. First-Launch Onboarding & Tutorial Startup
+## 1. First-Launch Onboarding & Sifu Hub Startup
 
-Shows the initial language selection modal on first boot, initializes mock demonstration state, and displays the onboarding guide overlay.
+Shows the initial language selection modal on first boot, then opens the Sifu-style Modular Hub (`#tour-hub-overlay`) rendered as a clean vertical accordion list (only one module expanded at a time, with bottom **Ver tutorial completo** `#btn-tour-hub-completo` and **Saltar tutorial** `#btn-tour-hub-saltar` buttons, and no format pills) where users can launch a full Big Module (`modoEjecucion: 'modulo'`), a single Submodule (`modoEjecucion: 'submodulo'`), the full sequential tour (`modoEjecucion: 'completo'`), or a direct step (`modoEjecucion: 'lineal'`). `tutorialBootstrap.ts` automatically prepares required preconditions (e.g. demo PDF, target panels) before rendering the first step.
 
 ```mermaid
 sequenceDiagram
@@ -25,19 +25,24 @@ sequenceDiagram
     participant Shell as App Shell (main.tsx)
     participant Lifecycle as tutorialCicloVida.ts
     participant Selector as tutorialSelectorIdioma.ts
+    participant Hub as tutorialHub.ts
+    participant Bootstrap as tutorialBootstrap.ts
     participant Archivos as gestor_archivos.py (Eel RPC)
     participant DOM as Browser DOM / Overlay
 
     Shell->>Archivos: cargar_estado_tutorial()
-    Archivos-->>Shell: {"completado": false}
+    Archivos-->>Shell: {"completado": false, "modulos_completados": [], "submodulos_completados": []}
     Shell->>Lifecycle: abrirTutorial(0, {auto: true})
     Lifecycle->>Selector: mostrarSelectorIdiomaInicial(abrirTutorial)
     Selector->>DOM: Render #lira-modal-idioma-inicial
     User->>Selector: Selects language & clicks Continue
     Selector->>Shell: sincronizarVozConIdiomaUI(lang)
-    Selector->>Lifecycle: abrirTutorial(0, {auto: false, desdeSelectorIdioma: true})
+    Selector->>Hub: abrirHubTutorial()
+    Hub->>DOM: Render #tour-hub-overlay (M1–M9, 22 submodules)
+    User->>Hub: Selects Module or Submodule
+    Hub->>Bootstrap: prepararContextoSubmodulo(submoduloId)
+    Hub->>Lifecycle: abrirTutorial(pasoInicial, {modoEjecucion})
     Lifecycle->>DOM: Add class "tour-guia-activo" & display #tour-guia-overlay
-    Lifecycle->>DOM: Render Step 0 (Bienvenida)
 ```
 
 ## 2. Step Advance, DOM Spotlight & Localized Audio Narration

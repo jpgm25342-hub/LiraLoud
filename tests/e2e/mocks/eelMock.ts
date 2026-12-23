@@ -146,6 +146,8 @@ export const DEFAULT_MOCK_API_KEYS: ApiKeysConfig = {
 
 export const DEFAULT_MOCK_TUTORIAL: EstadoTutorial = {
   completado: true,
+  modulos_completados: [],
+  submodulos_completados: [],
 };
 
 export function buildDefaultEelResponses(

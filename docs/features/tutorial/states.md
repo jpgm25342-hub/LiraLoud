@@ -23,23 +23,31 @@ stateDiagram-v2
     [*] --> Inactive
 
     Inactive --> LanguageSelection: abrirTutorial(auto=true, completado=false)
-    Inactive --> StepNavigation: abrirTutorial(auto=false) or LanguageSelected
+    Inactive --> HubOpen: abrirTutorial(auto=false) or LanguageSelected
 
-    LanguageSelection --> StepNavigation: onConfirmLanguage(code)
+    LanguageSelection --> HubOpen: onConfirmLanguage(code)
     LanguageSelection --> Inactive: modal cancelled / closed
+
+    HubOpen --> StepNavigation: select Module (modoEjecucion='modulo') or Submodule ('submodulo')
+    HubOpen --> Inactive: close Hub
 
     state StepNavigation {
         [*] --> RenderingStep
-        RenderingStep --> SpotlightAndHints: DOM element resolved
+        RenderingStep --> SpotlightAndHints: DOM element resolved / SVG micro-animation
         SpotlightAndHints --> AudioNarration: narration triggered
         SpotlightAndHints --> WaitingInteraction: step has conditional action
         AudioNarration --> WaitingInteraction: audio playing / finished
         WaitingInteraction --> StepAdvancing: condition met / next clicked
-        StepAdvancing --> RenderingStep: has next step
+        StepAdvancing --> RenderingStep: has next step in block
     }
 
+    StepNavigation --> EndOfBlockCard: end of module/submodule (#tour-cierre-overlay)
+    EndOfBlockCard --> StepNavigation: Next module/submodule or Repeat
+    EndOfBlockCard --> HubOpen: Back to Hub
+    StepNavigation --> HubOpen: #btn-tour-hub clicked
+
     StepNavigation --> Cleanup: saltarTutorial() [user skips]
-    StepNavigation --> Cleanup: cerrarTutorial(completado=true) [last step finished]
+    StepNavigation --> Cleanup: cerrarTutorial(completado=true) [lineal finished]
 
     state Cleanup {
         [*] --> StoppingAudio
@@ -71,4 +79,5 @@ stateDiagram-v2
 
 - **Full window reload on exit**: `cerrarTutorial` calls `window.location.reload()` after 120ms (`web/src/engines/tutorial/tutorialCicloVida.ts:200`) to guarantee that all patched DOM elements, mock dictionaries, and temporary layout guidelines reset cleanly.
 - **Strict privacy mode block**: When `estado_app.modo_privacidad_estricta` is set to `True`, the backend TTS synthesis immediately aborts with `Modo privacidad activo` (`backend/audio/motor_audio_tutorial.py:68`), which safely triggers the frontend fallback to the browser's local `speechSynthesis` API without crashing.
-- **Asynchronous state sync**: Frontend sets `localStorage.setItem('liraloud_tutorial_completado', 'true')` in addition to calling the asynchronous RPC `guardar_estado_tutorial(true)` (`web/src/engines/tutorial/tutorialCicloVida.ts:143`) to provide resilience in webview environments where RPC callbacks might be interrupted by reloads.
+- **Extended backward-compatible state**: `tutorial_estado.json` persists `completado`, `modulos_completados`, and `submodulos_completados`, while remaining compatible with legacy `{"completado": true/false}` payloads.
+- **Asynchronous state sync**: Frontend sets `localStorage.setItem('liraloud_tutorial_completado', 'true')` in addition to calling the asynchronous RPC `guardar_estado_tutorial(...)` (`web/src/engines/tutorial/tutorialCicloVida.ts:143`) to provide resilience in webview environments where RPC callbacks might be interrupted by reloads.
