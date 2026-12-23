@@ -26,6 +26,8 @@ const PASOS_CONFIG_MODAL_TOUR = new Set([
   'paso_11d_tab_estilo',
   'paso_11e_tab_rendimiento',
   'paso_11f_tab_idioma',
+  'paso_audio_eq_ducking',
+  'paso_tienda_voicelab',
 ]);
 
 const PASOS_TEATRO_MODAL_TOUR = new Set([

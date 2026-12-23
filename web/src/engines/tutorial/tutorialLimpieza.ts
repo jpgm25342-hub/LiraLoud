@@ -3,7 +3,11 @@
  * Licensed under the Apache License, Version 2.0
  */
 
+import { cerrarTiendaVoces } from '../../components/tiendaVoces/tiendaVocesStore';
+import { cerrarExploradorSimuladoTutorial } from './tutorialExploradorSimulado';
+import { limpiarInterceptorPaso1 } from './pasos/pasosLecturaInicio';
 import { tutorialHooks } from './tutorialHooks';
+import { detenerStoryboardPaso } from './tutorialStoryboard';
 import {
   cerrarMenuOcrTour,
   cerrarModalDescargaTour,
@@ -139,6 +143,10 @@ function cerrarPanelesAjenosAlPasoTutorial(pasoActualId: string): void {
 
 export function limpiarListenersCondicionales(): void {
   tutorialHooks.detenerAudioTutorial();
+  detenerStoryboardPaso();
+  limpiarInterceptorPaso1();
+  cerrarExploradorSimuladoTutorial();
+  cerrarTiendaVoces();
   limpiarTimeoutsTutorial();
   limpiarTimersEIntervalosTutorial();
   limpiarListenersPaso3Y4Tutorial();
@@ -164,7 +172,8 @@ export function limpiarListenersCondicionales(): void {
     'tour-activo-zen-menu',
     'tour-diccionario-abierto',
     'tour-teatro-abierto',
-    'tour-ia-abierto'
+    'tour-ia-abierto',
+    'tour-tienda-abierta'
   );
   resetearSubEtapasTutorial();
   cerrarPanelesAjenosAlPasoTutorial(tutorialHooks.getPasosTour()[tutorialState.pasoActual]?.id || '');

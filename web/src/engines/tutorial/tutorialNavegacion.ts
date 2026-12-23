@@ -3,7 +3,16 @@
  * Licensed under the Apache License, Version 2.0
  */
 
+import { prepararContextoSubmoduloTutorial } from './tutorialBootstrap';
 import { tutorialHooks } from './tutorialHooks';
+import {
+  guardarProgresoTutorial,
+  mostrarCierreBloqueTutorial,
+} from './tutorialHub';
+import {
+  marcarSubmoduloCompletadoPure,
+  obtenerSubmoduloPorPasoId,
+} from './tutorialModulos';
 import { limpiarListenersCondicionales } from './tutorialLimpieza';
 import {
   cerrarMenuOcrTour,
@@ -304,6 +313,53 @@ function avanzarPasoPorIdTour(pasoId: string | undefined): boolean {
     || avanzarPasoOCRYDescargaTour(pasoId);
 }
 
+function avanzarEnColaModular(pasos: ReturnType<typeof tutorialHooks.getPasosTour>): void {
+  if (tutorialState.indiceCola >= tutorialState.pasoIdsCola.length - 1) {
+    mostrarCierreBloqueTutorial();
+    return;
+  }
+
+  const nextIndice = tutorialState.indiceCola + 1;
+  const nextPasoId = tutorialState.pasoIdsCola[nextIndice];
+  const nextIdx = pasos.findIndex((p) => p.id === nextPasoId);
+
+  if (tutorialState.modoEjecucion === 'modulo' || tutorialState.modoEjecucion === 'completo') {
+    const nextSub = obtenerSubmoduloPorPasoId(nextPasoId);
+    if (nextSub && nextSub.id !== tutorialState.submoduloActivoId) {
+      if (tutorialState.submoduloActivoId) {
+        const resSub = marcarSubmoduloCompletadoPure(
+          {
+            completado: tutorialState.completado,
+            modulos_completados: tutorialState.progresoModulos,
+            submodulos_completados: tutorialState.progresoSubmodulos,
+          },
+          tutorialState.submoduloActivoId
+        );
+        tutorialState.progresoModulos = resSub.modulos_completados;
+        tutorialState.progresoSubmodulos = resSub.submodulos_completados;
+        void guardarProgresoTutorial();
+      }
+      tutorialState.submoduloActivoId = nextSub.id;
+      prepararContextoSubmoduloTutorial(nextSub.bootstrap);
+    }
+  }
+
+  tutorialState.indiceCola = nextIndice;
+  setTutorialPasoActual(nextIdx >= 0 ? nextIdx : tutorialState.pasoActual);
+  tutorialHooks.renderizarPasoTour();
+}
+
+function sincronizarPasoDescargaZen(pasoId: string | undefined): void {
+  if (pasoId !== 'paso_10t_descargar_audio' || !esModoMinimalistaTour()) return;
+  tutorialState.subEtapaZenDescarga = 1;
+  const pMenu = document.getElementById('zen-panel-menu');
+  if (pMenu) {
+    pMenu.classList.add('zen-active');
+    pMenu.style.display = 'flex';
+  }
+  document.body.classList.add('tour-activo-zen-menu');
+}
+
 export function avanzarPasoTutorial(): void {
   tutorialHooks.detenerAudioTutorial();
   const pasos = tutorialHooks.getPasosTour();
@@ -315,17 +371,15 @@ export function avanzarPasoTutorial(): void {
 
   limpiarListenersCondicionales();
   tutorialState.subEtapaPaso3 = 0;
+
+  if (tutorialState.modoEjecucion !== 'lineal' && tutorialState.pasoIdsCola.length > 0) {
+    avanzarEnColaModular(pasos);
+    return;
+  }
+
   if (tutorialState.pasoActual < pasos.length - 1) {
     setTutorialPasoActual(tutorialState.pasoActual + 1);
-    if (pasos[tutorialState.pasoActual]?.id === 'paso_10t_descargar_audio' && esModoMinimalistaTour()) {
-      tutorialState.subEtapaZenDescarga = 1;
-      const pMenu = document.getElementById('zen-panel-menu');
-      if (pMenu) {
-        pMenu.classList.add('zen-active');
-        pMenu.style.display = 'flex';
-      }
-      document.body.classList.add('tour-activo-zen-menu');
-    }
+    sincronizarPasoDescargaZen(pasos[tutorialState.pasoActual]?.id);
     tutorialHooks.renderizarPasoTour();
   } else {
     void tutorialHooks.cerrarTutorial(true);
@@ -477,6 +531,29 @@ export function retrocederPasoTutorial(): void {
     return;
   }
   limpiarListenersCondicionales();
+  if (
+    (tutorialState.modoEjecucion === 'modulo' ||
+      tutorialState.modoEjecucion === 'submodulo' ||
+      tutorialState.modoEjecucion === 'completo') &&
+    tutorialState.pasoIdsCola.length > 0
+  ) {
+    if (tutorialState.indiceCola > 0) {
+      const prevIndice = tutorialState.indiceCola - 1;
+      const prevPasoId = tutorialState.pasoIdsCola[prevIndice];
+      const pasos = tutorialHooks.getPasosTour();
+      const prevIdx = pasos.findIndex((p) => p.id === prevPasoId);
+      const prevSub = obtenerSubmoduloPorPasoId(prevPasoId);
+      if (prevSub && prevSub.id !== tutorialState.submoduloActivoId) {
+        tutorialState.submoduloActivoId = prevSub.id;
+        prepararContextoSubmoduloTutorial(prevSub.bootstrap);
+      }
+      tutorialState.indiceCola = prevIndice;
+      setTutorialPasoActual(prevIdx >= 0 ? prevIdx : tutorialState.pasoActual);
+      tutorialHooks.renderizarPasoTour();
+    }
+    return;
+  }
+
   if (tutorialState.pasoActual > 0) {
     setTutorialPasoActual(tutorialState.pasoActual - 1);
     tutorialHooks.renderizarPasoTour();

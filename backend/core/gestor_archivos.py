@@ -523,36 +523,106 @@ def guardar_prompts_personalizados(lista):
         return {"exito": False, "error": str(e)}
 
 
+def _normalizar_lista_ids_tutorial(valor):
+    """Devuelve una lista deduplicada de IDs de texto no vacíos en orden de aparición."""
+    if not isinstance(valor, list):
+        return []
+    vistos = set()
+    resultado = []
+    for item in valor:
+        if isinstance(item, str):
+            limpio = item.strip()
+            if limpio and limpio not in vistos:
+                vistos.add(limpio)
+                resultado.append(limpio)
+    return resultado
+
+
+def _leer_estado_tutorial_crudo():
+    if os.path.exists(ARCHIVO_TUTORIAL):
+        with open(ARCHIVO_TUTORIAL, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            if isinstance(data, dict):
+                return {
+                    "completado": bool(data.get("completado", False)),
+                    "modulos_completados": _normalizar_lista_ids_tutorial(
+                        data.get("modulos_completados", [])
+                    ),
+                    "submodulos_completados": _normalizar_lista_ids_tutorial(
+                        data.get("submodulos_completados", [])
+                    ),
+                }
+    return None
+
+
 @eel.expose
 def cargar_estado_tutorial():
     """
     Carga el estado del tutorial desde su archivo aislado tutorial_estado.json.
-    Si el archivo no existe todavía (primera ejecución), lo crea con {"completado": False}
-    para que el tutorial se muestre la primera vez que se abre la aplicación.
+    Si el archivo no existe todavía (primera ejecución), lo crea con progreso vacío
+    y completado=False. Retrocompatible con archivos legados que solo guardaban
+    {"completado": bool}.
     """
     try:
-        if os.path.exists(ARCHIVO_TUTORIAL):
-            with open(ARCHIVO_TUTORIAL, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                if isinstance(data, dict) and "completado" in data:
-                    return {"completado": bool(data["completado"])}
+        cargado = _leer_estado_tutorial_crudo()
+        if cargado is not None:
+            return cargado
 
-        estado = {"completado": False}
+        estado = {
+            "completado": False,
+            "modulos_completados": [],
+            "submodulos_completados": [],
+        }
         with open(ARCHIVO_TUTORIAL, "w", encoding="utf-8") as f:
             json.dump(estado, f, ensure_ascii=False, indent=4)
         return estado
     except Exception:
-        return {"completado": False}
+        return {
+            "completado": False,
+            "modulos_completados": [],
+            "submodulos_completados": [],
+        }
 
 
 @eel.expose
-def guardar_estado_tutorial(completado=True):
-    """Guarda de forma atómica y aislada el estado del tutorial en tutorial_estado.json."""
+def guardar_estado_tutorial(completado=True, progreso=None):
+    """
+    Guarda de forma aislada el estado y progreso modular del tutorial en
+    tutorial_estado.json. Si `progreso` se omite (llamada legada), preserva los
+    módulos y submódulos ya guardados en disco.
+    """
     try:
-        estado = {"completado": bool(completado)}
+        actual = None
+        try:
+            actual = _leer_estado_tutorial_crudo()
+        except Exception:
+            actual = None
+
+        if isinstance(progreso, dict):
+            modulos = _normalizar_lista_ids_tutorial(
+                progreso.get(
+                    "modulos_completados",
+                    actual["modulos_completados"] if actual else [],
+                )
+            )
+            submodulos = _normalizar_lista_ids_tutorial(
+                progreso.get(
+                    "submodulos_completados",
+                    actual["submodulos_completados"] if actual else [],
+                )
+            )
+        else:
+            modulos = actual["modulos_completados"] if actual else []
+            submodulos = actual["submodulos_completados"] if actual else []
+
+        estado = {
+            "completado": bool(completado),
+            "modulos_completados": modulos,
+            "submodulos_completados": submodulos,
+        }
         with open(ARCHIVO_TUTORIAL, "w", encoding="utf-8") as f:
             json.dump(estado, f, ensure_ascii=False, indent=4)
-        return {"ok": True, "completado": estado["completado"]}
+        return {"ok": True, **estado}
     except Exception as e:
         return {"ok": False, "error": str(e)}
 

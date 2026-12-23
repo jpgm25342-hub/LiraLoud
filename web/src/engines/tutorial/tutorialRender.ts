@@ -4,7 +4,13 @@
  */
 
 import { getTourText } from './tutorialDatos';
+import { renderizarAnimacionTourHtml } from './tutorialAnimaciones';
 import { tutorialHooks } from './tutorialHooks';
+import {
+  detenerStoryboardPaso,
+  iniciarStoryboardPaso,
+} from './tutorialStoryboard';
+import { obtenerModuloPorId, obtenerSubmoduloPorId } from './tutorialModulos';
 import {
   esModoMinimalistaTour,
   posicionarCardTour,
@@ -28,19 +34,19 @@ export function limpiarEmojisTourHtml(textoHtml: string): string {
 }
 
 const REGLAS_ICONO_PASO: ReadonlyArray<[RegExp, string]> = [
-  [/lanzador/, 'archivo'],
-  [/idioma_y_voz/, 'audio'],
-  [/leer/, 'reproducir'],
+  [/lanzador|que_es_liraloud/, 'archivo'],
+  [/idioma_y_voz|modelos_voz|tienda_ubicacion|tienda_voicelab|audio_eq_ducking|filtros_escenarios|3c_aplicar_filtros/, 'audio'],
+  [/leer|modos_lectura|modos_escenarios/, 'reproducir'],
   [/limite|corte|exclusion/, 'objetivo'],
   [/diccionario|abreviatura/, 'diccionario'],
   [/teatro/, 'teatro'],
   [/ia/, 'ia'],
   [/traduc/, 'traduccion'],
   [/subray|nota|cuaderno/, 'editar'],
-  [/captura|recorte/, 'imagen'],
+  [/captura|recorte|comic_vinietas/, 'imagen'],
   [/ocr/, 'buscar'],
   [/descarga/, 'descarga'],
-  [/config/, 'configuracion'],
+  [/config|estilo_zen|estilo_temas/, 'configuracion'],
 ];
 
 export function claveIconoPasoTour(pasoId: string): string {
@@ -149,7 +155,12 @@ function renderizarCuerpoPasoTour(
     `;
   }
 
+  const animacionHtml = paso.animacionId
+    ? `<div class="tour-anim-stage">${renderizarAnimacionTourHtml(paso.animacionId)}</div>`
+    : '';
+
   bodyEl.innerHTML = `
+    ${animacionHtml}
     <div style="font-size:0.9rem; color:var(--ui-ink); line-height:1.45; margin-bottom:8px;">
       ${instruccion}
     </div>
@@ -168,9 +179,15 @@ function renderizarBotonesNavPasoTour(
   btnNext: HTMLElement | null,
   totalPasos: number
 ): void {
-  if (btnPrev) btnPrev.style.display = tutorialState.pasoActual === 0 ? 'none' : 'inline-flex';
+  const esModoModular =
+    (tutorialState.modoEjecucion === 'modulo' || tutorialState.modoEjecucion === 'submodulo') &&
+    tutorialState.pasoIdsCola.length > 0;
+  const indiceActual = esModoModular ? tutorialState.indiceCola : tutorialState.pasoActual;
+  const totalActual = esModoModular ? tutorialState.pasoIdsCola.length : totalPasos;
+
+  if (btnPrev) btnPrev.style.display = indiceActual === 0 ? 'none' : 'inline-flex';
   if (!btnNext) return;
-  const esUltimo = tutorialState.pasoActual === totalPasos - 1;
+  const esUltimo = indiceActual === totalActual - 1;
   const txtNext = limpiarEmojisTourHtml(
     esUltimo ? getTourText('tour-btn-finalizar', 'Finalizar') : getTourText('tour-btn-siguiente', 'Siguiente')
   );
@@ -261,6 +278,7 @@ function resolverTextosPaso(paso: PasoTour): {
 }
 
 export function renderizarPasoTour(): void {
+  detenerStoryboardPaso();
   const pasos = tutorialHooks.getPasosTour();
   const paso = pasos[tutorialState.pasoActual];
   if (!paso) return;
@@ -270,14 +288,29 @@ export function renderizarPasoTour(): void {
 
   const badge = document.getElementById('tour-step-badge');
   if (badge) {
-    badge.innerText = getTourText('tour-progreso-paso', 'Paso {actual} de {total}')
-      .replace('{actual}', String(tutorialState.pasoActual + 1))
-      .replace('{total}', String(pasos.length));
+    const esModoModular =
+      (tutorialState.modoEjecucion === 'modulo' || tutorialState.modoEjecucion === 'submodulo') &&
+      tutorialState.pasoIdsCola.length > 0;
+    if (esModoModular) {
+      const mod = tutorialState.moduloActivoId ? obtenerModuloPorId(tutorialState.moduloActivoId) : null;
+      const sub = tutorialState.submoduloActivoId ? obtenerSubmoduloPorId(tutorialState.submoduloActivoId) : null;
+      const prefijo = mod ? `M${mod.numero}` : 'M';
+      const subCodigo = sub ? ` · ${sub.codigo}` : '';
+      badge.innerText = `${prefijo}${subCodigo} · ${tutorialState.indiceCola + 1}/${tutorialState.pasoIdsCola.length}`;
+    } else {
+      badge.innerText = getTourText('tour-progreso-paso', 'Paso {actual} de {total}')
+        .replace('{actual}', String(tutorialState.pasoActual + 1))
+        .replace('{total}', String(pasos.length));
+    }
   }
 
   const { titulo, instruccion, detalleExtra, locucion, autoAvanzar } = resolverTextosPaso(paso);
   renderizarTituloTour(document.getElementById('tour-card-title'), titulo, claveIconoPasoTour(paso.id));
-  renderizarCuerpoPasoTour(document.getElementById('tour-card-body'), paso, instruccion, detalleExtra);
+  const bodyEl = document.getElementById('tour-card-body');
+  renderizarCuerpoPasoTour(bodyEl, paso, instruccion, detalleExtra);
+  if (bodyEl && paso.storyboardCues && paso.storyboardCues.length > 0) {
+    iniciarStoryboardPaso(bodyEl.querySelector<HTMLElement>('.tour-anim-stage'), locucion, paso.storyboardCues);
+  }
   renderizarBotonesNavPasoTour(document.getElementById('btn-tour-prev'), document.getElementById('btn-tour-next'), pasos.length);
   actualizarBotonAudioTour(document.getElementById('btn-tour-audio-toggle'));
   actualizarVisibilidadBienvenidaPaso(paso.id);

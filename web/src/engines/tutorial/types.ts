@@ -44,6 +44,88 @@ export type PosicionCardTour =
   | 'adaptable-paso-2'
   | string;
 
+export type AnimacionTourId =
+  | 'anim-que-es-liraloud'
+  | 'anim-filtros-escenarios'
+  | 'anim-modos-escenarios'
+  | 'anim-modelos-nube-local'
+  | 'anim-modelos-voz'
+  | 'anim-modos-lectura'
+  | 'anim-tienda-recorrido'
+  | 'anim-eq-ducking'
+  | 'anim-tienda-clonacion'
+  | 'anim-margenes-auto'
+  | 'anim-modo-zen'
+  | 'anim-estilo-preferencias'
+  | 'anim-ocr-audiolibro'
+  | 'anim-comic-vinietas'
+  | 'anim-comic-teatro';
+
+export type FormatoSubmoduloTour = 'practica' | 'animacion' | 'mixto';
+
+export type BootstrapSubmoduloTour =
+  | 'ninguno'
+  | 'lanzador'
+  | 'demo_texto'
+  | 'demo_limites'
+  | 'demo_diccionario'
+  | 'demo_teatro'
+  | 'demo_ia'
+  | 'demo_traduccion'
+  | 'demo_extraccion'
+  | 'demo_notas'
+  | 'config_audio'
+  | 'config_estilo'
+  | 'demo_comic';
+
+export type ModoEjecucionTutorial = 'lineal' | 'modulo' | 'submodulo' | 'completo';
+
+export interface SubmoduloTutorialDef {
+  id: string;
+  moduloId: string;
+  codigo: string;
+  tituloKey: string;
+  tituloFallback: string;
+  descKey: string;
+  descFallback: string;
+  formato: FormatoSubmoduloTour;
+  pasoIds: string[];
+  bootstrap: BootstrapSubmoduloTour;
+}
+
+export interface ModuloTutorialDef {
+  id: string;
+  numero: number;
+  icono: string;
+  tituloKey: string;
+  tituloFallback: string;
+  descKey: string;
+  descFallback: string;
+  submodulos: SubmoduloTutorialDef[];
+}
+
+export interface ProgresoTutorialData {
+  completado: boolean;
+  modulos_completados: string[];
+  submodulos_completados: string[];
+}
+
+export interface ResumenProgresoTutorial {
+  modulosCompletados: number;
+  totalModulos: number;
+  submodulosCompletados: number;
+  totalSubmodulos: number;
+  porcentaje: number;
+  siguienteModuloRecomendadoId: string;
+}
+
+export interface StoryboardCueDef {
+  id: string;
+  palabraClave: string;
+  adelantoPct?: number;
+  fallbackPct?: number;
+}
+
 export interface PasoTour {
   id: string;
   titulo?: string;
@@ -54,6 +136,8 @@ export interface PasoTour {
   getDetalleExtra?: () => string;
   locucion?: string;
   getLocucion?: () => string;
+  animacionId?: AnimacionTourId;
+  storyboardCues?: StoryboardCueDef[];
   targetSelector?: string;
   getTargets?: () => Array<HTMLElement | null | undefined>;
   posicion?: PosicionCardTour | (() => PosicionCardTour);
@@ -105,6 +189,10 @@ export interface DemoCapturaTutorial {
 export interface OpcionesAbrirTutorial {
   auto?: boolean;
   desdeSelectorIdioma?: boolean;
+  saltarHub?: boolean;
+  abrirHub?: boolean;
+  moduloId?: string;
+  submoduloId?: string;
 }
 
 export interface PalabraDemoTutorial {

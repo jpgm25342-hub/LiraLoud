@@ -89,3 +89,35 @@ export function repetirAudioTutorial(): void {
 export function toggleAudioTutorial(): void {
   void cargarMotorTutorial().then((m) => m.toggleAudioTutorial());
 }
+
+export function abrirHubTutorial(): void {
+  void cargarMotorTutorial().then((m) => m.abrirHubTutorial());
+}
+
+export function cerrarHubTutorial(): void {
+  void cargarMotorTutorial().then((m) => m.cerrarHubTutorial());
+}
+
+export function iniciarTutorialCompleto(): void {
+  void cargarMotorTutorial().then((m) => m.iniciarTutorialCompleto());
+}
+
+export function iniciarModuloTutorial(moduloId: string): void {
+  void cargarMotorTutorial().then((m) => m.iniciarModuloTutorial(moduloId));
+}
+
+export function iniciarSubmoduloTutorial(submoduloId: string): void {
+  void cargarMotorTutorial().then((m) => m.iniciarSubmoduloTutorial(submoduloId));
+}
+
+export function volverAlHubDesdeTour(): void {
+  void cargarMotorTutorial().then((m) => m.volverAlHubDesdeTour());
+}
+
+export function mostrarCierreBloqueTutorial(): void {
+  void cargarMotorTutorial().then((m) => m.mostrarCierreBloqueTutorial());
+}
+
+export function ocultarCierreBloqueTutorial(): void {
+  void cargarMotorTutorial().then((m) => m.ocultarCierreBloqueTutorial());
+}

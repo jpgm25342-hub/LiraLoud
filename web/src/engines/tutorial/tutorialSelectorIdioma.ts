@@ -95,9 +95,10 @@ function crearOverlaySelectorIdioma(): HTMLElement {
 }
 
 export function mostrarSelectorIdiomaInicial(
-  onConfirmarAbrir?: (pasoInicial: number, opts: OpcionesAbrirTutorial) => void
+  onConfirmarAbrir?: (pasoInicial: number, opts: OpcionesAbrirTutorial) => void,
+  permitirSiCompletado = false
 ): void {
-  if (esTutorialCompletado() || esTutorialActivo()) return;
+  if (!permitirSiCompletado && (esTutorialCompletado() || esTutorialActivo())) return;
   if (document.getElementById('lira-modal-idioma-inicial')) return;
 
   const listaIdiomas = obtenerListaIdiomasSelectorInicial();

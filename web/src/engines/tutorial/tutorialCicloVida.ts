@@ -5,7 +5,13 @@
 
 import { DEMO_ABREVIATURAS_POR_IDIOMA, DEMO_TEATRO_POR_IDIOMA } from './datos';
 import { detectarIdiomaTutorialActivo, getTourText } from './tutorialDatos';
+import { cerrarExploradorSimuladoTutorial } from './tutorialExploradorSimulado';
 import { tutorialHooks } from './tutorialHooks';
+import {
+  abrirHubTutorial,
+  iniciarModuloTutorial,
+  iniciarSubmoduloTutorial,
+} from './tutorialHub';
 import {
   cerrarMenuOcrTour,
   cerrarModalDescargaTour,
@@ -29,12 +35,37 @@ export function abrirTutorial(
   pasoInicial = 0,
   opciones: OpcionesAbrirTutorial = {}
 ): void {
-  const { auto = false, desdeSelectorIdioma = false } = opciones;
+  const {
+    auto = false,
+    desdeSelectorIdioma = false,
+    abrirHub = false,
+    moduloId,
+    submoduloId,
+  } = opciones;
   if (auto && esTutorialCompletado()) return;
   if (auto && !desdeSelectorIdioma) {
     mostrarSelectorIdiomaInicial(abrirTutorial);
     return;
   }
+
+  if (submoduloId) {
+    iniciarSubmoduloTutorial(submoduloId);
+    return;
+  }
+  if (moduloId) {
+    iniciarModuloTutorial(moduloId);
+    return;
+  }
+  if (abrirHub || (auto && desdeSelectorIdioma)) {
+    abrirHubTutorial();
+    return;
+  }
+
+  tutorialState.modoEjecucion = 'lineal';
+  tutorialState.moduloActivoId = null;
+  tutorialState.submoduloActivoId = null;
+  tutorialState.pasoIdsCola = [];
+  tutorialState.indiceCola = 0;
 
   const overlay = document.getElementById('tour-guia-overlay');
   const card = document.getElementById('tour-card');
@@ -96,8 +127,14 @@ function cerrarPanelesYModalesAlSalirTutorial(): void {
   desactivarTraduccionYSubtitulosTour();
   const overlay = document.getElementById('tour-guia-overlay');
   const card = document.getElementById('tour-card');
+  const hubOverlay = document.getElementById('tour-hub-overlay');
+  const cierreOverlay = document.getElementById('tour-cierre-overlay');
   if (overlay) overlay.style.display = 'none';
   if (card) card.style.display = 'none';
+  if (hubOverlay) hubOverlay.style.display = 'none';
+  if (cierreOverlay) cierreOverlay.style.display = 'none';
+  tutorialState.hubAbierto = false;
+  tutorialState.cierreAbierto = false;
 }
 
 async function limpiarDiccionarioDemoTutorial(langIso: string): Promise<void> {
@@ -146,7 +183,13 @@ async function persistirCierreTutorialCompletado(): Promise<void> {
   }
   if (typeof win?.eel?.guardar_estado_tutorial === 'function') {
     try {
-      await win.eel.guardar_estado_tutorial(true)();
+      await (win.eel.guardar_estado_tutorial as (
+        c: boolean,
+        p?: { modulos_completados: string[]; submodulos_completados: string[] }
+      ) => () => Promise<unknown>)(true, {
+        modulos_completados: [...tutorialState.progresoModulos],
+        submodulos_completados: [...tutorialState.progresoSubmodulos],
+      })();
     } catch (err) {
       console.warn('⚠️ No se pudo guardar tutorial_estado.json:', err);
     }
@@ -168,6 +211,7 @@ async function persistirCierreTutorialCompletado(): Promise<void> {
 
 export async function cerrarTutorial(completado = true): Promise<void> {
   tutorialHooks.detenerAudioTutorial();
+  cerrarExploradorSimuladoTutorial();
   setTutorialActivo(false);
   cerrarPanelesYModalesAlSalirTutorial();
   tutorialHooks.limpiarListenersCondicionales();

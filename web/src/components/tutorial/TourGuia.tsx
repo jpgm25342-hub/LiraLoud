@@ -9,11 +9,14 @@ import {
   retrocederPasoTutorial,
   saltarTutorial,
   toggleAudioTutorial,
+  volverAlHubDesdeTour,
 } from '../../engines/tutorial/tutorialLazy';
 
 export function TourGuia() {
   return (
     <>
+      <div id="tour-hub-overlay" class="tour-hub-overlay" style={{ display: 'none' }} />
+      <div id="tour-cierre-overlay" class="tour-cierre-overlay" style={{ display: 'none' }} />
       <div id="tour-guia-overlay" style={{ display: 'none' }} />
       <div
         id="tour-card"
@@ -77,6 +80,16 @@ export function TourGuia() {
               <span id="tour-btn-voz-texto" data-i18n="tour-btn-voz">
                 Voz
               </span>
+            </button>
+            <button
+              id="btn-tour-hub"
+              class="tour-btn-skip"
+              onClick={() => volverAlHubDesdeTour()}
+              title="Menú de módulos"
+              data-i18n-title="tour-btn-hub-title"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+            >
+              <span data-i18n="tour-btn-hub">Módulos</span>
             </button>
             <button
               id="btn-tour-skip"

@@ -83,6 +83,8 @@ export type AtajosMapa = Record<string, string>;
 
 export interface EstadoTutorial {
   completado: boolean;
+  modulos_completados?: string[];
+  submodulos_completados?: string[];
   [key: string]: unknown;
 }
 
@@ -356,7 +358,13 @@ export interface EelRpcSignatures {
   cargar_diccionario_teatro(): DiccionarioTeatroData;
   guardar_diccionario_teatro(datos: DiccionarioTeatroData): RpcStatusResponse | boolean;
   cargar_estado_tutorial(): EstadoTutorial;
-  guardar_estado_tutorial(completado?: boolean): RpcStatusResponse | boolean;
+  guardar_estado_tutorial(
+    completado?: boolean,
+    progreso?: {
+      modulos_completados?: string[];
+      submodulos_completados?: string[];
+    }
+  ): RpcStatusResponse | boolean;
   cargar_kokoro_blends(): Record<string, unknown> | Array<Record<string, unknown>>;
   guardar_kokoro_blends(blends: Record<string, unknown> | Array<Record<string, unknown>>): RpcStatusResponse | boolean;
   cargar_lista_favoritos(): string[];

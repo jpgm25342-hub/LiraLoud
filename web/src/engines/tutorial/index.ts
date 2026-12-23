@@ -40,11 +40,31 @@ import {
   PASOS_HERRAMIENTAS,
   PASOS_HERR_OCR_CONFIG,
   PASOS_LECTURA,
+  PASOS_MODULOS_NUEVOS,
   PASOS_TOUR_GUI,
 } from './pasos';
 import {
+  ANIMACIONES_TOUR_IDS,
+  renderizarAnimacionTourHtml,
+} from './tutorialAnimaciones';
+import {
+  abrirExploradorSimuladoTutorial,
+  cerrarExploradorSimuladoTutorial,
+} from './tutorialExploradorSimulado';
+import {
+  calcularProgresoPalabraPure,
+  completarStoryboardPaso,
+  detenerStoryboardPaso,
+  iniciarStoryboardPaso,
+  normalizarTextoBusquedaTour,
+  reiniciarStoryboardPaso,
+  resolverCuesActivosPure,
+  sincronizarProgresoStoryboardAudio,
+} from './tutorialStoryboard';
+import {
   destruirAudioTutorialListeners,
   detenerAudioTutorial,
+  estaNarrandoAudioTutorial,
   inicializarAudioTutorialListeners,
   limpiarTextoParaLocucionTour,
   narrarPasoTutorial,
@@ -77,6 +97,22 @@ import {
   removerKeyboardHint,
   removerMouseHintPaso3,
 } from './tutorialHints';
+import {
+  limpiarContextoTransitorioTutorial,
+  prepararContextoSubmoduloTutorial,
+} from './tutorialBootstrap';
+import {
+  abrirHubTutorial,
+  cargarProgresoTutorial,
+  cerrarHubTutorial,
+  guardarProgresoTutorial,
+  iniciarModuloTutorial,
+  iniciarSubmoduloTutorial,
+  iniciarTutorialCompleto,
+  mostrarCierreBloqueTutorial,
+  ocultarCierreBloqueTutorial,
+  volverAlHubDesdeTour,
+} from './tutorialHub';
 import { registrarTutorialHooks } from './tutorialHooks';
 import {
   asegurarModalConfigAbiertoEnTab,
@@ -86,6 +122,21 @@ import {
   quitarResaltadoTour,
   sincronizarSpotlightPaso1,
 } from './tutorialMotor';
+import {
+  MODULOS_TUTORIAL,
+  calcularProgresoTutorial,
+  marcarModuloCompletadoPure,
+  marcarSubmoduloCompletadoPure,
+  normalizarProgresoTutorial,
+  obtenerModuloDeSubmodulo,
+  obtenerModuloPorId,
+  obtenerPasoIdsDeModulo,
+  obtenerPasoIdsParaEjecucion,
+  obtenerSiguienteModulo,
+  obtenerSiguienteSubmodulo,
+  obtenerSubmoduloPorId,
+  obtenerSubmoduloPorPasoId,
+} from './tutorialModulos';
 import {
   avanzarPasoTutorial,
   limpiarListenersCondicionales,
@@ -124,8 +175,36 @@ export {
   DEMO_TRADUCCION_POR_IDIOMA,
   PASOS_HERRAMIENTAS,
   PASOS_HERR_OCR_CONFIG,
+  PASOS_MODULOS_NUEVOS,
+  ANIMACIONES_TOUR_IDS,
+  renderizarAnimacionTourHtml,
+  limpiarContextoTransitorioTutorial,
+  prepararContextoSubmoduloTutorial,
+  abrirHubTutorial,
+  cargarProgresoTutorial,
+  cerrarHubTutorial,
+  guardarProgresoTutorial,
+  iniciarModuloTutorial,
+  iniciarSubmoduloTutorial,
+  iniciarTutorialCompleto,
+  mostrarCierreBloqueTutorial,
+  ocultarCierreBloqueTutorial,
+  volverAlHubDesdeTour,
   PASOS_LECTURA,
   PASOS_TOUR_GUI,
+  MODULOS_TUTORIAL,
+  calcularProgresoTutorial,
+  marcarModuloCompletadoPure,
+  marcarSubmoduloCompletadoPure,
+  normalizarProgresoTutorial,
+  obtenerModuloDeSubmodulo,
+  obtenerModuloPorId,
+  obtenerPasoIdsDeModulo,
+  obtenerPasoIdsParaEjecucion,
+  obtenerSiguienteModulo,
+  obtenerSiguienteSubmodulo,
+  obtenerSubmoduloPorId,
+  obtenerSubmoduloPorPasoId,
   abrirTutorial,
   activarMocksTutorialExtraccion,
   actualizarBotonAudioTour,
@@ -152,6 +231,7 @@ export {
   desactivarMocksTutorialExtraccion,
   detectarIdiomaTutorialActivo,
   detenerAudioTutorial,
+  estaNarrandoAudioTutorial,
   esPosicionAdaptableTour,
   esPosicionTopLeftTourPure,
   finalizarTutorial,
@@ -253,6 +333,19 @@ export function inicializarMotorTutorial(): void {
     PASOS_HERRAMIENTAS,
     PASOS_HERR_OCR_CONFIG,
     PASOS_TOUR_GUI,
+    MODULOS_TUTORIAL,
+    normalizarProgresoTutorial,
+    obtenerModuloPorId,
+    obtenerSubmoduloPorId,
+    obtenerModuloDeSubmodulo,
+    obtenerSubmoduloPorPasoId,
+    obtenerSiguienteModulo,
+    obtenerSiguienteSubmodulo,
+    obtenerPasoIdsDeModulo,
+    obtenerPasoIdsParaEjecucion,
+    marcarSubmoduloCompletadoPure,
+    marcarModuloCompletadoPure,
+    calcularProgresoTutorial,
     obtenerAtajoAgregarLimite,
     teclasDelAtajo,
     atajoLegibleAgregarLimite,
@@ -316,3 +409,16 @@ export function destruirMotorTutorial(): void {
   destruirAudioTutorialListeners();
   destruirResizeTutorialListener();
 }
+
+export {
+  abrirExploradorSimuladoTutorial,
+  cerrarExploradorSimuladoTutorial,
+  normalizarTextoBusquedaTour,
+  calcularProgresoPalabraPure,
+  resolverCuesActivosPure,
+  iniciarStoryboardPaso,
+  sincronizarProgresoStoryboardAudio,
+  completarStoryboardPaso,
+  reiniciarStoryboardPaso,
+  detenerStoryboardPaso,
+};

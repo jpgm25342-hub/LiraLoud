@@ -20,11 +20,12 @@ export function ConfigFooter() {
         </a>
         <span style={{ color: 'var(--ui-border)' }}>|</span>
         <a
+          id="btn-tutorial-open"
           href="#"
           onClick={(e) => {
             e.preventDefault();
             cerrarConfiguracion();
-            abrirTutorialLegacy(0);
+            abrirTutorialLegacy(0, { abrirHub: true });
           }}
           class="link-footer-config"
           title="Volver a abrir el tutorial de bienvenida y calibración"

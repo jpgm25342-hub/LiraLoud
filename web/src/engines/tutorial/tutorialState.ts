@@ -8,6 +8,7 @@ import { patchRuntimeState } from '../../store/runtimeState';
 import type {
   DemoCapturaTutorial,
   DemoSubrayadoTutorial,
+  ModoEjecucionTutorial,
   TutorialEstadoLegacyParcial,
   TutorialHostWindowView,
 } from './types';
@@ -32,6 +33,16 @@ export interface TutorialRuntimeState {
   activo: boolean;
   completado: boolean;
   pasoActual: number;
+  hubAbierto: boolean;
+  cierreAbierto: boolean;
+  modoEjecucion: ModoEjecucionTutorial;
+  moduloActivoId: string | null;
+  submoduloActivoId: string | null;
+  moduloExpandidoId: string | null;
+  pasoIdsCola: string[];
+  indiceCola: number;
+  progresoModulos: string[];
+  progresoSubmodulos: string[];
   audioMuteado: boolean;
   renderToken: number;
   soloLecturaPrevio: boolean;
@@ -91,6 +102,16 @@ export const tutorialState: TutorialRuntimeState = {
   activo: false,
   completado: false,
   pasoActual: 0,
+  hubAbierto: false,
+  cierreAbierto: false,
+  modoEjecucion: 'lineal',
+  moduloActivoId: null,
+  submoduloActivoId: null,
+  moduloExpandidoId: null,
+  pasoIdsCola: [],
+  indiceCola: 0,
+  progresoModulos: [],
+  progresoSubmodulos: [],
   audioMuteado: false,
   renderToken: 0,
   soloLecturaPrevio: false,
