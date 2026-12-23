@@ -219,7 +219,7 @@ test('tutorialModulos y PASOS_TOUR_GUI: cero pasoIds colgantes', async () => {
 
 test('tutorialAnimaciones: 16 animaciones válidas sin colores hardcodeados', async () => {
   const m = await tutorialMod;
-  assert.equal(m.ANIMACIONES_TOUR_IDS.length, 21);
+  assert.equal(m.ANIMACIONES_TOUR_IDS.length, 24);
   assert.ok(m.ANIMACIONES_TOUR_IDS.includes('anim-m5-ia-motores'), 'Debe incluir anim-m5-ia-motores');
   assert.ok(m.ANIMACIONES_TOUR_IDS.includes('anim-m5-trad-motores'), 'Debe incluir anim-m5-trad-motores');
   assert.ok(m.ANIMACIONES_TOUR_IDS.includes('anim-m5-trad-documento'), 'Debe incluir anim-m5-trad-documento');
@@ -799,6 +799,173 @@ test('Módulo 5 (T24): intros/cierre .tour-anim-scenes de 3 escenas, pasoIds, í
       assert.equal(/in blue/i.test(String(v)), false, `en.json ${k} no debe contener "in blue"`);
     }
   }
+});
+
+test('Módulo 6 (T26): intros .tour-anim-scenes de 3 escenas, gesto drag-and-drop, calcularRectDragHintEnVisorPure y tono todo público', async () => {
+  const m = await tutorialMod;
+  const fs = await import('node:fs');
+
+  assert.equal(
+    typeof m.calcularRectDragHintEnVisorPure,
+    'function',
+    'calcularRectDragHintEnVisorPure debe exportarse desde tutorial/index.ts'
+  );
+
+  const dragBase = m.calcularRectDragHintEnVisorPure({
+    pdfX0: 60,
+    pdfY0: 300,
+    pdfX1: 740,
+    pdfY1: 530,
+    anchoPdf: 800,
+    altoPdf: 1100,
+    canvasRect: { left: 100, top: 200, width: 400, height: 550 },
+    visorRect: { left: 50, top: 80, right: 900, bottom: 700 },
+  });
+  assert.equal(dragBase.left, 130);
+  assert.equal(dragBase.top, 350);
+  assert.equal(dragBase.width, 340);
+  assert.equal(dragBase.height, 115);
+  assert.equal(dragBase.visible, true);
+
+  const dragClipped = m.calcularRectDragHintEnVisorPure({
+    pdfX0: 60,
+    pdfY0: 300,
+    pdfX1: 740,
+    pdfY1: 530,
+    anchoPdf: 800,
+    altoPdf: 1100,
+    canvasRect: { left: 100, top: -400, width: 400, height: 550 },
+    visorRect: { left: 50, top: 80, right: 900, bottom: 700 },
+  });
+  assert.equal(dragClipped.visible, false);
+
+  const subSub = m.obtenerSubmoduloPorId('m6_subrayado');
+  assert.deepEqual(subSub?.pasoIds, [
+    'paso_m6_extraccion_intro',
+    'paso_10l_subrayar_azul',
+    'paso_10m_subrayar_rosa',
+  ]);
+  const subRec = m.obtenerSubmoduloPorId('m6_recortes');
+  assert.deepEqual(subRec?.pasoIds, [
+    'paso_m6_recorte_gesto',
+    'paso_10n_capturar_recorte',
+    'paso_10o_abrir_gestor',
+    'paso_10p_explorar_gestor',
+  ]);
+  const subNot = m.obtenerSubmoduloPorId('m6_notas');
+  assert.deepEqual(subNot?.pasoIds, [
+    'paso_m6_notas_intro',
+    'paso_10q_nota_rapida',
+    'paso_10r_cuaderno_apuntes',
+  ]);
+
+  for (const [id, animId, iconoEsperado] of [
+    ['paso_m6_extraccion_intro', 'anim-m6-extraccion-intro', 'editar'],
+    ['paso_m6_recorte_gesto', 'anim-m6-recorte-drag', 'imagen'],
+    ['paso_m6_notas_intro', 'anim-m6-notas-flujo', 'editar'],
+  ]) {
+    const paso = m.PASOS_TOUR_GUI.find((p) => p.id === id);
+    assert.ok(paso, `Debe existir ${id}`);
+    assert.equal(paso.animacionId, animId);
+    assert.equal(paso.autoAvanzarTrasLectura, true, `${id} debe tener autoAvanzarTrasLectura: true`);
+    assert.equal(paso.posicion, 'below-offset');
+    assert.ok((paso.storyboardCues?.length ?? 0) >= 3, `${id} debe tener >= 3 storyboardCues`);
+    assert.equal(m.claveIconoPasoTour(id), iconoEsperado);
+
+    const html = m.renderizarAnimacionTourHtml(animId);
+    assert.ok(html.includes('tour-anim-scenes'), `${animId} debe renderizar .tour-anim-scenes`);
+    const sceneCount = (html.match(/data-scene-cues=/g) || []).length;
+    assert.equal(sceneCount, 3, `${animId} debe tener 3 .tour-anim-scene`);
+    assert.equal(/#[0-9a-fA-F]{3,8}|rgb\(|hsl\(/i.test(html), false, `${animId} no debe tener colores hardcodeados`);
+  }
+
+  const dragHtml = m.renderizarAnimacionTourHtml('anim-m6-recorte-drag');
+  assert.ok(dragHtml.includes('tour-anim-m6-drag-box'), 'anim-m6-recorte-drag debe incluir el recuadro de arrastre animado');
+  assert.ok(dragHtml.includes('tour-anim-m6-drag-cursor'), 'anim-m6-recorte-drag debe incluir el cursor animado de drag-and-drop');
+
+  assert.equal(m.PASOS_TOUR_GUI[0]?.id, 'paso_1_lanzador');
+  assert.equal(m.PASOS_TOUR_GUI[6]?.id, 'paso_6_abrir_abreviaturas');
+  assert.equal(m.PASOS_TOUR_GUI[m.PASOS_TOUR_GUI.length - 1]?.id, 'paso_12_final');
+
+  const esJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'web/src/i18n/locales/es.json'), 'utf8'));
+  const enJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'web/src/i18n/locales/en.json'), 'utf8'));
+  assert.equal(/^Estudio:/i.test(esJson['tour-mod-m6-titulo'] || ''), false, 'tour-mod-m6-titulo (ES) debe ser para todo público, sin prefijo Estudio:');
+  assert.equal(/^Study:/i.test(enJson['tour-mod-m6-titulo'] || ''), false, 'tour-mod-m6-titulo (EN) debe ser para todo público, sin prefijo Study:');
+
+  const extrJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'web/src/engines/tutorial/datos/extraccionEsIt.json'), 'utf8'));
+  const m6Keys = [
+    'tituloDoc', 'subtituloDoc', 'oracion1', 'oracion2', 'diagramaTitulo',
+    'tituloSubrayadoAzul', 'instSubrayadoAzul', 'detalleSubrayadoAzul',
+    'tituloSubrayadoRosa', 'instSubrayadoRosa', 'detalleSubrayadoRosa',
+    'tituloRecorte', 'instRecorte', 'detalleRecorte',
+    'tituloAbrirGestor', 'instAbrirGestor', 'detalleAbrirGestor',
+    'tituloGestor', 'instGestor', 'detalleGestor',
+    'tituloNotaRapida', 'instNotaRapida', 'detalleNotaRapida',
+    'tituloCuaderno', 'instCuaderno', 'detalleCuaderno', 'btnCuadernoContinuar',
+  ];
+  for (const lang of ['es', 'en']) {
+    for (const k of m6Keys) {
+      const val = String(extrJson[lang][k] || '');
+      assert.equal(/(?:Paso|Step)\s*9\./i.test(val), false, `extraccionEsIt.${lang}.${k} no debe tener Paso/Step 9.x`);
+      assert.equal(/en azul|in blue/i.test(val), false, `extraccionEsIt.${lang}.${k} no debe mencionar "en azul"/"in blue"`);
+      assert.equal(/#[0-9a-fA-F]{3,8}/i.test(val), false, `extraccionEsIt.${lang}.${k} no debe contener colores hex hardcodeados`);
+      assert.equal(/\bestudiar\b|\bstudy\b/i.test(val), false, `extraccionEsIt.${lang}.${k} debe mantenerse enfocado a todo público`);
+    }
+    assert.equal(/Configuraci[oó]n|Configuration|OCR/i.test(extrJson[lang].btnCuadernoContinuar || ''), false, `btnCuadernoContinuar (${lang}) debe cerrar Módulo 6 sin mencionar OCR/Configuración`);
+  }
+
+  for (const rel of [
+    'web/src/engines/tutorial/pasos/pasosHerrEdicion.ts',
+    'web/src/engines/tutorial/pasos/pasosHerrExtraccion.ts',
+    'web/src/engines/tutorial/pasos/pasosHerrNotas.ts',
+    'web/src/engines/tutorial/pasos/pasosHerrCuaderno.ts',
+  ]) {
+    const src = fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
+    assert.equal(/iluminad[ao]s?\s+en\s+azul/i.test(src), false, `${rel} no debe decir "iluminado en azul"`);
+    assert.equal(/Paso\s*9\./i.test(src), false, `${rel} no debe tener prefijo "Paso 9."`);
+    assert.equal(/Reconocimiento OCR/i.test(src), false, `${rel} no debe mencionar Reconocimiento OCR al cerrar Módulo 6`);
+  }
+
+  const extrSrc = fs.readFileSync(path.join(process.cwd(), 'web/src/engines/tutorial/pasos/pasosHerrExtraccion.ts'), 'utf8');
+  assert.ok(extrSrc.includes('posicionarDragHintEnCoordenadas'), 'pasosHerrExtraccion.ts debe activar posicionarDragHintEnCoordenadas');
+  const limpSrc = fs.readFileSync(path.join(process.cwd(), 'web/src/engines/tutorial/tutorialLimpieza.ts'), 'utf8');
+  assert.ok(limpSrc.includes('removerDragHint'), 'tutorialLimpieza.ts debe limpiar el drag hint con removerDragHint');
+
+  for (const [k, v] of [...Object.entries(esJson), ...Object.entries(enJson)]) {
+    if (k.startsWith('tour-paso9-6-') || k.startsWith('tour-paso9-7-')) {
+      const s = String(v);
+      assert.equal(/(?:Paso|Step)\s*9\./i.test(s), false, `${k} no debe tener Paso/Step 9.x`);
+      assert.equal(/#[0-9a-fA-F]{3,8}/i.test(s), false, `${k} no debe tener colores hex hardcodeados`);
+      assert.equal(/OCR|Study/i.test(s), false, `${k} no debe filtrar OCR ni Study`);
+    }
+  }
+});
+
+test('Módulo 6 (T28): 8 refinamientos de experiencia en vivo (Zen spotlight, arrow-up, gestor, nota abierta, cuaderno)', async () => {
+  const fs = await import('node:fs');
+  const mod6Src = fs.readFileSync(path.join(process.cwd(), 'web/src/engines/tutorial/pasos/pasosModulos6.ts'), 'utf8');
+  assert.equal(/paso_m6_recorte_gesto[\s\S]*?btn-zen-menu/.test(mod6Src), false, 'paso_m6_recorte_gesto no debe resaltar #btn-zen-menu');
+  assert.equal(/paso_m6_notas_intro[\s\S]*?btn-zen-menu/.test(mod6Src), false, 'paso_m6_notas_intro no debe resaltar #btn-zen-menu');
+
+  const hintsSrc = fs.readFileSync(path.join(process.cwd(), 'web/src/engines/tutorial/tutorialHints.ts'), 'utf8');
+  assert.ok(hintsSrc.includes("arrow-up"), 'tutorialHints.ts debe alternar clase arrow-up en posicionarMouseHintEnElemento');
+  const cssSrc = fs.readFileSync(path.join(process.cwd(), 'web/css/04-funciones/tutorial.css'), 'utf8');
+  assert.ok(cssSrc.includes('.tour-mouse-icon.arrow-up .tour-mouse-arrow-down'), 'tutorial.css debe definir .tour-mouse-icon.arrow-up .tour-mouse-arrow-down');
+
+  const extrJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'web/src/engines/tutorial/datos/extraccionEsIt.json'), 'utf8'));
+  for (const lang of ['es', 'en']) {
+    assert.equal(/Adem[aá]s de texto, puedes guardar|In addition to text, you can save/i.test(extrJson[lang].instRecorte || ''), false, `instRecorte (${lang}) no debe repetir "Además de texto, puedes guardar"`);
+    assert.equal(/vinculada.*p[aá]gina actual|linked.*current page/i.test(extrJson[lang].detalleNotaRapida || ''), false, `detalleNotaRapida (${lang}) no debe repetir que queda vinculada a la página actual`);
+  }
+  assert.ok(/p[aá]gina/i.test(extrJson.es.instGestor || '') && /filtrar/i.test(extrJson.es.instGestor || ''), 'instGestor (ES) debe explicar clic para ir a la página y filtrar');
+  assert.ok(/page/i.test(extrJson.en.instGestor || '') && /filter/i.test(extrJson.en.instGestor || ''), 'instGestor (EN) debe explicar clic para ir a la página y filtrar');
+
+  const esJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'web/src/i18n/locales/es.json'), 'utf8'));
+  const enJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'web/src/i18n/locales/en.json'), 'utf8'));
+  assert.ok(/voz|dicta/i.test(esJson['tour-paso9-6-abierta-inst'] || '') && /Lira AI/i.test(esJson['tour-paso9-6-abierta-inst'] || ''), 'tour-paso9-6-abierta-inst (ES) debe explicar dictado por voz y Lira AI');
+  assert.ok(/voice|dictat/i.test(enJson['tour-paso9-6-abierta-inst'] || '') && /Lira AI/i.test(enJson['tour-paso9-6-abierta-inst'] || ''), 'tour-paso9-6-abierta-inst (EN) debe explicar dictado por voz y Lira AI');
+  assert.ok(/carpeta/i.test(esJson['tour-paso9-7-abierto-inst'] || '') && /buscar/i.test(esJson['tour-paso9-7-abierto-inst'] || ''), 'tour-paso9-7-abierto-inst (ES) debe explicar cambiar carpeta y buscar notas');
+  assert.ok(/folder/i.test(enJson['tour-paso9-7-abierto-inst'] || '') && /search/i.test(enJson['tour-paso9-7-abierto-inst'] || ''), 'tour-paso9-7-abierto-inst (EN) debe explicar cambiar carpeta y buscar notas');
 });
 
 

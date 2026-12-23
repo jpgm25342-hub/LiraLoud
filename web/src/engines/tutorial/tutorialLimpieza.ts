@@ -179,6 +179,7 @@ export function limpiarListenersCondicionales(): void {
   limpiarListenersPaso3Y4Tutorial();
   tutorialHooks.removerMouseHintPaso3();
   tutorialHooks.removerKeyboardHint();
+  tutorialHooks.removerDragHint();
   desinstalarListenerScrollHintsTutorial();
   syncTutorialLegacy({
     tutorialGuiaCorteV: null,

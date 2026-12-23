@@ -283,6 +283,7 @@ function mostrarFlashCapturaDemo(): void {
 }
 
 export function simularCapturaDemo(siguiente?: () => void, customDataUrl?: string): void {
+  tutorialHooks.removerDragHint();
   const cfg = DEMO_EXTRACCION_POR_IDIOMA[detectarIdiomaTutorialActivo()] || DEMO_EXTRACCION_POR_IDIOMA.es;
   tutorialState.demoCapturaHecha = true;
   const esValido = typeof customDataUrl === 'string' && customDataUrl.startsWith('data:image') && customDataUrl.length > 200;

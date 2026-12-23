@@ -41,6 +41,14 @@ export interface TutorialHooksRegistry {
     opciones?: OpcionesKeyboardHint
   ) => void;
   removerKeyboardHint: () => void;
+  posicionarDragHintEnCoordenadas: (
+    pdfX0: number,
+    pdfY0: number,
+    pdfX1: number,
+    pdfY1: number,
+    textoBadge?: string | null
+  ) => void;
+  removerDragHint: () => void;
   removerMouseHintPaso3: () => void;
   detenerAudioTutorial: () => void;
   narrarPasoTutorial: (textoHTML: string, autoAvanzar?: boolean) => Promise<void>;
@@ -89,6 +97,8 @@ export const tutorialHooks: TutorialHooksRegistry = {
   posicionarMouseHintPaso3: noop,
   posicionarKeyboardHint: noop,
   removerKeyboardHint: noop,
+  posicionarDragHintEnCoordenadas: noop,
+  removerDragHint: noop,
   removerMouseHintPaso3: noop,
   detenerAudioTutorial: noop,
   narrarPasoTutorial: async () => {},

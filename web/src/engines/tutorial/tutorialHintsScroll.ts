@@ -59,6 +59,49 @@ export function calcularPosicionHintEnVisorPure(opts: OpcionesHintVisor): {
   };
 }
 
+export interface OpcionesDragHintVisor {
+  pdfX0: number;
+  pdfY0: number;
+  pdfX1: number;
+  pdfY1: number;
+  anchoPdf: number;
+  altoPdf: number;
+  canvasRect: RectBasico;
+  visorRect?: VisorBounds | null;
+}
+
+export function calcularRectDragHintEnVisorPure(opts: OpcionesDragHintVisor): {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  visible: boolean;
+} {
+  const scaleX = opts.anchoPdf > 0 ? opts.canvasRect.width / opts.anchoPdf : 1;
+  const scaleY = opts.altoPdf > 0 ? opts.canvasRect.height / opts.altoPdf : 1;
+  const x0 = opts.canvasRect.left + opts.pdfX0 * scaleX;
+  const y0 = opts.canvasRect.top + opts.pdfY0 * scaleY;
+  const x1 = opts.canvasRect.left + opts.pdfX1 * scaleX;
+  const y1 = opts.canvasRect.top + opts.pdfY1 * scaleY;
+
+  const left = Math.round(Math.min(x0, x1));
+  const top = Math.round(Math.min(y0, y1));
+  const width = Math.max(24, Math.round(Math.abs(x1 - x0)));
+  const height = Math.max(24, Math.round(Math.abs(y1 - y0)));
+
+  let visible = true;
+  if (opts.visorRect) {
+    visible = (
+      top + height >= opts.visorRect.top - 12
+      && top <= opts.visorRect.bottom + 12
+      && left + width >= opts.visorRect.left - 12
+      && left <= opts.visorRect.right + 12
+    );
+  }
+
+  return { left, top, width, height, visible };
+}
+
 let listenerScrollActivo: (() => void) | null = null;
 let rafScrollId: number | null = null;
 

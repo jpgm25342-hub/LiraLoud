@@ -4,7 +4,7 @@
  */
 
 import { registrarServiciosApp } from '../../core/appServices';
-export { calcularPosicionHintEnVisorPure } from './tutorialHintsScroll';
+export { calcularPosicionHintEnVisorPure, calcularRectDragHintEnVisorPure } from './tutorialHintsScroll';
 import {
   CALIBRACION_POR_IDIOMA,
   DEMO_ABREVIATURAS_POR_IDIOMA,
@@ -97,6 +97,8 @@ import {
   posicionarMouseHintEnElemento,
   posicionarMouseHintPaso3,
   removerKeyboardHint,
+  posicionarDragHintEnCoordenadas,
+  removerDragHint,
   removerMouseHintPaso3,
 } from './tutorialHints';
 import {
@@ -260,6 +262,8 @@ export {
   posicionarMouseHintPaso3,
   quitarResaltadoTour,
   removerKeyboardHint,
+  posicionarDragHintEnCoordenadas,
+  removerDragHint,
   removerMouseHintPaso3,
   renderizarPasoTour,
   renderizarTituloTour,
@@ -294,6 +298,8 @@ function vincularHooksInternosTutorial(): void {
     posicionarMouseHintPaso3,
     posicionarKeyboardHint,
     removerKeyboardHint,
+    posicionarDragHintEnCoordenadas,
+    removerDragHint,
     removerMouseHintPaso3,
     detenerAudioTutorial,
     narrarPasoTutorial,
@@ -390,6 +396,8 @@ export function inicializarMotorTutorial(): void {
     posicionarMouseHintPaso3,
     posicionarKeyboardHint,
     removerKeyboardHint,
+    posicionarDragHintEnCoordenadas,
+    removerDragHint,
     removerMouseHintPaso3,
     mostrarSelectorIdiomaInicial: () => mostrarSelectorIdiomaInicial(abrirTutorial),
     abrirTutorial,

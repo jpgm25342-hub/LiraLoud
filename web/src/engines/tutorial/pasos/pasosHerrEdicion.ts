@@ -222,7 +222,7 @@ export const PASOS_HERR_EDICION: PasoTour[] = [
     getInstruccion: () => {
       const lang = detectarIdiomaTutorialActivo();
       if (lang === 'es') {
-        if (tutorialState.subEtapaEdicionAzul === 0) return "¡Muy bien! Ahora veamos las herramientas de estudio. La primera función que probaremos es el marcatextos; empezaremos marcando primero la oración de color azul. Para eso, abre el botón de <b>'Herramientas de Edición'</b> resaltado.";
+        if (tutorialState.subEtapaEdicionAzul === 0) return "La primera función que probaremos es el marcatextos; empezaremos marcando la primera oración. Para eso, abre el botón de <b>'Herramientas de Edición'</b> resaltado.";
         if (tutorialState.subEtapaEdicionAzul === 1) return 'Ahora selecciona el color <b>Azul</b> en la paleta.';
         return 'Ahora arrastra el cursor sobre la primera oración para subrayarla.';
       }

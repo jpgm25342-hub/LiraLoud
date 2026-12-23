@@ -13,6 +13,11 @@ import {
   renderAnimM5TradMotores,
   renderAnimM5TradDocumento,
 } from './animaciones/animacionesModulo5';
+import {
+  renderAnimM6ExtraccionIntro,
+  renderAnimM6NotasFlujo,
+  renderAnimM6RecorteDrag,
+} from './animaciones/animacionesModulo6';
 import type { AnimacionTourId } from './types';
 
 export const ANIMACIONES_TOUR_IDS: readonly AnimacionTourId[] = [
@@ -32,6 +37,9 @@ export const ANIMACIONES_TOUR_IDS: readonly AnimacionTourId[] = [
   'anim-m5-ia-motores',
   'anim-m5-trad-motores',
   'anim-m5-trad-documento',
+  'anim-m6-extraccion-intro',
+  'anim-m6-recorte-drag',
+  'anim-m6-notas-flujo',
   'anim-modo-zen',
   'anim-estilo-preferencias',
   'anim-ocr-audiolibro',
@@ -433,6 +441,9 @@ const RENDER_ANIMACION_MAP: Record<AnimacionTourId, () => string> = {
   'anim-m5-ia-motores': renderAnimM5IaMotores,
   'anim-m5-trad-motores': renderAnimM5TradMotores,
   'anim-m5-trad-documento': renderAnimM5TradDocumento,
+  'anim-m6-extraccion-intro': renderAnimM6ExtraccionIntro,
+  'anim-m6-recorte-drag': renderAnimM6RecorteDrag,
+  'anim-m6-notas-flujo': renderAnimM6NotasFlujo,
   'anim-modo-zen': renderAnimModoZen,
   'anim-estilo-preferencias': renderAnimEstiloPreferencias,
   'anim-ocr-audiolibro': renderAnimOcrAudiolibro,

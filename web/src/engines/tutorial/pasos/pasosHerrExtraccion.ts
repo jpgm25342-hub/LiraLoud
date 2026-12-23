@@ -4,7 +4,7 @@
  */
 
 import { DEMO_EXTRACCION_POR_IDIOMA } from '../datos';
-import { detectarIdiomaTutorialActivo } from '../tutorialDatos';
+import { detectarIdiomaTutorialActivo, getTourText } from '../tutorialDatos';
 import { tutorialHooks } from '../tutorialHooks';
 import {
   getTutorialHostWindow,
@@ -16,7 +16,6 @@ import type { DatosExtraccionIdioma, PasoTour } from '../types';
 import {
   esMinimalistaDom,
   esPasoActivoTour,
-  registrarListenerUnicoTour,
 } from './pasosLecturaHelpers';
 
 function cfgExtr(): DatosExtraccionIdioma {
@@ -47,21 +46,13 @@ function vincularZenRecorteSub0(detZen: HTMLDetailsElement | null): void {
   const edSummary = (document.getElementById('btn-zen-summary-edicion')
     || document.querySelector('#zen-details-edicion-bar summary')) as HTMLElement | null;
   if (edSummary) tutorialHooks.posicionarMouseHintEnElemento(edSummary, '🖱️ Abre las Herramientas de Edición');
-  const avanzar = (): void => {
-    if (tutorialState.subEtapaEdicionRecorte !== 0) return;
-    detZen?.removeEventListener('toggle', onToggle);
-    edSummary?.removeEventListener('click', onClickSum);
-    setTimeout(() => {
-      if (tutorialState.subEtapaEdicionRecorte !== 0) return;
-      if (detZen) detZen.open = true;
-      tutorialState.subEtapaEdicionRecorte = 1;
-      tutorialHooks.renderizarPasoTour();
-    }, 80);
+  const onToggle = (): void => {
+    if (tutorialState.subEtapaEdicionRecorte !== 0 || !detZen?.open) return;
+    detZen.removeEventListener('toggle', onToggle);
+    tutorialState.subEtapaEdicionRecorte = 1;
+    tutorialHooks.renderizarPasoTour();
   };
-  const onToggle = (): void => { if (detZen?.open) avanzar(); };
-  const onClickSum = (): void => avanzar();
   detZen?.addEventListener('toggle', onToggle);
-  edSummary?.addEventListener('click', onClickSum, { once: true });
 }
 
 function activarSub1Recorte(esMin: boolean, detZen: HTMLDetailsElement | null): void {
@@ -86,12 +77,20 @@ function activarSub2Recorte(): void {
   if (!w?.modoRecorteActivo) w?.toggleModoRecorteExtraccion?.();
   setTimeoutTutorial(() => {
     tutorialHooks.cargarDemoExtraccion(true, true);
-    tutorialHooks.posicionarMouseHintEnCoordenadas(195, 310, 'Mantén clic izquierdo aquí (izquierda)', 'izquierdo');
-    document.getElementById('lienzo-pdf')?.addEventListener('mousedown', () => {
-      if (esPasoActivoTour('paso_10n_capturar_recorte') && tutorialState.subEtapaEdicionRecorte === 2) {
-        tutorialHooks.posicionarMouseHintEnCoordenadas(585, 430, 'Arrastra y suelta aquí (derecha/abajo)', 'izquierdo');
+    tutorialHooks.posicionarDragHintEnCoordenadas(
+      68,
+      306,
+      732,
+      524,
+      getTourText('tour-paso-m6-drag-badge', 'Mantén clic izquierdo → Arrastra en diagonal → Suelta')
+    );
+    const limpiarAlArrastrar = (): void => {
+      if (esPasoActivoTour('paso_10n_capturar_recorte')) {
+        tutorialHooks.removerDragHint();
       }
-    }, { once: true });
+    };
+    document.getElementById('lienzo-pdf')?.addEventListener('pointerdown', limpiarAlArrastrar, { once: true });
+    document.getElementById('capa-seleccion-recorte')?.addEventListener('pointerdown', limpiarAlArrastrar, { once: true });
   }, 80);
 }
 
@@ -129,16 +128,14 @@ function vincularZenGestorSub0(detZen: HTMLDetailsElement | null): void {
     || document.querySelector('#zen-details-edicion-bar summary')) as HTMLElement | null;
   if (edSummary) {
     tutorialHooks.posicionarMouseHintEnElemento(edSummary, '🖱️ Abre las Herramientas de Edición');
-    registrarListenerUnicoTour(edSummary, () => {
-      setTimeout(() => { if (detZen) detZen.open = true; tutorialState.subEtapaEdicionGestor = 1; tutorialHooks.renderizarPasoTour(); }, 120);
-    });
   }
-  detZen?.addEventListener('toggle', () => {
-    if (detZen.open && tutorialState.subEtapaEdicionGestor === 0) {
-      tutorialState.subEtapaEdicionGestor = 1;
-      tutorialHooks.renderizarPasoTour();
-    }
-  }, { once: true });
+  const onToggle = (): void => {
+    if (tutorialState.subEtapaEdicionGestor !== 0 || !detZen?.open) return;
+    detZen.removeEventListener('toggle', onToggle);
+    tutorialState.subEtapaEdicionGestor = 1;
+    tutorialHooks.renderizarPasoTour();
+  };
+  detZen?.addEventListener('toggle', onToggle);
 }
 
 function configurarHintsPaso10o(esMin: boolean, detZen: HTMLDetailsElement | null): void {
@@ -225,14 +222,14 @@ export const PASOS_HERR_EXTRACCION: PasoTour[] = [
     getInstruccion: () => {
       if (detectarIdiomaTutorialActivo() === 'es') {
         if (esMinimalistaDom() && tutorialState.subEtapaEdicionRecorte === 0) {
-          return "Además de texto, puedes guardar diagramas o imágenes. Abre las <b>'Herramientas de Edición'</b> iluminadas en azul.";
+          return "Pongamos en práctica ese recorte. Abre las <b>Herramientas de Edición</b> resaltadas para activar la herramienta de captura.";
         }
         if (tutorialState.subEtapaEdicionRecorte <= 1) {
           return esMinimalistaDom()
-            ? "Ahora haz clic en <b>'Capturar Recorte'</b> iluminado en azul."
-            : "Además de texto, puedes guardar diagramas o imágenes. Haz clic en <b>'Capturar Recorte'</b> iluminado en azul.";
+            ? "Ahora haz clic en <b>Capturar Recorte</b> resaltado."
+            : "Pongamos en práctica ese recorte. Haz clic en <b>Capturar Recorte</b> resaltado para activar la herramienta.";
         }
-        return 'Ahora arrastra un recuadro sobre el diagrama inferior para capturarlo.';
+        return 'Ahora sigue la guía animada sobre el esquema: mantén pulsado el clic izquierdo en una esquina, arrastra en diagonal hasta rodearlo y suelta.';
       }
       return cfgExtr().instRecorte;
     },
@@ -259,16 +256,16 @@ export const PASOS_HERR_EXTRACCION: PasoTour[] = [
     posicion: 'adaptable-paso-1',
     getTitulo: () => {
       if (esMinimalistaDom() && tutorialState.subEtapaEdicionGestor === 0 && detectarIdiomaTutorialActivo() === 'es') {
-        return '📂 Paso 9.4: Herramientas de Edición (Gestor)';
+        return '📂 Herramientas de Edición: Gestor';
       }
       return cfgExtr().tituloAbrirGestor;
     },
     getInstruccion: () => {
       if (detectarIdiomaTutorialActivo() === 'es') {
         if (esMinimalistaDom() && tutorialState.subEtapaEdicionGestor === 0) {
-          return "Para ver todo lo que hemos recopilado, abre las <b>'Herramientas de Edición'</b> iluminadas en azul.";
+          return "Para ver todo lo que hemos recopilado, abre las <b>'Herramientas de Edición'</b> resaltadas.";
         }
-        return "Ahora haz clic en el <b>'Gestor de Extracción'</b> iluminado en azul para abrir tu panel de recopilación.";
+        return "Ahora haz clic en el <b>'Gestor de Extracción'</b> resaltado para abrir tu panel de recopilación.";
       }
       return cfgExtr().instAbrirGestor;
     },

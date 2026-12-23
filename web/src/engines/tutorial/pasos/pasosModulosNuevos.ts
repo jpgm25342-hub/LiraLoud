@@ -9,6 +9,7 @@ import { tutorialHooks } from '../tutorialHooks';
 import type { PasoTour } from '../types';
 import { PASOS_LECTURA_TEATRO_BROCHA } from './pasosLecturaTeatroBrocha';
 import { PASOS_MODULOS_5 } from './pasosModulos5';
+import { PASOS_MODULOS_6 } from './pasosModulos6';
 import { esMinimalistaDom } from './pasosLecturaHelpers';
 import {
   obtenerInstruccionFiltrosPaso3,
@@ -397,4 +398,5 @@ export const PASOS_MODULOS_NUEVOS: PasoTour[] = [
   },
   ...PASOS_LECTURA_TEATRO_BROCHA,
   ...PASOS_MODULOS_5,
+  ...PASOS_MODULOS_6,
 ];

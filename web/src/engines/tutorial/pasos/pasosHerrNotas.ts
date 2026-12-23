@@ -30,7 +30,7 @@ function actualizarTarjetaNotaRapidaAbierta(avanzarAlSiguiente: () => void): voi
   if (titleEl) {
     tutorialHooks.renderizarTituloTour(
       titleEl,
-      getTourText('tour-paso9-6-abierta-titulo', 'Paso 9.6: Nota Rápida (Abierta)'),
+      getTourText('tour-paso9-6-abierta-titulo', 'Nota Rápida'),
       'archivo'
     );
   }
@@ -38,11 +38,11 @@ function actualizarTarjetaNotaRapidaAbierta(avanzarAlSiguiente: () => void): voi
   if (!bodyEl) return;
   const instDiv = bodyEl.children[0] as HTMLElement | undefined;
   if (instDiv) {
-    instDiv.innerHTML = getTourText('tour-paso9-6-abierta-inst', "<b>¡Nota Rápida abierta!</b> Observa cómo queda vinculada automáticamente a la <b>Página 1</b> de tu documento.<br><br>Ahora <b>ciérrala</b> (pulsando <kbd style='background:var(--ui-elevated); padding:2px 6px; border-radius:4px; border:1px solid var(--ui-border-strong); color:var(--ui-ink); font-weight:bold;'>Alt + N</kbd> o en la <b>X</b>) para continuar hacia el Cuaderno.");
+    instDiv.innerHTML = getTourText('tour-paso9-6-abierta-inst', "<b>¡Nota Rápida abierta!</b> Aquí puedes escribir tus apuntes y darles <b>formato</b> con la barra superior, <b>dictarlos por voz</b> con el modelo local de voz a texto sin escribir a mano, o pedir ayuda en el apartado de <b>Lira AI</b> para mejorar o resumir lo que anotaste.<br><br>Cuando termines de explorarla, <b>ciérrala</b> (pulsando <kbd class='tour-kbd-btn'>Alt + N</kbd> o la <b>X</b>) para pasar al Cuaderno completo.");
   }
   const bubble = bodyEl.querySelector<HTMLElement>('.tutorial-speech-bubble');
   if (bubble) {
-    bubble.innerHTML = `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${getTourText('tour-paso9-6-abierta-tip', '<i>Las notas rápidas te permiten escribir ideas al instante sin interrumpir tu lectura ni tapar el texto.</i>')}</div><button id="btn-tour-continuar-rapida" class="btn-tour-accion" style="margin-top:6px; width:100%; background:var(--ui-active-bg); color:var(--ui-active-ink); border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${getTourText('tour-paso9-6-btn-continuar', 'Siguiente: Cuaderno de Notas')}</button></div>`;
+    bubble.innerHTML = `<div style="line-height:1.45;"><div style="margin-bottom:8px;">${getTourText('tour-paso9-6-abierta-tip', '<i>El dictado por voz corre en tu propia computadora de forma privada y Lira AI te asiste directo sobre la nota.</i>')}</div><button id="btn-tour-continuar-rapida" class="btn-tour-accion" style="margin-top:6px; width:100%; background:var(--ui-active-bg); color:var(--ui-active-ink); border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${getTourText('tour-paso9-6-btn-continuar', 'Siguiente: Cuaderno de Notas')}</button></div>`;
     const btnCont = document.getElementById('btn-tour-continuar-rapida');
     if (btnCont) {
       btnCont.onclick = () => {
@@ -163,15 +163,15 @@ export const PASOS_HERR_NOTAS: PasoTour[] = [
     getTitulo: () => {
       const lang = detectarIdiomaTutorialActivo();
       if (esMinimalistaDom() && tutorialState.subEtapaZenNotaRapida === 0 && lang === 'es') {
-        return '📝 Paso 9.6: Menú Principal o Alt + N';
+        return '📝 Menú Principal o Alt + N';
       }
       return cfgExtr().tituloNotaRapida;
     },
     getInstruccion: () => {
       if (esMinimalistaDom()) {
         return tutorialState.subEtapaZenNotaRapida === 0
-          ? "Para tomar apuntes al vuelo, tus notas quedarán vinculadas a la página actual. Abre el <b>Menú Principal (☰)</b> (iluminado en azul) o pulsa directamente <kbd style='background:var(--ui-elevated); padding:2px 6px; border-radius:4px; border:1px solid var(--ui-border-strong); color:var(--ui-ink); font-weight:bold;'>Alt + N</kbd>."
-          : "Ahora haz clic en <b>'Nota Rápida'</b> iluminado en azul.";
+          ? "Para tomar tus notas al vuelo, abre el <b>Menú Principal</b> resaltado o pulsa directamente <kbd class='tour-kbd-btn'>Alt + N</kbd>."
+          : "Ahora haz clic en <b>Nota Rápida</b> resaltado para abrir tu panel de apuntes.";
       }
       return cfgExtr().instNotaRapida;
     },

@@ -930,4 +930,171 @@ test.describe('LiraLoud v3 — Tutorial Modular Estilo Sifu (M1–M9)', () => {
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
   });
+
+  test('Módulo 6 · Subrayados, Recortes y Notas (m6_subrayado + m6_recortes + m6_notas) cubre escenas, guía de arrastre y limpieza al Hub', async ({ page }) => {
+    const { consoleErrors, pageErrors, badResponses } = attachListeners(page);
+
+    await installEelMock(page);
+    await page.goto('/', { waitUntil: 'load' });
+    await expect(page.locator('#pantalla-carga')).toHaveCount(0, { timeout: 15_000 });
+
+    // 1. Abrir Sifu Hub y verificar que el título de Módulo 6 es para todo público (sin "Estudio:" / "Study:")
+    await page.evaluate(() => {
+      ((window as unknown as { __liraApp: TutorialTestWindow }).__liraApp).abrirTutorial?.(0, { abrirHub: true });
+    });
+    await expect(page.locator('#tour-hub-overlay')).toBeVisible();
+
+    const rowM6 = page.locator('[data-tour-toggle-modulo="m6"]');
+    await expect(rowM6).toBeVisible();
+    const tituloM6 = (await rowM6.innerText()).trim();
+    expect(tituloM6).not.toMatch(/^(Estudio|Study):/i);
+
+    // 2. Lanzar submódulo m6_subrayado (6.1)
+    await rowM6.click();
+    await page.locator('[data-tour-iniciar-submodulo="m6_subrayado"]').click();
+
+    await expect(page.locator('#tour-card')).toBeVisible();
+    await expect(page.locator('#tour-card .tour-anim-scenes')).toBeVisible();
+    await expect(page.locator('#tour-card .tour-anim-scene[data-scene-cues]')).toHaveCount(3);
+
+    // Avanzar a paso_10l_subrayar_azul y verificar copy limpio
+    await page.evaluate(() => {
+      const w = (window as unknown as { __liraApp: TutorialTestWindow }).__liraApp;
+      const idx = w.PASOS_TOUR_GUI?.findIndex((p) => p.id === 'paso_10l_subrayar_azul') ?? -1;
+      if (idx >= 0) w.abrirTutorial?.(idx);
+    });
+    await expect(page.locator('#tour-card')).toBeVisible();
+    const textoSubrayado = await page.locator('#tour-card').innerText();
+    expect(textoSubrayado).not.toContain('Paso 9.');
+    expect(textoSubrayado).not.toContain('iluminado en azul');
+
+    // 3. Volver al Hub y lanzar m6_recortes (6.2)
+    await page.locator('#btn-tour-hub').click();
+    await expect(page.locator('#tour-hub-overlay')).toBeVisible();
+    const btnSubRecortes = page.locator('[data-tour-iniciar-submodulo="m6_recortes"]');
+    if (!(await btnSubRecortes.isVisible())) {
+      await page.locator('[data-tour-toggle-modulo="m6"]').click();
+    }
+    await btnSubRecortes.click();
+
+    await expect(page.locator('#tour-card')).toBeVisible();
+    await expect(page.locator('#btn-zen-menu')).not.toHaveClass(/tour-spotlight-active/);
+    await expect(page.locator('#tour-card .tour-anim-scenes')).toBeVisible();
+    await expect(page.locator('#tour-card .tour-anim-scene[data-scene-cues]')).toHaveCount(3);
+    await expect(page.locator('#tour-card .tour-anim-m6-drag-box')).toBeVisible();
+    await expect(page.locator('#tour-card .tour-anim-m6-drag-cursor')).toBeVisible();
+
+    // Avanzar a paso_10n_capturar_recorte y activar la herramienta de recorte para alcanzar sub-etapa 2
+    await page.evaluate(() => {
+      const w = (window as unknown as { __liraApp: TutorialTestWindow }).__liraApp;
+      const idx = w.PASOS_TOUR_GUI?.findIndex((p) => p.id === 'paso_10n_capturar_recorte') ?? -1;
+      if (idx >= 0) w.abrirTutorial?.(idx);
+    });
+    await expect(page.locator('#tour-card')).toBeVisible();
+    const mouseIcon = page.locator('#tour-mouse-hint .tour-mouse-icon');
+    if (await mouseIcon.isVisible()) {
+      await expect(mouseIcon).toHaveClass(/arrow-up/);
+    }
+
+    const btnZenSummary = page.locator('#btn-zen-summary-edicion');
+    const btnCrop = page.locator('#btn-crop-extract');
+    const btnCropZen = page.locator('#btn-crop-extract-zen');
+    if (await btnCrop.isVisible()) {
+      await btnCrop.click();
+    } else {
+      if (!(await btnCropZen.isVisible()) && (await btnZenSummary.isVisible())) {
+        await btnZenSummary.click();
+        await expect(page.locator('#zen-details-edicion-bar')).toHaveAttribute('open', '');
+      }
+      await expect(btnCropZen).toBeVisible();
+      await expect(btnCropZen).toHaveClass(/tour-spotlight-active/);
+      await btnCropZen.click();
+    }
+
+    const dragGuide = page.locator('#tour-drag-guide-hint');
+    await expect(dragGuide).toBeVisible();
+    const dragGuideStyle = await dragGuide.evaluate((el) => {
+      const cs = window.getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      return {
+        pointerEvents: cs.pointerEvents,
+        width: rect.width,
+        height: rect.height,
+      };
+    });
+    expect(dragGuideStyle.pointerEvents).toBe('none');
+    expect(dragGuideStyle.width).toBeGreaterThan(0);
+    expect(dragGuideStyle.height).toBeGreaterThan(0);
+
+    // Disparar pointerdown o #btn-tour-hacer-recorte limpia #tour-drag-guide-hint
+    const btnHacerRecorte = page.locator('#btn-tour-hacer-recorte');
+    if (await btnHacerRecorte.isVisible()) {
+      await btnHacerRecorte.click();
+    } else {
+      await page.locator('#lienzo-pdf').dispatchEvent('pointerdown', { bubbles: true });
+    }
+    // Volver al Hub y verificar 0 elementos residuales
+    await page.locator('#btn-tour-hub').click();
+    await expect(page.locator('#tour-hub-overlay')).toBeVisible();
+    await expect(page.locator('#tour-drag-guide-hint')).toHaveCount(0);
+    await expect(page.locator('#tour-mouse-hint')).toHaveCount(0);
+    await expect(page.locator('#panel-subrayados')).toBeHidden();
+    await expect(page.locator('#panel-nota-rapida')).toBeHidden();
+    await expect(page.locator('#modal-notas')).toBeHidden();
+
+    // 4. Lanzar m6_notas (6.3)
+    const btnSubNotas = page.locator('[data-tour-iniciar-submodulo="m6_notas"]');
+    if (!(await btnSubNotas.isVisible())) {
+      await page.locator('[data-tour-toggle-modulo="m6"]').click();
+    }
+    await btnSubNotas.click();
+
+    await expect(page.locator('#tour-card')).toBeVisible();
+    await expect(page.locator('#btn-zen-menu')).not.toHaveClass(/tour-spotlight-active/);
+    await expect(page.locator('#tour-card .tour-anim-scenes')).toBeVisible();
+    await expect(page.locator('#tour-card .tour-anim-scene[data-scene-cues]')).toHaveCount(3);
+
+    // Verificar paso_10q_nota_rapida (cerrado + abierto con dictado local / formato / Lira AI)
+    await page.evaluate(() => {
+      const w = (window as unknown as { __liraApp: TutorialTestWindow }).__liraApp;
+      const idx = w.PASOS_TOUR_GUI?.findIndex((p) => p.id === 'paso_10q_nota_rapida') ?? -1;
+      if (idx >= 0) w.abrirTutorial?.(idx, { abrirHub: false });
+    });
+    await expect(page.locator('#tour-card')).toBeVisible();
+    const textoNotaRapida = await page.locator('#tour-card').innerText();
+    expect(textoNotaRapida).not.toContain('Paso 9.');
+    expect(textoNotaRapida).not.toContain('Reconocimiento OCR');
+    await page.locator('#btn-tour-abrir-nota-rapida').click();
+    await expect(page.locator('#panel-nota-rapida')).toBeVisible();
+    await expect(page.locator('#tour-card-body')).toContainText(/Lira AI/i);
+    await expect(page.locator('#tour-card-body')).toContainText(/voz|dictar|voice/i);
+
+    // Verificar paso_10r_cuaderno_apuntes (cerrado + abierto con cambiar carpeta / buscar notas)
+    await page.evaluate(() => {
+      const w = (window as unknown as { __liraApp: TutorialTestWindow }).__liraApp;
+      const idx = w.PASOS_TOUR_GUI?.findIndex((p) => p.id === 'paso_10r_cuaderno_apuntes') ?? -1;
+      if (idx >= 0) w.abrirTutorial?.(idx, { abrirHub: false });
+    });
+    await expect(page.locator('#tour-card')).toBeVisible();
+    const textoCuaderno = await page.locator('#tour-card').innerText();
+    expect(textoCuaderno).not.toContain('Paso 9.');
+    expect(textoCuaderno).not.toContain('Reconocimiento OCR');
+    await page.locator('#btn-tour-abrir-cuaderno').click();
+    await expect(page.locator('#modal-notas')).toBeVisible();
+    await expect(page.locator('#tour-card-body')).toContainText(/carpeta|folder/i);
+    await expect(page.locator('#tour-card-body')).toContainText(/buscar|search/i);
+
+    // Volver al Hub y verificar 0 modales/hints residuales
+    await page.locator('#btn-tour-hub').click();
+    await expect(page.locator('#tour-hub-overlay')).toBeVisible();
+    await expect(page.locator('#tour-drag-guide-hint')).toHaveCount(0);
+    await expect(page.locator('#tour-mouse-hint')).toHaveCount(0);
+    await expect(page.locator('#panel-subrayados')).toBeHidden();
+    await expect(page.locator('#panel-nota-rapida')).toBeHidden();
+    await expect(page.locator('#modal-notas')).toBeHidden();
+
+    expect(badResponses).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
 });

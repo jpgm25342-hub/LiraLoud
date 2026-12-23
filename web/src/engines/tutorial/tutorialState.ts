@@ -31,6 +31,14 @@ export interface HintKeyboardSnapshot {
   opciones?: OpcionesKeyboardHint;
 }
 
+export interface HintDragSnapshot {
+  pdfX0: number;
+  pdfY0: number;
+  pdfX1: number;
+  pdfY1: number;
+  textoBadge: string | null;
+}
+
 export interface TutorialRuntimeState {
   activo: boolean;
   completado: boolean;
@@ -92,6 +100,7 @@ export interface TutorialRuntimeState {
   timerResizeTour: ReturnType<typeof setTimeout> | null;
   ultimoHintMouse: HintMouseSnapshot | null;
   ultimoHintKbd: HintKeyboardSnapshot | null;
+  ultimoHintDrag: HintDragSnapshot | null;
   listenerResizePaso3: (() => void) | null;
   listenerMouseMovePaso3: ((e: MouseEvent) => void) | null;
   listenerContextMenuPaso3: ((e: MouseEvent) => void) | null;
@@ -161,6 +170,7 @@ export const tutorialState: TutorialRuntimeState = {
   timerResizeTour: null,
   ultimoHintMouse: null,
   ultimoHintKbd: null,
+  ultimoHintDrag: null,
   listenerResizePaso3: null,
   listenerMouseMovePaso3: null,
   listenerContextMenuPaso3: null,

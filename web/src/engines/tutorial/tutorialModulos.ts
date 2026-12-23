@@ -286,9 +286,9 @@ export const MODULOS_TUTORIAL: ModuloTutorialDef[] = [
     numero: 6,
     icono: 'nota',
     tituloKey: 'tour-mod-m6-titulo',
-    tituloFallback: 'Estudio: Subrayados, Recortes y Notas',
+    tituloFallback: 'Subrayados, Recortes y Notas',
     descKey: 'tour-mod-m6-desc',
-    descFallback: 'Resalta pasajes, recorta diagramas y organiza tus apuntes sin salir del visor.',
+    descFallback: 'Resalta pasajes clave, captura gráficas o imágenes y organiza tus notas sin salir de la lectura.',
     submodulos: [
       {
         id: 'm6_subrayado',
@@ -299,7 +299,7 @@ export const MODULOS_TUTORIAL: ModuloTutorialDef[] = [
         descKey: 'tour-sub-m6-subrayar-desc',
         descFallback: 'Marca ideas clave por color directamente sobre las páginas del documento.',
         formato: 'practica',
-        pasoIds: ['paso_10l_subrayar_azul', 'paso_10m_subrayar_rosa'],
+        pasoIds: ['paso_m6_extraccion_intro', 'paso_10l_subrayar_azul', 'paso_10m_subrayar_rosa'],
         bootstrap: 'demo_extraccion',
       },
       {
@@ -312,6 +312,7 @@ export const MODULOS_TUTORIAL: ModuloTutorialDef[] = [
         descFallback: 'Captura gráficos o tablas con recorte rectangular y expórtalos desde el gestor.',
         formato: 'practica',
         pasoIds: [
+          'paso_m6_recorte_gesto',
           'paso_10n_capturar_recorte',
           'paso_10o_abrir_gestor',
           'paso_10p_explorar_gestor',
@@ -327,7 +328,7 @@ export const MODULOS_TUTORIAL: ModuloTutorialDef[] = [
         descKey: 'tour-sub-m6-notas-desc',
         descFallback: 'Crea notas flotantes con Alt+N y gestiona el cuaderno completo con N.',
         formato: 'practica',
-        pasoIds: ['paso_10q_nota_rapida', 'paso_10r_cuaderno_apuntes'],
+        pasoIds: ['paso_m6_notas_intro', 'paso_10q_nota_rapida', 'paso_10r_cuaderno_apuntes'],
         bootstrap: 'demo_notas',
       },
     ],
