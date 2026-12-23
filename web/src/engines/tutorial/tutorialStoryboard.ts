@@ -72,6 +72,8 @@ interface StoryboardRuntimeState {
   fallbackDurationMs: number;
   audioSyncActive: boolean;
   progresoActual: number;
+  lastCueId: string | null;
+  onCueChange: ((cueId: string) => void) | null;
 }
 
 const state: StoryboardRuntimeState = {
@@ -82,6 +84,8 @@ const state: StoryboardRuntimeState = {
   fallbackDurationMs: 8000,
   audioSyncActive: false,
   progresoActual: 0,
+  lastCueId: null,
+  onCueChange: null,
 };
 
 function limpiarFallbackTimer(): void {
@@ -137,6 +141,17 @@ function aplicarProgresoDOM(progreso01: number): void {
   });
 
   sincronizarEscenasDOM(stage, actualId);
+
+  if (actualId && actualId !== state.lastCueId) {
+    state.lastCueId = actualId;
+    if (state.onCueChange) {
+      try {
+        state.onCueChange(actualId);
+      } catch {
+        // Ignorar errores de DOM si el modal/menú aún no está montado
+      }
+    }
+  }
 }
 
 function iniciarFallbackClock(): void {
@@ -159,7 +174,8 @@ function iniciarFallbackClock(): void {
 export function iniciarStoryboardPaso(
   stageEl: HTMLElement | null,
   textoLocucionHtml: string,
-  cueDefs: StoryboardCueDef[]
+  cueDefs: StoryboardCueDef[],
+  onCueChange?: (cueId: string) => void
 ): void {
   detenerStoryboardPaso();
   if (!stageEl || !Array.isArray(cueDefs) || cueDefs.length === 0) return;
@@ -171,6 +187,8 @@ export function iniciarStoryboardPaso(
   state.stageEl = stageEl;
   state.audioSyncActive = false;
   state.fallbackDurationMs = durationMs;
+  state.lastCueId = null;
+  state.onCueChange = onCueChange ?? null;
   state.cues = cueDefs.map((def, idx) => ({
     id: def.id,
     atPct: calcularProgresoPalabraPure(
@@ -203,6 +221,7 @@ export function completarStoryboardPaso(): void {
 export function reiniciarStoryboardPaso(): void {
   if (!state.stageEl || !state.stageEl.isConnected || state.cues.length === 0) return;
   state.audioSyncActive = false;
+  state.lastCueId = null;
   aplicarProgresoDOM(0);
   iniciarFallbackClock();
 }
@@ -213,4 +232,6 @@ export function detenerStoryboardPaso(): void {
   state.cues = [];
   state.audioSyncActive = false;
   state.progresoActual = 0;
+  state.lastCueId = null;
+  state.onCueChange = null;
 }

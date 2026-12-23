@@ -11,6 +11,11 @@ import { getTourText } from './tutorialDatos';
 import { cerrarExploradorSimuladoTutorial } from './tutorialExploradorSimulado';
 import { tutorialHooks } from './tutorialHooks';
 import {
+  cerrarMenuOcrTour,
+  cerrarModalDescargaTour,
+  quitarResaltadoTour,
+} from './tutorialMotor';
+import {
   MODULOS_TUTORIAL,
   calcularProgresoTutorial,
   marcarModuloCompletadoPure,
@@ -22,7 +27,7 @@ import {
   obtenerSiguienteSubmodulo,
   obtenerSubmoduloPorId,
 } from './tutorialModulos';
-import { quitarResaltadoTour } from './tutorialMotor';
+// removed duplicate import
 import { mostrarSelectorIdiomaInicial } from './tutorialSelectorIdioma';
 import {
   getTutorialHostWindow,
@@ -471,6 +476,9 @@ export function mostrarCierreBloqueTutorial(): void {
   const modalConfig = document.getElementById('modalConfig');
   if (modalConfig) modalConfig.style.display = 'none';
   document.body.classList.remove('tour-config-abierto');
+  document.body.classList.remove('tour-descarga-abierto');
+  cerrarMenuOcrTour();
+  cerrarModalDescargaTour();
   quitarResaltadoTour();
 
   const card = document.getElementById('tour-card');

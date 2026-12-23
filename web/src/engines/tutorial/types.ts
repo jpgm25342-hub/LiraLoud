@@ -64,6 +64,9 @@ export type AnimacionTourId =
   | 'anim-m6-extraccion-intro'
   | 'anim-m6-recorte-drag'
   | 'anim-m6-notas-flujo'
+  | 'anim-m7-ocr-escaneo'
+  | 'anim-m7-ocr-modos'
+  | 'anim-m7-exportar-audio-pdf'
   | 'anim-m9-temas-colores'
   | 'anim-m9-resaltado-palabras'
   | 'anim-modo-zen'
@@ -155,6 +158,7 @@ export interface PasoTour {
   getLocucion?: () => string;
   animacionId?: AnimacionTourId;
   storyboardCues?: StoryboardCueDef[];
+  onCueChange?: (cueId: string) => void;
   targetSelector?: string;
   getTargets?: () => Array<HTMLElement | null | undefined>;
   posicion?: PosicionCardTour | (() => PosicionCardTour);

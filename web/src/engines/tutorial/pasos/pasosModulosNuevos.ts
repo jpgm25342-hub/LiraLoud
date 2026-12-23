@@ -10,6 +10,7 @@ import type { PasoTour } from '../types';
 import { PASOS_LECTURA_TEATRO_BROCHA } from './pasosLecturaTeatroBrocha';
 import { PASOS_MODULOS_5 } from './pasosModulos5';
 import { PASOS_MODULOS_6 } from './pasosModulos6';
+import { PASOS_MODULOS_7_OCR } from './pasosModulos7Ocr';
 import { PASOS_MODULOS_9_ESTILO } from './pasosModulos9Estilo';
 import { esMinimalistaDom } from './pasosLecturaHelpers';
 import {
@@ -371,5 +372,6 @@ export const PASOS_MODULOS_NUEVOS: PasoTour[] = [
   ...PASOS_LECTURA_TEATRO_BROCHA,
   ...PASOS_MODULOS_5,
   ...PASOS_MODULOS_6,
+  ...PASOS_MODULOS_7_OCR,
   ...PASOS_MODULOS_9_ESTILO,
 ];

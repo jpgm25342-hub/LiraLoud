@@ -42,11 +42,18 @@ export function cerrarModalDescargaTour(): void {
   getTutorialHostWindow()?.cerrarModalDescarga?.();
   const modalDescarga = document.getElementById('modal-descarga');
   if (modalDescarga) modalDescarga.style.display = 'none';
+  document.body.classList.remove('tour-descarga-abierto');
 }
 
 export function cerrarMenuOcrTour(): void {
+  const detOcr = document.getElementById('zen-details-ocr') as HTMLDetailsElement | null;
+  const estabaAbiertoZen = Boolean(detOcr?.open);
   setDetailsOpenTour('zen-details-ocr', false);
-  document.getElementById('dropdown-ocr-menu')?.classList.remove('show');
+  document.getElementById('dropdown-ocr-menu')?.classList.remove('show', 'activo');
+  if (estabaAbiertoZen) {
+    document.body.classList.remove('tour-activo-zen-menu');
+    ocultarPanelZenTour('zen-panel-menu');
+  }
 }
 
 export function desactivarTraduccionYSubtitulosTour(): void {

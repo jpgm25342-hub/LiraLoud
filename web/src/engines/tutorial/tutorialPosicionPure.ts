@@ -11,6 +11,7 @@ export const CLASES_MODAL_DERECHO_TOUR = [
   'tour-ia-abierto',
   'tour-gestor-abierto',
   'tour-config-abierto',
+  'tour-descarga-abierto',
 ] as const;
 
 const PASOS_IA_MODAL_TOUR = new Set([
@@ -62,6 +63,7 @@ export function resolverClaseModalDerechoTour(pasoId: string | undefined): strin
   if (PASOS_TEATRO_MODAL_TOUR.has(pasoId)) return 'tour-teatro-abierto';
   if (PASOS_IA_MODAL_TOUR.has(pasoId)) return 'tour-ia-abierto';
   if (pasoId === 'paso_10p_explorar_gestor') return 'tour-gestor-abierto';
+  if (pasoId === 'paso_10t_descargar_audio') return 'tour-descarga-abierto';
   if (PASOS_CONFIG_MODAL_TOUR.has(pasoId)) return 'tour-config-abierto';
   return null;
 }
@@ -91,7 +93,7 @@ export function calcularTopModalDerecho(
   modalBoxTop: number | null
 ): number {
   const maxTop = viewportHeight - cardHeight - 24;
-  if (claseModal === 'tour-config-abierto') {
+  if (claseModal === 'tour-config-abierto' || claseModal === 'tour-descarga-abierto') {
     if (modalBoxTop !== null && modalBoxTop > 0) {
       return Math.max(80, Math.min(maxTop, Math.round(modalBoxTop + 20)));
     }

@@ -19,6 +19,11 @@ import {
   renderAnimM6RecorteDrag,
 } from './animaciones/animacionesModulo6';
 import {
+  renderAnimM7OcrEscaneo,
+  renderAnimM7OcrModos,
+  renderAnimM7ExportarAudioPdf,
+} from './animaciones/animacionesModulo7Ocr';
+import {
   renderAnimEstiloPreferencias,
   renderAnimM9ResaltadoPalabras,
   renderAnimM9TemasColores,
@@ -46,6 +51,9 @@ export const ANIMACIONES_TOUR_IDS: readonly AnimacionTourId[] = [
   'anim-m6-extraccion-intro',
   'anim-m6-recorte-drag',
   'anim-m6-notas-flujo',
+  'anim-m7-ocr-escaneo',
+  'anim-m7-ocr-modos',
+  'anim-m7-exportar-audio-pdf',
   'anim-m9-temas-colores',
   'anim-m9-resaltado-palabras',
   'anim-modo-zen',
@@ -415,6 +423,9 @@ const RENDER_ANIMACION_MAP: Record<AnimacionTourId, () => string> = {
   'anim-m6-extraccion-intro': renderAnimM6ExtraccionIntro,
   'anim-m6-recorte-drag': renderAnimM6RecorteDrag,
   'anim-m6-notas-flujo': renderAnimM6NotasFlujo,
+  'anim-m7-ocr-escaneo': renderAnimM7OcrEscaneo,
+  'anim-m7-ocr-modos': renderAnimM7OcrModos,
+  'anim-m7-exportar-audio-pdf': renderAnimM7ExportarAudioPdf,
   'anim-m9-temas-colores': renderAnimM9TemasColores,
   'anim-m9-resaltado-palabras': renderAnimM9ResaltadoPalabras,
   'anim-modo-zen': renderAnimModoZen,

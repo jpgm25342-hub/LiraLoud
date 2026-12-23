@@ -153,8 +153,13 @@ function cerrarPanelesAjenosAlPasoTutorial(pasoActualId: string): void {
     desactivarTraduccionYSubtitulosTour();
   }
   cerrarPanelesNotasYGestorAjenos(pasoActualId);
-  if (pasoActualId !== 'paso_10s_reconocimiento_ocr') cerrarMenuOcrTour();
-  if (pasoActualId !== 'paso_10t_descargar_audio') cerrarModalDescargaTour();
+  const saliendo = !esTutorialActivo() || tutorialState.hubAbierto;
+  if (saliendo || (pasoActualId !== 'paso_m7_ocr_modos' && pasoActualId !== 'paso_10s_reconocimiento_ocr')) {
+    cerrarMenuOcrTour();
+  }
+  if (saliendo || pasoActualId !== 'paso_10t_descargar_audio') {
+    cerrarModalDescargaTour();
+  }
   if (!PASOS_EDICION_TOUR.has(pasoActualId)) setDetailsOpenTour('zen-details-edicion-bar', false);
   if (!PASOS_CONFIG_TOUR.has(pasoActualId)) {
     document.body.classList.remove('tour-config-abierto');

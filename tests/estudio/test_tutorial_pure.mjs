@@ -224,7 +224,7 @@ test('tutorialModulos y PASOS_TOUR_GUI: cero pasoIds colgantes', async () => {
 
 test('tutorialAnimaciones: 16 animaciones válidas sin colores hardcodeados', async () => {
   const m = await tutorialMod;
-  assert.equal(m.ANIMACIONES_TOUR_IDS.length, 26);
+  assert.equal(m.ANIMACIONES_TOUR_IDS.length, 29);
   assert.ok(m.ANIMACIONES_TOUR_IDS.includes('anim-m5-ia-motores'), 'Debe incluir anim-m5-ia-motores');
   assert.ok(m.ANIMACIONES_TOUR_IDS.includes('anim-m5-trad-motores'), 'Debe incluir anim-m5-trad-motores');
   assert.ok(m.ANIMACIONES_TOUR_IDS.includes('anim-m5-trad-documento'), 'Debe incluir anim-m5-trad-documento');
@@ -1055,6 +1055,67 @@ test('Módulo 9 · Estilo, Modo Zen y Preferencias (T29)', async () => {
     assert.ok(esJson[key], `Falta ${key} en es.json`);
     assert.ok(enJson[key], `Falta ${key} en en.json`);
   }
+});
+
+test('Módulo 7 · OCR y Exportación (T31/T33)', async () => {
+  const m = await tutorialMod;
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+
+  // 1. Submódulos M7 con pasoIds exactos (sin paso_10s_reconocimiento_ocr redundante)
+  const m7 = m.MODULOS_TUTORIAL.find((mod) => mod.id === 'm7');
+  assert.ok(m7, 'Módulo m7 debe existir');
+  const m7Ocr = m7.submodulos.find((s) => s.id === 'm7_ocr');
+  const m7Mp3 = m7.submodulos.find((s) => s.id === 'm7_mp3');
+  assert.deepEqual(m7Ocr?.pasoIds, ['paso_m7_ocr_imagen_intro', 'paso_m7_ocr_modos']);
+  assert.deepEqual(m7Mp3?.pasoIds, ['paso_m7_exportar_intro', 'paso_10t_descargar_audio']);
+
+  // 2. 3 animaciones .tour-anim-scenes con 3 escenas cada una y 0 colores hardcodeados
+  const anims = ['anim-m7-ocr-escaneo', 'anim-m7-ocr-modos', 'anim-m7-exportar-audio-pdf'];
+  for (const id of anims) {
+    assert.ok(m.ANIMACIONES_TOUR_IDS.includes(id), `Falta animación ${id}`);
+    const html = m.renderizarAnimacionTourHtml(id);
+    assert.ok(html.includes('tour-anim-scenes'), `${id} debe usar .tour-anim-scenes`);
+    const scenes = (html.match(/tour-anim-scene/g) || []).length;
+    assert.ok(scenes >= 3, `${id} debe tener al menos 3 escenas`);
+    assert.equal(/#[0-9a-fA-F]{3,8}|rgb\(|rgba\(/i.test(html), false, `${id} no debe tener colores hardcodeados`);
+  }
+  const htmlExp = m.renderizarAnimacionTourHtml('anim-m7-exportar-audio-pdf');
+  assert.ok(htmlExp.includes('tour-anim-m7-mouse-walk'), 'anim-m7-exportar-audio-pdf debe incluir .tour-anim-m7-mouse-walk');
+
+  // 3. Intros con autoAvanzarTrasLectura, storyboardCues >= 3 y onCueChange en pasos en vivo
+  for (const id of ['paso_m7_ocr_imagen_intro', 'paso_m7_ocr_modos', 'paso_m7_exportar_intro']) {
+    const paso = m.PASOS_TOUR_GUI.find((p) => p.id === id);
+    assert.ok(paso, `Debe existir ${id}`);
+    assert.equal(paso.autoAvanzarTrasLectura, true, `${id} debe tener autoAvanzarTrasLectura: true`);
+    assert.ok((paso.storyboardCues?.length ?? 0) >= 3, `${id} debe tener >= 3 storyboardCues`);
+  }
+  for (const id of ['paso_m7_ocr_modos', 'paso_10t_descargar_audio']) {
+    const paso = m.PASOS_TOUR_GUI.find((p) => p.id === id);
+    assert.ok(paso, `Debe existir ${id}`);
+    assert.equal(typeof paso.onCueChange, 'function', `${id} debe definir onCueChange`);
+    assert.ok((paso.storyboardCues?.length ?? 0) >= 2, `${id} debe definir storyboardCues`);
+  }
+  assert.equal(m.resolverClaseModalDerechoTour('paso_10t_descargar_audio'), 'tour-descarga-abierto');
+
+  // 4. Copy ES/EN sin Paso 9.8/9.9, sin Audio de Estudio, sin en azul, sin Configuración en btnDescargaContinuar
+  const extraccionJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'web/src/engines/tutorial/datos/extraccionEsIt.json'), 'utf8'));
+  for (const lang of ['es', 'en']) {
+    const cfg = extraccionJson[lang];
+    assert.equal(/9\.8|9\.9/.test(cfg.tituloOCR + cfg.tituloDescarga), false, `${lang}: sin Paso 9.8/9.9`);
+    assert.equal(/Audio de Estudio|Study Audio/i.test(cfg.tituloDescarga + cfg.instDescarga), false, `${lang}: sin Audio de Estudio`);
+    assert.equal(/Configuración|Settings/i.test(cfg.btnDescargaContinuar), false, `${lang}: sin Configuración en btnDescargaContinuar`);
+  }
+
+  // 5. claveIconoPasoTour
+  assert.equal(m.claveIconoPasoTour('paso_m7_ocr_imagen_intro'), 'buscar');
+  assert.equal(m.claveIconoPasoTour('paso_m7_ocr_modos'), 'buscar');
+  assert.equal(m.claveIconoPasoTour('paso_m7_exportar_intro'), 'descarga');
+
+  // 6. Índices estables preservados
+  assert.equal(m.PASOS_TOUR_GUI[0]?.id, 'paso_1_lanzador');
+  assert.equal(m.PASOS_TOUR_GUI[6]?.id, 'paso_6_abrir_abreviaturas');
+  assert.equal(m.PASOS_TOUR_GUI[m.PASOS_TOUR_GUI.length - 1]?.id, 'paso_12_final');
 });
 
 

@@ -1165,4 +1165,74 @@ test.describe('LiraLoud v3 — Tutorial Modular Estilo Sifu (M1–M9)', () => {
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
   });
+
+  test('Módulo 7 · OCR y Exportación (Audio y PDF) renderiza escenas .tour-anim-scenes y vuelve limpio al Hub', async ({ page }) => {
+    const { consoleErrors, pageErrors, badResponses } = attachListeners(page);
+
+    await installEelMock(page);
+    await page.goto('/', { waitUntil: 'load' });
+    await expect(page.locator('#pantalla-carga')).toHaveCount(0, { timeout: 15_000 });
+
+    // 1. Hub muestra 07 OCR y Exportación
+    await page.evaluate(() => {
+      ((window as unknown as { __liraApp: TutorialTestWindow }).__liraApp).abrirTutorial?.(0, { abrirHub: true });
+    });
+    await expect(page.locator('#tour-hub-overlay')).toBeVisible();
+    const filaM7 = page.locator('[data-tour-toggle-modulo="m7"]');
+    await expect(filaM7).toContainText('07');
+    await filaM7.click();
+
+    // 2. Lanzar m7_ocr (2 láminas: paso_m7_ocr_imagen_intro -> paso_m7_ocr_modos con menú OCR en vivo)
+    await page.locator('[data-tour-iniciar-submodulo="m7_ocr"]').click();
+    await expect(page.locator('#tour-card')).toBeVisible();
+    await expect(page.locator('#tour-card .tour-anim-scene')).toHaveCount(3);
+    await expect(page.locator('#btn-zen-menu.tour-spotlight-active')).toHaveCount(0);
+
+    await page.locator('#btn-tour-next').click();
+    await expect(page.locator('#tour-card .tour-anim-scene')).toHaveCount(3);
+    await expect(page.locator('#tour-card')).toContainText(/Forzar OCR|Rango|Alta precisión/i);
+    const ocrAbierto = await page.evaluate(() => {
+      const zenDet = document.getElementById('zen-details-ocr') as HTMLDetailsElement | null;
+      const deskMenu = document.getElementById('dropdown-ocr-menu');
+      return Boolean(zenDet?.open || deskMenu?.classList.contains('activo'));
+    });
+    expect(ocrAbierto).toBe(true);
+
+    // 3. Volver al Hub y lanzar m7_mp3 -> paso_m7_exportar_intro -> paso_10t_descargar_audio
+    await page.locator('#btn-tour-hub').click();
+    await expect(page.locator('#tour-hub-overlay')).toBeVisible();
+    const ocrCerrado = await page.evaluate(() => {
+      const zenDet = document.getElementById('zen-details-ocr') as HTMLDetailsElement | null;
+      const deskMenu = document.getElementById('dropdown-ocr-menu');
+      return !zenDet?.open && !deskMenu?.classList.contains('activo');
+    });
+    expect(ocrCerrado).toBe(true);
+
+    const btnSubMp3 = page.locator('[data-tour-iniciar-submodulo="m7_mp3"]');
+    if (!(await btnSubMp3.isVisible())) {
+      await page.locator('[data-tour-toggle-modulo="m7"]').click();
+    }
+    await btnSubMp3.click();
+
+    await expect(page.locator('#tour-card .tour-anim-scene')).toHaveCount(3);
+    await expect(page.locator('#tour-card .tour-anim-m7-mouse-walk')).toHaveCount(1);
+    await expect(page.locator('#btn-zen-menu.tour-spotlight-active')).toHaveCount(0);
+    await expect(page.locator('#tour-card')).toContainText(/Audio|PDF/i);
+
+    await page.locator('#btn-tour-next').click();
+    await expect(page.locator('#modal-descarga')).toBeVisible();
+    await expect(page.locator('body')).toHaveClass(/tour-descarga-abierto/);
+    await expect(page.locator('#tour-card')).not.toContainText(/Paso 9\.9|Configuración/i);
+
+    // 4. Retorno al Hub limpia #modal-descarga y tour-descarga-abierto
+    await page.locator('#btn-tour-hub').click();
+    await expect(page.locator('#tour-hub-overlay')).toBeVisible();
+    await expect(page.locator('#modal-descarga')).toBeHidden();
+    await expect(page.locator('body')).not.toHaveClass(/tour-descarga-abierto/);
+    await expect(page.locator('#tour-mouse-hint')).toHaveCount(0);
+
+    expect(badResponses).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
 });
