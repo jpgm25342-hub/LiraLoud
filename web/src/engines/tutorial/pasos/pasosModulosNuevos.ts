@@ -10,6 +10,7 @@ import type { PasoTour } from '../types';
 import { PASOS_LECTURA_TEATRO_BROCHA } from './pasosLecturaTeatroBrocha';
 import { PASOS_MODULOS_5 } from './pasosModulos5';
 import { PASOS_MODULOS_6 } from './pasosModulos6';
+import { PASOS_MODULOS_9_ESTILO } from './pasosModulos9Estilo';
 import { esMinimalistaDom } from './pasosLecturaHelpers';
 import {
   obtenerInstruccionFiltrosPaso3,
@@ -295,35 +296,6 @@ export const PASOS_MODULOS_NUEVOS: PasoTour[] = [
       ),
   },
   {
-    id: 'paso_estilo_zen',
-    animacionId: 'anim-modo-zen',
-    targetSelector: '#btn-zen-menu, #chk-modo-zen, #btn-config',
-    posicion: 'below-offset',
-    getTitulo: () => getTourText('tour-paso-zen-titulo', 'Estilo: Modo Zen y Dock flotante'),
-    getInstruccion: () =>
-      getTourText(
-        'tour-paso-zen-inst',
-        'Cuando querés concentrarte solo en la lectura, los menús pueden distraer. Activá el <b>Modo Zen</b> para despejar la barra superior y dejar únicamente un pequeño dock flotante con los controles esenciales.'
-      ),
-    getDetalleExtra: () =>
-      getTourText(
-        'tour-paso-zen-extra',
-        'Ideal para lectura inmersiva sin distracciones.'
-      ),
-  },
-  {
-    id: 'paso_estilo_temas_atajos',
-    animacionId: 'anim-estilo-preferencias',
-    targetSelector: '#btn-config, #modalConfig',
-    posicion: 'below-offset',
-    getTitulo: () => getTourText('tour-paso-temas-titulo', 'Temas, Atajos, Rendimiento e Idioma'),
-    getInstruccion: () =>
-      getTourText(
-        'tour-paso-temas-inst',
-        'Cada persona lee más cómoda a su manera. Desde <b>Configuración</b> podés elegir entre tema <b>Claro, Oscuro o Sepia</b>, ajustar atajos de teclado, cambiar el idioma y adaptar el rendimiento a tu equipo.'
-      ),
-  },
-  {
     id: 'paso_m4_abrev_intro',
     animacionId: 'anim-m4-abreviaturas-intro',
     autoAvanzarTrasLectura: true,
@@ -399,4 +371,5 @@ export const PASOS_MODULOS_NUEVOS: PasoTour[] = [
   ...PASOS_LECTURA_TEATRO_BROCHA,
   ...PASOS_MODULOS_5,
   ...PASOS_MODULOS_6,
+  ...PASOS_MODULOS_9_ESTILO,
 ];

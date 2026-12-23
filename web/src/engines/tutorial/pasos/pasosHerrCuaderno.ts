@@ -89,7 +89,10 @@ function actualizarTarjetaCuadernoAbierto(avanzarAlSiguiente: () => void): void 
 function vincularTriggersCuaderno(onModalAbierto: () => void): void {
   const btnTour = document.getElementById('btn-tour-abrir-cuaderno');
   if (btnTour) {
-    btnTour.onclick = () => { getTutorialHostWindow()?.abrirModalNotas?.(); onModalAbierto(); };
+    btnTour.onclick = () => {
+      getTutorialHostWindow()?.abrirModalNotas?.();
+      if (esModalNotasAbierto(true)) onModalAbierto();
+    };
   }
   if (esMinimalistaDom()) {
     const panelMenu = document.getElementById('zen-panel-menu');

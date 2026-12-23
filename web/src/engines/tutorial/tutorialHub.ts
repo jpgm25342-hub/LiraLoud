@@ -468,6 +468,9 @@ export function mostrarCierreBloqueTutorial(): void {
   tutorialHooks.detenerAudioTutorial();
   tutorialHooks.limpiarListenersCondicionales();
   limpiarContextoTransitorioTutorial();
+  const modalConfig = document.getElementById('modalConfig');
+  if (modalConfig) modalConfig.style.display = 'none';
+  document.body.classList.remove('tour-config-abierto');
   quitarResaltadoTour();
 
   const card = document.getElementById('tour-card');

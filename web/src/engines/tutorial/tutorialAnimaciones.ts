@@ -18,6 +18,12 @@ import {
   renderAnimM6NotasFlujo,
   renderAnimM6RecorteDrag,
 } from './animaciones/animacionesModulo6';
+import {
+  renderAnimEstiloPreferencias,
+  renderAnimM9ResaltadoPalabras,
+  renderAnimM9TemasColores,
+  renderAnimModoZen,
+} from './animaciones/animacionesModulo9Estilo';
 import type { AnimacionTourId } from './types';
 
 export const ANIMACIONES_TOUR_IDS: readonly AnimacionTourId[] = [
@@ -40,6 +46,8 @@ export const ANIMACIONES_TOUR_IDS: readonly AnimacionTourId[] = [
   'anim-m6-extraccion-intro',
   'anim-m6-recorte-drag',
   'anim-m6-notas-flujo',
+  'anim-m9-temas-colores',
+  'anim-m9-resaltado-palabras',
   'anim-modo-zen',
   'anim-estilo-preferencias',
   'anim-ocr-audiolibro',
@@ -311,43 +319,6 @@ function renderAnimMargenesAuto(): string {
   `.trim();
 }
 
-function renderAnimModoZen(): string {
-  return `
-    <div class="tour-anim tour-anim-modo-zen" aria-hidden="true">
-      <div class="tour-anim-zen-barra">
-        <span class="tour-anim-zen-item">Archivo</span>
-        <span class="tour-anim-zen-item">Voz</span>
-        <span class="tour-anim-zen-item">Herramientas</span>
-      </div>
-      <div class="tour-anim-zen-flecha">↓</div>
-      <div class="tour-anim-zen-globo">
-        <svg viewBox="0 0 24 24" class="tour-anim-svg" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="9"/>
-          <path d="M8 12h8M12 8v8"/>
-        </svg>
-        <span>Dock Zen</span>
-      </div>
-    </div>
-  `.trim();
-}
-
-function renderAnimEstiloPreferencias(): string {
-  return `
-    <div class="tour-anim tour-anim-estilo-preferencias" aria-hidden="true">
-      <div class="tour-anim-temas">
-        <span class="tour-anim-tema-pill">☀️ Claro</span>
-        <span class="tour-anim-tema-pill">🌙 Oscuro</span>
-        <span class="tour-anim-tema-pill">📜 Sepia</span>
-      </div>
-      <div class="tour-anim-prefs-meta">
-        <span class="tour-anim-kbd">Ctrl + Espacio</span>
-        <span class="tour-anim-badge">⚡ Rendimiento</span>
-        <span class="tour-anim-badge">🌍 Idioma UI</span>
-      </div>
-    </div>
-  `.trim();
-}
-
 function renderAnimOcrAudiolibro(): string {
   return `
     <div class="tour-anim tour-anim-ocr-audiolibro" aria-hidden="true">
@@ -444,6 +415,8 @@ const RENDER_ANIMACION_MAP: Record<AnimacionTourId, () => string> = {
   'anim-m6-extraccion-intro': renderAnimM6ExtraccionIntro,
   'anim-m6-recorte-drag': renderAnimM6RecorteDrag,
   'anim-m6-notas-flujo': renderAnimM6NotasFlujo,
+  'anim-m9-temas-colores': renderAnimM9TemasColores,
+  'anim-m9-resaltado-palabras': renderAnimM9ResaltadoPalabras,
   'anim-modo-zen': renderAnimModoZen,
   'anim-estilo-preferencias': renderAnimEstiloPreferencias,
   'anim-ocr-audiolibro': renderAnimOcrAudiolibro,

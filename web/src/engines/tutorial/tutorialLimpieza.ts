@@ -3,6 +3,7 @@
  * Licensed under the Apache License, Version 2.0
  */
 
+import { cerrarConfiguracion } from '../../components/config/configRendimientoStore';
 import { cerrarTiendaVoces } from '../../components/tiendaVoces/tiendaVocesStore';
 import { $modoCapturaTeatro } from '../../components/teatro/teatroState';
 import {
@@ -45,6 +46,12 @@ const PASOS_CONFIG_TOUR = new Set([
   'paso_11d_tab_estilo',
   'paso_11e_tab_rendimiento',
   'paso_11f_tab_idioma',
+  'paso_m9_estilo_temas_vivo',
+  'paso_m9_botones_vivo',
+  'paso_m9_resaltado_vivo',
+  'paso_m9_atajos_vivo',
+  'paso_m9_rendimiento_vivo',
+  'paso_estilo_temas_atajos',
 ]);
 
 function limpiarTimersEIntervalosTutorial(): void {
@@ -151,6 +158,7 @@ function cerrarPanelesAjenosAlPasoTutorial(pasoActualId: string): void {
   if (!PASOS_EDICION_TOUR.has(pasoActualId)) setDetailsOpenTour('zen-details-edicion-bar', false);
   if (!PASOS_CONFIG_TOUR.has(pasoActualId)) {
     document.body.classList.remove('tour-config-abierto');
+    cerrarConfiguracion();
     const modalCfg = document.getElementById('modalConfig');
     if (modalCfg) modalCfg.style.display = 'none';
   }

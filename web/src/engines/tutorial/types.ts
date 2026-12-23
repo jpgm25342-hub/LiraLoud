@@ -64,6 +64,8 @@ export type AnimacionTourId =
   | 'anim-m6-extraccion-intro'
   | 'anim-m6-recorte-drag'
   | 'anim-m6-notas-flujo'
+  | 'anim-m9-temas-colores'
+  | 'anim-m9-resaltado-palabras'
   | 'anim-modo-zen'
   | 'anim-estilo-preferencias'
   | 'anim-ocr-audiolibro'

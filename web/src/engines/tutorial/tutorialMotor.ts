@@ -118,12 +118,13 @@ function activarTabLegacyTour(tabId: string): void {
 
 export function asegurarModalConfigAbiertoEnTab(tabId?: string): void {
   const win = getTutorialHostWindow();
+  const modal = document.getElementById('modalConfig');
   if (typeof win?.abrirConfiguracionEnTab === 'function' && tabId) {
     win.abrirConfiguracionEnTab(tabId);
+    if (modal) modal.style.display = 'flex';
     document.body.classList.add('tour-config-abierto');
     return;
   }
-  const modal = document.getElementById('modalConfig');
   if (modal && modal.style.display !== 'flex') {
     if (typeof win?.abrirConfiguracion === 'function') win.abrirConfiguracion();
     else modal.style.display = 'flex';

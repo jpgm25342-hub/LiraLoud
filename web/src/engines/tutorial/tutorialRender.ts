@@ -46,7 +46,7 @@ const REGLAS_ICONO_PASO: ReadonlyArray<[RegExp, string]> = [
   [/subray|nota|cuaderno|extraccion/, 'editar'],
   [/ocr/, 'buscar'],
   [/descarga/, 'descarga'],
-  [/config|estilo_zen|estilo_temas/, 'configuracion'],
+  [/config|estilo_zen|estilo_temas|paso_m9_/, 'configuracion'],
 ];
 
 export function claveIconoPasoTour(pasoId: string): string {

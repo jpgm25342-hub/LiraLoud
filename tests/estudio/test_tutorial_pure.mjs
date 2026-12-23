@@ -168,13 +168,18 @@ test('tutorialModulos: estructura Sifu M1–M9, navegación inteligente y cálcu
   assert.deepEqual(subIds('m4'), ['m4_diccionario', 'm4_teatro', 'm4_teatro_brocha']);
   assert.deepEqual(subIds('m5'), ['m5_ia', 'm5_traductor']);
   assert.deepEqual(subIds('m6'), ['m6_subrayado', 'm6_recortes', 'm6_notas']);
-  assert.deepEqual(subIds('m7'), ['m7_modo_zen', 'm7_temas_atajos']);
-  assert.deepEqual(subIds('m8'), ['m8_ocr', 'm8_mp3']);
-  assert.deepEqual(subIds('m9'), ['m9_vinietas_globos', 'm9_secuencia_teatro']);
+  assert.deepEqual(subIds('m7'), ['m7_ocr', 'm7_mp3']);
+  assert.deepEqual(subIds('m8'), ['m8_vinietas_globos', 'm8_secuencia_teatro']);
+  assert.deepEqual(subIds('m9'), [
+    'm9_temas_colores',
+    'm9_zen_botones',
+    'm9_resaltado_palabras',
+    'm9_preferencias_avanzadas',
+  ]);
 
   // Sin dictado de voz en M6
   const todosSubIds = m.MODULOS_TUTORIAL.flatMap((mod) => mod.submodulos.map((s) => s.id));
-  assert.equal(todosSubIds.length, 24);
+  assert.equal(todosSubIds.length, 26);
   assert.equal(todosSubIds.some((id) => id.includes('dictado')), false);
 
   // Navegación siguiente módulo / submódulo
@@ -182,7 +187,7 @@ test('tutorialModulos: estructura Sifu M1–M9, navegación inteligente y cálcu
   assert.equal(m.obtenerSiguienteModulo('m9'), null);
   assert.equal(m.obtenerSiguienteSubmodulo('m1_abrir')?.id, 'm1_lectura_filtros');
   assert.equal(m.obtenerSiguienteSubmodulo('m1_modos_lectura')?.id, 'm2_motores_voz');
-  assert.equal(m.obtenerSiguienteSubmodulo('m9_secuencia_teatro'), null);
+  assert.equal(m.obtenerSiguienteSubmodulo('m9_preferencias_avanzadas'), null);
 
   // Progreso: completar todos los submódulos de m4 marca m4 automáticamente
   let progreso = { completado: false, modulos_completados: [], submodulos_completados: [] };
@@ -197,7 +202,7 @@ test('tutorialModulos: estructura Sifu M1–M9, navegación inteligente y cálcu
   assert.equal(resumen.modulosCompletados, 1);
   assert.equal(resumen.totalModulos, 9);
   assert.equal(resumen.submodulosCompletados, 3);
-  assert.equal(resumen.totalSubmodulos, 24);
+  assert.equal(resumen.totalSubmodulos, 26);
   assert.equal(resumen.siguienteModuloRecomendadoId, 'm1');
 });
 
@@ -219,7 +224,7 @@ test('tutorialModulos y PASOS_TOUR_GUI: cero pasoIds colgantes', async () => {
 
 test('tutorialAnimaciones: 16 animaciones válidas sin colores hardcodeados', async () => {
   const m = await tutorialMod;
-  assert.equal(m.ANIMACIONES_TOUR_IDS.length, 24);
+  assert.equal(m.ANIMACIONES_TOUR_IDS.length, 26);
   assert.ok(m.ANIMACIONES_TOUR_IDS.includes('anim-m5-ia-motores'), 'Debe incluir anim-m5-ia-motores');
   assert.ok(m.ANIMACIONES_TOUR_IDS.includes('anim-m5-trad-motores'), 'Debe incluir anim-m5-trad-motores');
   assert.ok(m.ANIMACIONES_TOUR_IDS.includes('anim-m5-trad-documento'), 'Debe incluir anim-m5-trad-documento');
@@ -966,6 +971,90 @@ test('Módulo 6 (T28): 8 refinamientos de experiencia en vivo (Zen spotlight, ar
   assert.ok(/voice|dictat/i.test(enJson['tour-paso9-6-abierta-inst'] || '') && /Lira AI/i.test(enJson['tour-paso9-6-abierta-inst'] || ''), 'tour-paso9-6-abierta-inst (EN) debe explicar dictado por voz y Lira AI');
   assert.ok(/carpeta/i.test(esJson['tour-paso9-7-abierto-inst'] || '') && /buscar/i.test(esJson['tour-paso9-7-abierto-inst'] || ''), 'tour-paso9-7-abierto-inst (ES) debe explicar cambiar carpeta y buscar notas');
   assert.ok(/folder/i.test(enJson['tour-paso9-7-abierto-inst'] || '') && /search/i.test(enJson['tour-paso9-7-abierto-inst'] || ''), 'tour-paso9-7-abierto-inst (EN) debe explicar cambiar carpeta y buscar notas');
+});
+
+test('Módulo 9 · Estilo, Modo Zen y Preferencias (T29)', async () => {
+  const m = await tutorialMod;
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+
+  // 1. Orden coherente M7 (OCR/MP3) -> M8 (Cómic) -> M9 (Estilo, 4 submódulos)
+  const mod7 = m.MODULOS_TUTORIAL.find((x) => x.id === 'm7');
+  const mod8 = m.MODULOS_TUTORIAL.find((x) => x.id === 'm8');
+  const mod9 = m.MODULOS_TUTORIAL.find((x) => x.id === 'm9');
+  assert.equal(mod7?.icono, 'ocr');
+  assert.equal(mod8?.icono, 'comic');
+  assert.equal(mod9?.icono, 'estilo');
+  assert.equal(mod9?.submodulos.length, 4);
+  assert.equal(m.obtenerSiguienteModulo('m9'), null);
+
+  // 2. 4 animaciones .tour-anim-scenes de 3 escenas sin colores hardcodeados
+  for (const animId of [
+    'anim-m9-temas-colores',
+    'anim-modo-zen',
+    'anim-m9-resaltado-palabras',
+    'anim-estilo-preferencias',
+  ]) {
+    const html = m.renderizarAnimacionTourHtml(animId);
+    assert.ok(html.includes('tour-anim-scenes'), `${animId} debe usar .tour-anim-scenes`);
+    const scenes = (html.match(/tour-anim-scene(?=["'\s])/g) || []).length;
+    assert.equal(scenes, 3, `${animId} debe tener 3 escenas`);
+    assert.equal(/#[0-9a-fA-F]{3,8}\b/.test(html), false, `${animId} no debe tener colores hex`);
+  }
+
+  // 3. Los 9 pasos de M9 tienen autoAvanzarTrasLectura: true
+  const m9PasoIds = [
+    'paso_m9_estilo_intro',
+    'paso_m9_estilo_temas_vivo',
+    'paso_estilo_zen',
+    'paso_m9_botones_vivo',
+    'paso_m9_resaltado_intro',
+    'paso_m9_resaltado_vivo',
+    'paso_m9_atajos_vivo',
+    'paso_m9_rendimiento_vivo',
+    'paso_estilo_temas_atajos',
+  ];
+  for (const id of m9PasoIds) {
+    const paso = m.PASOS_TOUR_GUI.find((p) => p.id === id);
+    assert.ok(paso, `Debe existir el paso ${id}`);
+    assert.equal(paso.autoAvanzarTrasLectura, true, `${id} debe tener autoAvanzarTrasLectura: true`);
+  }
+
+  // 4. Pasos live de configuración mapean a tour-config-abierto y están en PASOS_CONFIG_TOUR
+  const vivos = [
+    'paso_m9_estilo_temas_vivo',
+    'paso_m9_botones_vivo',
+    'paso_m9_resaltado_vivo',
+    'paso_m9_atajos_vivo',
+    'paso_m9_rendimiento_vivo',
+    'paso_estilo_temas_atajos',
+  ];
+  const limpiezaSrc = fs.readFileSync(path.join(process.cwd(), 'web/src/engines/tutorial/tutorialLimpieza.ts'), 'utf8');
+  for (const id of vivos) {
+    assert.equal(m.resolverClaseModalDerechoTour(id), 'tour-config-abierto', `${id} debe resolver tour-config-abierto`);
+    assert.ok(limpiezaSrc.includes(`'${id}'`), `${id} debe estar en PASOS_CONFIG_TOUR`);
+  }
+
+  // 5. Índices estables preservados
+  assert.equal(m.PASOS_TOUR_GUI[0]?.id, 'paso_1_lanzador');
+  assert.equal(m.PASOS_TOUR_GUI[6]?.id, 'paso_6_abrir_abreviaturas');
+  assert.equal(m.PASOS_TOUR_GUI[m.PASOS_TOUR_GUI.length - 1]?.id, 'paso_12_final');
+
+  // 6. Paridad i18n ES/EN
+  const esJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'web/src/i18n/locales/es.json'), 'utf8'));
+  const enJson = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'web/src/i18n/locales/en.json'), 'utf8'));
+  for (const key of [
+    'tour-mod-m9-titulo',
+    'tour-sub-m9-temas-titulo',
+    'tour-sub-m9-zen-titulo',
+    'tour-sub-m9-resaltado-titulo',
+    'tour-sub-m9-prefs-titulo',
+    'tour-paso-m9-estilo-intro-titulo',
+    'tour-paso-m9-idioma-titulo',
+  ]) {
+    assert.ok(esJson[key], `Falta ${key} en es.json`);
+    assert.ok(enJson[key], `Falta ${key} en en.json`);
+  }
 });
 
 

@@ -97,8 +97,8 @@ const BOOTSTRAP_HANDLERS: Record<BootstrapSubmoduloTour, () => void> = {
     tutorialHooks.activarMocksTutorialExtraccion();
     tutorialHooks.cargarDemoExtraccion(false, false);
   },
-  config_audio: () => tutorialHooks.asegurarModalConfigAbiertoEnTab('tab-audio-btn'),
-  config_estilo: () => tutorialHooks.asegurarModalConfigAbiertoEnTab('tab-apariencia-btn'),
+  config_audio: () => tutorialHooks.asegurarModalConfigAbiertoEnTab('tab-karaoke'),
+  config_estilo: () => tutorialHooks.asegurarModalConfigAbiertoEnTab('tab-estilo'),
 };
 
 export function prepararContextoSubmoduloTutorial(bootstrap: BootstrapSubmoduloTour): void {

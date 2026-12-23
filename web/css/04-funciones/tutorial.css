@@ -3649,6 +3649,129 @@ body.tour-tienda-abierta #tour-card {
     }
 }
 
+/* ==================== MÓDULO 9: ESTILO, MODO ZEN Y PREFERENCIAS ==================== */
+.tour-anim-m9-page {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: var(--ui-radius-md);
+    border: 1px solid var(--ui-border);
+    background: var(--ui-card);
+}
+
+.tour-anim-m9-page-glare {
+    box-shadow: 0 0 0 2px var(--ui-contraste-tint);
+}
+
+.tour-anim-m9-page-tuned {
+    border-color: var(--ui-contraste);
+    background: var(--ui-elevated);
+}
+
+.tour-anim-m9-line {
+    height: 7px;
+    width: 78%;
+    border-radius: 4px;
+    background: var(--ui-border-strong);
+}
+
+.tour-anim-m9-line-lg { width: 92%; }
+.tour-anim-m9-line-sm { width: 54%; }
+
+.tour-anim-m9-badge-warn,
+.tour-anim-m9-badge-ok {
+    align-self: flex-start;
+    margin-top: 4px;
+    padding: 3px 8px;
+    border-radius: var(--ui-radius-sm);
+    font-size: 0.72rem;
+    font-weight: 600;
+    border: 1px solid var(--ui-contraste);
+    color: var(--ui-ink);
+    background: var(--ui-contraste-tint);
+}
+
+.tour-anim-m9-swatches,
+.tour-anim-m9-toolbar,
+.tour-anim-m9-toggles,
+.tour-anim-m9-karaoke-modes,
+.tour-anim-m9-keys,
+.tour-anim-m9-perf,
+.tour-anim-m9-lang {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    align-items: center;
+    padding: 8px;
+}
+
+.tour-anim-m9-swatch,
+.tour-anim-m9-pill,
+.tour-anim-m9-toggle,
+.tour-anim-m9-kbd {
+    padding: 4px 9px;
+    border-radius: var(--ui-radius-sm);
+    border: 1px solid var(--ui-border);
+    background: var(--ui-card);
+    color: var(--ui-ink);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.tour-anim-m9-swatch-dark,
+.tour-anim-m9-pill-active {
+    border-color: var(--ui-contraste);
+    background: var(--ui-contraste-tint);
+}
+
+.tour-anim-m9-zen-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+}
+
+.tour-anim-m9-dock-bubble {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 2px solid var(--ui-contraste);
+    background: var(--ui-contraste-tint);
+    color: var(--ui-ink);
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.tour-anim-m9-dock-chip,
+.tour-anim-m9-karaoke-box,
+.tour-anim-m9-sub-box {
+    padding: 8px 10px;
+    border-radius: var(--ui-radius-sm);
+    border: 1px solid var(--ui-border);
+    background: var(--ui-card);
+    color: var(--ui-ink);
+    font-size: 0.74rem;
+    text-align: center;
+}
+
+.tour-anim-m9-word-hl {
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--ui-contraste);
+    background: var(--ui-contraste-tint);
+    font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tour-anim-m9-page,
+    .tour-anim-m9-dock-bubble {
+        transition: none;
+        animation: none;
+    }
+}
+
 
 
 

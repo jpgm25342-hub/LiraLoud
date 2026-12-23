@@ -28,6 +28,12 @@ const PASOS_CONFIG_MODAL_TOUR = new Set([
   'paso_11f_tab_idioma',
   'paso_audio_eq_ducking',
   'paso_tienda_voicelab',
+  'paso_m9_estilo_temas_vivo',
+  'paso_m9_botones_vivo',
+  'paso_m9_resaltado_vivo',
+  'paso_m9_atajos_vivo',
+  'paso_m9_rendimiento_vivo',
+  'paso_estilo_temas_atajos',
 ]);
 
 const PASOS_TEATRO_MODAL_TOUR = new Set([
