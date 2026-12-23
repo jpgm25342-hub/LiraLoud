@@ -17,8 +17,9 @@ import { PASOS_LECTURA_INICIO } from './pasosLecturaInicio';
 import { PASOS_LECTURA_LIMITES } from './pasosLecturaLimites';
 import { PASOS_LECTURA_REPRODUCCION } from './pasosLecturaReproduccion';
 import { PASOS_LECTURA_TEATRO } from './pasosLecturaTeatro';
+import { PASOS_MODULOS_NUEVOS } from './pasosModulosNuevos';
 
-export { PASOS_HERR_OCR_CONFIG };
+export { PASOS_HERR_OCR_CONFIG, PASOS_MODULOS_NUEVOS };
 
 export const PASOS_LECTURA: PasoTour[] = [
   ...PASOS_LECTURA_INICIO,
@@ -36,6 +37,7 @@ export const PASOS_HERRAMIENTAS: PasoTour[] = [
   ...PASOS_HERR_EXTRACCION,
   ...PASOS_HERR_NOTAS,
   ...PASOS_HERR_CUADERNO,
+  ...PASOS_MODULOS_NUEVOS,
   ...PASOS_HERR_OCR_CONFIG,
 ];
 

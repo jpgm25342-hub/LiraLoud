@@ -99,15 +99,16 @@ export const PASOS_LECTURA_LIMITES: PasoTour[] = [
   },
   {
     id: 'paso_4b_limites_horizontales',
+    animacionId: 'anim-margenes-auto',
     getTargets: () => {
       const visor = document.getElementById('visor-container') || document.getElementById('lienzo-pdf');
       return visor ? [visor] : [];
     },
     posicion: 'adaptable-paso-1',
     sinSpotlightAnim: true,
-    getTitulo: () => getTourText('tour-paso4b-titulo', '↕️ Paso 4.2: Límites Horizontales (Omitir Encabezados)'),
-    getInstruccion: () => getTourText('tour-paso4b-instruccion', 'Ahora pasemos a los cortes horizontales, muy útiles cuando tenemos encabezados o pies de página repetitivos que no queremos leer.<br><br>👉 Mantén presionado <b>Shift + Clic izquierdo</b> mientras desplazas la línea azul superior debajo del encabezado, y luego sube la línea azul inferior por encima del pie de página.'),
-    getDetalleExtra: () => getTourText('tour-paso4b-detalle', '💡 <i>Con <b>Shift + arrastrar</b> desplazas toda la fila de límites horizontales al mismo tiempo.</i>'),
+    getTitulo: () => getTourText('tour-paso4b-titulo', '↕️ Paso 4.2: Límites Horizontales y Márgenes Automáticos'),
+    getInstruccion: () => getTourText('tour-paso4b-instruccion', 'LiraLoud <b>detecta los márgenes automáticamente</b> para omitir encabezados y pies de página, pero también puedes ajustarlos manualmente.<br><br>👉 Mantén presionado <b>Shift + Clic izquierdo</b> mientras desplazas la línea azul superior debajo del encabezado, y luego sube la línea azul inferior por encima del pie de página.'),
+    getDetalleExtra: () => getTourText('tour-paso4b-detalle', '💡 <i>Si prefieres controlar todo manualmente, puedes <b>desactivar la detección automática de márgenes</b> en el botón Auto-Layout o ajustar el deslizador de margen.</i>'),
     accionCondicional: ejecutarAccionPaso4b,
   },
   {

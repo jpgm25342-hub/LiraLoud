@@ -50,8 +50,7 @@ function accionPaso10a(siguiente: () => void): void {
         setTimeout(() => { tutorialState.subEtapaZenIA = 1; tutorialHooks.renderizarPasoTour(); }, 180);
       });
     } else {
-      const btnZenIA = (document.getElementById('btn-zen-ia')
-        || document.querySelector('#zen-panel-menu button[onclick*="abrirModalIA"]')) as HTMLElement | null;
+      const btnZenIA = document.getElementById('btn-zen-ia');
       registrarListenerUnicoTour(btnZenIA, () => {
         document.body.classList.remove('tour-activo-zen-menu');
         win?.abrirModalIA?.();
@@ -92,7 +91,7 @@ export const PASOS_HERR_IA: PasoTour[] = [
       if (esMinimalistaDom()) {
         const el = tutorialState.subEtapaZenIA === 0
           ? document.getElementById('btn-zen-menu')
-          : (document.getElementById('btn-zen-ia') || document.querySelector<HTMLElement>('#zen-panel-menu button[onclick*="abrirModalIA"]'));
+          : document.getElementById('btn-zen-ia');
         return el ? [el] : [];
       }
       const btn = document.getElementById('btn-ia');

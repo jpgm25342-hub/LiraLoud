@@ -1,0 +1,422 @@
+/* LiraLoud
+ * Copyright 2026 José Pablo González Macías
+ * Licensed under the Apache License, Version 2.0
+ */
+
+import type { AnimacionTourId } from './types';
+
+export const ANIMACIONES_TOUR_IDS: readonly AnimacionTourId[] = [
+  'anim-que-es-liraloud',
+  'anim-filtros-escenarios',
+  'anim-modos-escenarios',
+  'anim-modelos-nube-local',
+  'anim-modelos-voz',
+  'anim-modos-lectura',
+  'anim-tienda-recorrido',
+  'anim-eq-ducking',
+  'anim-tienda-clonacion',
+  'anim-margenes-auto',
+  'anim-modo-zen',
+  'anim-estilo-preferencias',
+  'anim-ocr-audiolibro',
+  'anim-comic-vinietas',
+  'anim-comic-teatro',
+] as const;
+
+function renderAnimQueEsLiraLoud(): string {
+  return `
+    <div class="tour-anim tour-anim-que-es-liraloud" aria-hidden="true">
+      <div class="tour-anim-ql-hero" data-cue="intro">
+        <svg viewBox="0 0 24 24" class="tour-anim-svg tour-anim-draw-svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        <svg viewBox="0 0 64 20" class="tour-anim-ql-wave tour-anim-draw-svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M2 10 Q 10 2, 18 10 T 34 10 T 50 10 T 62 10"/>
+        </svg>
+        <span class="tour-anim-ql-badge">LiraLoud</span>
+      </div>
+      <div class="tour-anim-ql-grid">
+        <div class="tour-anim-ql-card" data-cue="pdf">
+          <svg viewBox="0 0 24 24" class="tour-anim-svg tour-anim-draw-svg" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <span>PDF</span>
+        </div>
+        <div class="tour-anim-ql-card" data-cue="word">
+          <svg viewBox="0 0 24 24" class="tour-anim-svg tour-anim-draw-svg" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 4h16v16H4z"/>
+            <path d="M8 9l2 6 2-4 2 4 2-6"/>
+          </svg>
+          <span>Word</span>
+        </div>
+        <div class="tour-anim-ql-card" data-cue="epub">
+          <svg viewBox="0 0 24 24" class="tour-anim-svg tour-anim-draw-svg" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 5a2 2 0 0 1 2-2h5v16H6a2 2 0 0 0-2 2V5z"/>
+            <path d="M20 5a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 2V5z"/>
+          </svg>
+          <span>EPUB</span>
+        </div>
+        <div class="tour-anim-ql-card" data-cue="txt">
+          <svg viewBox="0 0 24 24" class="tour-anim-svg tour-anim-draw-svg" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="7" x2="19" y2="7"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <line x1="5" y1="17" x2="13" y2="17"/>
+          </svg>
+          <span>TXT</span>
+        </div>
+        <div class="tour-anim-ql-card" data-cue="imagenes">
+          <svg viewBox="0 0 24 24" class="tour-anim-svg tour-anim-draw-svg" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <circle cx="8.5" cy="9.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 20"/>
+          </svg>
+          <span>Imágenes</span>
+        </div>
+        <div class="tour-anim-ql-card" data-cue="comics">
+          <svg viewBox="0 0 24 24" class="tour-anim-svg tour-anim-draw-svg" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="8" height="8" rx="1"/>
+            <rect x="13" y="3" width="8" height="8" rx="1"/>
+            <rect x="3" y="13" width="18" height="8" rx="1"/>
+          </svg>
+          <span>Cómics</span>
+        </div>
+      </div>
+    </div>
+  `.trim();
+}
+
+function renderAnimFiltrosEscenarios(): string {
+  return `
+    <div class="tour-anim tour-anim-filtros-escenarios" aria-hidden="true">
+      <div class="tour-anim-fe-row" data-cue="esc_parentesis">
+        <span class="tour-anim-fe-label">Paréntesis</span>
+        <div class="tour-anim-fe-line">
+          <span>La teoría</span>
+          <span class="tour-anim-fe-skip">(ver pág. 42) [12]</span>
+          <span>explica...</span>
+          <svg viewBox="0 0 40 16" class="tour-anim-fe-arc tour-anim-draw-svg" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 12 Q 20 1, 38 12"/>
+          </svg>
+        </div>
+      </div>
+      <div class="tour-anim-fe-row" data-cue="esc_enlaces">
+        <span class="tour-anim-fe-label">Enlaces</span>
+        <div class="tour-anim-fe-line">
+          <span>Consulta</span>
+          <span class="tour-anim-fe-skip">https://ejemplo.com/guia</span>
+          <span>para seguir</span>
+        </div>
+      </div>
+      <div class="tour-anim-fe-row" data-cue="esc_superindices">
+        <span class="tour-anim-fe-label">Citas</span>
+        <div class="tour-anim-fe-line">
+          <span>Estudio moderno<sup class="tour-anim-fe-skip">12</sup> comprobado</span>
+        </div>
+      </div>
+      <div class="tour-anim-fe-pill" data-cue="esc_filtros">
+        Filtros de Lectura · Solo texto limpio ✓
+      </div>
+    </div>
+  `.trim();
+}
+
+function renderAnimModelosNubeLocal(): string {
+  return `
+    <div class="tour-anim tour-anim-modelos-nube-local" aria-hidden="true">
+      <div class="tour-anim-mnl-header" data-cue="cue_motores">
+        <span class="tour-anim-track-node">Texto</span>
+        <span class="tour-anim-track-arrow">→</span>
+        <span class="tour-anim-track-pill">⚙️ Motor de voz</span>
+        <span class="tour-anim-track-arrow">→</span>
+        <span class="tour-anim-track-node">Audio</span>
+      </div>
+      <div class="tour-anim-track-row" data-cue="cue_nube">
+        <span class="tour-anim-track-pill tour-anim-track-nube">🌐 Nube (Edge TTS) · Cientos de voces · Requiere internet</span>
+      </div>
+      <div class="tour-anim-track-row" data-cue="cue_local">
+        <span class="tour-anim-track-pill tour-anim-track-local">💻 Local (Tu PC) · Sin internet · Privacidad total · Usa CPU</span>
+      </div>
+    </div>
+  `.trim();
+}
+
+function renderAnimModelosVoz(): string {
+  return `
+    <div class="tour-anim tour-anim-modelos-voz" aria-hidden="true">
+      <div class="tour-anim-bench-row" data-cue="bench_edge">
+        <div class="tour-anim-bench-label"><span>🌐</span><span>Edge TTS</span></div>
+        <div class="tour-anim-barra-track"><div class="tour-anim-barra-fill tour-anim-fill-rapido"></div></div>
+        <span class="tour-anim-badge">Nube · instantáneo</span>
+      </div>
+      <div class="tour-anim-bench-row" data-cue="bench_rapidos">
+        <div class="tour-anim-bench-label"><span>🐱 🪈 ⚡</span><span>Kitten / Piper / Supertonic</span></div>
+        <div class="tour-anim-barra-track"><div class="tour-anim-barra-fill tour-anim-fill-medio"></div></div>
+        <span class="tour-anim-badge">Local rápido · fluido</span>
+      </div>
+      <div class="tour-anim-bench-row" data-cue="bench_pesados">
+        <div class="tour-anim-bench-label"><span>❤️ 👝</span><span>Kokoro / Pocket</span></div>
+        <div class="tour-anim-barra-track"><div class="tour-anim-barra-fill tour-anim-fill-neuronal"></div></div>
+        <span class="tour-anim-badge">Neuronal · más CPU</span>
+      </div>
+      <div class="tour-anim-caption" data-cue="bench_consejo">💡 Si una voz va lenta, elegí un motor más arriba en esta escala.</div>
+    </div>
+  `.trim();
+}
+
+function renderAnimModosLectura(): string {
+  return `
+    <div class="tour-anim tour-anim-modos-lectura" aria-hidden="true">
+      <div class="tour-anim-switcher">
+        <div class="tour-anim-modo tour-anim-modo-1" data-cue="modo_libro">
+          <svg viewBox="0 0 24 24" class="tour-anim-svg" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 5a2 2 0 0 1 2-2h5v16H6a2 2 0 0 0-2 2V5z"/>
+            <path d="M20 5a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 2V5z"/>
+          </svg>
+          <span>Libro</span>
+        </div>
+        <div class="tour-anim-modo tour-anim-modo-2" data-cue="modo_sin_lectura">
+          <svg viewBox="0 0 24 24" class="tour-anim-svg" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <span>Sin lectura</span>
+        </div>
+        <div class="tour-anim-modo tour-anim-modo-3" data-cue="modo_comic">
+          <svg viewBox="0 0 24 24" class="tour-anim-svg" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="8" height="8" rx="1"/>
+            <rect x="13" y="3" width="8" height="8" rx="1"/>
+            <rect x="3" y="13" width="18" height="8" rx="1"/>
+          </svg>
+          <span>Cómic</span>
+        </div>
+      </div>
+    </div>
+  `.trim();
+}
+
+function renderAnimTiendaRecorrido(): string {
+  return `
+    <div class="tour-anim tour-anim-tienda-recorrido" aria-hidden="true">
+      <div class="tour-anim-recorrido-pasos">
+        <span class="tour-anim-paso-ui tour-anim-paso-ui-1">1. Voz</span>
+        <span class="tour-anim-track-arrow">→</span>
+        <span class="tour-anim-paso-ui tour-anim-paso-ui-2">2. Panel de voz</span>
+        <span class="tour-anim-track-arrow">→</span>
+        <span class="tour-anim-paso-ui tour-anim-paso-ui-3">3. 🛒 Tienda de Voces</span>
+        <span class="tour-anim-track-arrow">→</span>
+        <span class="tour-anim-paso-ui tour-anim-paso-ui-4">4. Descargar</span>
+      </div>
+      <div class="tour-anim-recorrido-puntero" aria-hidden="true">👆</div>
+    </div>
+  `.trim();
+}
+
+function renderAnimEqDucking(): string {
+  return `
+    <div class="tour-anim tour-anim-eq-ducking" aria-hidden="true">
+      <div class="tour-anim-eq-box" data-cue="cue_eq">
+        <div class="tour-anim-eq-title">🎛️ Ecualizador (5 bandas)</div>
+        <div class="tour-anim-eq-sliders">
+          <div class="tour-anim-eq-band"><span class="tour-anim-eq-bar tour-anim-eq-b1"></span><small>60</small></div>
+          <div class="tour-anim-eq-band"><span class="tour-anim-eq-bar tour-anim-eq-b2"></span><small>250</small></div>
+          <div class="tour-anim-eq-band"><span class="tour-anim-eq-bar tour-anim-eq-b3"></span><small>1k</small></div>
+          <div class="tour-anim-eq-band"><span class="tour-anim-eq-bar tour-anim-eq-b4"></span><small>4k</small></div>
+          <div class="tour-anim-eq-band"><span class="tour-anim-eq-bar tour-anim-eq-b5"></span><small>12k</small></div>
+        </div>
+        <div class="tour-anim-eq-pills">
+          <span class="tour-anim-eq-pill">Cristalino</span>
+          <span class="tour-anim-eq-pill">Radio</span>
+          <span class="tour-anim-eq-pill">Estudio</span>
+        </div>
+      </div>
+      <div class="tour-anim-duck-box" data-cue="cue_ducking">
+        <div class="tour-anim-eq-title">🔉 Audio Ducking</div>
+        <svg viewBox="0 0 180 48" class="tour-anim-duck-svg" fill="none">
+          <path d="M4 14 H52 L66 34 H116 L130 14 H176" class="tour-anim-duck-music" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M58 38 Q74 10 91 26 T124 26" class="tour-anim-duck-voice" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div class="tour-anim-duck-legend">
+          <span>🎵 Música baja al hablar</span>
+          <span>🗣️ Voz clara</span>
+        </div>
+      </div>
+    </div>
+  `.trim();
+}
+
+function renderAnimTiendaClonacion(): string {
+  return `
+    <div class="tour-anim tour-anim-tienda-clonacion" aria-hidden="true">
+      <div class="tour-anim-clon-card" data-cue="cue_voicelab">
+        <span class="tour-anim-clon-icon">🧪</span>
+        <div class="tour-anim-clon-body">
+          <strong>VoiceLab (Kokoro)</strong>
+          <small>Voz A (60%) + Voz B (40%) → Timbre propio</small>
+        </div>
+      </div>
+      <div class="tour-anim-clon-card" data-cue="cue_pocket">
+        <span class="tour-anim-clon-icon">🎙️</span>
+        <div class="tour-anim-clon-body">
+          <strong>Clonación Pocket</strong>
+          <small>Audio 5s → Clon de voz sin internet</small>
+        </div>
+      </div>
+      <div class="tour-anim-caption" data-cue="cue_cpu_nota">⚙️ Modelos locales neuronales · mayor uso de CPU</div>
+    </div>
+  `.trim();
+}
+
+function renderAnimMargenesAuto(): string {
+  return `
+    <div class="tour-anim tour-anim-margenes-auto" aria-hidden="true">
+      <svg viewBox="0 0 180 96" class="tour-anim-svg-escena" fill="none">
+        <rect x="24" y="6" width="132" height="84" rx="6" class="tour-anim-hoja" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="32" y1="20" x2="148" y2="20" class="tour-anim-linea-margen-top" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
+        <line x1="32" y1="76" x2="148" y2="76" class="tour-anim-linea-margen-bot" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
+        <rect x="38" y="28" width="104" height="8" rx="2" class="tour-anim-texto-bloque"/>
+        <rect x="38" y="42" width="96" height="8" rx="2" class="tour-anim-texto-bloque"/>
+        <rect x="38" y="56" width="84" height="8" rx="2" class="tour-anim-texto-bloque"/>
+        <circle cx="90" cy="20" r="4" class="tour-anim-handle"/>
+        <circle cx="90" cy="76" r="4" class="tour-anim-handle"/>
+      </svg>
+      <div class="tour-anim-caption">Auto-detección · Ajuste manual · Activar/desactivar</div>
+    </div>
+  `.trim();
+}
+
+function renderAnimModoZen(): string {
+  return `
+    <div class="tour-anim tour-anim-modo-zen" aria-hidden="true">
+      <div class="tour-anim-zen-barra">
+        <span class="tour-anim-zen-item">Archivo</span>
+        <span class="tour-anim-zen-item">Voz</span>
+        <span class="tour-anim-zen-item">Herramientas</span>
+      </div>
+      <div class="tour-anim-zen-flecha">↓</div>
+      <div class="tour-anim-zen-globo">
+        <svg viewBox="0 0 24 24" class="tour-anim-svg" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M8 12h8M12 8v8"/>
+        </svg>
+        <span>Dock Zen</span>
+      </div>
+    </div>
+  `.trim();
+}
+
+function renderAnimEstiloPreferencias(): string {
+  return `
+    <div class="tour-anim tour-anim-estilo-preferencias" aria-hidden="true">
+      <div class="tour-anim-temas">
+        <span class="tour-anim-tema-pill">☀️ Claro</span>
+        <span class="tour-anim-tema-pill">🌙 Oscuro</span>
+        <span class="tour-anim-tema-pill">📜 Sepia</span>
+      </div>
+      <div class="tour-anim-prefs-meta">
+        <span class="tour-anim-kbd">Ctrl + Espacio</span>
+        <span class="tour-anim-badge">⚡ Rendimiento</span>
+        <span class="tour-anim-badge">🌍 Idioma UI</span>
+      </div>
+    </div>
+  `.trim();
+}
+
+function renderAnimOcrAudiolibro(): string {
+  return `
+    <div class="tour-anim tour-anim-ocr-audiolibro" aria-hidden="true">
+      <div class="tour-anim-ocr-split">
+        <div class="tour-anim-ocr-doc">
+          <div class="tour-anim-scan-beam"></div>
+          <span>IMG → OCR</span>
+        </div>
+        <div class="tour-anim-ocr-waves">
+          <span class="tour-anim-wave"></span>
+          <span class="tour-anim-wave"></span>
+          <span class="tour-anim-wave"></span>
+          <span class="tour-anim-wave"></span>
+          <small>MP3</small>
+        </div>
+      </div>
+    </div>
+  `.trim();
+}
+
+function renderAnimComicVinietas(): string {
+  return `
+    <div class="tour-anim tour-anim-comic-vinietas" aria-hidden="true">
+      <svg viewBox="0 0 180 90" class="tour-anim-svg-escena" fill="none">
+        <rect x="14" y="10" width="70" height="70" rx="4" stroke="currentColor" stroke-width="1.5" class="tour-anim-vinieta-1"/>
+        <rect x="94" y="10" width="72" height="32" rx="4" stroke="currentColor" stroke-width="1.5" class="tour-anim-vinieta-2"/>
+        <rect x="94" y="48" width="72" height="32" rx="4" stroke="currentColor" stroke-width="1.5" class="tour-anim-vinieta-3"/>
+        <path d="M26 24h30a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6H38l-8 6v-6h-4a6 6 0 0 1-6-6v-8a6 6 0 0 1 6-6z" stroke="currentColor" stroke-width="1.5" class="tour-anim-globo"/>
+        <text x="24" y="68" class="tour-anim-orden" fill="currentColor">1 → 2 → 3</text>
+      </svg>
+    </div>
+  `.trim();
+}
+
+function renderAnimComicTeatro(): string {
+  return `
+    <div class="tour-anim tour-anim-comic-teatro" aria-hidden="true">
+      <div class="tour-anim-teatro-fila">
+        <div class="tour-anim-personaje">🎭 <strong>Voz A</strong> · Secuencia</div>
+        <div class="tour-anim-personaje">🗣️ <strong>Voz B</strong> · Solo lectura</div>
+      </div>
+    </div>
+  `.trim();
+}
+
+function renderAnimModosEscenarios(): string {
+  return `<div class="tour-anim-stage tour-anim-escenarios" aria-hidden="true">
+    <div class="tour-esc-grid">
+      <div class="tour-esc-card" data-cue="esc_ojear">
+        <div class="tour-esc-visual">
+          <span class="tour-esc-icon">👁️</span>
+          <span class="tour-esc-tag">Silencio</span>
+        </div>
+        <div class="tour-esc-label">¿Solo dar una ojeada o subrayar sin voz?</div>
+      </div>
+      <div class="tour-esc-card" data-cue="esc_comic">
+        <div class="tour-esc-visual">
+          <span class="tour-esc-icon">💬</span>
+          <span class="tour-esc-tag">Viñetas</span>
+        </div>
+        <div class="tour-esc-label">¿Leer un cómic o manga viñeta a viñeta?</div>
+      </div>
+      <div class="tour-esc-card" data-cue="esc_libro">
+        <div class="tour-esc-visual">
+          <span class="tour-esc-icon">📖</span>
+          <span class="tour-esc-tag">Voz continua</span>
+        </div>
+        <div class="tour-esc-label">¿Escuchar un libro de corrido sin tocar nada?</div>
+      </div>
+    </div>
+    <div class="tour-esc-solucion" data-cue="esc_modos_solucion">
+      Cada momento necesita herramientas distintas &rarr; <strong>Para eso existen los 3 Modos</strong>
+    </div>
+  </div>`;
+}
+
+const RENDER_ANIMACION_MAP: Record<AnimacionTourId, () => string> = {
+  'anim-que-es-liraloud': renderAnimQueEsLiraLoud,
+  'anim-filtros-escenarios': renderAnimFiltrosEscenarios,
+  'anim-modos-escenarios': renderAnimModosEscenarios,
+  'anim-modelos-nube-local': renderAnimModelosNubeLocal,
+  'anim-modelos-voz': renderAnimModelosVoz,
+  'anim-modos-lectura': renderAnimModosLectura,
+  'anim-tienda-recorrido': renderAnimTiendaRecorrido,
+  'anim-eq-ducking': renderAnimEqDucking,
+  'anim-tienda-clonacion': renderAnimTiendaClonacion,
+  'anim-margenes-auto': renderAnimMargenesAuto,
+  'anim-modo-zen': renderAnimModoZen,
+  'anim-estilo-preferencias': renderAnimEstiloPreferencias,
+  'anim-ocr-audiolibro': renderAnimOcrAudiolibro,
+  'anim-comic-vinietas': renderAnimComicVinietas,
+  'anim-comic-teatro': renderAnimComicTeatro,
+};
+
+export function renderizarAnimacionTourHtml(id: AnimacionTourId): string {
+  return RENDER_ANIMACION_MAP[id]?.() ?? '';
+}

@@ -182,6 +182,7 @@ function crearPasoTabConfig(opts: {
 export const PASOS_HERR_OCR_CONFIG: PasoTour[] = [
   {
     id: 'paso_10s_reconocimiento_ocr',
+    animacionId: 'anim-ocr-audiolibro',
     getTargets: obtenerTargetsOcr,
     posicion: 'adaptable-paso-1',
     autoAvanzarTrasLectura: () => tutorialState.subEtapaZenOCR === 2,
@@ -213,6 +214,7 @@ export const PASOS_HERR_OCR_CONFIG: PasoTour[] = [
   },
   {
     id: 'paso_10t_descargar_audio',
+    animacionId: 'anim-ocr-audiolibro',
     getTargets: () => {
       if (esMinimalistaDom()) {
         const id = tutorialState.subEtapaZenDescarga === 0 && !esMenuZenVisible() ? 'btn-zen-menu' : 'btn-zen-descarga-mp3';

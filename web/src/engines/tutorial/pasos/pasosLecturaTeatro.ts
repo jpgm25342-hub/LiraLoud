@@ -190,8 +190,7 @@ export const PASOS_LECTURA_TEATRO: PasoTour[] = [
           return btn ? [btn] : [];
         }
         abrirZenPanelMenuSiCerrado();
-        const btnT = (document.getElementById('btn-zen-teatro')
-          || document.querySelector('#zen-panel-menu button[onclick*="abrirTeatro"]')) as HTMLElement | null;
+        const btnT = document.getElementById('btn-zen-teatro');
         return btnT ? [btnT] : [];
       }
       const btn = document.getElementById('btn-teatro');
@@ -218,7 +217,7 @@ export const PASOS_LECTURA_TEATRO: PasoTour[] = [
         esSubEtapaMenu: tutorialState.subEtapaZenTeatro === 0,
         onAbrirMenuZen: () => { tutorialState.subEtapaZenTeatro = 1; tutorialHooks.renderizarPasoTour(); },
         btnZenId: 'btn-zen-teatro',
-        btnZenSelector: '#zen-panel-menu button[onclick*="abrirTeatro"]',
+        btnZenSelector: '#btn-zen-teatro',
         btnNormalId: 'btn-teatro',
         onAbrirModal: () => setTimeout(() => siguiente(), 60),
       });

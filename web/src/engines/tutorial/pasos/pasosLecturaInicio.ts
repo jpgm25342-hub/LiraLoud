@@ -3,7 +3,12 @@
  * Licensed under the Apache License, Version 2.0
  */
 
+import { estaNarrandoAudioTutorial } from '../tutorialAudio';
 import { getTourText } from '../tutorialDatos';
+import {
+  abrirExploradorSimuladoTutorial,
+  cerrarExploradorSimuladoTutorial,
+} from '../tutorialExploradorSimulado';
 import { tutorialHooks } from '../tutorialHooks';
 import {
   esTutorialActivo,
@@ -13,6 +18,24 @@ import {
 } from '../tutorialState';
 import type { PasoTour } from '../types';
 import { esMinimalistaDom, registrarListenerUnicoTour } from './pasosLecturaHelpers';
+
+const SELECTOR_PDF_PASO1 = [
+  '#btn-pdf',
+  '#card-bienvenida-pdf',
+  '#modal-lanzador-card-pdf',
+  '#lira-bienvenida .lanzador-grid .lanzador-card:first-child',
+  '#lira-lanzador-overlay .lanzador-grid .lanzador-card:first-child',
+  '.lanzador-grid .lanzador-card.tour-spotlight-active',
+].join(', ');
+
+let captureListenerPaso1: ((e: Event) => void) | null = null;
+
+export function limpiarInterceptorPaso1(): void {
+  if (captureListenerPaso1 && typeof document !== 'undefined') {
+    document.removeEventListener('click', captureListenerPaso1, true);
+  }
+  captureListenerPaso1 = null;
+}
 
 function esBienvenidaVisible(): boolean {
   const b = document.getElementById('lira-bienvenida');
@@ -46,9 +69,17 @@ function ejecutarAccionPaso1(siguiente: () => void): void {
     tutorialState.observerLanzadorPaso1.observe(overlayLanzador, { attributes: true, attributeFilter: ['class', 'style'] });
   }
 
-  const btnPdf = document.getElementById('btn-pdf');
-  const onBtnPdfClick = (): void => { setTimeout(() => tutorialHooks.sincronizarSpotlightPaso1(), 40); };
-  btnPdf?.addEventListener('click', onBtnPdfClick);
+  limpiarInterceptorPaso1();
+  captureListenerPaso1 = (e: Event): void => {
+    if (document.getElementById('tour-explorador-simulado')) return;
+    if (!(e.target instanceof Element) || !e.target.closest(SELECTOR_PDF_PASO1)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    abrirExploradorSimuladoTutorial(() => {
+      getTutorialHostWindow()?.cargarDocumentoEjemploTutorial?.();
+    });
+  };
+  document.addEventListener('click', captureListenerPaso1, true);
 
   const limpiarObservadores = (): void => {
     if (checkDocInterval) { clearInterval(checkDocInterval); checkDocInterval = null; }
@@ -56,7 +87,8 @@ function ejecutarAccionPaso1(siguiente: () => void): void {
       tutorialState.observerLanzadorPaso1.disconnect();
       tutorialState.observerLanzadorPaso1 = null;
     }
-    btnPdf?.removeEventListener('click', onBtnPdfClick);
+    limpiarInterceptorPaso1();
+    cerrarExploradorSimuladoTutorial();
     window.removeEventListener('lira:documento-cargado', handlerDoc);
   };
 
@@ -113,24 +145,48 @@ function obtenerTargetsPaso2(): HTMLElement[] {
   return velCont ? [velCont] : [];
 }
 
-const TEXTO_VOZ_PASO2 = 'En el apartado de selección de voz puedes escoger la voz que deseas escuchar en tu lectura. LiraLoud cuenta con modelos que requieren internet, identificados con el símbolo del globo terráqueo (🌐), y modelos locales con el símbolo de una computadora (💻). Como los modelos locales se ejecutan directamente en tu equipo, su velocidad para generar el audio dependerá de la potencia de tu computadora. Dentro de estos, los que tienen el símbolo de la flauta (🪈) son los más rápidos, aunque primero debes descargarlos desde el apartado de avanzados, en la opción de añadir más voces. Por otro lado, las voces con el símbolo de corazón (❤️) o de bolsillo (👝) ya vienen instaladas, pero al ser más pesadas pueden tardar varios segundos en generar cada oración según la capacidad de tu equipo.';
+const TEXTO_VOZ_PASO2 = '¡Perfecto! Ahora abrí el <b>selector de voz</b> resaltado y elegí la voz que prefieras; el ícono al lado de cada nombre te recuerda si corre en la nube o en local.';
 
 function obtenerInstruccionPaso2(): string {
   const sub = tutorialState.subEtapaPaso2;
   if (esMinimalistaDom()) {
-    if (sub === 0) return getTourText('tour-paso2-zen-abrir', '¡Buen trabajo! Es momento de que escojas la voz que desees utilizar. Presiona el <b>botón de voz</b> en tu barra flotante para desplegar el panel de voz.');
-    if (sub === 1) return getTourText('tour-paso2-idioma', 'Lo que se encuentra señalado es el <b>filtro de idioma</b>; con él podrás filtrar las voces que correspondan al idioma que quieres escuchar. Haz clic en el botón y escoge el idioma de tu elección.');
+    if (sub === 0) return getTourText('tour-paso2-zen-abrir', 'Ahora que ya conocés los motores de voz, probemos cómo escoger tu voz en vivo. Presioná el <b>botón de voz</b> resaltado en tu barra flotante para abrir el panel.');
+    if (sub === 1) return getTourText('tour-paso2-idioma', 'Ahora probemos cómo escoger esas voces. Lo primero que ves resaltado es el <b>filtro de idioma</b>: LiraLoud puede leer en múltiples idiomas, por lo que es necesario escoger primero el idioma en el cual será la lectura. Hacé clic y elegí tu idioma.');
     if (sub === 2) return getTourText('tour-paso2-voz', TEXTO_VOZ_PASO2);
-    return getTourText('tour-paso2-zen-avanzado', "A continuación puedes ajustar la <b>velocidad de lectura</b>, y en <b>'Avanzados'</b> puedes calibrar la duración de las pausas y el tono de la voz.");
+    return getTourText('tour-paso2-zen-avanzado', "¡Excelente! Por último podés ajustar la <b>velocidad de lectura</b> aquí, y en <b>'Avanzados'</b> calibrar pausas y tono. Enseguida vemos cómo descargar más voces y afinar el audio.");
   }
-  if (sub <= 1) return getTourText('tour-paso2-idioma', '¡Buen trabajo! Es momento de que escojas la voz que desees utilizar.<br><br>Lo que se encuentra señalado es el <b>filtro de idioma</b>; con él podrás filtrar las voces que correspondan al idioma que quieres escuchar. Haz clic en el botón y escoge el idioma de tu elección.');
+  if (sub <= 1) return getTourText('tour-paso2-idioma', 'Ahora probemos cómo escoger esas voces. Lo primero que ves resaltado es el <b>filtro de idioma</b>: LiraLoud puede leer en múltiples idiomas, por lo que es necesario escoger primero el idioma en el cual será la lectura. Hacé clic y elegí tu idioma.');
   if (sub === 2) return getTourText('tour-paso2-voz', TEXTO_VOZ_PASO2);
-  return getTourText('tour-paso2-normal-velocidad', "A continuación puedes ajustar la <b>velocidad de lectura</b>, y en <b>'Avanzados'</b> puedes calibrar la duración de las pausas y el tono de la voz.");
+  return getTourText('tour-paso2-normal-velocidad', "¡Excelente! Por último podés ajustar la <b>velocidad de lectura</b> aquí, y en <b>'Avanzados'</b> calibrar pausas y tono. Enseguida vemos cómo descargar más voces y afinar el audio.");
 }
 
 function sincronizarTextoDesdeSelect(selectEl: HTMLSelectElement | null, inputEl: HTMLInputElement | null): void {
   if (!selectEl || selectEl.selectedIndex < 0 || !inputEl || inputEl.value) return;
   inputEl.value = selectEl.options[selectEl.selectedIndex]?.text || '';
+}
+
+function esperarFinNarracionYEjecutar(
+  tokenGuard: () => boolean,
+  fn: () => void,
+  maxEsperaMs = 20000
+): void {
+  if (!estaNarrandoAudioTutorial()) {
+    const t = setTimeout(() => { if (tokenGuard()) fn(); }, 220);
+    tutorialState.timeouts.push(t);
+    return;
+  }
+  const inicio = Date.now();
+  const iv = setInterval(() => {
+    if (!tokenGuard()) {
+      clearInterval(iv);
+      return;
+    }
+    if (!estaNarrandoAudioTutorial() || Date.now() - inicio >= maxEsperaMs) {
+      clearInterval(iv);
+      const t = setTimeout(() => { if (tokenGuard()) fn(); }, 350);
+      tutorialState.timeouts.push(t);
+    }
+  }, 250);
 }
 
 function vincularComboPaso2(opts: {
@@ -155,11 +211,10 @@ function vincularComboPaso2(opts: {
     yaAvanzo = true;
     window.removeEventListener('lira:combo-live-seleccionado', onComboSel);
     sincronizarTextoDesdeSelect(selectEl, inputEl);
-    setTimeout(() => {
-      if (tutorialState.pasoActual === 1 && tutorialState.subEtapaPaso2 === opts.subActual) {
-        opts.transicionar(opts.subSiguiente);
-      }
-    }, 220);
+    esperarFinNarracionYEjecutar(
+      () => tutorialState.pasoActual === 1 && tutorialState.subEtapaPaso2 === opts.subActual,
+      () => opts.transicionar(opts.subSiguiente)
+    );
   };
 
   const onComboSel = (ev: Event): void => {
@@ -192,9 +247,14 @@ function iniciarContadorPaso2(siguiente: () => void): void {
     if (segundos <= 0) {
       if (tutorialState.intervalPaso2) clearInterval(tutorialState.intervalPaso2);
       tutorialState.intervalPaso2 = null;
-      const pVoz = document.getElementById('zen-panel-voz');
-      if (pVoz) { pVoz.classList.remove('zen-active'); pVoz.style.display = 'none'; }
-      siguiente();
+      esperarFinNarracionYEjecutar(
+        () => esTutorialActivo() && tutorialState.pasoActual === 1,
+        () => {
+          const pVoz = document.getElementById('zen-panel-voz');
+          if (pVoz) { pVoz.classList.remove('zen-active'); pVoz.style.display = 'none'; }
+          siguiente();
+        }
+      );
     }
   }, 1000);
 }
@@ -238,7 +298,7 @@ export const PASOS_LECTURA_INICIO: PasoTour[] = [
     getTargets: obtenerTargetsPaso1,
     posicion: 'adaptable-paso-1',
     getTitulo: () => getTourText('tour-paso1-titulo', 'Paso 1: Abrir un Documento'),
-    getInstruccion: () => getTourText('tour-paso1-instruccion', "¡Bienvenido al tutorial de LiraLoud! El primer paso es aprender a abrir un documento. Actualmente LiraLoud cuenta con soporte para archivos <b>PDF</b>, <b>DOC</b> y <b>DOCX</b>.<br><br>Para abrir tu documento, haz clic en la tarjeta resaltada <b>'Abrir PDF'</b> o en el botón <b>'PDF'</b> de tu barra."),
+    getInstruccion: () => getTourText('tour-paso1-instruccion', 'Para empezar a leer necesitás abrir un documento. Hacé clic en <b>Abrir PDF</b> o en el botón <b>PDF</b> de la barra: para esta práctica preparamos un explorador seguro con un archivo de ejemplo (<b>Prueba_LiraLoud_Tutorial.pdf</b>) para que puedas practicar aunque ahora mismo no tengas un PDF tuyo a mano.'),
     getDetalleExtra: () => getTourText('tour-paso1-detalle', 'La tarea se completará automáticamente en cuanto selecciones y cargues tu archivo.'),
     botonDemoExtra: {
       getTexto: () => getTourText('tour-paso1-btn-demo', '¿No tienes un archivo ahora? Cargar libro de prueba'),
@@ -254,11 +314,11 @@ export const PASOS_LECTURA_INICIO: PasoTour[] = [
     getInstruccion: obtenerInstruccionPaso2,
     getDetalleExtra: () => {
       if (tutorialState.subEtapaPaso2 >= 3) {
-        const txtCont = getTourText('tour-paso2-contador-10s', "⏱️ Avanzando al Paso 3 en {s}s... (o pulsa 'Siguiente ➔')").replace('{s}', '10');
+        const txtCont = getTourText('tour-paso2-contador-10s', "⏱️ Avanzando en {s}s... (o pulsa 'Siguiente')").replace('{s}', '10');
         return `<div id="tour-contador-10s" style="font-weight:bold; color:var(--ui-hover-ink);">${txtCont}</div>`;
       }
       if (tutorialState.subEtapaPaso2 === 2) {
-        return getTourText('tour-paso2-det-voces', '• 🌐 <b>Voces Online (Globo):</b> Requieren internet; gran entonación y variedad de acentos.<br>• 💻 <b>Voces Offline (Locales):</b> Sin internet (🪈 <b>Flauta:</b> ultra rápidas en Avanzados · ❤️ <b>Corazón</b> y 👝 <b>Bolsillo:</b> ya instaladas, más pesadas).');
+        return getTourText('tour-paso2-det-voces', '💡 Elegí cualquier voz del listado para probarla en vivo.');
       }
       if (tutorialState.subEtapaPaso2 === 1) {
         return getTourText('tour-paso2-det-idioma', '💡 El catálogo de voces se actualizará en tiempo real mostrando solo las opciones del idioma elegido.');

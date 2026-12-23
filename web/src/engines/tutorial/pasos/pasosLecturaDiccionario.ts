@@ -185,8 +185,7 @@ export const PASOS_LECTURA_DICCIONARIO: PasoTour[] = [
           return btn ? [btn] : [];
         }
         abrirZenPanelMenuSiCerrado();
-        const btnDicc = (document.getElementById('btn-zen-dicc')
-          || document.querySelector('#zen-panel-menu button[onclick*="abrirDiccionario"]')) as HTMLElement | null;
+        const btnDicc = document.getElementById('btn-zen-dicc');
         return btnDicc ? [btnDicc] : [];
       }
       const btn = document.getElementById('btn-dicc');
@@ -214,7 +213,7 @@ export const PASOS_LECTURA_DICCIONARIO: PasoTour[] = [
         esSubEtapaMenu: tutorialState.subEtapaZenDicc === 0,
         onAbrirMenuZen: () => { tutorialState.subEtapaZenDicc = 1; tutorialHooks.renderizarPasoTour(); },
         btnZenId: 'btn-zen-dicc',
-        btnZenSelector: '#zen-panel-menu button[onclick*="abrirDiccionario"]',
+        btnZenSelector: '#btn-zen-dicc',
         btnNormalId: 'btn-dicc',
         onAbrirModal: () => setTimeout(() => siguiente(), 60),
       });

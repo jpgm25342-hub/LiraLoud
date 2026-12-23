@@ -42,7 +42,7 @@ function removerSpotlightLeer(): void {
   document.getElementById('opcion-leer')?.classList.remove('tour-spotlight-active');
 }
 
-function configurarSubEtapaFiltrosPaso3(): void {
+export function configurarSubEtapaFiltrosPaso3(): void {
   tutorialHooks.removerMouseHintPaso3();
   document.body.classList.remove('tour-paso-lectura');
   setBotonSiguienteHabilitadoTour(true);
@@ -112,13 +112,28 @@ function finalizarLecturaPaso3(
 ): void {
   if (ctx.yaAvanzado) return;
   ctx.yaAvanzado = true;
-  tutorialState.subEtapaPaso3 = 2;
   if (tutorialState.intervalPaso3) { clearInterval(tutorialState.intervalPaso3); tutorialState.intervalPaso3 = null; }
   syncTutorialLegacy({ tutorialBloquearEspacio: false });
   tutorialHooks.removerMouseHintPaso3();
   removerSpotlightLeer();
   detenerLecturaActivaTour();
   setBotonSiguienteHabilitadoTour(true);
+
+  if (tutorialState.modoEjecucion !== 'lineal') {
+    actualizarBurbujaCardTour(
+      getTourText('tour-paso3-fin-lectura', '🎉 <b>¡Lectura completada!</b> Ahora revisemos los Filtros de lectura...')
+    );
+    setTimeout(() => {
+      if (esTutorialActivo()) {
+        ctx.yaAvanzado = false;
+        desvincularListeners();
+        tutorialHooks.avanzarPasoTutorial();
+      }
+    }, 700);
+    return;
+  }
+
+  tutorialState.subEtapaPaso3 = 2;
   actualizarBurbujaCardTour(
     getTourText('tour-paso3-fin-lectura', '🎉 <b>¡Lectura completada!</b> Ahora revisemos los Filtros de lectura...')
   );
