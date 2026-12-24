@@ -123,6 +123,9 @@ recursos/fuentes/
 .pi/
 # Local AI runtime state
 .atl/
+.engram/
+.gga
+imagen xifu.png
 iniciarlector_devtools.bat
 ojitos/
 screenshot.png
