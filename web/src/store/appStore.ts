@@ -16,6 +16,9 @@ export const DEFAULT_AJUSTES_LECTURA: AjustesLectura = {
   etiquetas_zen: true,
   tutorial_completado: false,
   comic_solo_globos: true,
+  ia_embed_motor: 'onnx_e5_small',
+  ia_embed_model: '',
+  ia_reranker_activo: false,
 };
 
 /** Mapa reactivo tipado con los ajustes de lectura persistidos en Python. */

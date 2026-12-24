@@ -179,6 +179,9 @@ export interface AjustesLectura {
   sub_wordgap?: number;
   ia_modelo_chat?: string;
   ia_modelo_embed?: string;
+  ia_embed_motor?: 'onnx_e5_small' | 'bm25_only' | 'ollama';
+  ia_embed_model?: string;
+  ia_reranker_activo?: boolean;
   ia_leer_bloque_clic?: boolean;
   ia_modo_salida?: string;
   ia_proveedor_activo?: string;
@@ -702,7 +705,17 @@ export interface EelRpcSignatures {
   cancelar_descarga_ollama(nombre_modelo: string): RpcStatusResponse;
   pausar_descarga_ollama(nombre_modelo: string): RpcStatusResponse;
   rag_verificar_estado(): Record<string, unknown>;
-  rag_indexar_documento_actual(dict_activo?: DiccionarioData | null): RpcStatusResponse;
+  rag_configurar_recuperacion(
+    embed_motor?: string | null,
+    ollama_embed_model?: string | null,
+    reranker_activo?: boolean | null
+  ): RpcStatusResponse;
+  rag_indexar_documento_actual(
+    dict_activo?: DiccionarioData | null,
+    embed_motor?: string | null,
+    ollama_embed_model?: string | null,
+    reranker_activo?: boolean | null
+  ): RpcStatusResponse;
   rag_preguntar(
     pregunta: string,
     doc_id?: string | null,

@@ -8,6 +8,7 @@ export type ProveedorCloudId =
 export type ProveedorIAId = 'ollama' | ProveedorCloudId;
 export type ModoSalidaIA = 'trazabilidad' | 'prosa';
 export type TabIAId = 'chat' | 'solicitudes' | 'fuentes' | 'config';
+export type EmbedMotorIA = 'onnx_e5_small' | 'bm25_only' | 'ollama';
 
 export interface ModeloCloudItem {
   id: string;

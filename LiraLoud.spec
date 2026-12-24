@@ -12,6 +12,7 @@ RUTA_RAIZ = os.path.abspath('.')
 datas = [('web', 'web')]        # Interfaz servida por pywebview (va a _internal/web)
 for extra_src, extra_dst in [
     ('layout_models', 'layout_models'),
+    ('embed_models', 'embed_models'),
     ('cache_tutorial_audio', 'cache_tutorial_audio'),
     ('recursos', 'recursos'),
     ('CREDITS.txt', '.'),
@@ -42,6 +43,8 @@ for m in [
     'phonemizer',
     'dlinfo',
     'chromadb',               # Vector DB persistente
+    'tokenizers',             # Tokenizador ONNX para multilingual-e5-small
+    'fastembed',              # Reranker opcional cross-encoder
     'argostranslate',         # Traduccion offline
     'ctranslate2',            # Motor de Argos
     'winsdk',                 # Voz OneCore / pausa inteligente
@@ -101,6 +104,8 @@ hiddenimports += [
     'backend.documento.traduccion_pdf.geometria',
     'backend.documento.traduccion_pdf.memoria',
     'backend.ia.fts_store',
+    'backend.ia.rag_module.embeddings_local',
+    'backend.ia.rag_module.reranker',
 ]
 
 a = Analysis(

@@ -1,4 +1,5 @@
 import os
+import re
 import threading
 import concurrent.futures
 from typing import List, Dict, Any, Optional
@@ -9,6 +10,8 @@ from backend.ia.rag_module.comun import (
     _obtener_ollama,
     logger,
 )
+from backend.ia.rag_module.embeddings_local import LocalOnnxE5Embedder
+from backend.ia.rag_module.reranker import CrossEncoderReranker
 from backend.ia.rag_module.historial import RAGHistorialMixin
 from backend.ia.rag_module.proveedores import RAGProveedoresMixin
 from backend.ia.rag_module.ingesta import RAGIngestaMixin
@@ -38,7 +41,10 @@ class LiraRAG(RAGConsultasMixin, RAGIngestaMixin, RAGProveedoresMixin, RAGHistor
         self.embed_model = embed_model
         self.chat_model = chat_model
         self.host = host
-        self.collection_name = "lira_documentos"
+        self.embed_motor = "onnx_e5_small"
+        self.reranker_activo = False
+        self.rrf_k = 10.0
+        self.collection_name = "lira_docs_e5_small"
         self.history_file = os.path.join(self.db_path, "chat_history.json")
 
         # Configuración de Proveedor de IA Activo ('ollama' | 'gemini' | 'groq' | 'openai' | 'deepseek' | 'openrouter')
@@ -80,6 +86,11 @@ class LiraRAG(RAGConsultasMixin, RAGIngestaMixin, RAGProveedoresMixin, RAGHistor
         self._cargar_estadisticas_tokens()
         self._cargar_ajustes_guardados()
 
+        embed_local_dir = self._resolver_dir_modelo_e5_local()
+        self.local_embedder = LocalOnnxE5Embedder(local_dir=embed_local_dir)
+        self.reranker = CrossEncoderReranker(enabled=bool(self.reranker_activo))
+        self.collection_name = self._resolver_nombre_coleccion()
+
         self.stream_callback: Optional[Any] = None
         # Memoria en RAM para acceso directo al texto estructurado completo
         self.documentos_texto: Dict[str, str] = {}
@@ -101,6 +112,7 @@ class LiraRAG(RAGConsultasMixin, RAGIngestaMixin, RAGProveedoresMixin, RAGHistor
         self._chroma_lock = threading.Lock()
         self._chroma_inicializado = False
         self.client_chroma: Optional[Any] = None
+        self._collections: Dict[str, Any] = {}
         self._collection: Optional[Any] = None
 
     @property
@@ -122,19 +134,65 @@ class LiraRAG(RAGConsultasMixin, RAGIngestaMixin, RAGProveedoresMixin, RAGHistor
         self._client_ollama = valor
         self._ollama_inicializado = True
 
+    @staticmethod
+    def _resolver_dir_modelo_e5_local() -> Optional[str]:
+        """Localiza embed_models/multilingual-e5-small en bundle_dir (.exe) o base_dir (script)."""
+        from backend.core.estado_global import estado_app
+
+        for raiz in (getattr(estado_app, "bundle_dir", None), getattr(estado_app, "base_dir", None)):
+            if not raiz:
+                continue
+            cand = os.path.join(raiz, "embed_models", "multilingual-e5-small")
+            if os.path.isdir(cand):
+                return cand
+        return None
+
+    def _resolver_nombre_coleccion(self) -> str:
+        """Resuelve el nombre de colección ChromaDB aislado por motor/modelo de embeddings."""
+        motor = str(getattr(self, "embed_motor", "onnx_e5_small") or "onnx_e5_small").lower().strip()
+        if motor == "ollama":
+            sanitized = re.sub(r"[^a-z0-9]+", "_", str(self.embed_model or "default").lower()).strip("_")
+            return f"lira_docs_ollama_{sanitized or 'default'}"
+        if motor == "bm25_only":
+            return "lira_docs_bm25_only"
+        return "lira_docs_e5_small"
+
     @property
     def collection(self) -> Optional[Any]:
-        if not self._chroma_inicializado:
-            with self._chroma_lock:
-                if not self._chroma_inicializado:
-                    self._inicializar_chromadb()
-                    self._chroma_inicializado = True
+        if str(getattr(self, "embed_motor", "onnx_e5_small")).lower() == "bm25_only":
+            return None
+        col_name = self._resolver_nombre_coleccion()
+        self.collection_name = col_name
+        with self._chroma_lock:
+            if col_name in self._collections:
+                self._collection = self._collections[col_name]
+                return self._collection
+            if not self._chroma_inicializado or self.client_chroma is None:
+                self._inicializar_chromadb()
+                self._chroma_inicializado = True
+            elif self.client_chroma is not None:
+                try:
+                    col = self.client_chroma.get_or_create_collection(
+                        name=col_name,
+                        metadata={"hnsw:space": "cosine"}
+                    )
+                    self._collections[col_name] = col
+                    self._collection = col
+                except Exception as e:
+                    logger.error(f"❌ [RAG] Error al abrir colección '{col_name}': {e}")
+                    self._collection = None
         return self._collection
 
     @collection.setter
     def collection(self, valor: Optional[Any]):
         self._collection = valor
         self._chroma_inicializado = True
+        col_name = self._resolver_nombre_coleccion()
+        self.collection_name = col_name
+        if valor is not None:
+            self._collections[col_name] = valor
+        else:
+            self._collections.pop(col_name, None)
 
     @staticmethod
     def _normalizar_doc_id(doc_id: str) -> str:
@@ -161,11 +219,15 @@ class LiraRAG(RAGConsultasMixin, RAGIngestaMixin, RAGProveedoresMixin, RAGHistor
                 path=self.db_path,
                 settings=_Settings(anonymized_telemetry=False)
             )
-            self._collection = self.client_chroma.get_or_create_collection(
-                name=self.collection_name,
+            col_name = self._resolver_nombre_coleccion()
+            self.collection_name = col_name
+            col = self.client_chroma.get_or_create_collection(
+                name=col_name,
                 metadata={"hnsw:space": "cosine"}
             )
-            logger.info(f"💾 [RAG] ChromaDB listo en: {self.db_path} (Colección: {self.collection_name})")
+            self._collections[col_name] = col
+            self._collection = col
+            logger.info(f"💾 [RAG] ChromaDB listo en: {self.db_path} (Colección: {col_name})")
         except Exception as e:
             logger.error(f"❌ [RAG] Error al conectar con ChromaDB: {e}")
             self.client_chroma = None

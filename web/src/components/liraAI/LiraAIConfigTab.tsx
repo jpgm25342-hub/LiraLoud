@@ -6,15 +6,24 @@ import {
 import { LiraAICloudConfigCard } from './LiraAICloudConfigCard';
 import { LiraAIOllamaCard } from './LiraAIOllamaCard';
 import { LiraAITokenGaugeCard } from './LiraAITokenGaugeCard';
-import { indexarDocumentoActualIA } from './liraAIOllamaTokensStore';
+import {
+  cambiarEmbedMotorIA,
+  cambiarModeloEmbedOllamaIA,
+  cambiarRerankerActivoIA,
+  indexarDocumentoActualIA,
+} from './liraAIOllamaTokensStore';
 import {
   cambiarModoSalidaIA,
   validarProveedorIA,
 } from './liraAIProveedoresStore';
 import {
   $configProveedores,
+  $embedMotorIA,
+  $estadoIA,
   $modoSalidaIA,
+  $ollamaEmbedModelIA,
   $progresoIndexacion,
+  $rerankerActivoIA,
 } from './liraAIState';
 import type { EstadoProgresoIndexacionIA } from './types';
 
@@ -83,6 +92,58 @@ function ContenidoBotonIndexar({ enCurso }: { enCurso: boolean }) {
   );
 }
 
+function OllamaEmbedSelector({
+  modelosEmbed,
+  modeloSeleccionado,
+}: {
+  modelosEmbed: string[];
+  modeloSeleccionado: string;
+}) {
+  return (
+    <div
+      id="ia-ollama-embed-wrapper"
+      className="ia-info-row"
+      style="flex-direction:column; align-items:flex-start; gap:4px; margin-bottom:10px;"
+    >
+      <label
+        htmlFor="select-ia-ollama-embed"
+        style="font-weight:600; font-size:12px; color:var(--ui-ink);"
+        data-i18n="lbl-ia-ollama-embed"
+      >
+        {traducirTextoLegacy(
+          'lbl-ia-ollama-embed',
+          'Modelo de embeddings (Ollama):'
+        )}
+      </label>
+      <select
+        id="select-ia-ollama-embed"
+        value={modeloSeleccionado}
+        onChange={(e) => cambiarModeloEmbedOllamaIA(e.currentTarget.value)}
+        style="width:100%; padding:6px 10px; border:1px solid var(--ui-divider); border-radius:var(--ui-radius-sm, 6px); font-size:12px; background:var(--ui-panel); color:var(--ui-ink); cursor:pointer;"
+      >
+        {modelosEmbed.length > 0 ? (
+          modelosEmbed.map((m) => (
+            <option key={m} value={m}>
+              {m}
+            </option>
+          ))
+        ) : (
+          <>
+            <option value="" disabled data-i18n="opt-ia-ollama-embed-offline">
+              {traducirTextoLegacy(
+                'opt-ia-ollama-embed-offline',
+                'Ollama no conectado — usando respaldo'
+              )}
+            </option>
+            <option value="qwen3-embedding:8b">qwen3-embedding:8b</option>
+            <option value="nomic-embed-text">nomic-embed-text</option>
+          </>
+        )}
+      </select>
+    </div>
+  );
+}
+
 function manejarEspejoLeerBloqueConfig(checked: boolean): void {
   const el = document.getElementById('chk-ia-leer-bloque');
   if (el instanceof HTMLInputElement) {
@@ -95,6 +156,10 @@ export function LiraAIConfigTab({ activo }: LiraAIConfigTabProps) {
   const configProveedores = useStore($configProveedores);
   const modoSalida = useStore($modoSalidaIA);
   const progreso = useStore($progresoIndexacion);
+  const embedMotor = useStore($embedMotorIA);
+  const ollamaEmbedModel = useStore($ollamaEmbedModelIA);
+  const rerankerActivo = useStore($rerankerActivoIA);
+  const estadoIA = useStore($estadoIA);
 
   return (
     <div
@@ -298,6 +363,71 @@ export function LiraAIConfigTab({ activo }: LiraAIConfigTabProps) {
               'El documento se indexa automáticamente. Si modificaste el PDF o cambiaste de modelo de embeddings, puedes forzar una re-vectorización limpia.'
             )}
           </p>
+          <div
+            className="ia-info-row"
+            style="flex-direction:column; align-items:flex-start; gap:4px; margin-bottom:10px;"
+          >
+            <label
+              htmlFor="select-ia-embed-motor"
+              style="font-weight:600; font-size:12px; color:var(--ui-ink);"
+              data-i18n="lbl-ia-embed-motor"
+            >
+              {traducirTextoLegacy(
+                'lbl-ia-embed-motor',
+                'Motor de Embeddings:'
+              )}
+            </label>
+            <select
+              id="select-ia-embed-motor"
+              value={embedMotor}
+              onChange={(e) => cambiarEmbedMotorIA(e.currentTarget.value)}
+              style="width:100%; padding:6px 10px; border:1px solid var(--ui-divider); border-radius:var(--ui-radius-sm, 6px); font-size:12px; background:var(--ui-panel); color:var(--ui-ink); cursor:pointer;"
+            >
+              <option value="onnx_e5_small" data-i18n="opt-ia-embed-onnx">
+                {traducirTextoLegacy(
+                  'opt-ia-embed-onnx',
+                  'Local ligero — multilingual-e5-small (ONNX, sin Ollama)'
+                )}
+              </option>
+              <option value="bm25_only" data-i18n="opt-ia-embed-bm25">
+                {traducirTextoLegacy(
+                  'opt-ia-embed-bm25',
+                  'Sin vectorización (Solo BM25 / FTS5)'
+                )}
+              </option>
+              <option value="ollama" data-i18n="opt-ia-embed-ollama">
+                {traducirTextoLegacy(
+                  'opt-ia-embed-ollama',
+                  'Ollama (modelos locales)'
+                )}
+              </option>
+            </select>
+          </div>
+          {embedMotor === 'ollama' && (
+            <OllamaEmbedSelector
+              modelosEmbed={estadoIA.modelosEmbed}
+              modeloSeleccionado={ollamaEmbedModel}
+            />
+          )}
+          <div className="ia-info-row" style="margin-bottom:10px;">
+            <label
+              htmlFor="chk-ia-reranker"
+              style="font-size:12px; color:var(--ui-ink); cursor:pointer;"
+              data-i18n="lbl-ia-reranker"
+            >
+              {traducirTextoLegacy(
+                'lbl-ia-reranker',
+                'Modo precisión (reranker top-20)'
+              )}
+            </label>
+            <input
+              type="checkbox"
+              id="chk-ia-reranker"
+              checked={rerankerActivo}
+              onChange={(e) => cambiarRerankerActivoIA(e.currentTarget.checked)}
+              style="cursor:pointer; accent-color:var(--ui-active-bg); width:16px; height:16px;"
+            />
+          </div>
           <button
             type="button"
             className="btn-indexar-pdf"

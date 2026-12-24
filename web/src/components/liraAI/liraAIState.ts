@@ -18,6 +18,7 @@ import {
 } from './liraAIProveedoresCatalogo';
 import type {
   ConfigProveedoresIA,
+  EmbedMotorIA,
   EstadoLiraIA,
   EstadoMensajeUIIA,
   EstadoOllamaUIIA,
@@ -34,6 +35,9 @@ export const $configProveedores = atom<ConfigProveedoresIA>(
   crearConfigProveedoresInicial()
 );
 export const $estadoIA = atom<EstadoLiraIA>(crearEstadoIAInicial());
+export const $embedMotorIA = atom<EmbedMotorIA>('onnx_e5_small');
+export const $ollamaEmbedModelIA = atom<string>('');
+export const $rerankerActivoIA = atom<boolean>(false);
 export const $modoSalidaIA = atom<ModoSalidaIA>('trazabilidad');
 export const $statsTokensIA = atom<StatsTokensIA>(crearStatsTokensInicial());
 export const $estadoOllamaHtml = atom<string>('');
@@ -87,6 +91,23 @@ export function registrarPromesaSyncInicialIA(promesa: Promise<void>): void {
 export async function esperarSyncInicialIA(): Promise<void> {
   if (promesaSyncInicialIA) {
     await promesaSyncInicialIA;
+  }
+}
+
+export function normalizarEmbedMotorIA(valor: unknown): EmbedMotorIA {
+  if (valor === 'bm25_only' || valor === 'ollama') return valor;
+  return 'onnx_e5_small';
+}
+
+export function invocarConfigurarRecuperacionEel(
+  motor: EmbedMotorIA,
+  modelo: string,
+  reranker: boolean
+): void {
+  if (typeof window === 'undefined') return;
+  const rpc = window.eel?.rag_configurar_recuperacion;
+  if (typeof rpc === 'function') {
+    void rpc(motor, modelo, reranker)();
   }
 }
 
@@ -180,5 +201,8 @@ export async function persistirAjustesIA(): Promise<void> {
     ia_modelo_chat: estado.modeloChatSeleccionado,
     ia_modelo_embed: estado.modeloEmbedSeleccionado,
     ia_modo_salida: modo,
+    ia_embed_motor: $embedMotorIA.get(),
+    ia_embed_model: $ollamaEmbedModelIA.get(),
+    ia_reranker_activo: $rerankerActivoIA.get(),
   });
 }

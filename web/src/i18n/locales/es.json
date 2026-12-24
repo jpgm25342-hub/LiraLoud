@@ -2007,5 +2007,12 @@
   "upd-err-privacidad": "El modo privacidad está activo. Desactívalo para buscar actualizaciones en línea.",
   "upd-err-conexion": "No se pudo comprobar si hay actualizaciones. Verifica tu conexión a internet.",
   "upd-err-sha256": "La verificación SHA-256 falló y el archivo fue eliminado por seguridad. Descárgalo manualmente desde GitHub.",
-  "upd-err-descarga": "No se pudo completar la descarga automática. Puedes descargar el instalador desde GitHub."
+  "upd-err-descarga": "No se pudo completar la descarga automática. Puedes descargar el instalador desde GitHub.",
+  "lbl-ia-embed-motor": "Motor de Embeddings:",
+  "opt-ia-embed-onnx": "Local ligero — multilingual-e5-small (ONNX, sin Ollama)",
+  "opt-ia-embed-bm25": "Sin vectorización (Solo BM25 / FTS5)",
+  "opt-ia-embed-ollama": "Ollama (modelos locales)",
+  "lbl-ia-ollama-embed": "Modelo de embeddings (Ollama):",
+  "opt-ia-ollama-embed-offline": "Ollama no conectado — usando respaldo",
+  "lbl-ia-reranker": "Modo precisión (reranker top-20)"
 }

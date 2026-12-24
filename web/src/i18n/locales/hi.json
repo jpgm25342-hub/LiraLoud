@@ -2007,5 +2007,12 @@
   "upd-err-privacidad": "गोपनीयता मोड सक्रिय है। ऑनलाइन अपडेट जांचने के लिए इसे बंद करें।",
   "upd-err-conexion": "अपडेट की जांच नहीं हो सकी। कृपया अपना इंटरनेट कनेक्शन जांचें।",
   "upd-err-sha256": "SHA-256 सत्यापन विफल रहा और सुरक्षा के लिए फ़ाइल हटा दी गई। इसे GitHub से मैन्युअल रूप से डाउनलोड करें।",
-  "upd-err-descarga": "स्वचालित डाउनलोड पूरा नहीं हो सका। आप GitHub से इंस्टॉलर डाउनलोड कर सकते हैं।"
+  "upd-err-descarga": "स्वचालित डाउनलोड पूरा नहीं हो सका। आप GitHub से इंस्टॉलर डाउनलोड कर सकते हैं।",
+  "lbl-ia-embed-motor": "एम्बेडिंग इंजन:",
+  "opt-ia-embed-onnx": "हल्का स्थानीय — multilingual-e5-small (ONNX, बिना Ollama)",
+  "opt-ia-embed-bm25": "बिना वेक्टराइज़ेशन (केवल BM25 / FTS5)",
+  "opt-ia-embed-ollama": "Ollama (स्थानीय मॉडल)",
+  "lbl-ia-ollama-embed": "एम्बेडिंग मॉडल (Ollama):",
+  "opt-ia-ollama-embed-offline": "Ollama कनेक्ट नहीं है — फ़ॉलबैक उपयोग में",
+  "lbl-ia-reranker": "सटीकता मोड (top-20 रीरैंकर)"
 }

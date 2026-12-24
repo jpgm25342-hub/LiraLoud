@@ -43,7 +43,12 @@ def _reconstruir_texto_ocr_pagina(doc_path, num_pag):
 
 
 @eel.expose
-def rag_indexar_documento_actual(dict_activo=None):
+def rag_indexar_documento_actual(
+    dict_activo=None,
+    embed_motor=None,
+    embed_model=None,
+    reranker_activo=None,
+):
     """Extrae texto crudo (sin reemplazos TTS) del PDF abierto y lo ingesta en el RAG híbrido."""
     doc = estado_app.doc
     if not doc:
@@ -51,6 +56,17 @@ def rag_indexar_documento_actual(dict_activo=None):
             "exito": False,
             "error": "No hay ningún documento PDF abierto en LiraLoud.",
         }
+
+    if (
+        embed_motor is not None
+        or embed_model is not None
+        or reranker_activo is not None
+    ):
+        _get_rag().configurar_recuperacion(
+            embed_motor=embed_motor,
+            embed_model=embed_model,
+            reranker_activo=reranker_activo,
+        )
 
     doc_id = (
         os.path.basename(doc.name) if (doc and doc.name) else "documento_actual"
@@ -296,12 +312,22 @@ def rag_cambiar_modelos(chat_model=None, embed_model=None):
     if chat_model:
         _get_rag().chat_model = chat_model
     if embed_model:
-        _get_rag().embed_model = embed_model
+        _get_rag().configurar_recuperacion(embed_model=embed_model)
     return {
         "exito": True,
         "chat_model": _get_rag().chat_model,
         "embed_model": _get_rag().embed_model,
     }
+
+
+@eel.expose
+def rag_configurar_recuperacion(embed_motor=None, embed_model=None, reranker_activo=None):
+    """Configura el motor de embeddings, modelo y reranker en la instancia global de RAG."""
+    return _get_rag().configurar_recuperacion(
+        embed_motor=embed_motor,
+        embed_model=embed_model,
+        reranker_activo=reranker_activo,
+    )
 
 
 @eel.expose

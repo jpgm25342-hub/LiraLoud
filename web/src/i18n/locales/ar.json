@@ -2007,5 +2007,12 @@
   "upd-err-privacidad": "وضع الخصوصية مفعّل. عطّله للبحث عن التحديثات عبر الإنترنت.",
   "upd-err-conexion": "تعذّر التحقق من وجود تحديثات. تحقق من اتصالك بالإنترنت.",
   "upd-err-sha256": "فشل التحقق عبر SHA-256 وتم حذف الملف لأسباب أمنية. نزّله يدوياً من GitHub.",
-  "upd-err-descarga": "تعذّر إكمال التنزيل التلقائي. يمكنك تنزيل المثبّت من GitHub."
+  "upd-err-descarga": "تعذّر إكمال التنزيل التلقائي. يمكنك تنزيل المثبّت من GitHub.",
+  "lbl-ia-embed-motor": "محرك التضمين:",
+  "opt-ia-embed-onnx": "محلي خفيف — multilingual-e5-small (ONNX، بدون Ollama)",
+  "opt-ia-embed-bm25": "بدون متجهات (BM25 / FTS5 فقط)",
+  "opt-ia-embed-ollama": "Ollama (نماذج محلية)",
+  "lbl-ia-ollama-embed": "نموذج التضمين (Ollama):",
+  "opt-ia-ollama-embed-offline": "Ollama غير متصل — استخدام الاحتياطي",
+  "lbl-ia-reranker": "وضع الدقة (reranker top-20)"
 }

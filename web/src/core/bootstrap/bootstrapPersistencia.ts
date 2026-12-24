@@ -1,3 +1,8 @@
+import {
+  $embedMotorIA,
+  $ollamaEmbedModelIA,
+  $rerankerActivoIA,
+} from '../../components/liraAI/liraAIState';
 import { $modoCapturaTeatro } from '../../components/teatro';
 import { obtenerModoLecturaPreferido } from '../../engines/audio/karaokeControles';
 import {
@@ -186,6 +191,9 @@ function construirAjustesIA(iaCtx: ContextoApiKeysIA): Partial<AjustesConfigSali
   return {
     ia_modelo_chat: leerDomValor('ia-select-modelo-chat', strFallback(leg.estadoIA?.modeloChatSeleccionado, 'gemma4:12b')),
     ia_modelo_embed: leerDomValor('ia-select-modelo-embed', strFallback(leg.estadoIA?.modeloEmbedSeleccionado, 'nomic-embed-text')),
+    ia_embed_motor: $embedMotorIA.get(),
+    ia_embed_model: $ollamaEmbedModelIA.get(),
+    ia_reranker_activo: $rerankerActivoIA.get(),
     ia_leer_bloque_clic: leerDomCheck('chk-ia-leer-bloque', true),
     ia_modo_salida: leerDomValorAlterno('sel-ia-modo-salida', 'sel-ia-modo-salida-config', strFallback(leg.modoSalidaIA, 'trazabilidad')),
     ia_proveedor_activo: iaCtx.proveedorActivo,

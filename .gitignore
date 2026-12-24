@@ -38,6 +38,7 @@ kitten_models/
 mms_models/
 supertonic_models/
 layout_models/
+embed_models/
 cache_layout/
 ffmpeg/
 

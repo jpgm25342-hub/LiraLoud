@@ -2007,5 +2007,12 @@
   "upd-err-privacidad": "Privacy mode is active. Disable it to check for updates online.",
   "upd-err-conexion": "Could not check for updates. Check your internet connection.",
   "upd-err-sha256": "SHA-256 verification failed and the file was deleted for security. Download it manually from GitHub.",
-  "upd-err-descarga": "Could not complete the automatic download. You can download the installer from GitHub."
+  "upd-err-descarga": "Could not complete the automatic download. You can download the installer from GitHub.",
+  "lbl-ia-embed-motor": "Embedding Engine:",
+  "opt-ia-embed-onnx": "Lightweight local — multilingual-e5-small (ONNX, no Ollama)",
+  "opt-ia-embed-bm25": "No vectorization (BM25 / FTS5 only)",
+  "opt-ia-embed-ollama": "Ollama (local models)",
+  "lbl-ia-ollama-embed": "Embedding model (Ollama):",
+  "opt-ia-ollama-embed-offline": "Ollama not connected — using fallback",
+  "lbl-ia-reranker": "Precision mode (top-20 reranker)"
 }

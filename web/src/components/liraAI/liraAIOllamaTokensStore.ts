@@ -27,19 +27,24 @@ import {
 import {
   $configProveedores,
   $conectandoOllama,
+  $embedMotorIA,
   $estadoIA,
   $estadoOllamaHtml,
   $estadoOllamaUI,
   $iniciandoOllama,
   $liraAIAbierto,
+  $ollamaEmbedModelIA,
   $progresoIndexacion,
+  $rerankerActivoIA,
   $tabIAActivo,
   actualizarBadgeEstadoIA,
   actualizarConfigProveedoresState,
   actualizarEstadoIAState,
   asegurarAjustesHidratadosIA,
   estaPrivacidadActivaIA,
+  invocarConfigurarRecuperacionEel,
   marcarSyncInicialIACompletada,
+  normalizarEmbedMotorIA,
   obtenerPromesaSyncInicialIA,
   persistirAjustesIA,
   registrarPromesaSyncInicialIA,
@@ -164,19 +169,95 @@ export function poblarSelectoresModelos(modelos: string[]): void {
   }
 }
 
+const EMBED_KEYWORDS = [
+  'embed',
+  'bge',
+  'e5',
+  'minilm',
+  'gte',
+  'arctic',
+  'mxbai',
+  'nomic',
+];
+
+export function priorizarModelosEmbedOllama(modelos: string[]): string[] {
+  if (!Array.isArray(modelos)) return [];
+  const unicos = Array.from(
+    new Set(
+      modelos.filter(
+        (m): m is string => typeof m === 'string' && m.trim().length > 0
+      )
+    )
+  );
+  const esEmbed = (m: string) => {
+    const lower = m.toLowerCase();
+    return EMBED_KEYWORDS.some((kw) => lower.includes(kw));
+  };
+  return [...unicos.filter(esEmbed), ...unicos.filter((m) => !esEmbed(m))];
+}
+
+export function cambiarEmbedMotorIA(nuevoMotor: string): void {
+  const motor = normalizarEmbedMotorIA(nuevoMotor);
+  $embedMotorIA.set(motor);
+  invocarConfigurarRecuperacionEel(
+    motor,
+    $ollamaEmbedModelIA.get(),
+    $rerankerActivoIA.get()
+  );
+  void persistirAjustesIA();
+}
+
+export function cambiarModeloEmbedOllamaIA(nuevoModelo: string): void {
+  $ollamaEmbedModelIA.set(nuevoModelo);
+  invocarConfigurarRecuperacionEel(
+    $embedMotorIA.get(),
+    nuevoModelo,
+    $rerankerActivoIA.get()
+  );
+  void persistirAjustesIA();
+}
+
+export function cambiarRerankerActivoIA(activo: boolean): void {
+  $rerankerActivoIA.set(activo);
+  invocarConfigurarRecuperacionEel(
+    $embedMotorIA.get(),
+    $ollamaEmbedModelIA.get(),
+    activo
+  );
+  void persistirAjustesIA();
+}
+
 function extraerModelosOllama(res: Record<string, unknown>): string[] {
   const raw = res.modelos_instalados ?? res.modelos_disponibles;
   if (!Array.isArray(raw)) return [];
   return raw.filter((m): m is string => typeof m === 'string');
 }
 
+function extraerModelosEmbedOllama(
+  res: Record<string, unknown>,
+  modelos: string[]
+): string[] {
+  const rawEmbed = res.modelos_ollama_embed;
+  if (Array.isArray(rawEmbed) && rawEmbed.length > 0) {
+    return rawEmbed.filter(
+      (m): m is string => typeof m === 'string' && m.trim().length > 0
+    );
+  }
+  return priorizarModelosEmbedOllama(modelos);
+}
+
 function aplicarEstadoOllamaOnline(res: Record<string, unknown>): void {
   const modelos = extraerModelosOllama(res);
+  const modelosEmbed = extraerModelosEmbedOllama(res, modelos);
   actualizarEstadoIAState((prev) => ({
     ...prev,
     ollamaOnline: true,
     modelosChat: modelos,
+    modelosEmbed,
   }));
+  if (!$ollamaEmbedModelIA.get() && modelosEmbed.length > 0) {
+    $ollamaEmbedModelIA.set(modelosEmbed[0]);
+  }
   actualizarBadgeEstadoIA($configProveedores.get().proveedorActivo);
   const detalle = modelos.length === 1
     ? t('lbl-ollama-puerto-modelos-uno', 'Puerto {port}, {count} modelo', { port: 11434, count: modelos.length })
@@ -281,8 +362,17 @@ export async function indexarDocumentoActualIA(): Promise<void> {
   if (typeof rpc !== 'function') return;
 
   iniciarVisualIndexacion();
+  const motor = $embedMotorIA.get();
+  const modelo = $ollamaEmbedModelIA.get();
+  const reranker = $rerankerActivoIA.get();
+  invocarConfigurarRecuperacionEel(motor, modelo, reranker);
   try {
-    const res = await rpc(leerDiccionarioUsuarioLegacy())();
+    const res = await rpc(
+      leerDiccionarioUsuarioLegacy(),
+      motor,
+      modelo,
+      reranker
+    )();
     aplicarResultadoIndexacion(res);
   } catch (err) {
     console.error('❌ [LiraAI] Error indexando documento:', err);
@@ -403,6 +493,11 @@ function aplicarAjustesDesdeStoreHidratado(): void {
   if (ajustes.ia_modo_salida) {
     cambiarModoSalidaIA(ajustes.ia_modo_salida);
   }
+  $embedMotorIA.set(normalizarEmbedMotorIA(ajustes.ia_embed_motor));
+  if (typeof ajustes.ia_embed_model === 'string') {
+    $ollamaEmbedModelIA.set(ajustes.ia_embed_model);
+  }
+  $rerankerActivoIA.set(Boolean(ajustes.ia_reranker_activo));
 }
 
 async function ejecutarSincronizacionInicialIA(): Promise<void> {

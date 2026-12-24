@@ -182,8 +182,18 @@ class RAGIngestaMixin:
     # =========================================================================
     # 3. GENERACIÓN DE EMBEDDINGS
     # =========================================================================
-    def _obtener_embedding(self, texto: str) -> Optional[List[float]]:
-        """Calcula el vector de embedding usando Ollama."""
+    def _obtener_embedding(self, texto: str, tipo: str = "passage") -> Optional[List[float]]:
+        """Calcula el vector de embedding según el motor activo (`onnx_e5_small`, `ollama` o `bm25_only`)."""
+        motor = str(getattr(self, "embed_motor", "onnx_e5_small") or "onnx_e5_small").lower()
+        if motor == "bm25_only":
+            return None
+
+        if motor == "onnx_e5_small":
+            embedder = getattr(self, "local_embedder", None)
+            if not embedder:
+                return None
+            return embedder.embed(texto, tipo=tipo)
+
         if not self.client_ollama:
             return None
 
@@ -223,8 +233,13 @@ class RAGIngestaMixin:
         chunks: List[Dict[str, Any]],
         metadata_extra: Optional[Dict[str, Any]] = None,
     ) -> str:
-        """Indexa embeddings opcionales en ChromaDB si Ollama y la colección están disponibles."""
-        if not (self.client_ollama and self.collection):
+        """Indexa embeddings opcionales en ChromaDB si el motor vectorial y la colección están disponibles."""
+        motor = str(getattr(self, "embed_motor", "onnx_e5_small") or "onnx_e5_small").lower()
+        if motor == "bm25_only":
+            return "fts_bm25"
+        if not self.collection:
+            return "fts_bm25"
+        if motor == "ollama" and not self.client_ollama:
             return "fts_bm25"
 
         ids = []
@@ -236,7 +251,7 @@ class RAGIngestaMixin:
         doc_meta_base["doc_id"] = str(doc_id)
 
         for chunk in chunks:
-            emb = self._obtener_embedding(chunk["texto_puro"])
+            emb = self._obtener_embedding(chunk["texto_puro"], tipo="passage")
             if emb is None:
                 logger.warning(
                     f"⚠️ [RAG] Embeddings no disponibles con '{self.embed_model}'. "
@@ -410,10 +425,13 @@ class RAGIngestaMixin:
         mapa_chunks_idx: Dict[int, Dict[str, Any]],
         fusionados: Dict[str, Dict[str, Any]],
     ) -> None:
-        """Consulta ChromaDB + Ollama (si están activos) y acumula sus puntajes RRF en `fusionados`."""
-        if not (self.client_ollama and self.collection):
+        """Consulta ChromaDB (si está activo) y acumula sus puntajes RRF en `fusionados`."""
+        motor = str(getattr(self, "embed_motor", "onnx_e5_small") or "onnx_e5_small").lower()
+        if motor == "bm25_only" or not self.collection:
             return
-        emb = self._obtener_embedding(str(consulta or "")[:1000])
+        if motor == "ollama" and not self.client_ollama:
+            return
+        emb = self._obtener_embedding(str(consulta or "")[:1000], tipo="query")
         if emb is None:
             return
         try:
@@ -457,8 +475,9 @@ class RAGIngestaMixin:
             for i, c in enumerate(chunks_mem)
         }
 
-        n_cand = max(int(top_k or 10), 12)
-        rrf_k = 60.0
+        reranker_activo = bool(getattr(self, "reranker_activo", False))
+        n_cand = max(int(top_k or 10), 20 if reranker_activo else 12)
+        rrf_k = float(getattr(self, "rrf_k", 10.0) or 10.0)
         fusionados: Dict[str, Dict[str, Any]] = {}
 
         # 1. Ranking léxico BM25 (SQLite FTS5)
@@ -506,7 +525,15 @@ class RAGIngestaMixin:
                 fusionados.values(),
                 key=lambda x: (-x["rrf_score"], x["chunk_idx"])
             )
-            return ordenados[: max(1, int(top_k or 10))]
+            limite_final = max(1, int(top_k or 10))
+            if reranker_activo and getattr(self, "reranker", None) is not None:
+                ordenados = self.reranker.rerank(
+                    consulta,
+                    ordenados,
+                    top_k=limite_final,
+                    max_candidatos=20,
+                )
+            return ordenados[:limite_final]
 
         return []
 

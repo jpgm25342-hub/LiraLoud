@@ -2007,5 +2007,12 @@
   "upd-err-privacidad": "隐私模式已开启。请将其关闭以在线检查更新。",
   "upd-err-conexion": "无法检查更新。请检查您的网络连接。",
   "upd-err-sha256": "SHA-256 校验失败，出于安全考虑已删除该文件。请从 GitHub 手动下载。",
-  "upd-err-descarga": "无法完成自动下载。您可以从 GitHub 下载安装程序。"
+  "upd-err-descarga": "无法完成自动下载。您可以从 GitHub 下载安装程序。",
+  "lbl-ia-embed-motor": "嵌入引擎：",
+  "opt-ia-embed-onnx": "轻量本地 — multilingual-e5-small（ONNX，无需 Ollama）",
+  "opt-ia-embed-bm25": "无向量化（仅 BM25 / FTS5）",
+  "opt-ia-embed-ollama": "Ollama（本地模型）",
+  "lbl-ia-ollama-embed": "嵌入模型（Ollama）：",
+  "opt-ia-ollama-embed-offline": "Ollama 未连接 — 使用备用模型",
+  "lbl-ia-reranker": "精确模式（top-20 重排器）"
 }

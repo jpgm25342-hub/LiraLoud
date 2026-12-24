@@ -1,3 +1,9 @@
+import {
+  $embedMotorIA,
+  $ollamaEmbedModelIA,
+  $rerankerActivoIA,
+  normalizarEmbedMotorIA,
+} from '../../components/liraAI/liraAIState';
 import { $modoCapturaTeatro } from '../../components/teatro';
 import {
   asignarTextoNoV3, esNodoControladoV3, iniciarOllamaLocalEel, invocarServicioBootstrap,
@@ -33,6 +39,13 @@ function aplicarAjustesAlStoreYLegacy(ajustes: AjustesLectura): void {
   const combinados: AjustesLectura = { ...DEFAULT_AJUSTES_LECTURA, ...ajustes };
   $ajustes.set(combinados);
   $modoPrivacidad.set(Boolean(combinados.modo_privacidad));
+  $embedMotorIA.set(normalizarEmbedMotorIA(combinados.ia_embed_motor));
+  $ollamaEmbedModelIA.set(
+    typeof combinados.ia_embed_model === 'string'
+      ? combinados.ia_embed_model
+      : ''
+  );
+  $rerankerActivoIA.set(Boolean(combinados.ia_reranker_activo));
   $ajustesHidratados.set(true);
 }
 

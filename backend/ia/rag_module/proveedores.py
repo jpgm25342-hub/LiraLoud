@@ -40,8 +40,52 @@ class RAGProveedoresMixin:
                     prov = ajustes.get("ia_proveedor_activo")
                     if prov and prov in ["ollama", "gemini", "groq", "openai", "deepseek", "openrouter"]:
                         self.proveedor_activo = prov
+
+                    motor = ajustes.get("ia_embed_motor")
+                    if motor and str(motor).lower().strip() in ("onnx_e5_small", "bm25_only", "ollama"):
+                        self.embed_motor = str(motor).lower().strip()
+
+                    emb_mod = ajustes.get("ia_embed_model")
+                    if emb_mod and str(emb_mod).strip():
+                        self.embed_model = str(emb_mod).strip()
+
+                    if "ia_reranker_activo" in ajustes:
+                        self.reranker_activo = bool(ajustes.get("ia_reranker_activo", False))
         except Exception as e:
             logger.warning(f"⚠️ [RAG] No se pudieron cargar ajustes_lectura.json iniciales: {e}")
+
+    def configurar_recuperacion(
+        self,
+        embed_motor: Optional[str] = None,
+        embed_model: Optional[str] = None,
+        reranker_activo: Optional[bool] = None,
+    ) -> Dict[str, Any]:
+        """Actualiza en caliente el motor de embeddings, modelo y reranker, cambiando de colección ChromaDB."""
+        if embed_motor is not None:
+            motor_norm = str(embed_motor).lower().strip()
+            if motor_norm in ("onnx_e5_small", "bm25_only", "ollama"):
+                self.embed_motor = motor_norm
+
+        if embed_model is not None and str(embed_model).strip():
+            self.embed_model = str(embed_model).strip()
+
+        if reranker_activo is not None:
+            self.reranker_activo = bool(reranker_activo)
+            if getattr(self, "reranker", None) is not None:
+                self.reranker.enabled = self.reranker_activo
+
+        if hasattr(self, "_resolver_nombre_coleccion"):
+            self.collection_name = self._resolver_nombre_coleccion()
+            if hasattr(self, "_collections"):
+                self._collection = self._collections.get(self.collection_name)
+
+        return {
+            "exito": True,
+            "embed_motor": getattr(self, "embed_motor", "onnx_e5_small"),
+            "embed_model": self.embed_model,
+            "reranker_activo": bool(getattr(self, "reranker_activo", False)),
+            "collection_name": getattr(self, "collection_name", "lira_docs_e5_small"),
+        }
 
     def configurar_proveedor(self, proveedor: str, api_key: str = "", modelo_cloud: str = "", modelo: str = "") -> Dict[str, Any]:
         """Actualiza el proveedor activo ('ollama', 'gemini', 'groq', 'openai', 'deepseek') y sus credenciales locales."""
@@ -511,9 +555,12 @@ class RAGProveedoresMixin:
             "ollama_online": False,
             "modelos_disponibles": [],
             "modelos_instalados": [],
+            "modelos_ollama_embed": [],
             "embed_model_listo": False,
             "chat_model_listo": False,
+            "embed_motor": getattr(self, "embed_motor", "onnx_e5_small"),
             "embed_model": self.embed_model,
+            "reranker_activo": bool(getattr(self, "reranker_activo", False)),
             "chat_model": self.chat_model,
             "db_path": self.db_path,
             "total_vectores": 0,
@@ -531,6 +578,12 @@ class RAGProveedoresMixin:
             return resultado
 
         self._inspeccionar_modelos_ollama(resultado)
+
+        nombres_disp = resultado.get("modelos_disponibles", [])
+        embed_keywords = ("embed", "bge", "e5", "minilm", "gte", "arctic", "mxbai", "nomic")
+        embed_first = [m for m in nombres_disp if any(k in m.lower() for k in embed_keywords)]
+        otros = [m for m in nombres_disp if m not in embed_first]
+        resultado["modelos_ollama_embed"] = embed_first + otros
 
         resultado["ollama_online"] = resultado.get("ollama_activo", False)
         resultado["modelos_instalados"] = resultado.get("modelos_disponibles", [])

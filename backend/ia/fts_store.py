@@ -112,12 +112,43 @@ class LiraFTSStore:
                             chunk_id UNINDEXED,
                             doc_id UNINDEXED,
                             texto_crudo,
-                            tokenize='unicode61 remove_diacritics 2'
+                            tokenize="unicode61 remove_diacritics 2 tokenchars '-_.'"
                         )
                         """
                     )
+                    self._migrar_fts_si_necesario(conn)
             finally:
                 conn.close()
+
+    @staticmethod
+    def _migrar_fts_si_necesario(conn: sqlite3.Connection) -> None:
+        """Migra `chunks_fts` si existe con un tokenizador antiguo sin `tokenchars`."""
+        cur = conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name='chunks_fts'"
+        )
+        row = cur.fetchone()
+        sql_actual = (row[0] if row and row[0] else "").lower()
+        if "tokenchars" in sql_actual:
+            return
+
+        logger.info("🔄 [FTS5] Migrando tabla virtual chunks_fts a unicode61 + tokenchars '-_.'...")
+        conn.execute("DROP TABLE IF EXISTS chunks_fts")
+        conn.execute(
+            """
+            CREATE VIRTUAL TABLE chunks_fts USING fts5(
+                chunk_id UNINDEXED,
+                doc_id UNINDEXED,
+                texto_crudo,
+                tokenize="unicode61 remove_diacritics 2 tokenchars '-_.'"
+            )
+            """
+        )
+        conn.execute(
+            """
+            INSERT INTO chunks_fts (chunk_id, doc_id, texto_crudo)
+            SELECT chunk_id, doc_id, texto_crudo FROM chunks
+            """
+        )
 
     @staticmethod
     def _construir_texto_formateado(
@@ -328,8 +359,12 @@ class LiraFTSStore:
         if not texto:
             return ""
 
-        # Extraer palabras alfanuméricas Unicode (incluyendo acentos y números)
-        raw_tokens = re.findall(r"[^\W_]+", texto, flags=re.UNICODE)
+        # Extraer palabras alfanuméricas Unicode preservando '-', '_', '.' internos
+        raw_tokens = [
+            tok.strip(".-_")
+            for tok in re.findall(r"[^\W_]+(?:[-_.][^\W_]+)*", texto.lower(), flags=re.UNICODE)
+        ]
+        raw_tokens = [t for t in raw_tokens if t]
         if not raw_tokens:
             return ""
 

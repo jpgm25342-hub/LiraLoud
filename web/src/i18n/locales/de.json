@@ -2007,5 +2007,12 @@
   "upd-err-privacidad": "Der Datenschutzmodus ist aktiv. Deaktivieren Sie ihn, um online nach Updates zu suchen.",
   "upd-err-conexion": "Updates konnten nicht geprüft werden. Überprüfen Sie Ihre Internetverbindung.",
   "upd-err-sha256": "Die SHA-256-Prüfung ist fehlgeschlagen und die Datei wurde aus Sicherheitsgründen gelöscht. Laden Sie sie manuell von GitHub herunter.",
-  "upd-err-descarga": "Der automatische Download konnte nicht abgeschlossen werden. Sie können das Installationsprogramm von GitHub herunterladen."
+  "upd-err-descarga": "Der automatische Download konnte nicht abgeschlossen werden. Sie können das Installationsprogramm von GitHub herunterladen.",
+  "lbl-ia-embed-motor": "Embedding-Engine:",
+  "opt-ia-embed-onnx": "Leichtgewichtig lokal — multilingual-e5-small (ONNX, ohne Ollama)",
+  "opt-ia-embed-bm25": "Ohne Vektorisierung (Nur BM25 / FTS5)",
+  "opt-ia-embed-ollama": "Ollama (lokale Modelle)",
+  "lbl-ia-ollama-embed": "Embedding-Modell (Ollama):",
+  "opt-ia-ollama-embed-offline": "Ollama nicht verbunden — Fallback aktiv",
+  "lbl-ia-reranker": "Präzisionsmodus (Top-20-Reranker)"
 }
