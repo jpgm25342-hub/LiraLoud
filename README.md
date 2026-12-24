@@ -1,6 +1,7 @@
 # LiraLoud
 
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/jpgm25342-hub/LiraLoud)
+[![Ask DeepWiki](https://img.shields.io/badge/Ask_DeepWiki-LiraLoud-blue)](https://deepwiki.com/jpgm25342-hub/LiraLoud)
+
 
 **LiraLoud** is a free, open-source, offline-first Windows desktop reader, PDF/comic editor, and study workbench built for people with dyslexia, visual fatigue, or anyone who learns and works better by listening.
 
