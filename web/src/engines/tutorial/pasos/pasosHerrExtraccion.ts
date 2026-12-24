@@ -45,7 +45,7 @@ function obtenerTargetsPaso10n(): HTMLElement[] {
 function vincularZenRecorteSub0(detZen: HTMLDetailsElement | null): void {
   const edSummary = (document.getElementById('btn-zen-summary-edicion')
     || document.querySelector('#zen-details-edicion-bar summary')) as HTMLElement | null;
-  if (edSummary) tutorialHooks.posicionarMouseHintEnElemento(edSummary, '🖱️ Abre las Herramientas de Edición');
+  if (edSummary) tutorialHooks.posicionarMouseHintEnElemento(edSummary, getTourText('tour-hint-abrir-edicion', 'Abre las Herramientas de Edición'));
   const onToggle = (): void => {
     if (tutorialState.subEtapaEdicionRecorte !== 0 || !detZen?.open) return;
     detZen.removeEventListener('toggle', onToggle);
@@ -127,7 +127,7 @@ function vincularZenGestorSub0(detZen: HTMLDetailsElement | null): void {
   const edSummary = (document.getElementById('btn-zen-summary-edicion')
     || document.querySelector('#zen-details-edicion-bar summary')) as HTMLElement | null;
   if (edSummary) {
-    tutorialHooks.posicionarMouseHintEnElemento(edSummary, '🖱️ Abre las Herramientas de Edición');
+    tutorialHooks.posicionarMouseHintEnElemento(edSummary, getTourText('tour-hint-abrir-edicion', 'Abre las Herramientas de Edición'));
   }
   const onToggle = (): void => {
     if (tutorialState.subEtapaEdicionGestor !== 0 || !detZen?.open) return;

@@ -1,8 +1,6 @@
 import { useStore } from '@nanostores/preact';
-import {
-  guardarTodosAjustesLegacy,
-  traducirTextoLegacy,
-} from '../../core/runtime/uiRuntimeOps';
+import { guardarTodosAjustesLegacy } from '../../core/runtime/uiRuntimeOps';
+import { $idiomaActual, t } from '../../i18n';
 import { OllamaDescargasPanel, abrirTiendaOllama } from '../tiendaOllama';
 import {
   conectarOIniciarOllama,
@@ -16,32 +14,49 @@ import {
 } from './liraAIState';
 import type { EstadoOllamaUIIA } from './types';
 
-function EstadoOllamaTexto({ estado }: { estado: EstadoOllamaUIIA }) {
+function EstadoOllamaTexto({
+  estado,
+  cantidadModelos,
+}: {
+  estado: EstadoOllamaUIIA;
+  cantidadModelos: number;
+}) {
   if (estado.estado === 'online') {
+    const detalleOnline = cantidadModelos === 1
+      ? t('lbl-ollama-puerto-modelos-uno', 'Puerto {port}, {count} modelo', { port: 11434, count: cantidadModelos })
+      : t('lbl-ollama-puerto-modelos', 'Puerto {port}, {count} modelos', { port: 11434, count: cantidadModelos });
     return (
       <>
-        <span style="color:var(--ui-success); font-weight:bold;">🟢 Conectado</span>{' '}
-        ({estado.detalle})
+        <span style="color:var(--ui-success); font-weight:bold;" data-i18n="lbl-ollama-conectado">
+          {t('lbl-ollama-conectado', '🟢 Conectado')}
+        </span>{' '}
+        ({detalleOnline})
       </>
     );
   }
   if (estado.estado === 'offline') {
     return (
       <>
-        <span style="color:var(--ui-danger); font-weight:bold;">🔴 Desconectado</span>
+        <span style="color:var(--ui-danger); font-weight:bold;" data-i18n="lbl-ollama-desconectado">
+          {t('lbl-ollama-desconectado', '🔴 Desconectado')}
+        </span>
         <br />
         <small style="color:var(--ui-ink-muted);">{estado.detalle}</small>
       </>
     );
   }
   return (
-    <span>{traducirTextoLegacy('lbl-verificando', 'Verificando...')}</span>
+    <span data-i18n="lbl-verificando">{t('lbl-verificando', 'Verificando...')}</span>
   );
 }
 
 function ContenidoBotonOllama({ conectando }: { conectando: boolean }) {
   if (conectando) {
-    return <>Conectando...</>;
+    return (
+      <span data-i18n="lbl-ollama-conectando">
+        {t('lbl-ollama-conectando', 'Conectando...')}
+      </span>
+    );
   }
   return (
     <>
@@ -60,13 +75,14 @@ function ContenidoBotonOllama({ conectando }: { conectando: boolean }) {
         <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
       </svg>
       <span data-i18n="btn-conectar-ollama">
-        {traducirTextoLegacy('btn-conectar-ollama', 'Conectar / Iniciar Ollama')}
+        {t('btn-conectar-ollama', 'Conectar / Iniciar Ollama')}
       </span>
     </>
   );
 }
 
 export function LiraAIOllamaCard() {
+  useStore($idiomaActual);
   const configProveedores = useStore($configProveedores);
   const estadoIA = useStore($estadoIA);
   const estadoOllamaUI = useStore($estadoOllamaUI);
@@ -90,7 +106,7 @@ export function LiraAIOllamaCard() {
           width="16"
           height="16"
           fill="none"
-          stroke="#6366f1"
+          stroke="var(--ui-svg-main)"
           strokeWidth="2"
         >
           <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
@@ -98,22 +114,19 @@ export function LiraAIOllamaCard() {
           <line x1="12" y1="17" x2="12" y2="21" />
         </svg>
         <span data-i18n="lbl-ia-servidor-local">
-          {traducirTextoLegacy(
-            'lbl-ia-servidor-local',
-            'Servidor y Modelos Locales (Ollama)'
-          )}
+          {t('lbl-ia-servidor-local', 'Servidor y Modelos Locales (Ollama)')}
         </span>
       </h4>
 
       <div className="ia-info-row">
         <span data-i18n="lbl-ia-estado-servidor">
-          {traducirTextoLegacy(
-            'lbl-ia-estado-servidor',
-            'Estado del Servidor:'
-          )}
+          {t('lbl-ia-estado-servidor', 'Estado del Servidor:')}
         </span>
         <span id="ia-config-ollama-status">
-          <EstadoOllamaTexto estado={estadoOllamaUI} />
+          <EstadoOllamaTexto
+            estado={estadoOllamaUI}
+            cantidadModelos={estadoIA.modelosChat.length}
+          />
         </span>
       </div>
 
@@ -122,10 +135,7 @@ export function LiraAIOllamaCard() {
         style="flex-direction: column; align-items: flex-start; gap: 4px; padding-top: 8px;"
       >
         <span data-i18n="lbl-ia-modelo-local">
-          {traducirTextoLegacy(
-            'lbl-ia-modelo-local',
-            'Modelo de Generación Local:'
-          )}
+          {t('lbl-ia-modelo-local', 'Modelo de Generación Local:')}
         </span>
         <select
           id="ia-select-modelo-chat"
@@ -143,7 +153,9 @@ export function LiraAIOllamaCard() {
               </option>
             ))
           ) : (
-            <option value="llama3.2">llama3.2 (No detectado aún)</option>
+            <option value="llama3.2" data-i18n="opt-ollama-no-detectado">
+              {t('opt-ollama-no-detectado', 'llama3.2 (No detectado aún)')}
+            </option>
           )}
         </select>
       </div>
@@ -182,7 +194,7 @@ export function LiraAIOllamaCard() {
               <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
             </svg>
             <span data-i18n="btn-tienda">
-              {traducirTextoLegacy('btn-tienda', 'Tienda')}
+              {t('btn-tienda', 'Tienda')}
             </span>
           </button>
         </div>
@@ -194,10 +206,7 @@ export function LiraAIOllamaCard() {
             onChange={() => guardarTodosAjustesLegacy()}
           />
           <span data-i18n="lbl-ollama-auto-inicio">
-            {traducirTextoLegacy(
-              'lbl-ollama-auto-inicio',
-              'Arrancar Ollama al iniciar la aplicación'
-            )}
+            {t('lbl-ollama-auto-inicio', 'Arrancar Ollama al iniciar la aplicación')}
           </span>
         </label>
 
@@ -208,10 +217,7 @@ export function LiraAIOllamaCard() {
             onChange={() => guardarTodosAjustesLegacy()}
           />
           <span data-i18n="lbl-ollama-auto-solicitud">
-            {traducirTextoLegacy(
-              'lbl-ollama-auto-solicitud',
-              'Arrancar Ollama automáticamente al pedir solicitud de IA'
-            )}
+            {t('lbl-ollama-auto-solicitud', 'Arrancar Ollama automáticamente al pedir solicitud de IA')}
           </span>
         </label>
 

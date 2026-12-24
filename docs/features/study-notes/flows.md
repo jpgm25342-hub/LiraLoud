@@ -9,7 +9,7 @@ sources:
   - web/src/components/notas/notasCrud.ts
   - web/src/components/notas/notasDictado.ts
   - web/src/components/capturaExtraccion/capturaOverlayEngine.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 

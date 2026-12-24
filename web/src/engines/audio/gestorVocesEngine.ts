@@ -3,8 +3,9 @@ import { poblarSelectIdiomas } from '../../core/estadoCatalogos';
 import {
   sincronizarEstadoEngine,
 } from '../../core/runtime/engineRuntimeOps';
+import { notificarLimiteRamPrecarga, estaPrecargaRamHabilitada } from '../../core/bootstrap/bootstrapRamNotice';
 import { getEelBridge } from '../../core/webviewBridge';
-import { $modoPrivacidad, getRuntimeField } from '../../store';
+import { $ajustes, $modoPrivacidad, getRuntimeField } from '../../store';
 import {
   esVozOnlineRestringida, recolectarVocesDisponiblesPure, vozCoincideConIdioma,
   type OpcionesPoblarVocesSimples, type VozDisponible, type VozPythonItem, type VozSistemaItem,
@@ -54,11 +55,10 @@ export function poblarSelectVocesSimples(
   selVoz: HTMLSelectElement | null, todasLasVoces: readonly VozDisponible[], opts: OpcionesPoblarVocesSimples = {}
 ): void {
   if (!selVoz || typeof document === 'undefined') return;
-  const { piperColor = '#2980b9', piperWeight = '500', inputBusquedaId = null } = opts;
+  const { inputBusquedaId = null } = opts;
   selVoz.replaceChildren(...todasLasVoces.map((voz) => {
     const opt = document.createElement('option');
     opt.value = voz.id; opt.textContent = voz.nombre; opt.setAttribute('data-origen', voz.origen);
-    if (voz.origen === 'piper') { opt.style.color = piperColor; opt.style.fontWeight = piperWeight; }
     return opt;
   }));
   if (selVoz.options.length === 0) return;
@@ -120,7 +120,18 @@ export async function togglePinVoz(): Promise<void> {
   actualizarListaVocesUI();
   animarBotonPulso('btn-pin-voz', true);
   const eel = getEelBridge();
-  if (typeof eel?.gestionar_ram_favoritos === 'function') void eel.gestionar_ram_favoritos(favs)();
+  const chkPrecarga = typeof document !== 'undefined'
+    ? (document.getElementById('chk-precarga-ram') as HTMLInputElement | null)
+    : null;
+  const precargaActiva = estaPrecargaRamHabilitada(
+    chkPrecarga ? chkPrecarga.checked : null,
+    $ajustes.get().precargaRAM
+  );
+  if (precargaActiva && typeof eel?.gestionar_ram_favoritos === 'function') {
+    void eel.gestionar_ram_favoritos(favs)()
+      .then((res) => notificarLimiteRamPrecarga(res))
+      .catch(() => { /* silencioso */ });
+  }
   if (typeof eel?.guardar_lista_favoritos === 'function') await eel.guardar_lista_favoritos(favs)();
 }
 
@@ -139,8 +150,7 @@ function crearOpcionVoz(voz: VozDisponible, favorita: boolean): HTMLOptionElemen
   const opt = document.createElement('option');
   opt.value = voz.id; opt.setAttribute('data-origen', voz.origen);
   opt.textContent = favorita ? `⭐ ${voz.nombre.replace(/^⭐\s*/, '')}` : voz.nombre;
-  if (favorita) { opt.style.fontWeight = 'bold'; opt.style.color = 'var(--ui-accent-warm)'; }
-  else if (voz.origen === 'piper') { opt.style.color = 'var(--ui-hover-ink)'; opt.style.fontWeight = '500'; }
+  if (favorita) opt.setAttribute('data-favorita', 'true');
   return opt;
 }
 function renderizarOpcionesVocesConFavoritos(sel: HTMLSelectElement, todas: readonly VozDisponible[], favs: readonly string[]): void {

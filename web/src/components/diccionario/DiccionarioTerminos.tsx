@@ -1,5 +1,6 @@
 import { useStore } from '@nanostores/preact';
 import { useRef, useState } from 'preact/hooks';
+import { $idiomaActual, t } from '../../i18n';
 import { traducirTextoLegacy } from '../../core/runtime/uiRuntimeOps';
 import {
   $busquedaTerminos,
@@ -50,6 +51,7 @@ function FilaTermino({
   onDragEndFila,
   onDropFila,
 }: FilaTerminoProps) {
+  useStore($idiomaActual);
   return (
     <div
       className={`fila-termino${arrastrando ? ' dragging' : ''}`}
@@ -85,7 +87,7 @@ function FilaTermino({
       >
         <span
           className="btn-editar-term"
-          title="Editar"
+          title={t('ttl-editar', 'Editar')}
           onClick={() => prepararEdicionTermino(sigla)}
         >
           <IconoEditarTermino />
@@ -93,7 +95,7 @@ function FilaTermino({
 
         <select
           className="select-mover"
-          title="Mover a otra sección"
+          title={t('ttl-mover-seccion', 'Mover a otra sección')}
           value=""
           onChange={(e) => {
             const dest = e.currentTarget.value;
@@ -102,18 +104,18 @@ function FilaTermino({
           }}
         >
           <option value="" disabled>
-            Mover
+            {t('opt-mover', 'Mover')}
           </option>
           {otrasSecciones.map((sec) => (
             <option key={sec} value={sec}>
-              {sec}
+              {sec === 'Este Libro' ? t('lbl-este-libro', 'Este Libro') : sec}
             </option>
           ))}
         </select>
 
         <span
           className="btn-borrar-term"
-          title="Eliminar"
+          title={t('ttl-eliminar', 'Eliminar')}
           onClick={() => void borrarTerminoDiccionario(sigla)}
         >
           ✕
@@ -124,6 +126,7 @@ function FilaTermino({
 }
 
 export function DiccionarioTerminos() {
+  useStore($idiomaActual);
   const db = useStore($dbDiccionario);
   const seccionActual = useStore($seccionActual);
   const filtro = useStore($busquedaTerminos);

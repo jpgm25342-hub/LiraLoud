@@ -10,7 +10,7 @@ sources:
   - backend/documento/historial_pdf.py
   - web/src/core/runtime/moverFigurasTypes.ts
   - web/src/engines/editor/types.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 

@@ -9,7 +9,7 @@ sources:
   - web/src/store/appStore.ts
   - web/src/store/ajustesSync.ts
   - web/src/components/creditos/creditosStore.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
@@ -17,7 +17,7 @@ status: current
 
 The App Shell, Settings, and Zen Mode subsystems manage three core operational lifecycles:
 1. **Application Bootstrap & Loading Lifecycle** (`PantallaCarga` & `bootstrapOnload.ts`).
-2. **Zen Mode Layout & Floating Panel Lifecycle** (`zenModeEngine.ts`).
+2. **Zen Mode Layout & Floating Panel Lifecycle** (`zenModeEngine.ts`, replacing the retired `zenRuntime` bridge).
 3. **Settings Synchronization & Persistence Lifecycle** (`$ajustesHidratados` & `ajustesSync.ts`).
 
 ## 1. Application Bootstrap Lifecycle

@@ -7,7 +7,7 @@ sources:
   - web/src/components/notas/notasDictado.ts
   - web/src/components/capturaExtraccion/capturaOverlayEngine.ts
   - backend/estudio/captura_pantalla.py
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 

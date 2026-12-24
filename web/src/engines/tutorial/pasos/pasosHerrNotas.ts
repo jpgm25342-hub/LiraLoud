@@ -170,8 +170,8 @@ export const PASOS_HERR_NOTAS: PasoTour[] = [
     getInstruccion: () => {
       if (esMinimalistaDom()) {
         return tutorialState.subEtapaZenNotaRapida === 0
-          ? "Para tomar tus notas al vuelo, abre el <b>Menú Principal</b> resaltado o pulsa directamente <kbd class='tour-kbd-btn'>Alt + N</kbd>."
-          : "Ahora haz clic en <b>Nota Rápida</b> resaltado para abrir tu panel de apuntes.";
+          ? getTourText('tour-paso9-6-zen-menu', "Para tomar tus notas al vuelo, abre el <b>Menú Principal</b> resaltado o pulsa directamente <kbd class='tour-kbd-btn'>Alt + N</kbd>.")
+          : getTourText('tour-paso9-6-zen-nota', 'Ahora haz clic en <b>Nota Rápida</b> resaltado para abrir tu panel de apuntes.');
       }
       return cfgExtr().instNotaRapida;
     },

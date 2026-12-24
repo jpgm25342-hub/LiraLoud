@@ -3,13 +3,15 @@ title: Containers (C4 level 2)
 owner: TBD
 sources:
   - app_principal.pyw
+  - backend/core/http_server.py
   - backend/core/webview_bridge.py
   - backend/estudio/servidor_extension.py
   - backend/ia/rag_module/nucleo.py
   - backend/ia/fts_store.py
   - web/src/main.tsx
+  - web/src/AppModals.tsx
   - web/index.html
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
@@ -24,17 +26,17 @@ flowchart TB
 
     subgraph appBoundary["LiraLoud Desktop Application Host (LiraLoud.exe / Python 3.10+)"]
         subgraph uiContainer["Frontend Presentation Layer"]
-            spa["Single Page Application<br/><i>Preact 10, TypeScript, Nano Stores</i><br/>Mounted in Edge WebView2"]
+            spa["Single Page Application<br/><i>Preact 10, TypeScript, Nano Stores, LazyModalSlot</i><br/>Mounted in Edge WebView2 via LiraHttpServer"]
         end
 
         subgraph bridgeLayer["Inter-Process Bridge"]
-            bridge["Bidirectional RPC Bridge<br/><i>pywebview js_api & eel emulator</i><br/>Window API evaluation"]
+            bridge["Bidirectional RPC Bridge<br/><i>pywebview js_api (puente_webview)</i><br/>Window API evaluation"]
         end
 
         subgraph backendContainer["Python Core Runtime & Services"]
-            dispatcher["RPC Dispatcher & App State<br/><i>backend/core/ (estado_global, utils)</i>"]
-            audioSubsystem["Audio Synthesis & Streaming Engine<br/><i>backend/audio/ (Kokoro, Pocket, Piper)</i>"]
-            docSubsystem["Document Processing & OCR Engine<br/><i>backend/documento/ (PyMuPDF, RapidOCR, DocLayout)</i>"]
+            dispatcher["RPC Dispatcher & App State<br/><i>backend/core/ (estado_global, LiraHttpServer)</i>"]
+            audioSubsystem["Audio Synthesis & Streaming Engine<br/><i>backend/audio/ (Kokoro, Pocket, Piper, Kitten, VITS)</i>"]
+            docSubsystem["Document, OCR & Comic Engine<br/><i>backend/documento/ (PyMuPDF, RapidOCR, RT-DETR)</i>"]
             aiSubsystem["RAG & LLM Subsystem<br/><i>backend/ia/ (LiraRAG, Hybrid Search)</i>"]
             extServer["Extension Listener Server<br/><i>backend/estudio/servidor_extension.py</i><br/>HTTP ThreadingHTTPServer (Port 54321)"]
         end
@@ -75,11 +77,12 @@ flowchart TB
 
 | Container | Technology | Responsibility | Code Location | Deployed As |
 |---|---|---|---|---|
-| Single Page Application (UI) | Preact 10, TypeScript, Vite, Nano Stores | Renders document viewers (PDF canvas, text editor), audio karaoke playback controls, RAG assistant panels, and modals | `web/src/main.tsx`, `web/index.html` | Static assets bundled into PyInstaller `web/` directory and loaded into Edge WebView2 |
-| pywebview Bridge | Python `puente_webview`, Win32 Edge WebView2 | Exposes Python RPC methods dynamically onto `window.pywebview.api` and pushes JavaScript evaluations to the UI | `backend/core/webview_bridge.py:27-118` | In-process Python bridge object attached to `webview.create_window` |
+| Single Page Application (UI) | Preact 10, TypeScript, Vite, Nano Stores | Renders document viewers (PDF canvas, Comic/Manga mode, text editor), audio karaoke playback controls, RAG assistant panels, and `LazyModalSlot` dynamic modal chunks | `web/src/main.tsx`, `web/src/AppModals.tsx`, `web/index.html` | Static assets with Vite manual chunks served by `LiraHttpServer` into Edge WebView2 |
+| Local Asset Server (`LiraHttpServer`) | Python `wsgiref` + `ThreadingMixIn` + `bottle` | Serves SPA ES modules and CSS on loopback with TCP backlog 128, `SO_EXCLUSIVEADDRUSE` Windows port-hijack guard, and no-cache headers | `backend/core/http_server.py:72-120` | In-process local WSGI server bound to `127.0.0.1` |
+| pywebview Bridge | Python `puente_webview`, Win32 Edge WebView2 | Exposes Python RPC methods dynamically onto `window.pywebview.api` and pushes JavaScript evaluations to the UI (legacy `window.eel` and `web/js/` runtimes retired) | `backend/core/webview_bridge.py:27-118` | In-process Python bridge object attached to `webview.create_window` |
 | RPC Dispatcher & Core State | Python 3.10+ | Centralizes global runtime state (`estado_app`), handles thread-safe coordination, and routes UI events to domain engines | `backend/core/estado_global.py`, `app_principal.pyw:40-85` | In-process Python controller |
-| Audio Synthesis Engine | Kokoro-82M (ONNX), Pocket-TTS, Piper ONNX, Windows OneCore, Edge TTS | Generates speech audio chunks, manages multi-threaded pre-rendering worker pools, and streams audio data to the player | `backend/audio/motor_audio.py`, `backend/audio/tts/registry.py:21-65` | In-process multi-threaded background worker pool |
-| Document Processing Engine | PyMuPDF (fitz), DocLayout-YOLO (ONNX), RapidOCR (ONNX) | Extracts structured text from PDFs/DOCX, computes reading orders, performs local OCR, and handles visual page annotations | `backend/documento/` | In-process Python processing pipelines |
+| Audio Synthesis Engine | Kokoro-82M (ONNX), Pocket-TTS, Piper ONNX, Kitten TTS 2, Coqui VITS, MMS-TTS, Windows OneCore, Edge TTS | Generates speech audio chunks, manages multi-threaded pre-rendering worker pools, and streams audio data to the player | `backend/audio/motor_audio/`, `backend/audio/tts/registry.py` | In-process multi-threaded background worker pool |
+| Document Processing Engine | PyMuPDF (fitz), DocLayout-YOLO (ONNX), RT-DETR INT8 (ONNX), RapidOCR (ONNX) | Extracts structured text from PDFs/DOCX/EPUB/FB2/CBZ/CBR, computes reading orders, detects comic vignettes/bubbles via RT-DETR, performs local OCR, and handles visual page annotations | `backend/documento/` | In-process Python processing pipelines |
 | RAG & AI Subsystem | LiraRAG, ChromaDB, SQLite FTS5, LLMProviderFactory | Executes hybrid search (BM25 + vector similarity), manages context windows, and interfaces with local Ollama or cloud LLMs | `backend/ia/rag_module/nucleo.py:17-80`, `backend/ia/fts_store.py:65-120` | In-process AI reasoning modules |
 | Extension Listener Server | Python `http.server.ThreadingHTTPServer` | Listens on `127.0.0.1:54321` to receive documents, web page captures, and audio synthesis requests from the companion browser extension | `backend/estudio/servidor_extension.py:17-55` | In-process daemon thread listening on loopback interface |
 | Persistent Lexical Store | SQLite 3 FTS5, WAL journal mode | Stores raw document text chunks, metadata, and BM25 token statistics for offline lexical full-text search | `backend/ia/fts_store.py:65-110` | SQLite database file (`lira_db/fts_index.sqlite`) |

@@ -1,4 +1,5 @@
 import { useStore } from '@nanostores/preact';
+import { $idiomaActual, t } from '../../i18n';
 import { IDIOMAS_OCR_CATALOGO } from './ocrPure';
 import {
   $ocrState, abrirModalRangoOCR, cambiarIdiomaOCR, cerrarModalOCRDecision,
@@ -6,6 +7,7 @@ import {
 } from './ocrStore';
 
 export function OcrDecisionModal() {
+  useStore($idiomaActual);
   const estado = useStore($ocrState);
 
   return (
@@ -108,7 +110,7 @@ export function OcrDecisionModal() {
             <div className="ocr-precision-desc" data-i18n="ocr-dec-idioma-desc">Usa el modelo adecuado para conservar espacios y acentos. Los idiomas adicionales se descargan automáticamente la primera vez.</div>
           </div>
           <select id="sel-ocr-idioma-decision" className="ocr-lang-select" data-ocr-idioma-select data-ocr-populated="1" value={estado.idiomaOcr} onChange={(e) => cambiarIdiomaOCR((e.currentTarget as HTMLSelectElement).value)}>
-            {IDIOMAS_OCR_CATALOGO.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}
+            {IDIOMAS_OCR_CATALOGO.map((item) => <option key={item.id} value={item.id}>{t(item.i18nKey, item.nombre)}</option>)}
           </select>
         </div>
 

@@ -260,20 +260,50 @@ def _calcular_perfil_hilos_piper(es_prioridad_max, es_carga_nueva):
     return hilos_so, min(8, max(4, hilos_so // 2)), "Entusiasta/Ryzen"
 
 
+def _obtener_ram_disponible_mb():
+    """Retorna la RAM disponible en MB o None si no hay telemetría."""
+    if not TIENE_PSUTIL or psutil is None:
+        return None
+    try:
+        return psutil.virtual_memory().available / (1024 * 1024)
+    except Exception:
+        return None
+
+
 def _recolectar_lru_piper_ram(path_onnx):
-    """Libera la voz Piper más antigua en RAM si se supera el límite."""
+    """Libera la voz Piper más antigua en RAM si se supera el límite o el colchón seguro."""
     LIMITE_VOCES_RAM = 3
+    COLCHON_RAM_MB = 1536
     estado_app.voces_uso_tiempo[path_onnx] = time.time()
-    if len(estado_app.voces_cargadas) < LIMITE_VOCES_RAM:
+    favoritas_ram = getattr(estado_app, "rutas_favoritas_ram", set()) or set()
+    ram_disp_mb = _obtener_ram_disponible_mb()
+    bajo_colchon = ram_disp_mb is not None and ram_disp_mb < COLCHON_RAM_MB
+
+    no_favoritas_cargadas = [
+        p for p in estado_app.voces_cargadas if p != path_onnx and p not in favoritas_ram
+    ]
+    if not bajo_colchon and len(no_favoritas_cargadas) < LIMITE_VOCES_RAM and len(estado_app.voces_cargadas) >= LIMITE_VOCES_RAM:
+        if favoritas_ram:
+            return
+    elif len(estado_app.voces_cargadas) < LIMITE_VOCES_RAM and not bajo_colchon:
         return
+
     voces_ordenadas = sorted(estado_app.voces_uso_tiempo.items(), key=lambda x: x[1])
-    for v_path, _ in voces_ordenadas:
-        if v_path != path_onnx and v_path in estado_app.voces_cargadas:
-            print(f"🧹 [GC] Liberando memoria RAM: {os.path.basename(v_path)}")
-            del estado_app.voces_cargadas[v_path]
-            del estado_app.voces_uso_tiempo[v_path]
-            gc.collect()
-            break
+    candidatos_no_fav = [
+        v_path for v_path, _ in voces_ordenadas
+        if v_path != path_onnx and v_path in estado_app.voces_cargadas and v_path not in favoritas_ram
+    ]
+    candidatos_todos = [
+        v_path for v_path, _ in voces_ordenadas
+        if v_path != path_onnx and v_path in estado_app.voces_cargadas
+    ]
+    objetivo = candidatos_no_fav[0] if candidatos_no_fav else (candidatos_todos[0] if candidatos_todos else None)
+    if objetivo:
+        print(f"🧹 [GC] Liberando memoria RAM: {os.path.basename(objetivo)}")
+        del estado_app.voces_cargadas[objetivo]
+        if objetivo in estado_app.voces_uso_tiempo:
+            del estado_app.voces_uso_tiempo[objetivo]
+        gc.collect()
 
 
 def _asegurar_sesion_piper(path_onnx, nombre, hilos_nitro, es_carga_nueva):

@@ -7,7 +7,7 @@ sources:
   - backend/audio/voice_downloader.py
   - web/src/core/runtime/audioRuntime.ts
   - web/src/engines/audio/dspAudioPiper.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
@@ -108,6 +108,10 @@ stateDiagram-v2
    > **Guard**: The audio receiver checks `if (paquete.sid !== undefined && paquete.sid !== sesionActual) return;` (`web/src/engines/audio/dspAudioPiper.ts:enrutarPaqueteObjeto`), discarding outdated audio immediately.
 2. **Heavy Model Pre-render Prevention**: Kokoro and Pocket-TTS require significant CPU/GPU compute. If pre-rendered across full book pages, system responsiveness would degrade.
    > **Guard**: `pre_renderizar_bloque_paginas` explicitly checks `if not voz or es_voz_pocket(voz) or es_voz_kokoro(voz): return False` to prevent compute saturation (`backend/audio/motor_audio/prerender.py:16`).
+
+## 4. Comic Vignette Sequence Playback Lifecycle
+
+`secuenciaVinietasEngine.ts:$secuenciaVinietas` tracks `EstadoSecuenciaVinietas` across `'inactivo'`, `'cargando'`, `'hablando'`, `'silencio'`, `'pausado'`, `'fin'`, and `'error'`. Each scene step coordinates `hablarTexto` narration with `secuenciaSfxPlayer.ts` (`pausarAudioSfxActivo`, `reanudarAudioSfxActivo`, `detenerAudioSfxActivo`) under a monotonic `sessionToken` guard.
 
 ## See also
 

@@ -41,6 +41,7 @@ const PASOS_TEATRO_MODAL_TOUR = new Set([
   'paso_9b_explicar_dos_puntos',
   'paso_9c_asignar_voz_teatro',
   'paso_m4_brocha_activar',
+  'paso_m8_practica_teatro_comic',
 ]);
 
 export interface RectSimpleTour {

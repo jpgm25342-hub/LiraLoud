@@ -72,7 +72,10 @@ export function siguienteModoLectura(): ModoLectura {
   return 'libro';
 }
 
+import { esTutorialActivoLegacy } from '../../core/runtime/uiRuntimeHelpers';
+
 function sincronizarModoLecturaBackend(modo: ModoLectura, direccion?: 'ltr' | 'rtl'): void {
+  if (esTutorialActivoLegacy()) return;
   const fn = typeof window !== 'undefined' ? window.eel?.establecer_modo_lectura : undefined;
   if (typeof fn === 'function') {
     void Promise.resolve(fn(modo, modo === 'comic' ? (direccion || direccionComicActual) : null)()).catch(() => undefined);

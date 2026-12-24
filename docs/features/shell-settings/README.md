@@ -20,13 +20,13 @@ sources:
   - web/src/engines/herramientas/atajosPure.ts
   - design/system.md
   - web/css/**
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
 # Feature — App Shell, Settings, Zen Mode & i18n
 
-The App Shell, Settings, Zen Mode & i18n subsystem forms the foundational presentation and runtime framework of LiraLoud. It hosts the single-page application (SPA) layout, coordinates PyWebView/Eel remote procedure calls (RPC), manages centralized reading settings persistence (`ajustes_lectura.json`), handles configurable keyboard shortcuts (`atajos.json`), delivers multi-language UI translation across 10 locales, implements the distraction-free Zen Mode reading canvas, and enforces the Warm Café design system and dark theme tokens alongside software credits and legal disclaimers.
+The App Shell, Settings, Zen Mode & i18n subsystem forms the foundational presentation and runtime framework of LiraLoud. It hosts the single-page application (SPA) layout (`AppModals.tsx` with `LazyModalSlot` on-demand modal loading), coordinates PyWebView/Eel remote procedure calls (RPC), manages centralized reading settings persistence (`ajustes_lectura.json`), handles configurable keyboard shortcuts (`atajos.json`), delivers multi-language UI translation across 10 locales, implements the distraction-free Zen Mode reading canvas (`zenModeEngine.ts`, with the legacy `zenRuntime` bridge retired), and enforces the numbered CSS tier architecture (`web/css/01-core/` through `04-funciones/`, `web/css/MAPA_CSS.txt`, `--ui-contraste` tokens, zero `!important`, and TS color-leak guard) alongside Comic top-bar/sub-dock controls (`IconoEditarVinietas`, `IconoSecuencia`, `SelectorModoLecturaPopover`).
 
 ## Purpose & Users
 

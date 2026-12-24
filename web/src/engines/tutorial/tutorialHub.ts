@@ -7,6 +7,7 @@ import {
   limpiarContextoTransitorioTutorial,
   prepararContextoSubmoduloTutorial,
 } from './tutorialBootstrap';
+import { limpiarEstadoComicTutorial } from './tutorialLimpieza';
 import { getTourText } from './tutorialDatos';
 import { cerrarExploradorSimuladoTutorial } from './tutorialExploradorSimulado';
 import { tutorialHooks } from './tutorialHooks';
@@ -257,6 +258,8 @@ function renderizarContenidoHub(): void {
   `;
 
   hubOverlay.querySelector('#btn-tour-hub-idioma')?.addEventListener('click', () => {
+    hubOverlay.style.display = 'none';
+    tutorialState.hubAbierto = false;
     mostrarSelectorIdiomaInicial(
       () => {
         abrirHubTutorial();
@@ -473,6 +476,7 @@ export function mostrarCierreBloqueTutorial(): void {
   tutorialHooks.detenerAudioTutorial();
   tutorialHooks.limpiarListenersCondicionales();
   limpiarContextoTransitorioTutorial();
+  limpiarEstadoComicTutorial();
   const modalConfig = document.getElementById('modalConfig');
   if (modalConfig) modalConfig.style.display = 'none';
   document.body.classList.remove('tour-config-abierto');
@@ -508,7 +512,7 @@ export function mostrarCierreBloqueTutorial(): void {
         ${
           haySiguiente
             ? `<button type="button" id="btn-tour-cierre-siguiente" class="tour-cierre-btn-primario">${escaparHtml(btnSiguienteTexto)}</button>`
-            : ''
+            : `<button type="button" id="btn-tour-cierre-finalizar" class="tour-cierre-btn-primario">${escaparHtml(getTourText('tour-cierre-finalizar', 'Finalizar tutorial'))}</button>`
         }
         <button type="button" id="btn-tour-cierre-repetir" class="tour-cierre-btn-sec">${escaparHtml(btnRepetirTexto)}</button>
         <button type="button" id="btn-tour-cierre-hub" class="tour-cierre-btn-sec">${escaparHtml(getTourText('tour-cierre-volver-hub', 'Volver al menú de módulos'))}</button>
@@ -526,6 +530,11 @@ export function mostrarCierreBloqueTutorial(): void {
     } else if (!esModulo && siguienteSub) {
       iniciarSubmoduloTutorial(siguienteSub.id);
     }
+  });
+
+  cierreOverlay.querySelector('#btn-tour-cierre-finalizar')?.addEventListener('click', () => {
+    ocultarCierreBloqueTutorial();
+    void tutorialHooks.cerrarTutorial(true);
   });
 
   cierreOverlay.querySelector('#btn-tour-cierre-repetir')?.addEventListener('click', () => {

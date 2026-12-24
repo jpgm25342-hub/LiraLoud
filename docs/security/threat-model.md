@@ -3,13 +3,14 @@ title: Threat model (STRIDE)
 owner: TBD
 sources:
   - app_principal.pyw
+  - backend/core/http_server.py
   - backend/core/webview_bridge.py
   - backend/estudio/servidor_extension.py
   - backend/core/gestor_archivos.py
   - backend/audio/voice_downloader.py
   - backend/ia/rag_module/proveedores.py
   - backend/core/logger_config.py
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
@@ -84,7 +85,7 @@ flowchart TD
 
 | Boundary | STRIDE Category | Threat Description | Example Scenario | Existing Mitigation in Code | Identified Gap / Action |
 |---|---|---|---|---|---|
-| **Boundary 1** (Browser → `127.0.0.1:54321`) | **Spoofing** | Untrusted origin invokes loopback server endpoints pretending to be the companion extension. | A malicious website open in the user's browser executes `fetch('http://127.0.0.1:54321/abrir', { method: 'POST', body: ... })` to force LiraLoud to open and render a crafted document. | Server verifies payload structure (`_leer_payload_post_abrir`, `backend/estudio/servidor_extension.py:348-359`). | Missing origin verification or shared secret token between extension and desktop app. Permissive CORS (`Access-Control-Allow-Origin: *`) allows any web origin to post. |
+| **Boundary 1** (Browser → `127.0.0.1:54321` / `LiraHttpServer`) | **Spoofing** | Untrusted origin invokes loopback server endpoints pretending to be the companion extension, or another local process hijacks the loopback asset port on Windows. | A malicious website executes `fetch('http://127.0.0.1:54321/abrir', ...)` or a local process binds the same loopback port. | `LiraHttpServer` enforces `SO_EXCLUSIVEADDRUSE` on Windows (`backend/core/http_server.py:72-90`); extension server verifies payload structure (`_leer_payload_post_abrir`, `backend/estudio/servidor_extension.py:348-359`). | Missing origin verification or shared secret token between extension and desktop app. Permissive CORS (`Access-Control-Allow-Origin: *`) allows any web origin to post. |
 | **Boundary 1** (Browser → `127.0.0.1:54321`) | **Tampering** | Malicious payload modifies global phonetic rules or reading preferences. | A malicious script on the host sends `POST /extension/diccionario` or `POST /extension/teatro` with corrupt data to pollute reading pronunciation. | Request bodies are restricted by maximum size (`max_bytes=256*1024`, `backend/estudio/servidor_extension.py:465-495`) and JSON parsing errors return HTTP 400. | No validation of individual dictionary schema or semantic sanity checks beyond JSON deserialization. |
 | **Boundary 1** (Browser → `127.0.0.1:54321`) | **Denial of Service** | Resource exhaustion via excessive synthesis or file download requests. | Rapidly repeated `POST /abrir` calls pointing to very large remote files exhaust disk space or block worker threads. | Direct downloads enforce timeouts (`timeout=60`, `backend/estudio/servidor_extension.py:165-175`), and processing runs in daemon threads. | No rate limiting per minute or maximum concurrent download limit on the extension HTTP server. |
 | **Boundary 1** (Browser → `127.0.0.1:54321`) | **Information Disclosure** | Local web page queries reading status or extracts study notes. | A local script queries `GET /extension/estado` or `GET /extension/diccionario` to harvest what document or vocabulary the user is currently reading. | None; endpoints respond with 200 OK and JSON state to any localhost request (`backend/estudio/servidor_extension.py:314-335`). | Add local authentication token requirement or strict Origin header check (e.g., `chrome-extension://...`). |

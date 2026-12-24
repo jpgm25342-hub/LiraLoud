@@ -226,6 +226,30 @@ export function reiniciarStoryboardPaso(): void {
   iniciarFallbackClock();
 }
 
+export function pausarStoryboardPaso(): void {
+  limpiarFallbackTimer();
+}
+
+export function reanudarStoryboardPaso(): void {
+  if (!state.stageEl || !state.stageEl.isConnected || state.cues.length === 0) return;
+  if (state.audioSyncActive || state.progresoActual >= 1) return;
+  limpiarFallbackTimer();
+  const elapsedAlready = state.progresoActual * state.fallbackDurationMs;
+  state.fallbackStartMs = Date.now() - elapsedAlready;
+  state.fallbackTimer = setInterval(() => {
+    if (state.audioSyncActive || !state.stageEl || !state.stageEl.isConnected) {
+      limpiarFallbackTimer();
+      return;
+    }
+    const elapsed = Date.now() - state.fallbackStartMs;
+    const p = Math.min(1, elapsed / Math.max(1, state.fallbackDurationMs));
+    aplicarProgresoDOM(p);
+    if (p >= 1) {
+      limpiarFallbackTimer();
+    }
+  }, 80);
+}
+
 export function detenerStoryboardPaso(): void {
   limpiarFallbackTimer();
   state.stageEl = null;

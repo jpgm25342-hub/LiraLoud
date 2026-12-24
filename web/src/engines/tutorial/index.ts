@@ -52,6 +52,7 @@ import {
   abrirExploradorSimuladoTutorial,
   cerrarExploradorSimuladoTutorial,
 } from './tutorialExploradorSimulado';
+export { evaluarEjercicioComicPure } from './demosComic';
 import {
   calcularProgresoPalabraPure,
   completarStoryboardPaso,
@@ -72,6 +73,7 @@ import {
   narrarPasoTutorial,
   repetirAudioTutorial,
   toggleAudioTutorial,
+  togglePausaTutorial,
 } from './tutorialAudio';
 import {
   abrirTutorial,
@@ -427,6 +429,7 @@ export function destruirMotorTutorial(): void {
 export {
   abrirExploradorSimuladoTutorial,
   cerrarExploradorSimuladoTutorial,
+  togglePausaTutorial,
   normalizarTextoBusquedaTour,
   calcularProgresoPalabraPure,
   resolverCuesActivosPure,

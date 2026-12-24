@@ -23,6 +23,11 @@ import {
   restaurarBloqueIAInicial,
   restaurarIdiomaVocesInicial,
 } from './bootstrapInicio';
+import { verificarActualizacionApp } from '../../components/actualizador/actualizadorStore';
+import {
+  notificarLimiteRamPrecarga,
+  type ResultadoPrecargaRam,
+} from './bootstrapRamNotice';
 import type { PantallaCargaController, TimerTrackerBootstrap } from './types';
 
 function esperarAnimacionFrame(signal: AbortSignal): Promise<void> {
@@ -129,11 +134,11 @@ async function ejecutarFase8PrecargaRam(
   timers: TimerTrackerBootstrap,
   signal: AbortSignal,
   seguroDeVida: ReturnType<typeof setTimeout>
-): Promise<void> {
+): Promise<ResultadoPrecargaRam | null> {
   const favs = leerEstadoBootstrapRuntime().vocesFavoritas;
   if (!precargaRAM || !Array.isArray(favs) || favs.length === 0) {
     console.log(`[⏱️ ${performance.now().toFixed(0)}ms] ⏭️ Fase 8 omitida. Precarga apagada o sin favoritos.`);
-    return;
+    return null;
   }
 
   pantallaCtrl.invocarPantallaCarga('Calentando RAM con modelos acústicos...');
@@ -141,8 +146,9 @@ async function ejecutarFase8PrecargaRam(
   console.log(`[⏱️ ${performance.now().toFixed(0)}ms] 🚀 Enviando orden a Python: gestionar_ram_favoritos`);
   timers.cancelarTimeout(seguroDeVida);
 
+  let resultado: ResultadoPrecargaRam | null = null;
   try {
-    await gestionarRamFavoritosEel(favs);
+    resultado = await gestionarRamFavoritosEel(favs);
     console.log(`[⏱️ ${performance.now().toFixed(0)}ms] 🟢 Python devolvió el control a JavaScript.`);
   } catch (e) {
     console.error(`[⏱️ ${performance.now().toFixed(0)}ms] ❌ Falla en la promesa de Eel:`, e);
@@ -151,6 +157,7 @@ async function ejecutarFase8PrecargaRam(
   console.log(`[⏱️ ${performance.now().toFixed(0)}ms] ⏳ Aplicando retención visual forzada (3500ms)...`);
   await esperarTimeoutCancelable(3500, timers, signal);
   console.log(`[⏱️ ${performance.now().toFixed(0)}ms] ⏰ Retención visual terminada.`);
+  return resultado;
 }
 
 async function abrirArchivoInicialSiExiste(): Promise<void> {
@@ -177,19 +184,19 @@ async function ejecutarFasesArranqueInterno(
   timers: TimerTrackerBootstrap,
   signal: AbortSignal,
   seguroDeVida: ReturnType<typeof setTimeout>
-): Promise<void> {
+): Promise<ResultadoPrecargaRam | null> {
   await cargarEstadoTutorialInicial();
-  if (estaCancelado(signal, timers)) return;
+  if (estaCancelado(signal, timers)) return null;
 
   await cargarPreferenciasVozYSelectores(pantallaCtrl, timers, signal);
-  if (estaCancelado(signal, timers)) return;
+  if (estaCancelado(signal, timers)) return null;
 
   await cargarDatosBaseInicial(pantallaCtrl.logCarga);
-  if (estaCancelado(signal, timers)) return;
+  if (estaCancelado(signal, timers)) return null;
 
   pantallaCtrl.logCarga('Cargando Ajustes de Lectura...');
   const ajustes = await cargarAjustesLecturaEel();
-  if (estaCancelado(signal, timers)) return;
+  if (estaCancelado(signal, timers)) return null;
 
   restaurarIdiomaVocesInicial(ajustes, timers);
   pantallaCtrl.logCarga('Aplicando ajustes a la interfaz visual...');
@@ -198,14 +205,14 @@ async function ejecutarFasesArranqueInterno(
 
   restaurarNotasYRendimientoOllama(ajustes);
   await restaurarBloqueIAInicial(ajustes);
-  if (estaCancelado(signal, timers)) return;
+  if (estaCancelado(signal, timers)) return null;
 
   const vol = leerEstadoBootstrapRuntime().volumenPorcentaje ?? 100;
   invocarServicioBootstrap('sincronizarVolumen', vol);
   programarTutorialInicial(timers);
   registrarZoomRuedaInicial(signal);
 
-  await ejecutarFase8PrecargaRam(
+  const resPrecargaRam = await ejecutarFase8PrecargaRam(
     Boolean(ajustes.precargaRAM),
     pantallaCtrl,
     timers,
@@ -213,6 +220,7 @@ async function ejecutarFasesArranqueInterno(
     seguroDeVida
   );
   pantallaCtrl.logCarga('¡Arranque exitoso! Liberando interfaz...');
+  return resPrecargaRam;
 }
 
 export async function ejecutarArranqueBootstrap(
@@ -224,8 +232,9 @@ export async function ejecutarArranqueBootstrap(
   if (estaCancelado(signal, timers)) return;
 
   const seguroDeVida = programarWatchdogArranque(pantallaCtrl, timers);
+  let resPrecargaRam: ResultadoPrecargaRam | null = null;
   try {
-    await ejecutarFasesArranqueInterno(pantallaCtrl, timers, signal, seguroDeVida);
+    resPrecargaRam = await ejecutarFasesArranqueInterno(pantallaCtrl, timers, signal, seguroDeVida);
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     pantallaCtrl.logCarga(`❌ Error crítico: ${msg}`);
@@ -235,7 +244,11 @@ export async function ejecutarArranqueBootstrap(
     timers.cancelarTimeout(seguroDeVida);
     pantallaCtrl.retirarPantallaCarga();
     if (!estaCancelado(signal, timers)) {
+      if (resPrecargaRam) notificarLimiteRamPrecarga(resPrecargaRam);
       await abrirArchivoInicialSiExiste();
+      timers.programarTimeout(() => {
+        void verificarActualizacionApp({ manual: false });
+      }, 4000);
     }
   }
 }

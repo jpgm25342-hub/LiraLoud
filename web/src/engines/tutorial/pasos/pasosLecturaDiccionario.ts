@@ -169,7 +169,7 @@ function accionPaso8Leer(siguiente: () => void): void {
     },
     onPrimerTickLectura: () => {
       tutorialHooks.removerMouseHintPaso3();
-      actualizarBurbujaCardTour(`<span style="color:var(--ui-hover-ink); font-weight:bold;">🎙️ ¡Escuchando conversión en vivo!</span><br>📄 <b>En PDF:</b> <i>"${cfg.texto}"</i><br>🔊 <b>Voz:</b> <i>"${cfg.textoExpandido}"</i>`);
+      actualizarBurbujaCardTour(`<span style="color:var(--ui-hover-ink); font-weight:bold;">🎙️ ${getTourText('tour-dicc-escuchando', '¡Escuchando conversión en vivo!')}</span><br>📄 <b>${getTourText('tour-dicc-en-pdf', 'En PDF:')}</b> <i>"${cfg.texto}"</i><br>🔊 <b>${getTourText('tour-dicc-voz', 'Voz:')}</b> <i>"${cfg.textoExpandido}"</i>`);
     },
     onCompletado: () => {
       tutorialHooks.removerMouseHintPaso3();
@@ -279,7 +279,7 @@ export const PASOS_LECTURA_DICCIONARIO: PasoTour[] = [
         return getTourText('tour-paso5-2-detalle', '💡 <i>Puedes editar el texto si quieres, o darle directamente a <b>Guardar</b>. Al guardar, se registrará con su ortografía exacta.</i>');
       }
       const cfg = cfgAbrev();
-      return `<div style="line-height:1.45;"><b>🔄 Vista Previa de Conversión en Vivo:</b><br>📄 <b>En PDF:</b> <i>"${cfg.texto}"</i><br>🔊 <b>La voz leerá:</b> <span style="color:var(--ui-hover-ink); font-weight:600;">"${cfg.textoExpandido}"</span></div>`;
+      return `<div style="line-height:1.45;"><b>🔄 ${getTourText('tour-dicc-preview-titulo', 'Vista Previa de Conversión en Vivo:')}</b><br>📄 <b>${getTourText('tour-dicc-en-pdf', 'En PDF:')}</b> <i>"${cfg.texto}"</i><br>🔊 <b>${getTourText('tour-dicc-voz-leera', 'La voz leerá:')}</b> <span style="color:var(--ui-hover-ink); font-weight:600;">"${cfg.textoExpandido}"</span></div>`;
     },
     accionCondicional: accionPaso7b,
   },
@@ -292,7 +292,7 @@ export const PASOS_LECTURA_DICCIONARIO: PasoTour[] = [
     getInstruccion: () => getTourText('tour-paso5-3-instruccion', '¡Listo! Haz clic izquierdo sobre el documento para escuchar cómo LiraLoud pronuncia el significado completo de las siglas registradas.'),
     getDetalleExtra: () => {
       const cfg = cfgAbrev();
-      return `<div style="line-height:1.45;">📄 <b>Texto en PDF:</b> <i>"${cfg.texto}"</i><br>🔊 <b>Voz expandida:</b> <span style="color:var(--ui-hover-ink); font-weight:600;">"${cfg.textoExpandido}"</span></div>`;
+      return `<div style="line-height:1.45;">📄 <b>${getTourText('tour-dicc-texto-pdf', 'Texto en PDF:')}</b> <i>"${cfg.texto}"</i><br>🔊 <b>${getTourText('tour-dicc-voz-expandida', 'Voz expandida:')}</b> <span style="color:var(--ui-hover-ink); font-weight:600;">"${cfg.textoExpandido}"</span></div>`;
     },
     accionCondicional: accionPaso8Leer,
   },

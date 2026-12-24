@@ -4,10 +4,12 @@ owner: TBD
 sources:
   - app_principal.pyw
   - backend/estudio/servidor_extension.py
+  - backend/estudio/biblioteca_apis.py
+  - backend/estudio/biblioteca_apis_extra.py
   - backend/ia/rag_module/nucleo.py
   - backend/ia/llm_providers/provider_factory.py
   - backend/audio/voice_downloader.py
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
@@ -28,6 +30,7 @@ flowchart TB
 
     huggingFace["Hugging Face Hub<br/>[External Cloud Repository]<br/>huggingface.co"]
     cloudLLMs["Cloud LLM Providers<br/>[External SaaS APIs]<br/>Gemini, Groq, OpenAI, DeepSeek, OpenRouter"]
+    onlineLibs["Online Library APIs<br/>[External Read-Only Catalogs]<br/>Gutendex, Open Library, Internet Archive, MangaDex"]
 
     user -->|"Reads documents, listens to TTS, highlights text"| system
     companionExt -->|"Sends web articles and PDFs over HTTP (127.0.0.1:54321)"| system
@@ -35,6 +38,7 @@ flowchart TB
     system -->|"Audio session ducking, system media controls, native TTS"| winMedia
     system -->|"Downloads neural voice models and ONNX checkpoints (HTTPS)"| huggingFace
     system -->|"Streaming prompts and completions (HTTPS REST)"| cloudLLMs
+    system -->|"Catalog search, covers & public-domain downloads (HTTPS)"| onlineLibs
 ```
 
 ## Actors and External Systems
@@ -47,6 +51,7 @@ flowchart TB
 | Windows Media & Audio Subsystem | Operating system media controls (System Media Transport Controls / SMTC), audio ducking via Windows Core Audio (WASAPI / `pycaw`), and native OneCore voices | Win32 / COM / WinSDK bindings (`app_principal.pyw:20-27`, `LiraLoud.spec:45-47`) | TBD |
 | Hugging Face Hub | Cloud model repository providing downloadable neural voice weights (Kokoro, Piper ONNX, Pocket-TTS) and model metadata | HTTPS requests to `https://huggingface.co/` with optional user token (`backend/audio/voice_downloader.py:44-58`) | TBD |
 | Cloud LLM Providers | External AI service providers offering streaming inference for RAG analysis, document summarization, and chat | HTTPS REST APIs using user-supplied API keys for Google Gemini, Groq, OpenAI, DeepSeek, and OpenRouter (`backend/ia/rag_module/nucleo.py:41-59`, `backend/ia/llm_providers/provider_factory.py:25-36`) | TBD |
+| Online Library APIs (Biblioteca) | External read-only public-domain book, comic, and manga catalogs | HTTPS REST requests to `gutendex.com`, `openlibrary.org`, `archive.org`, and `api.mangadex.org` (`backend/estudio/biblioteca_apis.py:17-20`, `backend/estudio/biblioteca_apis_extra.py:17-20`) | TBD |
 
 ## Cross-Document References
 

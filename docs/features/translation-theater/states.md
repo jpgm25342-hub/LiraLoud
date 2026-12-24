@@ -10,13 +10,13 @@ sources:
   - web/src/components/teatro/teatroStore.ts
   - web/src/components/traduccion/traduccionDocStore.ts
   - web/src/engines/audio/karaokeTraduccion.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
 # States — Translation, Dictionary & Theater Mode
 
-This document details the stateful lifecycles governing real-time translation cascading, Argos Translate offline model packaging, and Theater mode character-voice assignment and compilation.
+This document details the stateful lifecycles governing real-time translation cascading, Argos Translate offline model packaging, persistent PDF translation memory (`traduccion_doc_memoria.json`), Theater brush marking (`$modoMarcajeTeatroActivo`, `$herramientaMarcajeTeatro`), and Theater mode character-voice assignment and compilation.
 
 ---
 

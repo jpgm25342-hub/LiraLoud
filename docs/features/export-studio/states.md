@@ -7,7 +7,7 @@ sources:
   - backend/audio/motor_audio/exportacion_rpc.py
   - backend/documento/gestor_documento_export_rpc.py
   - web/src/components/exportadorMP3/exportadorMP3Store.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 

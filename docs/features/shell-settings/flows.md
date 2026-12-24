@@ -12,13 +12,13 @@ sources:
   - web/src/engines/herramientas/zenModeEngine.ts
   - web/src/engines/herramientas/atajosEngine.ts
   - web/src/engines/herramientas/atajosPure.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
 # Flows
 
-This document details the primary sequence flows for bootstrapping the SPA and initializing the PyWebView bridge, changing and persisting reading settings, dynamically switching the UI language, toggling Zen Mode with DOM reparenting, and dispatching global keyboard shortcuts.
+This document details the primary sequence flows for bootstrapping the SPA (including `LazyModalSlot` on-demand modal loading in `AppModals.tsx`) and initializing the PyWebView bridge, changing and persisting reading settings, dynamically switching the UI language, toggling Zen Mode with DOM reparenting (directly via `zenModeEngine.ts`, without the retired `zenRuntime` bridge), and dispatching global keyboard shortcuts.
 
 ## 1. SPA Bootstrap & RPC Bridge Readiness
 

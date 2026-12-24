@@ -124,10 +124,19 @@ export function mostrarSelectorIdiomaInicial(
   }
 
   actualizarTextosModalIdiomaInicial(overlay);
-  const btnConfirmar = overlay.querySelector('#lira-idioma-btn-confirmar');
-  btnConfirmar?.addEventListener('click', () => {
-    aplicarIdiomaEnSelectorInicial(overlay, idiomaSeleccionado);
+  const cerrarYContinuar = (aplicar: boolean): void => {
+    window.removeEventListener('keydown', onEscape);
+    if (aplicar) aplicarIdiomaEnSelectorInicial(overlay, idiomaSeleccionado);
     overlay.remove();
     onConfirmarAbrir?.(0, { auto: true, desdeSelectorIdioma: true });
+  };
+  const onEscape = (ev: KeyboardEvent): void => {
+    if (ev.key === 'Escape') cerrarYContinuar(false);
+  };
+  window.addEventListener('keydown', onEscape);
+  overlay.addEventListener('click', (ev) => {
+    if (ev.target === overlay) cerrarYContinuar(false);
   });
+  const btnConfirmar = overlay.querySelector('#lira-idioma-btn-confirmar');
+  btnConfirmar?.addEventListener('click', () => cerrarYContinuar(true));
 }

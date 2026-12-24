@@ -67,6 +67,7 @@ eel.init("web")
 # 4. Registrar todos los módulos RPC en el puente pywebview ANTES de crear la ventana
 import backend.core.utils
 import backend.core.gestor_archivos
+import backend.core.actualizador_rpc
 import backend.estudio.gestor_notas
 import backend.estudio.gestor_extracciones
 import backend.documento.procesador_texto

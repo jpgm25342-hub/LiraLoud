@@ -1,10 +1,14 @@
+import { useStore } from '@nanostores/preact';
 import {
   abrirLegalExternoLegacy,
   abrirTutorialLegacy,
 } from '../../core/runtime/configRuntime';
+import { $idiomaActual, t } from '../../i18n';
+import { verificarActualizacionApp } from '../actualizador';
 import { cerrarConfiguracion } from './configRendimientoStore';
 
 export function ConfigFooter() {
+  useStore($idiomaActual);
   return (
     <div class="modal-footer">
       <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
@@ -32,6 +36,21 @@ export function ConfigFooter() {
           data-i18n-title="ttl-reabrir-tutorial"
         >
           <span data-i18n="btn-tutorial-open">Tutorial y Calibración</span>
+        </a>
+        <span style={{ color: 'var(--ui-border)' }}>|</span>
+        <a
+          id="btn-buscar-actualizaciones"
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            cerrarConfiguracion();
+            void verificarActualizacionApp({ manual: true });
+          }}
+          class="link-footer-config"
+        >
+          <span data-i18n="upd-btn-buscar">
+            {t('upd-btn-buscar', 'Buscar actualizaciones')}
+          </span>
         </a>
       </div>
       <button

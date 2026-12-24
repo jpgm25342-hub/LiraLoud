@@ -487,10 +487,11 @@ input[type="checkbox"]:not(.switch-individual) {
 
 /* Botón Ko-fi */
 .btn-kofi:hover {
-    background: var(--ui-hover-bg);
-    color: var(--ui-hover-ink);
+    --ui-control-bg: var(--ui-hover-bg);
+    --ui-control-ink: var(--ui-hover-ink);
     transform: scale(1.05);
 }
+
 
 .btn-kofi:hover svg {
     color: var(--ui-hover-svg-bg);

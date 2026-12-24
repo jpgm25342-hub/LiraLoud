@@ -24,16 +24,18 @@ import { $paginaActual } from '../../store';
 export interface ConfigDemoTeatroBrocha {
   actorBrocha: string;
   titulo: string;
+  subtitulo: string;
   narradorLinea: string;
   dialogoLinea: string;
   primeraPalabra: string;
   ultimaPalabra: string;
 }
 
-export const DEMO_TEATRO_BROCHA_POR_IDIOMA: Record<'es' | 'en', ConfigDemoTeatroBrocha> = {
+export const DEMO_TEATRO_BROCHA_POR_IDIOMA: Record<string, ConfigDemoTeatroBrocha> = {
   es: {
     actorBrocha: 'Sofía',
     titulo: 'Novela interactiva: diálogos con guiones',
+    subtitulo: 'Modo Brocha · Marcaje',
     narradorLinea: 'La tormenta iluminó el puente antiguo mientras ambos buscaban refugio.',
     dialogoLinea: '—¡Mira allá arriba, la puerta secreta se abrió!—',
     primeraPalabra: '—¡Mira',
@@ -42,10 +44,83 @@ export const DEMO_TEATRO_BROCHA_POR_IDIOMA: Record<'es' | 'en', ConfigDemoTeatro
   en: {
     actorBrocha: 'Sofia',
     titulo: 'Interactive novel: dash dialogues',
+    subtitulo: 'Brush Mode · Marking',
     narradorLinea: 'The storm lit up the old bridge as they both searched for shelter.',
     dialogoLinea: '—Look up there, the hidden door just opened!—',
     primeraPalabra: '—Look',
     ultimaPalabra: 'opened!—',
+  },
+  fr: {
+    actorBrocha: 'Sofia',
+    titulo: 'Roman interactif : dialogues avec tirets',
+    subtitulo: 'Mode Pinceau · Marquage',
+    narradorLinea: "L'orage éclaira le vieux pont pendant qu'ils cherchaient un abri.",
+    dialogoLinea: '—Regarde là-haut, la porte secrète vient de s’ouvrir !—',
+    primeraPalabra: '—Regarde',
+    ultimaPalabra: '!—',
+  },
+  de: {
+    actorBrocha: 'Sofia',
+    titulo: 'Interaktiver Roman: Dialoge mit Gedankenstrichen',
+    subtitulo: 'Pinselmodus · Markierung',
+    narradorLinea: 'Das Gewitter erhellte die alte Brücke, während beide Schutz suchten.',
+    dialogoLinea: '—Schau da oben, die geheime Tür hat sich geöffnet!—',
+    primeraPalabra: '—Schau',
+    ultimaPalabra: 'geöffnet!—',
+  },
+  pt: {
+    actorBrocha: 'Sofia',
+    titulo: 'Romance interativo: diálogos com travessões',
+    subtitulo: 'Modo Pincel · Marcação',
+    narradorLinea: 'A tempestade iluminou a ponte antiga enquanto ambos buscavam abrigo.',
+    dialogoLinea: '—Olhe lá em cima, a porta secreta se abriu!—',
+    primeraPalabra: '—Olhe',
+    ultimaPalabra: 'abriu!—',
+  },
+  zh: {
+    actorBrocha: '苏菲亚',
+    titulo: '互动小说：破折号对话示例',
+    subtitulo: '画笔模式 · 标记',
+    narradorLinea: '雷雨 照亮了 古老的 石桥，两人 正在 寻找 避雨 之处。',
+    dialogoLinea: '——快看 上面，秘密 之门 刚刚 打开了！——',
+    primeraPalabra: '——快看',
+    ultimaPalabra: '打开了！——',
+  },
+  ru: {
+    actorBrocha: 'София',
+    titulo: 'Интерактивный роман: диалоги с тире',
+    subtitulo: 'Режим кисти · Разметка',
+    narradorLinea: 'Гроза осветила старый мост, пока они искали укрытие.',
+    dialogoLinea: '—Смотри наверх, тайная дверь только что открылась!—',
+    primeraPalabra: '—Смотри',
+    ultimaPalabra: 'открылась!—',
+  },
+  ar: {
+    actorBrocha: 'صوفيا',
+    titulo: 'رواية تفاعلية: حوارات بالشرطات',
+    subtitulo: 'وضع الفرشاة · التحديد',
+    narradorLinea: 'أضاءت العاصفة الجسر القديم بينما كانا يبحثان عن مأوى.',
+    dialogoLinea: '—انظر هناك بالأعلى، لقد فُتح الباب السري!—',
+    primeraPalabra: '—انظر',
+    ultimaPalabra: 'السري!—',
+  },
+  hi: {
+    actorBrocha: 'सोफ़िया',
+    titulo: 'इंटरैक्टिव उपन्यास: डैश संवाद',
+    subtitulo: 'ब्रश मोड · मार्किंग',
+    narradorLinea: 'तूफ़ान ने पुराने पुल को रोशन किया जब दोनों आश्रय खोज रहे थे।',
+    dialogoLinea: '—ऊपर देखो, गुप्त दरवाज़ा अभी खुला है!—',
+    primeraPalabra: '—ऊपर',
+    ultimaPalabra: 'है!—',
+  },
+  bn: {
+    actorBrocha: 'সোফিয়া',
+    titulo: 'ইন্টারেক্টিভ উপন্যাস: ড্যাশ সংলাপ',
+    subtitulo: 'ব্রাশ মোড · চিহ্নিতকরণ',
+    narradorLinea: 'ঝড় পুরোনো সেতুটিকে আলোকিত করল যখন তারা দুজন আশ্রয় খুঁজছিল।',
+    dialogoLinea: '—ওপরে দেখো, গোপন দরজাটা এইমাত্র খুলে গেল!—',
+    primeraPalabra: '—ওপরে',
+    ultimaPalabra: 'গেল!—',
   },
 };
 
@@ -95,8 +170,8 @@ export function aplicarMarcasBrochaADemoPure<T extends OracionBrochaLike>(
 }
 
 export function obtenerCfgDemoTeatroBrocha(): ConfigDemoTeatroBrocha {
-  const lang = detectarIdiomaTutorialActivo() === 'en' ? 'en' : 'es';
-  return DEMO_TEATRO_BROCHA_POR_IDIOMA[lang];
+  const lang = detectarIdiomaTutorialActivo();
+  return DEMO_TEATRO_BROCHA_POR_IDIOMA[lang] || DEMO_TEATRO_BROCHA_POR_IDIOMA.es;
 }
 
 function activarCheckboxTeatroGlobal(): void {
@@ -137,7 +212,7 @@ export function cargarDemoTeatroBrocha(): void {
   const cfg = obtenerCfgDemoTeatroBrocha();
   const { offCanvas, offCtx } = crearLienzoPaginaDemoTutorial({
     titulo: cfg.titulo,
-    subtitulo: 'Modo Brocha · Marcaje',
+    subtitulo: cfg.subtitulo,
   });
 
   offCtx.font = '18px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';

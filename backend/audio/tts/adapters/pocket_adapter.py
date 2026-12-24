@@ -68,6 +68,44 @@ class PocketAdapter:
             rtfx=dur_s / inf_s if dur_s > 0 else 0.0,
         )
 
+    @staticmethod
+    def _extraer_idioma_pocket(voice_id: str) -> str:
+        low = (voice_id or "").strip().lower()
+        if low.startswith("local-") and "-pocket-" in low:
+            parte = low[len("local-"):].split("-pocket-", 1)[0]
+            if parte:
+                return parte
+        return "spanish"
+
+    def is_loaded(self, voice_id: str = "") -> bool:
+        try:
+            engine = self._resolve_engine()
+        except Exception:
+            return False
+        models = getattr(engine, "_models", None)
+        if isinstance(models, dict) and len(models) > 0:
+            return True
+        return getattr(engine, "model", None) is not None or getattr(engine, "tts_model", None) is not None
+
+    def preload(self, voice_id: str = "", threads: int = 2) -> bool:
+        ok, _ = self.is_available("pocket-tts")
+        if not ok:
+            return False
+        try:
+            engine = self._resolve_engine()
+            if self.is_loaded(voice_id):
+                return True
+            if hasattr(engine, "_obtener_modelo"):
+                idioma = self._extraer_idioma_pocket(voice_id)
+                return engine._obtener_modelo(idioma) is not None
+            if hasattr(engine, "asegurar_modelo_cargado"):
+                return bool(engine.asegurar_modelo_cargado())
+            if hasattr(engine, "cargar_modelo"):
+                return bool(engine.cargar_modelo())
+        except Exception:
+            return False
+        return False
+
     def unload(self, model_id: str | None = None) -> None:
         if self._engine is not None and hasattr(self._engine, "descargar"):
             self._engine.descargar()

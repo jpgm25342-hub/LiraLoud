@@ -10,7 +10,7 @@ sources:
   - web/src/engines/pdf/types.ts
   - web/src/engines/visor/types.ts
   - web/src/types/bridge.d.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
@@ -123,7 +123,8 @@ erDiagram
 
 ## Storage & Conversion Policies
 
-- **Temporary PDF Conversion Cache**: Converted documents (Word `.docx`/`.doc`, eBooks `.epub`/`.fb2`/`.cbz`, and images `.jpg`/`.png`/`.webp`) are cached in `temp_converted/` (`backend/documento/docx_engine.py:DIR_TEMP_CONVERTED`). The filename format is `{clean_name}_{hash16}.pdf`, where the 16-character MD5 hash is derived from `file_path + file_size + file_mtime`.
+- **Temporary PDF Conversion Cache**: Converted documents (Word `.docx`/`.doc`, eBooks `.epub`/`.fb2`, comics `.cbz`/`.cbr`, and images `.jpg`/`.png`/`.webp`/`.bmp`/`.tiff`) are cached in `temp_converted/` (`backend/documento/docx_engine.py:DIR_TEMP_CONVERTED`). The filename format is `{clean_name}_{hash16}.pdf`, where the 16-character MD5 hash is derived from `file_path + file_size + file_mtime`.
+- **Comic Overrides**: Manual vignette/bubble edits are persisted in normalized `[0..1]` coordinates under `DIR_COMIC_OVERRIDES` (`backend/documento/comic_overrides.py`).
 - **Conversion Reuse**: If a converted PDF file already exists in `temp_converted/` and has a size greater than 0 bytes, conversion is bypassed and the cached file is opened directly.
 
 ## Retention

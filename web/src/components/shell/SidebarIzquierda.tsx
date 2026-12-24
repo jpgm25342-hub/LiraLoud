@@ -1,4 +1,6 @@
 import type { JSX } from 'preact';
+import { useStore } from '@nanostores/preact';
+import { $idiomaActual, t } from '../../i18n';
 import { invocarServicioApp } from '../../core/appServices';
 import { safeCheck, safeUI } from '../../core/runtime/bootstrapRuntime';
 import { toggleSidebarIzquierda } from '../../engines/audio';
@@ -10,6 +12,7 @@ import {
   cambiarIdiomaOCR, ejecutarOpcionOCRMenu, toggleAutoOCRClic,
   toggleMenuOCR, toggleOcrAltaPrecisionClic,
 } from '../ocr';
+import { IDIOMAS_OCR_CATALOGO } from '../ocr/ocrPure';
 import { abrirTeatro } from '../teatro';
 import { SelectorIdiomaTraduccion, TraduccionDocumentoSeccion } from '../traduccion';
 import {
@@ -48,6 +51,7 @@ function sincronizarSelectTraduccionMain(campo: 'origen' | 'destino' | 'modo', v
 }
 
 export function SidebarIzquierda() {
+  useStore($idiomaActual);
   return (
     <aside id="sidebar-izquierda" className="sidebar-izq">
       <div className="sidebar-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', marginBottom: '6px', padding: '0 2px' }}>
@@ -106,8 +110,10 @@ export function SidebarIzquierda() {
           </button>
           <div className="ocr-menu-lang-box ocr-menu-lang-box-dark" onClick={(ev) => ev.stopPropagation()}>
             <label htmlFor="sel-ocr-idioma" data-i18n="lbl-ocr-idioma">Idioma OCR</label>
-            <select id="sel-ocr-idioma" className="ocr-lang-select" data-ocr-idioma-select defaultValue="latin" onChange={(ev) => cambiarIdiomaOCR(ev.currentTarget.value)}>
-              <option value="latin">Latino (ES, EN, FR, DE, PT...)</option>
+            <select id="sel-ocr-idioma" className="ocr-lang-select" data-ocr-idioma-select data-ocr-populated="1" defaultValue="latin" onChange={(ev) => cambiarIdiomaOCR(ev.currentTarget.value)}>
+              {IDIOMAS_OCR_CATALOGO.map((item) => (
+                <option key={item.id} value={item.id}>{t(item.i18nKey, item.nombre)}</option>
+              ))}
             </select>
           </div>
         </div>

@@ -66,7 +66,7 @@ function accionPaso10k(siguiente: () => void): void {
   };
   const finalizar = (): void => {
     tutorialHooks.removerMouseHintPaso3();
-    actualizarBurbujaCardTour(`<div>${cfg.exito}</div><button id="btn-tour-trad-continuar" class="btn-tour-accion tour-btn tour-btn-primary" style="margin-top:10px; width:100%; border:none; padding:8px 12px; border-radius:var(--ui-radius-sm, 6px); font-weight:600; cursor:pointer;">Continuar a Extracción y Apuntes ➔</button>`);
+    actualizarBurbujaCardTour(`<div>${cfg.exito}</div><button id="btn-tour-trad-continuar" class="btn-tour-accion tour-btn tour-btn-primary" style="margin-top:10px; width:100%; border:none; padding:8px 12px; border-radius:var(--ui-radius-sm, 6px); font-weight:600; cursor:pointer;">${getTourText('tour-btn-siguiente', 'Siguiente')} ➔</button>`);
     const btnCont = document.getElementById('btn-tour-trad-continuar');
     if (btnCont) btnCont.onclick = avanzar;
     setBotonSiguienteHabilitadoTour(true);
@@ -80,7 +80,7 @@ function accionPaso10k(siguiente: () => void): void {
     getUmbralSilencio: () => 4,
     onRestaurarSiVacio: () => tutorialHooks.cargarDemoTraduccion(),
     onPrimerTickLectura: () => { tutorialHooks.detenerAudioTutorial(); tutorialHooks.removerMouseHintPaso3(); },
-    onTickLectura: () => actualizarBurbujaCardTour(`<span style="color:var(--ui-hover-ink); font-weight:bold;">🌐 ¡Traduciendo y Leyendo en Vivo!</span><br>📄 <b>Original:</b> <i>"${cfg.textoDoc}"</i><br>🔊 <b>Traducción:</b> <span style="color:var(--ui-success); font-weight:bold;">"${cfg.textoTraducido}"</span>`),
+    onTickLectura: () => actualizarBurbujaCardTour(`<span style="color:var(--ui-hover-ink); font-weight:bold;">🌐 ${getTourText('tour-trad-vivo-leyendo', '¡Traduciendo y Leyendo en Vivo!')}</span><br>📄 <b>${getTourText('tour-trad-vivo-original', 'Original:')}</b> <i>"${cfg.textoDoc}"</i><br>🔊 <b>${getTourText('tour-trad-vivo-traduccion', 'Traducción:')}</b> <span style="color:var(--ui-success); font-weight:bold;">"${cfg.textoTraducido}"</span>`),
     onCompletado: finalizar,
   });
 }
@@ -125,7 +125,7 @@ function vincularSub0Subrayado(opts: ConfigPasoSubrayado, detZen: HTMLDetailsEle
   const paletteBtn = (esMin
     ? (document.getElementById('btn-zen-summary-edicion') || document.querySelector('#zen-details-edicion-bar summary'))
     : (document.getElementById('color-dropdown-btn') || document.getElementById('group-highlight'))) as HTMLElement | null;
-  if (paletteBtn) tutorialHooks.posicionarMouseHintEnElemento(paletteBtn, '🖱️ Abre las Herramientas de Edición');
+  if (paletteBtn) tutorialHooks.posicionarMouseHintEnElemento(paletteBtn, getTourText('tour-hint-abrir-edicion', 'Abre las Herramientas de Edición'));
 
   if (!esMin) {
     registrarListenerUnicoTour(paletteBtn, () => {
@@ -244,7 +244,7 @@ export const PASOS_HERR_EDICION: PasoTour[] = [
       tutorialHooks.cargarDemoExtraccion(false, false);
       ejecutarAccionSubrayado({
         hexColor: '#00FFFF', nombreColor: 'azul', oracionIdx: 0, btnId: 'btn-tour-subrayar-azul',
-        labelSwatch: '🖱️ Selecciona el color Azul',
+        labelSwatch: getTourText('tour-hint-color-azul', 'Selecciona el color Azul'),
         getSub: () => tutorialState.subEtapaEdicionAzul,
         setSub: (v) => { tutorialState.subEtapaEdicionAzul = v; },
         getBadge: (c) => c.badgeMouseAzul,
@@ -275,7 +275,7 @@ export const PASOS_HERR_EDICION: PasoTour[] = [
       tutorialHooks.cargarDemoExtraccion(true, false);
       ejecutarAccionSubrayado({
         hexColor: '#FF00FF', nombreColor: 'rosa', oracionIdx: 1, btnId: 'btn-tour-subrayar-rosa',
-        labelSwatch: '🖱️ Selecciona el color Rosa',
+        labelSwatch: getTourText('tour-hint-color-rosa', 'Selecciona el color Rosa'),
         getSub: () => tutorialState.subEtapaEdicionRosa,
         setSub: (v) => { tutorialState.subEtapaEdicionRosa = v; },
         getBadge: (c) => c.badgeMouseRosa,

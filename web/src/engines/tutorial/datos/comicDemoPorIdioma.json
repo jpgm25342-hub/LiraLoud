@@ -1,0 +1,112 @@
+{
+  "es": {
+    "titulo": "CÓMIC DEMO · UN PASEO CON LLUVIA",
+    "kai": "Kai",
+    "luna": "Luna",
+    "sfx": "RUIDO · BZZ",
+    "p1a": "¡Hola Luna! ¿Qué tal tu día?",
+    "p1b": "¡Hola Kai! Todo genial, ¿vamos al parque?",
+    "p2": "¡Qué tranquilo está el parque hoy!",
+    "p3": "¡Uy, empezó a llover! ¡Corramos a casa!"
+  },
+  "en": {
+    "titulo": "DEMO COMIC · A RAINY WALK",
+    "kai": "Kai",
+    "luna": "Luna",
+    "sfx": "SFX · BZZ",
+    "p1a": "Hi Luna! How is your day?",
+    "p1b": "Hi Kai! Doing great, let's go to the park?",
+    "p2": "The park is so peaceful today!",
+    "p3": "Whoa, it started raining! Let's run home!"
+  },
+  "fr": {
+    "titulo": "BD DÉMO · UNE PROMENADE SOUS LA PLUIE",
+    "kai": "Kai",
+    "luna": "Luna",
+    "sfx": "BRUIT · BZZ",
+    "p1a": "Salut Luna ! Comment se passe ta journée ?",
+    "p1b": "Salut Kai ! Super bien, on va au parc ?",
+    "p2": "Comme le parc est calme aujourd'hui !",
+    "p3": "Oh, il commence à pleuvoir ! Courons à la maison !"
+  },
+  "pt": {
+    "titulo": "HQ DEMO · UM PASSEIO NA CHUVA",
+    "kai": "Kai",
+    "luna": "Luna",
+    "sfx": "SOM · BZZ",
+    "p1a": "Oi Luna! Como está o seu dia?",
+    "p1b": "Oi Kai! Tudo ótimo, vamos ao parque?",
+    "p2": "Como o parque está tranquilo hoje!",
+    "p3": "Nossa, começou a chover! Vamos correr para casa!"
+  },
+  "de": {
+    "titulo": "DEMO-COMIC · EIN SPAZIERGANG IM REGEN",
+    "kai": "Kai",
+    "luna": "Luna",
+    "sfx": "GERÄUSCH · BZZ",
+    "p1a": "Hallo Luna! Wie läuft dein Tag?",
+    "p1b": "Hallo Kai! Alles super, gehen wir in den Park?",
+    "p2": "Wie ruhig der Park heute ist!",
+    "p3": "Huch, es fängt an zu regnen! Laufen wir nach Hause!"
+  },
+  "it": {
+    "titulo": "FUMETTO DEMO · UNA PASSEGGIATA SOTTO LA PIOGGIA",
+    "kai": "Kai",
+    "luna": "Luna",
+    "sfx": "RUMORE · BZZ",
+    "p1a": "Ciao Luna! Come va la tua giornata?",
+    "p1b": "Ciao Kai! Tutto bene, andiamo al parco?",
+    "p2": "Com'è tranquillo il parco oggi!",
+    "p3": "Ops, ha iniziato a piovere! Corriamo a casa!"
+  },
+  "zh": {
+    "titulo": "演示漫画 · 雨中漫步",
+    "kai": "Kai",
+    "luna": "Luna",
+    "sfx": "音效 · 嗡嗡",
+    "p1a": "嗨 Luna！今天过得怎么样？",
+    "p1b": "嗨 Kai！很不错，我们去公园吧？",
+    "p2": "今天的公园真安静啊！",
+    "p3": "哎呀，开始下雨了！快跑回家吧！"
+  },
+  "ru": {
+    "titulo": "ДЕМО-КОМИКС · ПРОГУЛКА ПОД ДОЖДЁМ",
+    "kai": "Kai",
+    "luna": "Luna",
+    "sfx": "ЗВУК · БЗЗ",
+    "p1a": "Привет, Luna! Как проходит твой день?",
+    "p1b": "Привет, Kai! Всё отлично, пойдём в парк?",
+    "p2": "Как сегодня спокойно в парке!",
+    "p3": "Ой, пошёл дождь! Бежим домой!"
+  },
+  "ar": {
+    "titulo": "كوميكس تجريبي · نزهة تحت المطر",
+    "kai": "Kai",
+    "luna": "Luna",
+    "sfx": "صوت · بزز",
+    "p1a": "مرحباً Luna! كيف حال يومك؟",
+    "p1b": "مرحباً Kai! كل شيء رائع، هل نذهب إلى الحديقة؟",
+    "p2": "ما أهدأ الحديقة اليوم!",
+    "p3": "أوه، بدأ المطر يهطل! لنركض إلى المنزل!"
+  },
+  "hi": {
+    "titulo": "डेमो कॉमिक · बारिश में सैर",
+    "kai": "Kai",
+    "luna": "Luna",
+    "sfx": "ध्वनि · बज़",
+    "p1a": "हाय Luna! तुम्हारा दिन कैसा चल रहा है?",
+    "p1b": "हाय Kai! सब बढ़िया है, क्या पार्क चलें?",
+    "p2": "आज पार्क कितना शांत है!",
+    "p3": "अरे, बारिश शुरू हो गई! चलो घर भागें!"
+  },
+  "bn": {
+    "titulo": "ডেমো কমিক · বৃষ্টিতে হাঁটা",
+    "kai": "Kai",
+    "luna": "Luna",
+    "sfx": "শব্দ · বাজ",
+    "p1a": "হাই Luna! তোমার দিন কেমন কাটছে?",
+    "p1b": "হাই Kai! দারুণ চলছে, পার্কে যাবে?",
+    "p2": "আজ পার্কটা কত শান্ত!",
+    "p3": "আরে, বৃষ্টি শুরু হয়ে গেল! চলো বাড়ি দৌড়াই!"
+  }
+}

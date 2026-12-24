@@ -251,7 +251,7 @@ export const PASOS_LECTURA_DICCIONARIO_EXT: PasoTour[] = [
     getDetalleExtra: () => {
       const cfg = cfgAbrev();
       const textoParcial = cfg.texto.replace(new RegExp(`\\b${cfg.siglaExtra}\\b`, 'g'), cfg.significadoExtra);
-      return `<div style="line-height:1.45;">📄 <b>En PDF:</b> <i>"${cfg.texto}"</i><br>🔊 <b>Voz ahora:</b> <span style="color:var(--ui-hover-ink); font-weight:600;">"${textoParcial}"</span></div>`;
+      return `<div style="line-height:1.45;">📄 <b>${getTourText('tour-dicc-en-pdf', 'En PDF:')}</b> <i>"${cfg.texto}"</i><br>🔊 <b>${getTourText('tour-dicc-voz-ahora', 'Voz ahora:')}</b> <span style="color:var(--ui-hover-ink); font-weight:600;">"${textoParcial}"</span></div>`;
     },
     accionCondicional: accionPaso8c,
   },

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { OracionPdf, PalabraPdf } from '../../core/runtime/visorRuntimeTypes';
 import type { DatosPaginaPdf } from '../../engines/pdf/types';
 import { hexToRGBA } from '../../engines/visor/visorGeometriaPure';
@@ -121,9 +122,9 @@ function dibujarRangoPalabras(
 
   const bIni = palabras[clampedIni]?.bbox;
   const bFin = palabras[clampedFin]?.bbox;
-  if (bIni) dibujarPillEtiqueta(ctx, bIni[0] * z, bIni[1] * z, 'Inicio', colorHex);
+  if (bIni) dibujarPillEtiqueta(ctx, bIni[0] * z, bIni[1] * z, t('teatro-marcaje-pill-inicio', 'Inicio'), colorHex);
   if (bFin && clampedFin !== clampedIni) {
-    dibujarPillEtiqueta(ctx, bFin[0] * z, bFin[1] * z, 'Fin', colorHex);
+    dibujarPillEtiqueta(ctx, bFin[0] * z, bFin[1] * z, t('teatro-marcaje-pill-fin', 'Fin'), colorHex);
   }
 }
 
@@ -194,6 +195,28 @@ function dibujarGloboMarcado(
   }
 }
 
+function dibujarGloboNoMarcado(
+  ctx: CanvasRenderingContext2D,
+  z: number,
+  bbox: readonly number[],
+  etiqueta: string
+): void {
+  const pad = 4;
+  const x = bbox[0] * z - pad;
+  const y = bbox[1] * z - pad;
+  const w = (bbox[2] - bbox[0]) * z + pad * 2;
+  const h = (bbox[3] - bbox[1]) * z + pad * 2;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(30, 41, 59, 0.55)';
+  ctx.lineWidth = 1.75;
+  ctx.setLineDash([5, 4]);
+  ctx.strokeRect(x, y, w, h);
+  ctx.restore();
+  if (etiqueta) {
+    dibujarPillEtiqueta(ctx, x, y, etiqueta, '#334155');
+  }
+}
+
 function dibujarOverlayMarcajeComic(
   ctx: CanvasRenderingContext2D,
   z: number,
@@ -201,6 +224,18 @@ function dibujarOverlayMarcajeComic(
   marcasPag: MarcaTeatroRango[],
   palabraHover: PalabraPdf | null | undefined
 ): void {
+  const oraciones = datos.oraciones || [];
+  for (let idx = 0; idx < oraciones.length; idx++) {
+    const orac = oraciones[idx];
+    const bbox = obtenerBboxUnionOracion(orac);
+    if (!bbox) continue;
+    const yaMarcado = marcasPag.some(
+      (m) => m.tipo === 'globo' && m.bbox && Math.abs(m.bbox[0] - bbox[0]) < 2 && Math.abs(m.bbox[1] - bbox[1]) < 2
+    );
+    if (yaMarcado) continue;
+    const etiqueta = (orac as { etiqueta_globo?: string }).etiqueta_globo || String(idx + 1);
+    dibujarGloboNoMarcado(ctx, z, bbox, etiqueta);
+  }
   for (const marca of marcasPag) {
     if (marca.tipo !== 'globo' || !marca.bbox) continue;
     dibujarGloboMarcado(ctx, z, marca.bbox, resolverColorDePersonaje(marca.personaje), marca.personaje);

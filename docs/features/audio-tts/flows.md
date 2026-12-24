@@ -9,7 +9,7 @@ sources:
   - backend/audio/media_control.py
   - web/src/engines/audio/dspAudioPiper.ts
   - web/src/engines/audio/dspAudioEngine.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
@@ -59,6 +59,8 @@ sequenceDiagram
 ```
 
 - **Idempotency & Race Handling**: Each synthesis request carries an incremental session ID (`sid`). When the frontend advances or stops, any incoming chunk carrying an older `sid` is discarded in `dspAudioPiper.ts:enrutarPaqueteObjeto`.
+- **Thread-Safe Phonemization**: Concurrent oven workers (`worker_horno`) serialize all native `libespeak-ng` calls through `ESPEAK_GLOBAL_LOCK` (`backend/audio/espeak_lock.py`) to prevent phoneme table corruption.
+- **Comic Vignette Sequence Playback**: In Comic/Manga mode, `secuenciaVinietasEngine.ts` steps through ordered `EscenaVinieta` items, dispatching TTS via `karaokeHablar.ts:hablarTexto` and concurrent SFX groups via `secuenciaSfxPlayer.ts:reproducirGrupoSfxYEsperar`.
 - **Pre-baking Optimization**: The oven (`pasteleria_dict`) indexes results by normalized text, voice ID, and speed multiplier. If the user navigates linearly, sentences are loaded instantly from RAM without invoking ONNX/Torch inference.
 
 ---

@@ -13,7 +13,7 @@ sources:
   - backend/documento/edicion_pdf/fuentes.py
   - backend/estudio/servidor_extension.py
   - app_principal.pyw
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
@@ -57,6 +57,8 @@ Application state is persisted in JSON files located either in the application r
 | `libros_reglas.json` | Per-document pronunciation dictionary and theater overrides | Book-specific rule overrides | `backend/core/gestor_archivos.py:335-360` |
 | `prompts_personalizados.json` | Array of custom LLM prompt templates | User-defined RAG and AI assistant prompts | `backend/core/gestor_archivos.py:362-385` |
 | `tutorial_estado.json` | `{"completado": bool}` | Isolated flag tracking whether onboarding tutorial was finished | `backend/core/gestor_archivos.py:387-410` |
+| `traduccion_doc_memoria.json` | Per-document translation memory cache (`source -> target`) | Persistent translation memory for In-Place PDF Translation | `backend/documento/traduccion_pdf/memoria.py` |
+| `catalogo_biblioteca.json` | Cached online library catalog metadata | Local cache for Biblioteca (Gutendex, Open Library, Internet Archive, MangaDex) | `backend/estudio/gestor_biblioteca.py` |
 | `kokoro_blends.json` | List of custom multi-voice blend weight configurations | User-created custom Kokoro voice blend profiles | `backend/core/gestor_archivos.py:290-305` |
 
 ## Logging Configuration

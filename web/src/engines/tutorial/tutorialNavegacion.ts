@@ -259,12 +259,6 @@ function avanzarPasoNotasTour(pasoId: string): boolean {
   return false;
 }
 
-function esZenMenuAbiertoTour(): boolean {
-  const pm = document.getElementById('zen-panel-menu');
-  if (!pm) return false;
-  return pm.classList.contains('zen-active') || pm.style.display === 'flex' || pm.style.display === 'block';
-}
-
 function avanzarPasoOCRYDescargaTour(pasoId: string): boolean {
   if (pasoId === 'paso_10s_reconocimiento_ocr') {
     if (tutorialState.subEtapaZenOCR < 2) {
@@ -275,13 +269,10 @@ function avanzarPasoOCRYDescargaTour(pasoId: string): boolean {
     return false;
   }
   if (pasoId === 'paso_10t_descargar_audio') {
-    if (esModoMinimalistaTour() && tutorialState.subEtapaZenDescarga < 1 && !esZenMenuAbiertoTour()) {
-      tutorialState.subEtapaZenDescarga = 1;
-      return true;
-    }
-    document.body.classList.remove('tour-activo-zen-menu');
+    document.body.classList.remove('tour-activo-zen-menu', 'tour-descarga-abierto');
     ocultarPanelZenTour('zen-panel-menu');
     cerrarModalDescargaTour();
+    return false;
   }
   return false;
 }

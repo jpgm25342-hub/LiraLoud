@@ -34,9 +34,9 @@ function getCorteVX(c: unknown): number {
 
 function sincronizarGuiaVisualPaso4a(): void {
   if (tutorialState.subEtapaPaso4a === 1) {
-    syncTutorialLegacy({ tutorialGuiaCorteV: { min: 245, max: 305, centro: 275, texto: '⬇ Suelta la línea aquí' } });
+    syncTutorialLegacy({ tutorialGuiaCorteV: { min: 245, max: 305, centro: 275, texto: getTourText('tour-guia-suelta-linea', '⬇ Suelta la línea aquí') } });
   } else if (tutorialState.subEtapaPaso4a === 3) {
-    syncTutorialLegacy({ tutorialGuiaCorteV: { min: 490, max: 560, centro: 525, texto: '⬇ Suelta la línea aquí' } });
+    syncTutorialLegacy({ tutorialGuiaCorteV: { min: 490, max: 560, centro: 525, texto: getTourText('tour-guia-suelta-linea', '⬇ Suelta la línea aquí') } });
   } else {
     syncTutorialLegacy({ tutorialGuiaCorteV: null });
   }
@@ -246,7 +246,7 @@ export function ejecutarAccionPaso4b(siguiente: () => void): void {
   tutorialHooks.cargarDemoPaso4Limites('horizontales');
   syncTutorialLegacy({
     tutorialGuiaCorteV: null,
-    tutorialGuiaLimiteH: { min: 58, max: 82, texto: '⬇ Baja las líneas azules hasta aquí (Shift + arrastrar)' },
+    tutorialGuiaLimiteH: { min: 58, max: 82, texto: getTourText('tour-guia-baja-azules', '⬇ Baja las líneas azules hasta aquí (Shift + arrastrar)') },
   });
   getTutorialHostWindow()?.dibujar?.();
   document.body.classList.add('tour-paso-lectura');
@@ -305,7 +305,7 @@ export function ejecutarAccionPaso4c(siguiente: () => void): void {
   syncTutorialLegacy({
     tutorialGuiaCorteV: null,
     tutorialGuiaLimiteH: null,
-    tutorialGuiaZonaExcluida: { x0: 536, y0: 428, x1: 762, y1: 527, texto: '⬇ Alt + Clic y arrastra aquí' },
+    tutorialGuiaZonaExcluida: { x0: 536, y0: 428, x1: 762, y1: 527, texto: getTourText('tour-guia-alt-arrastra', '⬇ Alt + Clic y arrastra aquí') },
   });
   getTutorialHostWindow()?.dibujar?.();
   document.body.classList.add('tour-paso-lectura');

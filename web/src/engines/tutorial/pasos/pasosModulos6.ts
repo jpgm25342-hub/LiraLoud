@@ -32,7 +32,7 @@ export const PASOS_MODULOS_6: PasoTour[] = [
     getTitulo: () => getTourText('tour-paso-m6-ext-intro-titulo', 'Subrayar y guardar lo importante'),
     getInstruccion: () => getTourText(
       'tour-paso-m6-ext-intro-inst',
-      '¿Qué pasa si lees un libro, un informe o un manual largo y necesitas volver a una idea importante sin releer decenas de páginas? Con el marcador puedes resaltar pasajes por colores, por ejemplo uno para ideas clave y otro para citas o datos por revisar, y todo se reúne automáticamente en el Gestor de Extracción con su número de página. Probemos ahora con tu primer subrayado.'
+      'Cuando lees un libro, un informe o un manual largo y necesitas volver a una idea importante sin releer decenas de páginas, el marcador te permite resaltar pasajes por colores, por ejemplo uno para ideas clave y otro para citas o datos por revisar, y todo se reúne automáticamente en el Gestor de Extracción con su número de página. Probemos ahora con tu primer subrayado.'
     ),
   },
   {
@@ -54,7 +54,7 @@ export const PASOS_MODULOS_6: PasoTour[] = [
     getTitulo: () => getTourText('tour-paso-m6-rec-gesto-titulo', 'Capturar gráficas e imágenes'),
     getInstruccion: () => getTourText(
       'tour-paso-m6-rec-gesto-inst',
-      '¿Qué pasa si en tu documento aparece una gráfica, una tabla o una imagen que no puedes subrayar como texto? Para eso usas la herramienta de recorte: te colocas en una esquina de la imagen, mantienes pulsado el clic izquierdo, arrastras en diagonal para dibujar un recuadro alrededor de lo que quieres copiar y sueltas el botón. La captura se guarda en el Gestor de Extracción con su página. Vamos a practicarlo ahora.'
+      'En los casos en que aparezca en tu documento una gráfica, una tabla o una imagen que no puedes subrayar como texto, para esta situación usas la herramienta de recorte: te colocas en una esquina de la imagen, mantienes pulsado el clic izquierdo, arrastras en diagonal para dibujar un recuadro alrededor de lo que quieres copiar y sueltas el botón. La captura se guarda en el Gestor de Extracción con su página. Vamos a practicarlo ahora.'
     ),
   },
   {
@@ -75,7 +75,7 @@ export const PASOS_MODULOS_6: PasoTour[] = [
     getTitulo: () => getTourText('tour-paso-m6-notas-intro-titulo', 'Notas rápidas y cuaderno'),
     getInstruccion: () => getTourText(
       'tour-paso-m6-notas-intro-inst',
-      '¿Qué pasa si mientras lees te surge una idea propia, una duda o un pendiente que quieres anotar sin perder tu página? Con Nota Rápida, usando Alt más N, escribes un apunte que queda vinculado automáticamente a la página actual; y en el Cuaderno de Notas, con la tecla N, reúnes todas tus notas del documento en formato Markdown, listas para buscar o abrir en programas como Obsidian. Probemos cómo funciona.'
+      'Si mientras lees te surge una idea propia, una duda o un pendiente que quieres anotar sin perder tu página, con Nota Rápida usando Alt más N escribes un apunte que queda vinculado automáticamente a la página actual; y en el Cuaderno de Notas, con la tecla N, reúnes todas tus notas del documento en formato Markdown, listas para buscar o abrir en programas como Obsidian. Probemos cómo funciona.'
     ),
   },
 ];

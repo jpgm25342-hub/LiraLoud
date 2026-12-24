@@ -72,6 +72,8 @@ export type AnimacionTourId =
   | 'anim-modo-zen'
   | 'anim-estilo-preferencias'
   | 'anim-ocr-audiolibro'
+  | 'anim-m8-comic-porque'
+  | 'anim-m8-comic-direccion'
   | 'anim-comic-vinietas'
   | 'anim-comic-teatro';
 

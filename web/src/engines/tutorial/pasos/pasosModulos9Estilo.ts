@@ -51,7 +51,7 @@ export const PASOS_MODULOS_9_ESTILO: PasoTour[] = [
     getTitulo: () => getTourText('tour-paso-m9-estilo-intro-titulo', 'Estilo: Temas y Apariencia'),
     getInstruccion: () => getTourText(
       'tour-paso-m9-estilo-intro-desc',
-      '¿Qué pasa si lees de noche o pasas varias horas frente a un documento y los colores por defecto te cansan la vista? En LiraLoud puedes elegir entre cinco temas visuales, activar el modo noche y ajustar la apariencia del documento. Enseguida abrimos la pestaña de Estilo para que los veas en vivo.',
+      'Cuando lees de noche o pasas varias horas frente a un documento y los colores por defecto te cansan la vista, en LiraLoud puedes elegir entre cinco temas visuales, activar el modo noche y ajustar la apariencia del documento. Enseguida abrimos la pestaña de Estilo para que los veas en vivo.',
     ),
     posicion: 'below-offset',
     getTargets: obtenerBotonConfigSiVisible,
@@ -90,7 +90,7 @@ export const PASOS_MODULOS_9_ESTILO: PasoTour[] = [
     getTitulo: () => getTourText('tour-paso-m9-zen-intro-titulo', 'Modo Zen y Presencia de Botones'),
     getInstruccion: () => getTourText(
       'tour-paso-m9-zen-intro-desc',
-      '¿Qué pasa si quieres una pantalla limpia sin barras llenas de botones, o hay funciones que prefieres ocultar? Con el Modo Zen agrupas las herramientas en un menú flotante y también puedes decidir qué botones mostrar en la barra estándar. Vamos a ver dónde activarlo.',
+      'Si prefieres una pantalla limpia sin barras llenas de botones, o hay funciones que deseas ocultar, con el Modo Zen agrupas las herramientas en un menú flotante y también puedes decidir qué botones mostrar en la barra estándar. Vamos a ver dónde activarlo.',
     ),
     posicion: 'below-offset',
     getTargets: obtenerBotonConfigSiVisible,
@@ -131,7 +131,7 @@ export const PASOS_MODULOS_9_ESTILO: PasoTour[] = [
     getTitulo: () => getTourText('tour-paso-m9-resaltado-intro-titulo', 'Resaltado de Palabras y Subtítulos'),
     getInstruccion: () => getTourText(
       'tour-paso-m9-resaltado-intro-desc',
-      '¿Qué pasa si el color con el que se ilumina cada palabra al leer en voz alta te resulta muy intenso, o prefieres un llenado fluido en lugar de brinco? También puedes ajustar el grosor y el espaciado de los subtítulos. Veamos estos controles en vivo.',
+      'En los casos en que el color con el que se ilumina cada palabra al leer en voz alta te resulte muy intenso, o prefieras un llenado fluido en lugar de brinco, también puedes ajustar el grosor y el espaciado de los subtítulos. Veamos estos controles en vivo.',
     ),
     posicion: 'below-offset',
     getTargets: obtenerBotonConfigSiVisible,

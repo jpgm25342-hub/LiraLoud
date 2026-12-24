@@ -284,7 +284,7 @@ export const PASOS_LECTURA_TEATRO: PasoTour[] = [
         return getTourText('tour-paso6-2-detalle', "💡 <i>Al pulsar 'Guardar Personaje', LiraLoud vincula ese nombre terminado en dos puntos (:) con la voz elegida.</i>");
       }
       const cfg = cfgTeatro();
-      return `<div style="line-height:1.45;"><b>🎭 Elenco Activo Listo:</b><br>🗣️ <b>${cfg.actorPreRegistrado}</b> ➔ Voz 1 (Narración)<br>🗣️ <b>${cfg.actorEjemplo}</b> ➔ Voz 2 (Personaje)<br>✨ <i>LiraLoud ocultará el nombre en el audio y cambiará de actor automáticamente.</i></div>`;
+      return `<div style="line-height:1.45;"><b>🎭 ${getTourText('tour-teatro-elenco-listo', 'Elenco Activo Listo:')}</b><br>🗣️ <b>${cfg.actorPreRegistrado}</b> ➔ ${getTourText('tour-teatro-voz-narracion', 'Voz 1 (Narración)')}<br>🗣️ <b>${cfg.actorEjemplo}</b> ➔ ${getTourText('tour-teatro-voz-personaje', 'Voz 2 (Personaje)')}<br>✨ <i>${getTourText('tour-teatro-ocultar-nombre', 'LiraLoud ocultará el nombre en el audio y cambiará de actor automáticamente.')}</i></div>`;
     },
     accionCondicional: accionPaso9c,
   },

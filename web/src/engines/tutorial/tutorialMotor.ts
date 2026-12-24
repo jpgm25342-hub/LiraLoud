@@ -255,6 +255,11 @@ function posicionarCardCenter(card: HTMLElement): void {
   card.style.transform = 'translate(-50%, -50%)';
 }
 
+function posicionarCardLeftPanel(card: HTMLElement, cardHeight: number): void {
+  const top = Math.max(24, Math.round((window.innerHeight - cardHeight) / 2));
+  aplicarPosicionCardFija(card, top, 24);
+}
+
 function esModalNotasAbiertoDom(): boolean {
   const modalNotas = document.getElementById('modal-notas');
   if (!modalNotas) return false;
@@ -271,6 +276,8 @@ function aplicarPosicionCardSegunModo(
 ): void {
   if (posEfectiva === 'bottom-center') {
     posicionarCardBottomCenter(card);
+  } else if (posEfectiva === 'left-panel' && target === document.body) {
+    posicionarCardLeftPanel(card, cardHeight);
   } else if (posEfectiva === 'center' || target === document.body) {
     posicionarCardCenter(card);
   } else if (posEfectiva === 'right-panel') {

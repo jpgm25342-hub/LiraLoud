@@ -50,6 +50,7 @@ export function inicializarMotorTutorialLazy(): void {
     retrocederPasoTutorial: crearStubServicio((m) => m.retrocederPasoTutorial()),
     repetirAudioTutorial: crearStubServicio((m) => m.repetirAudioTutorial()),
     toggleAudioTutorial: crearStubServicio((m) => m.toggleAudioTutorial()),
+    togglePausaTutorial: crearStubServicio((m) => m.togglePausaTutorial()),
     detenerAudioTutorial: crearStubServicio((m) => m.detenerAudioTutorial()),
     narrarPasoTutorial: crearStubServicio(
       (m, ...args: Parameters<TutorialModule['narrarPasoTutorial']>) =>
@@ -88,6 +89,10 @@ export function repetirAudioTutorial(): void {
 
 export function toggleAudioTutorial(): void {
   void cargarMotorTutorial().then((m) => m.toggleAudioTutorial());
+}
+
+export function togglePausaTutorial(): void {
+  void cargarMotorTutorial().then((m) => m.togglePausaTutorial());
 }
 
 export function abrirHubTutorial(): void {

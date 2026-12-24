@@ -3,6 +3,8 @@
  * Licensed under the Apache License, Version 2.0
  */
 
+import { getTourText } from '../tutorialDatos';
+
 export function renderAnimAutoLayoutClicDerecho(): string {
   return `
     <div class="tour-anim-stage tour-anim tour-anim-auto-layout-clic-derecho" aria-hidden="true">
@@ -30,9 +32,9 @@ export function renderAnimAutoLayoutClicDerecho(): string {
             <line x1="206" y1="32" x2="206" y2="92" class="tour-anim-al-corte-v" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3" data-cue="cue_columnas"/>
           </svg>
           <div class="tour-anim-scene-badges">
-            <span class="tour-anim-scene-badge" data-cue="cue_columnas">Bordes verticales (columnas)</span>
-            <span class="tour-anim-scene-badge" data-cue="cue_encabezado">Encabezado repetitivo</span>
-            <span class="tour-anim-scene-badge" data-cue="cue_pie">Pie de página / notas</span>
+            <span class="tour-anim-scene-badge" data-cue="cue_columnas">${getTourText('tour-anim-al-columnas', 'Bordes verticales (columnas)')}</span>
+            <span class="tour-anim-scene-badge" data-cue="cue_encabezado">${getTourText('tour-anim-al-encabezado', 'Encabezado repetitivo')}</span>
+            <span class="tour-anim-scene-badge" data-cue="cue_pie">${getTourText('tour-anim-al-pie', 'Pie de página / notas')}</span>
           </div>
         </div>
 
@@ -57,14 +59,14 @@ export function renderAnimAutoLayoutClicDerecho(): string {
             <rect x="22" y="8" width="276" height="16" rx="4" class="tour-anim-al-scan-beam" data-cue="cue_auto_scan"/>
           </svg>
           <div class="tour-anim-scene-badges">
-            <span class="tour-anim-scene-badge tour-anim-scene-badge-accent" data-cue="cue_auto_scan">Auto-Layout IA · ACTIVO al navegar</span>
+            <span class="tour-anim-scene-badge tour-anim-scene-badge-accent" data-cue="cue_auto_scan">${getTourText('tour-anim-al-auto-activo', 'Auto-Layout IA · ACTIVO al navegar')}</span>
           </div>
         </div>
 
         <div class="tour-anim-scene" data-scene-cues="cue_lento_manual,cue_clic_derecho">
           <div class="tour-anim-al-control-wrap">
             <div class="tour-anim-al-note" data-cue="cue_lento_manual">
-              <strong>¿Te va lento o prefieres delimitar manualmente?</strong>
+              <strong>${getTourText('tour-anim-al-lento-nota', '¿Te va lento o prefieres delimitar manualmente?')}</strong>
             </div>
             <div class="tour-anim-al-control-row">
               <div class="tour-anim-al-robot-btn" data-cue="cue_lento_manual">
@@ -89,13 +91,13 @@ export function renderAnimAutoLayoutClicDerecho(): string {
                   <div class="tour-mouse-wheel"></div>
                 </div>
                 <div class="tour-anim-al-rclick-txt">
-                  <strong>Clic derecho</strong>
-                  <small>AUTO ON → MANUAL</small>
+                  <strong>${getTourText('tour-anim-al-clic-derecho', 'Clic derecho')}</strong>
+                  <small>${getTourText('tour-anim-al-auto-manual', 'AUTO ON → MANUAL')}</small>
                 </div>
               </div>
             </div>
             <div class="tour-anim-scene-badges" data-cue="cue_clic_derecho">
-              <span class="tour-anim-scene-badge">Clic izquierdo: solo esta hoja</span>
+              <span class="tour-anim-scene-badge">${getTourText('tour-anim-al-clic-izq', 'Clic izquierdo: solo esta hoja')}</span>
             </div>
           </div>
         </div>
@@ -111,31 +113,31 @@ export function renderAnimM4AbreviaturasIntro(): string {
         <div class="tour-anim-scene scene-active" data-scene-cues="cue_abrev_problema,cue_abrev_diccionario">
           <div class="tour-anim-m4-card">
             <div class="tour-anim-m4-row" data-cue="cue_abrev_problema">
-              <span class="tour-anim-m4-sigla">Dr.</span>
+              <span class="tour-anim-m4-sigla">${getTourText('tour-anim-m4-sigla-dr', 'Dr.')}</span>
               <span class="tour-anim-m4-arrow">→</span>
-              <span class="tour-anim-m4-spoken">Doctor</span>
+              <span class="tour-anim-m4-spoken">${getTourText('tour-anim-m4-spoken-dr', 'Doctor')}</span>
             </div>
             <div class="tour-anim-m4-row" data-cue="cue_abrev_diccionario">
-              <span class="tour-anim-m4-sigla">ONU</span>
+              <span class="tour-anim-m4-sigla">${getTourText('tour-anim-m4-sigla-onu', 'ONU')}</span>
               <span class="tour-anim-m4-arrow">→</span>
-              <span class="tour-anim-m4-spoken">Organización de las Naciones Unidas</span>
+              <span class="tour-anim-m4-spoken">${getTourText('tour-anim-m4-spoken-onu', 'Organización de las Naciones Unidas')}</span>
             </div>
             <div class="tour-anim-m4-row" data-cue="cue_abrev_diccionario">
-              <span class="tour-anim-m4-sigla">cap.</span>
+              <span class="tour-anim-m4-sigla">${getTourText('tour-anim-m4-sigla-cap', 'cap.')}</span>
               <span class="tour-anim-m4-arrow">→</span>
-              <span class="tour-anim-m4-spoken">capítulo</span>
+              <span class="tour-anim-m4-spoken">${getTourText('tour-anim-m4-spoken-cap', 'capítulo')}</span>
             </div>
           </div>
         </div>
         <div class="tour-anim-scene" data-scene-cues="cue_abrev_biblioteca,cue_abrev_bloques">
           <div class="tour-anim-m4-library" data-cue="cue_abrev_biblioteca">
-            <div class="tour-anim-m4-lib-head">Biblioteca de bloques</div>
+            <div class="tour-anim-m4-lib-head">${getTourText('tour-anim-m4-lib-head', 'Biblioteca de bloques')}</div>
             <div class="tour-anim-m4-lib-grid" data-cue="cue_abrev_bloques">
-              <span class="tour-anim-m4-pill is-on">General ✓</span>
-              <span class="tour-anim-m4-pill is-on">Medicina ✓</span>
-              <span class="tour-anim-m4-pill">Derecho ☐</span>
-              <span class="tour-anim-m4-pill">Programación ☐</span>
-              <span class="tour-anim-m4-pill is-add">+ Nueva sección</span>
+              <span class="tour-anim-m4-pill is-on">${getTourText('tour-anim-m4-cat-general', 'General ✓')}</span>
+              <span class="tour-anim-m4-pill is-on">${getTourText('tour-anim-m4-cat-medicina', 'Medicina ✓')}</span>
+              <span class="tour-anim-m4-pill">${getTourText('tour-anim-m4-cat-derecho', 'Derecho ☐')}</span>
+              <span class="tour-anim-m4-pill">${getTourText('tour-anim-m4-cat-programacion', 'Programación ☐')}</span>
+              <span class="tour-anim-m4-pill is-add">${getTourText('tour-anim-m4-cat-nueva', '+ Nueva sección')}</span>
             </div>
           </div>
         </div>
@@ -146,10 +148,10 @@ export function renderAnimM4AbreviaturasIntro(): string {
                 <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.6"/>
                 <path d="M10 6v4.2l2.8 1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
               </svg>
-              <span>Este Libro</span>
+              <span>${getTourText('tour-anim-m4-este-libro', 'Este Libro')}</span>
             </div>
             <div class="tour-anim-m4-note" data-cue="cue_abrev_original">
-              Reglas exclusivas de este documento · Tu PDF original nunca se altera
+              ${getTourText('tour-anim-m4-original-nota', 'Reglas exclusivas de este documento · Tu PDF original nunca se altera')}
             </div>
           </div>
         </div>
@@ -165,28 +167,28 @@ export function renderAnimM4TeatroModos(): string {
         <div class="tour-anim-scene scene-active" data-scene-cues="cue_teatro_guion,cue_teatro_dospuntos">
           <div class="tour-anim-m4-script" data-cue="cue_teatro_guion">
             <div class="tour-anim-m4-line" data-cue="cue_teatro_dospuntos">
-              <span class="tour-anim-m4-actor is-a">Ana:</span>
-              <span>¡Bienvenidos!</span>
-              <span class="tour-anim-m4-voz">Voz A</span>
+              <span class="tour-anim-m4-actor is-a">${getTourText('tour-anim-m4-actor-a', 'Ana:')}</span>
+              <span>${getTourText('tour-anim-m4-linea-a', '¡Bienvenidos!')}</span>
+              <span class="tour-anim-m4-voz">${getTourText('tour-anim-m4-voz-a', 'Voz A')}</span>
             </div>
             <div class="tour-anim-m4-line" data-cue="cue_teatro_dospuntos">
-              <span class="tour-anim-m4-actor is-b">Carlos:</span>
-              <span>Empecemos.</span>
-              <span class="tour-anim-m4-voz">Voz B</span>
+              <span class="tour-anim-m4-actor is-b">${getTourText('tour-anim-m4-actor-b', 'Carlos:')}</span>
+              <span>${getTourText('tour-anim-m4-linea-b', 'Empecemos.')}</span>
+              <span class="tour-anim-m4-voz">${getTourText('tour-anim-m4-voz-b', 'Voz B')}</span>
             </div>
           </div>
         </div>
         <div class="tour-anim-scene" data-scene-cues="cue_teatro_novela,cue_teatro_brocha">
           <div class="tour-anim-m4-novela" data-cue="cue_teatro_novela">
-            <div class="tour-anim-m4-quote">—¿Escuchaste eso?— susurró Ana</div>
+            <div class="tour-anim-m4-quote">${getTourText('tour-anim-m4-novela-cita', '—¿Escuchaste eso?— susurró Ana')}</div>
             <div class="tour-anim-m4-toggle" data-cue="cue_teatro_brocha">
-              <span class="tour-anim-m4-mode">[Nombre:]</span>
+              <span class="tour-anim-m4-mode">${getTourText('tour-anim-m4-modo-nombre', '[Nombre:]')}</span>
               <span class="tour-anim-m4-arrow">→</span>
               <span class="tour-anim-m4-mode is-brush">
                 <svg viewBox="0 0 20 20" class="tour-anim-m4-brush-svg" fill="none">
                   <path d="M13.5 3.5l3 3-7.5 7.5-3.5.5.5-3.5 7.5-7.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
                 </svg>
-                Marcaje / Modo Brocha
+                ${getTourText('tour-anim-m4-modo-brocha', 'Marcaje / Modo Brocha')}
               </span>
             </div>
           </div>
@@ -194,16 +196,16 @@ export function renderAnimM4TeatroModos(): string {
         <div class="tour-anim-scene" data-scene-cues="cue_teatro_pintar">
           <div class="tour-anim-m4-paint" data-cue="cue_teatro_pintar">
             <div class="tour-anim-m4-paint-steps">
-              <span class="tour-anim-m4-click">1er clic (inicio)</span>
+              <span class="tour-anim-m4-click">${getTourText('tour-anim-m4-clic-inicio', '1er clic (inicio)')}</span>
               <span class="tour-anim-m4-arrow">→</span>
-              <span class="tour-anim-m4-click">2do clic (fin)</span>
+              <span class="tour-anim-m4-click">${getTourText('tour-anim-m4-clic-fin', '2do clic (fin)')}</span>
             </div>
-            <div class="tour-anim-m4-highlight">«¿Escuchaste eso?» · Ana</div>
+            <div class="tour-anim-m4-highlight">${getTourText('tour-anim-m4-resaltado', '«¿Escuchaste eso?» · Ana')}</div>
             <div class="tour-anim-m4-savebar">
-              <span class="tour-anim-m4-save-ok">✓ Guardar</span>
+              <span class="tour-anim-m4-save-ok">${getTourText('tour-anim-m4-guardar', '✓ Guardar')}</span>
               <span class="tour-anim-m4-save-cancel">✕</span>
             </div>
-            <div class="tour-anim-m4-caption">Los globos de Cómic funcionan igual</div>
+            <div class="tour-anim-m4-caption">${getTourText('tour-anim-m4-comic-nota', 'Los globos de Cómic funcionan igual')}</div>
           </div>
         </div>
       </div>

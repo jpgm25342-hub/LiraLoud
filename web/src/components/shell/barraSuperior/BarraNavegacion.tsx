@@ -1,4 +1,6 @@
 import { useCallback, useState } from 'preact/hooks';
+import { useStore } from '@nanostores/preact';
+import { $idiomaActual, t } from '../../../i18n';
 import { abrirLanzador } from '../../../engines/herramientas';
 import { solicitarReproducirSecuencia } from '../../../engines/audio/secuenciaVinietasTrigger';
 import { mostrarAvisoModoTeatro } from '../../teatro';
@@ -67,6 +69,7 @@ function BotonSoloLectura() {
 }
 
 function SubdockComic() {
+  useStore($idiomaActual);
   return (
     <div className="zen-comic-subdock" id="zen-comic-subdock">
       <button
@@ -74,7 +77,8 @@ function SubdockComic() {
         id="btn-direccion-comic"
         className="btn-direccion-comic"
         onClick={alternarDireccionComic}
-        title="Cambiar dirección de lectura: Cómic (Izq → Der) / Manga (Der → Izq)"
+        title={t('ttl-direccion-comic-manga', 'Cambiar dirección de lectura: Cómic (Izq → Der) / Manga (Der → Izq)')}
+        data-i18n-title="ttl-direccion-comic-manga"
         style={{ display: 'none' }}
       >
         LTR →

@@ -144,14 +144,11 @@ button:has(> span[data-i18n="btn-limpiar-cache-trad"]):hover {
     transform: scale(0.96);
 }
 
-
-
 .btn-tienda-voces {
     width: 100%;
     margin-top: 8px;
     padding: 7px 10px;
-    border: 1px solid var(--ui-divider);
-    border-radius: var(--ui-radius-sm, 6px);
+
     background: var(--ui-card);
     color: var(--ui-ink);
     font-size: 12px;
@@ -166,7 +163,6 @@ button:has(> span[data-i18n="btn-limpiar-cache-trad"]):hover {
 
 .btn-tienda-voces:hover {
     background: var(--ui-hover-bg);
-    border-color: var(--ui-hover-ink);
     color: var(--ui-hover-ink);
 }
 

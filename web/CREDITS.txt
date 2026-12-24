@@ -1,18 +1,19 @@
 ========================================================================
-                   LIRALOUD 2.0 - CREDITS & LEGAL NOTICE
+                   LIRALOUD 2.2 - CREDITS & LEGAL NOTICE
 ========================================================================
 
 1. DEVELOPMENT & AUTHORSHIP ATTRIBUTION
 ------------------------------------------------------------------------
-This software is an open-source desktop application created through an
-iterative, collaborative development process between:
+This software is an open-source desktop application conceived, designed,
+and directed by its human author, with technical assistance from AI tools:
 
 * Core Architect: José Pablo González Macías
-* AI Assistants:  Gemini / Antigravity (Collaborative Software Engineering)
+* AI Assistance Tools: Gemini / Antigravity / Gentle Pi (technical assistance without legal co-authorship)
 
-All moral rights regarding the authorship and integrity of the original
-source code are retained by the author under international intellectual
-property frameworks and applicable civil law provisions.
+Ownership and all moral and economic rights over the architecture,
+integration, and original source code belong exclusively to the human
+author under international intellectual property frameworks and
+applicable civil law provisions; AI tools hold no legal co-authorship.
 
 2. SOFTWARE BILL OF MATERIALS (SBOM) & OPEN-SOURCE DEPENDENCIES
 ------------------------------------------------------------------------
@@ -33,9 +34,17 @@ modifications of this software are subject to their respective licenses:
   License: Apache 2.0 / BSD 3-Clause
   Project: https://opencv.org / https://numpy.org
 
+- Preact & Nano Stores (Reactive UI & State Management Libraries)
+  License: MIT License
+  Project: https://preactjs.com / https://github.com/nanostores/nanostores
+
+- TypeScript & Vite (Typed Compilation & Frontend Production Bundler)
+  License: Apache 2.0 / MIT
+  Project: https://www.typescriptlang.org / https://vite.dev
+
 --- Document Processing, OCR & Layout AI ---
-- PyMuPDF (High-Performance PDF & EPUB Processing Engine)
-  License: GNU AGPL v3 / Commercial (distributed under GPL v3)
+- PyMuPDF (High-Performance PDF/EPUB Engine, Page Organization, Editing & Export)
+  License: GNU AGPL v3 (retains AGPL v3 terms)
   Project: https://github.com/pymupdf/PyMuPDF
 
 - RapidOCR & PaddleOCR ONNX Models (Multilingual Optical Character Recognition)
@@ -43,18 +52,26 @@ modifications of this software are subject to their respective licenses:
   Project: https://github.com/RapidAI/RapidOCR
   Models:  https://huggingface.co/monkt/paddleocr-onnx
 
-- DocLayout-YOLO (Document Layout Analysis Engine)
-  License: GNU AGPL v3 / Apache 2.0
+- DocLayout-YOLO (Document Layout Analysis Model)
+  License: GNU AGPL v3 (ONNX model weights; separate artifact)
   Project: https://github.com/opendatalab/DocLayout-YOLO
+
+- koharu-yolo26s-seg (Comic & Manga Panel/Bubble Polygon Segmentation)
+  License: GNU AGPL v3 (YOLO-derived ONNX weights; separate artifact)
+  Models:  https://huggingface.co/ShiniShiho/koharu-yolo26s-onnx
 
 - python-docx & docx2pdf (Microsoft Word Document Conversion)
   License: MIT License
   Project: https://github.com/python-openxml/python-docx
 
---- Speech Synthesis (TTS), Audio & Media ---
-- Piper TTS (Local Neural Text-to-Speech Engine)
-  License: MIT License
-  Project: https://github.com/rhasspy/piper
+- Pillow / PIL (Desktop Screen Capture & Image Processing)
+  License: MIT-CMU License
+  Project: https://python-pillow.org
+
+--- Speech Synthesis (TTS), Dictation (STT), Audio & Media ---
+- Piper TTS / piper1-gpl (Local Neural Text-to-Speech Engine)
+  License: GNU GPL v3 (OHF-Voice/piper1-gpl)
+  Project: https://github.com/OHF-Voice/piper1-gpl
 
 - Kokoro-82M / inno-kokoro (Local High-Fidelity Neural TTS Engine)
   License: Apache License 2.0
@@ -64,16 +81,43 @@ modifications of this software are subject to their respective licenses:
   License: CC-BY-4.0 / MIT (Kyutai Labs)
   Project: https://github.com/kyutai-labs/pocket-tts
 
+- Kitten TTS 2 (Local Ultra-Lightweight Neural TTS Engine)
+  License: Apache License 2.0
+  Project: https://github.com/KittenML/KittenTTS
+
+- Supertonic (Local Expressive Neural TTS Engine; model weights distributed as third-party data)
+  License: Code: Apache 2.0 / Model weights: OpenRAIL-M (Supertone — excluded from LiraLoud GPL v3)
+  Models:  https://huggingface.co/Supertone/supertonic-3
+
+- Coqui VITS ONNX Models (Multilingual Neural Text-to-Speech)
+  License: MPL 2.0 / Model-specific open licenses (downloaded separately on demand)
+  Models:  https://huggingface.co/csukuangfj
+
+- Meta MMS-TTS (Massively Multilingual Speech Synthesis Models; downloaded separately on demand)
+  License: CC-BY-NC 4.0 (Meta AI — downloaded separately on demand, excluded from GPL v3 distribution)
+  Models:  https://huggingface.co/facebook/mms-tts
+
+- faster-whisper (Local Speech-to-Text Voice Dictation for Notes)
+  License: MIT License
+  Project: https://github.com/SYSTRAN/faster-whisper
+
 - Edge-TTS (Microsoft Azure Neural Speech Client)
   License: GNU LGPL v3 / MIT
   Project: https://github.com/rany2/edge-tts
 
 - FFmpeg (Audio Encoding & MP3 Export)
-  License: GNU LGPL v2.1+ / GPL v2+
+  License: GNU LGPL v2.1+ or GNU GPL v2+/v3 (according to packaged build)
   Project: https://ffmpeg.org
 
 - SoundFile, PyAudio & Pygame (Audio Playback & DSP Pipeline)
   License: BSD 3-Clause / MIT / LGPL
+
+- Web Audio API (Browser-Native 5-Band Equalizer & Real-Time Audio DSP)
+  License: W3C Standard (WebView2 / Chromium)
+
+- pycaw (Windows Core Audio API Wrapper for Automatic OS Audio Ducking)
+  License: MIT License
+  Project: https://github.com/AndreMiras/pycaw
 
 --- Translation, AI Assistant & Web Reader ---
 - Argos Translate & CTranslate2 (Offline Neural Machine Translation)
@@ -84,9 +128,34 @@ modifications of this software are subject to their respective licenses:
   License: Apache License 2.0 / MIT
   Project: https://github.com/chroma-core/chroma / https://ollama.com
 
-- Playwright (Web Page Reader & Extraction)
+- SQLite FTS5 (Hybrid Full-Text BM25 Search Index for Local RAG)
+  License: Public Domain
+  Project: https://www.sqlite.org
+
+- Playwright (Web Page Reader, Extraction & Automated E2E Testing)
   License: Apache License 2.0
   Project: https://playwright.dev
+
+--- External APIs & Online Services ---
+- Gutendex, Open Library & Internet Archive (Public Book Catalogs & Downloads)
+  License: Third-Party Public APIs
+  Project: https://gutendex.com / https://openlibrary.org / https://archive.org
+
+- MangaDex, Standard Ebooks, arXiv, Europe PMC, OpenAlex & Wikisource (Open Comics, Literature & Scientific Catalogs)
+  License: Third-Party Public APIs
+  Project: https://api.mangadex.org / https://standardebooks.org / https://arxiv.org / https://europepmc.org / https://openalex.org / https://wikisource.org
+
+- Google Translate & MyMemory (Optional Online Machine Translation Endpoints)
+  License: Unofficial / Third-Party Online Endpoints (subject to provider terms/changes)
+  Project: https://translate.googleapis.com / https://mymemory.translated.net
+
+- Hugging Face Hub API (On-Demand Discovery & Download of Local AI/TTS/OCR Models)
+  License: Third-Party Model Registry API
+  Project: https://huggingface.co
+
+- OpenAI, Google Gemini, DeepSeek, Groq & OpenRouter (Optional Cloud LLM APIs - BYOK)
+  License: Optional Third-Party Cloud LLM APIs (BYOK)
+  Project: https://openai.com / https://ai.google.dev / https://deepseek.com / https://groq.com / https://openrouter.ai
 
 3. SVG ICONS & VISUAL ASSETS ATTRIBUTION
 ------------------------------------------------------------------------
@@ -102,7 +171,7 @@ and collections under their respective open licenses:
   https://www.figma.com/@d12da0b9_b193_4
 - Frexy Glyph Icons by Frexy
   https://github.com/frexy/glyph-iconset
-- Font Awesome Solid Icons by Fortawesome
+- Font Awesome Solid Icons (SVG — CC BY 4.0) by Fortawesome
   https://github.com/FortAwesome/Font-Awesome
 - Generica Tiny Interface Icons by Vlad Cristea
   https://www.figma.com/@thevladc
@@ -122,8 +191,8 @@ and collections under their respective open licenses:
   https://github.com/shopware/meteor-icon-kit
 - Scarlab Duotone Line Vectors by Scarlab
   https://github.com/la-moore/scarlab-icons
-- Fluent UI Icons Filled by Microsoft
-  https://github.com/microsoft/vscode-codicons
+- Fluent UI System Icons by Microsoft
+  https://github.com/microsoft/fluentui-system-icons
 - Ant Design Outlined Icons by Ant Design
   https://github.com/ant-design/ant-design-icons
 - Majesticons Solid Interface Icons by halfmage
@@ -167,6 +236,26 @@ accessibility utility provided strictly on an "AS IS" basis.
   explicit legal consent and rights. The author assumes no liability
   for unauthorized voice cloning or misuse.
 
+- THIRD-PARTY MODELS & HUGGING FACE DOWNLOADS: AI, TTS, STT, OCR, and
+  layout models downloaded on demand from Hugging Face, Ollama, or other
+  external hubs are created, hosted, and licensed independently by third
+  parties. Reviewing and complying with each model's license, usage
+  terms, and hardware/storage impact is solely the user's responsibility.
+
+- EXTERNAL CATALOGS, BOOKS & COPYRIGHT: The integrated Library connects
+  to public third-party APIs and catalogs (Gutendex, Open Library,
+  Internet Archive, MangaDex, Standard Ebooks, arXiv, Europe PMC,
+  OpenAlex, Wikisource). LiraLoud does not host or distribute works;
+  verifying copyright status, regional legality, age suitability, and
+  lawful use of any downloaded or opened book or comic is solely the
+  user's responsibility.
+
+- THIRD-PARTY CLOUD APIs & USER CREDENTIALS: Optional online translation
+  and cloud AI providers (OpenAI, Google Gemini, DeepSeek, Groq,
+  OpenRouter, Hugging Face tokens) operate under their own terms,
+  quotas, pricing, and privacy policies. The author assumes no liability
+  for third-party API charges, outages, or data handling.
+
 - USER RESPONSIBILITY: The author shall not be held liable for any
   misinterpretations, data loss, or clinical, legal, or academic
   decisions made based on synthesized audio, OCR text, or AI outputs.
@@ -178,6 +267,13 @@ The complete, verbatim terms and conditions of this license are located
 in the root directory of this software installation within the 'LICENSE'
 file. Any downstream redistribution or derivation of this codebase must
 comply with the copyleft provisions mandated by the GPL v3.
+
+AI models and neural network weights bundled or downloaded separately
+(such as Supertonic under OpenRAIL-M or Meta MMS-TTS under CC-BY-NC 4.0)
+retain their respective third-party licenses and are distributed or
+invoked as mere aggregation, outside the terms of the GPL v3. Components
+licensed under GNU AGPL v3 (such as PyMuPDF and YOLO-derived weights)
+likewise retain their GNU AGPL v3 terms in full.
 
 ========================================================================
              Copyright (C) 2026 José Pablo González Macías

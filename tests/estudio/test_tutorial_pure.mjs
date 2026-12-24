@@ -169,7 +169,13 @@ test('tutorialModulos: estructura Sifu M1–M9, navegación inteligente y cálcu
   assert.deepEqual(subIds('m5'), ['m5_ia', 'm5_traductor']);
   assert.deepEqual(subIds('m6'), ['m6_subrayado', 'm6_recortes', 'm6_notas']);
   assert.deepEqual(subIds('m7'), ['m7_ocr', 'm7_mp3']);
-  assert.deepEqual(subIds('m8'), ['m8_vinietas_globos', 'm8_secuencia_teatro']);
+  assert.deepEqual(subIds('m8'), [
+    'm8_modo_y_direccion',
+    'm8_editar_vinietas',
+    'm8_globos_texto',
+    'm8_orden_lectura',
+    'm8_teatro_y_secuencia',
+  ]);
   assert.deepEqual(subIds('m9'), [
     'm9_temas_colores',
     'm9_zen_botones',
@@ -179,7 +185,7 @@ test('tutorialModulos: estructura Sifu M1–M9, navegación inteligente y cálcu
 
   // Sin dictado de voz en M6
   const todosSubIds = m.MODULOS_TUTORIAL.flatMap((mod) => mod.submodulos.map((s) => s.id));
-  assert.equal(todosSubIds.length, 26);
+  assert.equal(todosSubIds.length, 29);
   assert.equal(todosSubIds.some((id) => id.includes('dictado')), false);
 
   // Navegación siguiente módulo / submódulo
@@ -202,7 +208,7 @@ test('tutorialModulos: estructura Sifu M1–M9, navegación inteligente y cálcu
   assert.equal(resumen.modulosCompletados, 1);
   assert.equal(resumen.totalModulos, 9);
   assert.equal(resumen.submodulosCompletados, 3);
-  assert.equal(resumen.totalSubmodulos, 26);
+  assert.equal(resumen.totalSubmodulos, 29);
   assert.equal(resumen.siguienteModuloRecomendadoId, 'm1');
 });
 
@@ -224,7 +230,7 @@ test('tutorialModulos y PASOS_TOUR_GUI: cero pasoIds colgantes', async () => {
 
 test('tutorialAnimaciones: 16 animaciones válidas sin colores hardcodeados', async () => {
   const m = await tutorialMod;
-  assert.equal(m.ANIMACIONES_TOUR_IDS.length, 29);
+  assert.equal(m.ANIMACIONES_TOUR_IDS.length, 31);
   assert.ok(m.ANIMACIONES_TOUR_IDS.includes('anim-m5-ia-motores'), 'Debe incluir anim-m5-ia-motores');
   assert.ok(m.ANIMACIONES_TOUR_IDS.includes('anim-m5-trad-motores'), 'Debe incluir anim-m5-trad-motores');
   assert.ok(m.ANIMACIONES_TOUR_IDS.includes('anim-m5-trad-documento'), 'Debe incluir anim-m5-trad-documento');
@@ -1116,6 +1122,204 @@ test('Módulo 7 · OCR y Exportación (T31/T33)', async () => {
   assert.equal(m.PASOS_TOUR_GUI[0]?.id, 'paso_1_lanzador');
   assert.equal(m.PASOS_TOUR_GUI[6]?.id, 'paso_6_abrir_abreviaturas');
   assert.equal(m.PASOS_TOUR_GUI[m.PASOS_TOUR_GUI.length - 1]?.id, 'paso_12_final');
+});
+
+test('Módulo 8 · Modo Cómic y Manga + fix M7.2 doble narración (T35)', async () => {
+  const m = await tutorialMod;
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+
+  // 1. M7.2 paso_10t_descargar_audio no debe tener trampa de doble narración (subEtapaZenDescarga < 1)
+  const navSrc = fs.readFileSync(path.join(process.cwd(), 'web/src/engines/tutorial/tutorialNavegacion.ts'), 'utf8');
+  assert.equal(navSrc.includes('tutorialState.subEtapaZenDescarga < 1'), false, 'tutorialNavegacion.ts no debe atrapar paso_10t_descargar_audio con subEtapaZenDescarga < 1');
+
+  // 2. 5 submódulos en m8 y 9 pasos
+  const m8 = m.MODULOS_TUTORIAL.find((mod) => mod.id === 'm8');
+  assert.ok(m8, 'Debe existir m8');
+  assert.deepEqual(
+    m8.submodulos.map((s) => s.id),
+    ['m8_modo_y_direccion', 'm8_editar_vinietas', 'm8_globos_texto', 'm8_orden_lectura', 'm8_teatro_y_secuencia'],
+  );
+  const esperadoPasos = [
+    'paso_m8_comic_porque',
+    'paso_m8_comic_direccion',
+    'paso_comic_vinietas',
+    'paso_m8_practica_margen_vinieta',
+    'paso_m8_practica_borrar_globo',
+    'paso_m8_practica_crear_globo',
+    'paso_m8_practica_orden',
+    'paso_comic_secuencia_teatro',
+    'paso_m8_practica_teatro_comic',
+    'paso_m8_practica_secuencia',
+  ];
+  const m8Pasos = m8.submodulos.flatMap((s) => s.pasoIds);
+  assert.deepEqual(m8Pasos, esperadoPasos);
+  for (const id of esperadoPasos) {
+    const paso = m.PASOS_TOUR_GUI.find((p) => p.id === id);
+    assert.ok(paso, `Debe existir ${id} en PASOS_TOUR_GUI`);
+  }
+
+  // 3. 4 animaciones .tour-anim-scenes con 3 escenas y 0 colores hardcodeados
+  const anims = ['anim-m8-comic-porque', 'anim-m8-comic-direccion', 'anim-comic-vinietas', 'anim-comic-teatro'];
+  for (const id of anims) {
+    assert.ok(m.ANIMACIONES_TOUR_IDS.includes(id), `Falta animación ${id}`);
+    const html = m.renderizarAnimacionTourHtml(id);
+    assert.ok(html.includes('tour-anim-scenes'), `${id} debe usar .tour-anim-scenes`);
+    const scenes = (html.match(/tour-anim-scene/g) || []).length;
+    assert.ok(scenes >= 3, `${id} debe tener al menos 3 escenas`);
+    assert.equal(/#[0-9a-fA-F]{3,8}|rgb\(|rgba\(/i.test(html), false, `${id} no debe tener colores hardcodeados`);
+  }
+
+  // 4. Diapositivas conceptuales con autoAvanzarTrasLectura y sin spotlight a #btn-zen-menu
+  for (const id of ['paso_m8_comic_porque', 'paso_m8_comic_direccion', 'paso_comic_vinietas', 'paso_comic_secuencia_teatro']) {
+    const paso = m.PASOS_TOUR_GUI.find((p) => p.id === id);
+    assert.equal(paso?.autoAvanzarTrasLectura, true, `${id} debe tener autoAvanzarTrasLectura: true`);
+    assert.ok((paso?.storyboardCues?.length ?? 0) >= 3, `${id} debe tener >= 3 storyboardCues`);
+  }
+
+  // 5. evaluarEjercicioComicPure valida los 4 ejercicios prácticos
+  assert.equal(typeof m.evaluarEjercicioComicPure, 'function', 'Debe exportarse evaluarEjercicioComicPure');
+  const layoutBase = {
+    vinietas: [
+      { id: 'v1', orden: 1, bbox_norm: [0.06, 0.1, 0.34, 0.44], audio_sfx: null },
+      { id: 'v2', orden: 2, bbox_norm: [0.52, 0.1, 0.94, 0.44], audio_sfx: null },
+    ],
+    globos: [
+      { id: 'g1', vinieta_id: 'v1', orden: 1, bbox_norm: [0.08, 0.12, 0.3, 0.25] },
+      { id: 'g_extra', vinieta_id: 'v1', orden: 2, bbox_norm: [0.32, 0.12, 0.45, 0.2] },
+    ],
+  };
+  assert.equal(m.evaluarEjercicioComicPure('margen_recortado', layoutBase, layoutBase), false);
+  assert.equal(
+    m.evaluarEjercicioComicPure('margen_recortado', layoutBase, {
+      ...layoutBase,
+      vinietas: [{ ...layoutBase.vinietas[0], bbox_norm: [0.06, 0.1, 0.48, 0.44] }, layoutBase.vinietas[1]],
+    }),
+    true,
+  );
+  assert.equal(
+    m.evaluarEjercicioComicPure('globo_sobrante', layoutBase, {
+      ...layoutBase,
+      globos: [layoutBase.globos[0]],
+    }),
+    true,
+  );
+  assert.equal(
+    m.evaluarEjercicioComicPure('falta_globo', layoutBase, {
+      ...layoutBase,
+      globos: [...layoutBase.globos, { id: 'g_new', vinieta_id: 'v2', orden: 3, bbox_norm: [0.55, 0.14, 0.85, 0.3] }],
+    }),
+    true,
+  );
+  const layoutInvertido = {
+    ...layoutBase,
+    globos: [
+      { ...layoutBase.globos[0], orden: 2 },
+      { ...layoutBase.globos[1], orden: 1 },
+    ],
+  };
+  assert.equal(m.evaluarEjercicioComicPure('orden_invertido', layoutInvertido, layoutInvertido), false);
+  assert.equal(
+    m.evaluarEjercicioComicPure('orden_invertido', layoutInvertido, {
+      ...layoutInvertido,
+      globos: [
+        { ...layoutBase.globos[0], orden: 1 },
+        { ...layoutBase.globos[1], orden: 2 },
+      ],
+    }),
+    true,
+  );
+
+  // 6. T37: comicDemoPorIdioma.json tiene p1a, p1b, p2, p3 en los 6 idiomas
+  const comicJson = JSON.parse(
+    fs.readFileSync(path.resolve('web/src/engines/tutorial/datos/comicDemoPorIdioma.json'), 'utf8'),
+  );
+  for (const lang of ['es', 'en', 'fr', 'pt', 'de', 'it']) {
+    const entry = comicJson[lang];
+    assert.ok(entry?.p1a && entry?.p1b && entry?.p2 && entry?.p3, `Falta diálogo en ${lang}`);
+  }
+
+  // 7. T37/T39: m8_teatro_y_secuencia termina en paso_m8_practica_secuencia y ningún paso M8 apunta a #editor-vinietas-bar
+  const mod8 = m.MODULOS_TUTORIAL.find((mod) => mod.id === 'm8');
+  const sub85 = mod8?.submodulos.find((s) => s.id === 'm8_teatro_y_secuencia');
+  assert.deepEqual(sub85?.pasoIds, [
+    'paso_comic_secuencia_teatro',
+    'paso_m8_practica_teatro_comic',
+    'paso_m8_practica_secuencia',
+  ]);
+  const pasosM8 = m.PASOS_TOUR_GUI.filter((p) => p.id.startsWith('paso_m8_') || p.id.startsWith('paso_comic_'));
+  for (const p of pasosM8) {
+    assert.ok(
+      !(p.targetSelector || '').includes('#editor-vinietas-bar'),
+      `${p.id} no debe incluir #editor-vinietas-bar en targetSelector`,
+    );
+  }
+
+  // 8. T37: secuenciaVinietasEngine.ts protege RPCs con esTutorialActivoLegacy
+  const seqSrc = fs.readFileSync(path.resolve('web/src/engines/audio/secuenciaVinietasEngine.ts'), 'utf8');
+  assert.match(seqSrc, /esTutorialActivoLegacy/);
+
+  // 6. Aislamiento en RAM en editorVinietasEngine.ts y karaokeControles.ts
+  const editorSrc = fs.readFileSync(path.join(process.cwd(), 'web/src/engines/comic/editorVinietasEngine.ts'), 'utf8');
+  const karaokeSrc = fs.readFileSync(path.join(process.cwd(), 'web/src/engines/audio/karaokeControles.ts'), 'utf8');
+  assert.ok(editorSrc.includes('esTutorialActivoLegacy'), 'editorVinietasEngine.ts debe proteger Eel con esTutorialActivoLegacy');
+  assert.ok(karaokeSrc.includes('esTutorialActivoLegacy'), 'karaokeControles.ts debe proteger Eel con esTutorialActivoLegacy');
+
+  // 7. Posición y claveIconoPasoTour
+  assert.equal(m.resolverClaseModalDerechoTour('paso_m8_practica_teatro_comic'), 'tour-teatro-abierto');
+  assert.equal(m.claveIconoPasoTour('paso_m8_practica_teatro_comic'), 'teatro');
+  assert.equal(m.claveIconoPasoTour('paso_m8_comic_porque'), 'imagen');
+
+  // 8. Índices estables preservados
+  assert.equal(m.PASOS_TOUR_GUI[0]?.id, 'paso_1_lanzador');
+  assert.equal(m.PASOS_TOUR_GUI[6]?.id, 'paso_6_abrir_abreviaturas');
+  assert.equal(m.PASOS_TOUR_GUI[m.PASOS_TOUR_GUI.length - 1]?.id, 'paso_12_final');
+});
+
+test('Módulo 8 · T39: 0-based orden (1.1 Luna, 1.2 Kai), globo_sobrante/falta_globo y cierre en secuencia', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const editorPure = await import(new URL('../../web/src/engines/comic/editorVinietasPure.ts', import.meta.url).href);
+
+  const demosSrc = fs.readFileSync(path.resolve('web/src/engines/tutorial/demosComic.ts'), 'utf8');
+  assert.match(demosSrc, /id:\s*'v1',\s*orden:\s*0/);
+  assert.match(demosSrc, /id:\s*'g1',\s*vinieta_id:\s*'v1',\s*orden:\s*escenario === 'orden_invertido'\s*\?\s*1\s*:\s*0/);
+  assert.match(demosSrc, /id:\s*'g2',\s*vinieta_id:\s*'v1',\s*orden:\s*escenario === 'orden_invertido'\s*\?\s*0\s*:\s*1/);
+
+  const layoutOrden = {
+    vinietas: [
+      { id: 'v1', orden: 0, bbox_norm: [0.06, 0.10, 0.94, 0.40], audio_sfx: null },
+      { id: 'v2', orden: 1, bbox_norm: [0.06, 0.44, 0.48, 0.90], audio_sfx: null },
+      { id: 'v3', orden: 2, bbox_norm: [0.52, 0.44, 0.94, 0.90], audio_sfx: null },
+    ],
+    globos: [
+      { id: 'g1', vinieta_id: 'v1', orden: 1, bbox_norm: [0.09, 0.12, 0.46, 0.23] },
+      { id: 'g2', vinieta_id: 'v1', orden: 0, bbox_norm: [0.54, 0.12, 0.91, 0.23] },
+      { id: 'g3', vinieta_id: 'v2', orden: 0, bbox_norm: [0.09, 0.47, 0.45, 0.59] },
+      { id: 'g4', vinieta_id: 'v3', orden: 0, bbox_norm: [0.55, 0.47, 0.91, 0.59] },
+    ],
+  };
+  const badges = editorPure.construirBadges(layoutOrden, 0.02);
+  const badgeG2 = badges.find((b) => b.id === 'g2');
+  const badgeG1 = badges.find((b) => b.id === 'g1');
+  assert.equal(badgeG2?.etiqueta, '1.1', 'g2 (Luna) debe renderizar badge 1.1');
+  assert.equal(badgeG1?.etiqueta, '1.2', 'g1 (Kai) debe renderizar badge 1.2');
+});
+
+test('Módulo 8 · T41: globos marcables con orden, flujo 2 etapas btn-pincel-teatro-Luna y autocierre secuencia', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+
+  const seqSrc = fs.readFileSync(path.resolve('web/src/engines/audio/secuenciaVinietasEngine.ts'), 'utf8');
+  assert.match(seqSrc, /total_paginas:\s*1/, 'secuenciaVinietasEngine.ts debe pasar total_paginas: 1 en rama tutorial RAM');
+
+  const m8Src = fs.readFileSync(path.resolve('web/src/engines/tutorial/pasos/pasosModulos8Comic.ts'), 'utf8');
+  assert.match(m8Src, /st\.estado === 'fin'/, 'paso_m8_practica_secuencia debe detectar st.estado === "fin"');
+  assert.match(m8Src, /cerrarSecuenciaVinietas\(\)/, 'paso_m8_practica_secuencia debe cerrar #secuencia-vinietas-overlay al terminar');
+  assert.match(m8Src, /btn-pincel-teatro-Luna/, 'paso_m8_practica_teatro_comic debe apuntar a btn-pincel-teatro-Luna');
+
+  const marcajeSrc = fs.readFileSync(path.resolve('web/src/components/teatro/teatroMarcajeRenderer.ts'), 'utf8');
+  assert.match(marcajeSrc, /etiqueta_globo/, 'dibujarOverlayMarcajeComic debe dibujar outlines y badges de orden para globos no marcados');
 });
 
 

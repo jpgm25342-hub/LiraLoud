@@ -3,13 +3,17 @@ title: Non-functional requirements
 owner: TBD
 sources:
   - app_principal.pyw
+  - backend/core/http_server.py
   - backend/core/webview_bridge.py
   - backend/estudio/servidor_extension.py
   - backend/ia/fts_store.py
   - backend/ia/rag_module/nucleo.py
   - backend/audio/tts/registry.py
+  - backend/audio/espeak_lock.py
+  - scripts/check-v3-cc.mjs
+  - scripts/check-v3-rules.mjs
   - Instalador_LiraLoud.iss
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
@@ -24,7 +28,10 @@ Every explicit metric in this specification is derived directly from code config
 | Area | Target | Measured By | Source Reference | Current Status |
 |---|---|---|---|---|
 | OS Compatibility | Windows 10 (Build 17763+) and Windows 11 (64-bit `x64compatible`) | Inno Setup manifest check | `Instalador_LiraLoud.iss:35-37` | Verified in Inno Setup compiler rule |
-| Startup Concurrency Backlog | TCP server queue depth of 256 connections | `TCPServer.request_queue_size = 256` | `backend/core/webview_bridge.py:19-20` | Implemented to prevent `net::ERR_CONNECTION_REFUSED` during startup |
+| Startup Concurrency Backlog | TCP server queue depth of 128 (`LiraHttpServer`) and 256 (`TCPServer`) with Windows `SO_EXCLUSIVEADDRUSE` | `LiraHttpServer` (`request_queue_size = 128`, `SO_EXCLUSIVEADDRUSE`) | `backend/core/http_server.py:72-90`, `backend/core/webview_bridge.py:19-20` | Implemented to prevent `net::ERR_CONNECTION_RESET` and port hijacking during parallel ES module loading |
+| Phonemizer Thread Safety | Process-wide `RLock` (`ESPEAK_GLOBAL_LOCK`) serializing native `libespeak-ng` calls | `ESPEAK_GLOBAL_LOCK` | `backend/audio/espeak_lock.py:15-28` | Prevents C-level static table corruption across Kokoro, Piper, and Kitten workers |
+| Frontend Bundle & Lazy Loading | Manual Vite chunk splitting (`vendor-preact`, `i18n-locales`, `feature-lira-ai`) and dynamic `LazyModalSlot` imports | `LazyModalSlot`, `resolverChunkManual` | `web/src/AppModals.tsx:31-48`, `vite.config.ts:62-74` | Reduces initial WebView2 parse/boot cost |
+| Automated Quality Gates | Cyclomatic complexity, v3 architectural rules, TypeScript `typecheck`, log checks, and unit/E2E suites | `npm run verify` (`check:cc`, `check:rules`, `check:logs`, `typecheck`) | `package.json`, `scripts/check-v3-cc.mjs`, `scripts/check-v3-rules.mjs` | Enforced in local verification and release pipeline |
 | Single Instance Ping Latency | Sub-second loopback discovery (`timeout=0.4s`) | Python `requests.get` timeout on `127.0.0.1:54321/ping` | `app_principal.pyw:46-48` | Active in launcher instance check |
 | Extension Document Handoff | 5.0 seconds maximum HTTP payload wait | Python `requests.post` timeout on `127.0.0.1:54321/abrir` | `app_principal.pyw:49-53` | Enforced on desktop launcher |
 | Lexical Full-Text Search | Offline BM25 ranking via SQLite FTS5 with WAL mode and threading locks | SQLite query execution in `fts_index.sqlite` | `backend/ia/fts_store.py:65-72` | Implemented, thread-safe and offline |

@@ -3,6 +3,17 @@
  * Licensed under the Apache License, Version 2.0
  */
 
+export interface DatosComicDemoIdioma {
+  titulo: string;
+  kai: string;
+  luna: string;
+  sfx: string;
+  p1a: string;
+  p1b: string;
+  p2: string;
+  p3: string;
+}
+
 export interface DatosCalibracionIdioma {
   tituloDoc: string;
   subtituloDoc: string;

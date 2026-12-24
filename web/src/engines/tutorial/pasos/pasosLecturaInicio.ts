@@ -71,10 +71,10 @@ function ejecutarAccionPaso1(siguiente: () => void): void {
 
   limpiarInterceptorPaso1();
   captureListenerPaso1 = (e: Event): void => {
-    if (document.getElementById('tour-explorador-simulado')) return;
     if (!(e.target instanceof Element) || !e.target.closest(SELECTOR_PDF_PASO1)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
+    if (document.getElementById('tour-explorador-simulado')) return;
     abrirExploradorSimuladoTutorial(() => {
       getTutorialHostWindow()?.cargarDocumentoEjemploTutorial?.();
     });
@@ -145,19 +145,19 @@ function obtenerTargetsPaso2(): HTMLElement[] {
   return velCont ? [velCont] : [];
 }
 
-const TEXTO_VOZ_PASO2 = '¡Perfecto! Ahora abrí el <b>selector de voz</b> resaltado y elegí la voz que prefieras; el ícono al lado de cada nombre te recuerda si corre en la nube o en local.';
+const TEXTO_VOZ_PASO2 = '¡Perfecto! Ahora abre el <b>selector de voz</b> resaltado y elige la voz que prefieras; el ícono al lado de cada nombre te recuerda si corre en la nube o en local.';
 
 function obtenerInstruccionPaso2(): string {
   const sub = tutorialState.subEtapaPaso2;
   if (esMinimalistaDom()) {
-    if (sub === 0) return getTourText('tour-paso2-zen-abrir', 'Ahora que ya conocés los motores de voz, probemos cómo escoger tu voz en vivo. Presioná el <b>botón de voz</b> resaltado en tu barra flotante para abrir el panel.');
-    if (sub === 1) return getTourText('tour-paso2-idioma', 'Ahora probemos cómo escoger esas voces. Lo primero que ves resaltado es el <b>filtro de idioma</b>: LiraLoud puede leer en múltiples idiomas, por lo que es necesario escoger primero el idioma en el cual será la lectura. Hacé clic y elegí tu idioma.');
+    if (sub === 0) return getTourText('tour-paso2-zen-abrir', 'Ahora que ya conoces los motores de voz, probemos cómo escoger tu voz en vivo. Presiona el <b>botón de voz</b> resaltado en tu barra flotante para abrir el panel.');
+    if (sub === 1) return getTourText('tour-paso2-idioma', 'Ahora probemos cómo escoger esas voces. Lo primero que ves resaltado es el <b>filtro de idioma</b>: LiraLoud puede leer en múltiples idiomas, por lo que es necesario escoger primero el idioma en el cual será la lectura. Haz clic y elige tu idioma.');
     if (sub === 2) return getTourText('tour-paso2-voz', TEXTO_VOZ_PASO2);
-    return getTourText('tour-paso2-zen-avanzado', "¡Excelente! Por último podés ajustar la <b>velocidad de lectura</b> aquí, y en <b>'Avanzados'</b> calibrar pausas y tono. Enseguida vemos cómo descargar más voces y afinar el audio.");
+    return getTourText('tour-paso2-zen-avanzado', "¡Excelente! Por último puedes ajustar la <b>velocidad de lectura</b> aquí, y en <b>'Avanzados'</b> calibrar pausas y tono. Enseguida vemos cómo descargar más voces y afinar el audio.");
   }
-  if (sub <= 1) return getTourText('tour-paso2-idioma', 'Ahora probemos cómo escoger esas voces. Lo primero que ves resaltado es el <b>filtro de idioma</b>: LiraLoud puede leer en múltiples idiomas, por lo que es necesario escoger primero el idioma en el cual será la lectura. Hacé clic y elegí tu idioma.');
+  if (sub <= 1) return getTourText('tour-paso2-idioma', 'Ahora probemos cómo escoger esas voces. Lo primero que ves resaltado es el <b>filtro de idioma</b>: LiraLoud puede leer en múltiples idiomas, por lo que es necesario escoger primero el idioma en el cual será la lectura. Haz clic y elige tu idioma.');
   if (sub === 2) return getTourText('tour-paso2-voz', TEXTO_VOZ_PASO2);
-  return getTourText('tour-paso2-normal-velocidad', "¡Excelente! Por último podés ajustar la <b>velocidad de lectura</b> aquí, y en <b>'Avanzados'</b> calibrar pausas y tono. Enseguida vemos cómo descargar más voces y afinar el audio.");
+  return getTourText('tour-paso2-normal-velocidad', "¡Excelente! Por último puedes ajustar la <b>velocidad de lectura</b> aquí, y en <b>'Avanzados'</b> calibrar pausas y tono. Enseguida vemos cómo descargar más voces y afinar el audio.");
 }
 
 function sincronizarTextoDesdeSelect(selectEl: HTMLSelectElement | null, inputEl: HTMLInputElement | null): void {
@@ -297,8 +297,8 @@ export const PASOS_LECTURA_INICIO: PasoTour[] = [
     id: 'paso_1_lanzador',
     getTargets: obtenerTargetsPaso1,
     posicion: 'adaptable-paso-1',
-    getTitulo: () => getTourText('tour-paso1-titulo', 'Paso 1: Abrir un Documento'),
-    getInstruccion: () => getTourText('tour-paso1-instruccion', 'Para empezar a leer necesitás abrir un documento. Hacé clic en <b>Abrir PDF</b> o en el botón <b>PDF</b> de la barra: para esta práctica preparamos un explorador seguro con un archivo de ejemplo (<b>Prueba_LiraLoud_Tutorial.pdf</b>) para que puedas practicar aunque ahora mismo no tengas un PDF tuyo a mano.'),
+    getTitulo: () => getTourText('tour-paso1-titulo', 'Abrir un Documento'),
+    getInstruccion: () => getTourText('tour-paso1-instruccion', 'Para empezar a leer necesitas abrir un documento. Haz clic en <b>Abrir PDF</b> o en el botón <b>PDF</b> de la barra: para esta práctica preparamos un explorador seguro con un archivo de ejemplo (<b>Prueba_LiraLoud_Tutorial.pdf</b>) para que puedas practicar aunque ahora mismo no tengas un PDF tuyo a mano.'),
     getDetalleExtra: () => getTourText('tour-paso1-detalle', 'La tarea se completará automáticamente en cuanto selecciones y cargues tu archivo.'),
     botonDemoExtra: {
       getTexto: () => getTourText('tour-paso1-btn-demo', '¿No tienes un archivo ahora? Cargar libro de prueba'),
@@ -309,7 +309,7 @@ export const PASOS_LECTURA_INICIO: PasoTour[] = [
   {
     id: 'paso_2_idioma_y_voz',
     posicion: 'adaptable-paso-2',
-    getTitulo: () => getTourText('tour-paso2-titulo', '🌐 Paso 2: Idioma y Calibración de Voz'),
+    getTitulo: () => getTourText('tour-paso2-titulo', '🌐 Idioma y Calibración de Voz'),
     getTargets: obtenerTargetsPaso2,
     getInstruccion: obtenerInstruccionPaso2,
     getDetalleExtra: () => {
@@ -318,7 +318,7 @@ export const PASOS_LECTURA_INICIO: PasoTour[] = [
         return `<div id="tour-contador-10s" style="font-weight:bold; color:var(--ui-hover-ink);">${txtCont}</div>`;
       }
       if (tutorialState.subEtapaPaso2 === 2) {
-        return getTourText('tour-paso2-det-voces', '💡 Elegí cualquier voz del listado para probarla en vivo.');
+        return getTourText('tour-paso2-det-voces', '💡 Elige cualquier voz del listado para probarla en vivo.');
       }
       if (tutorialState.subEtapaPaso2 === 1) {
         return getTourText('tour-paso2-det-idioma', '💡 El catálogo de voces se actualizará en tiempo real mostrando solo las opciones del idioma elegido.');

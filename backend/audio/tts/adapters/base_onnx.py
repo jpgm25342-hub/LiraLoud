@@ -29,6 +29,9 @@ class OnnxSessionPool:
         self._ram = ram_manager
         self._entries: dict[str, tuple[Any, int]] = {}
 
+    def has(self, key: str) -> bool:
+        return key in self._entries
+
     def get_or_create(
         self,
         key: str,

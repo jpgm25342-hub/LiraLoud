@@ -1,4 +1,5 @@
 import { useStore } from '@nanostores/preact';
+import { $idiomaActual, t } from '../../i18n';
 import { traducirTextoLegacy } from '../../core/runtime/uiRuntimeOps';
 import {
   $clasificacionesNotas,
@@ -49,6 +50,7 @@ function ScopeIcon({ modo }: { modo: FiltroNotasModo }) {
 }
 
 export function NotasSidebar() {
+  useStore($idiomaActual);
   const modoActual = useStore($filtroNotasModo);
   const clasifActual = useStore($filtroNotasClasificacion);
   const clasificaciones = useStore($clasificacionesNotas);
@@ -101,7 +103,7 @@ export function NotasSidebar() {
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style="flex-shrink:0;" aria-hidden="true">
               <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
             </svg>
-            <span>Todas las áreas</span>
+            <span>{t('notas-todas-areas', 'Todas las áreas')}</span>
           </span>
           <span className="notas-badge">{notasLista.length}</span>
         </button>
@@ -124,7 +126,13 @@ export function NotasSidebar() {
                   <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
                   <line x1="7" y1="7" x2="7.01" y2="7" />
                 </svg>
-                <span>{c}</span>
+                <span>
+                  {c === 'General'
+                    ? t('notas-area-general', 'General')
+                    : c === 'LiraAI'
+                      ? t('notas-area-lira-ai', 'LiraAI')
+                      : c}
+                </span>
               </span>
               <span className="notas-badge">{count}</span>
             </button>

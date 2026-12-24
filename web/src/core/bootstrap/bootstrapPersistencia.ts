@@ -16,6 +16,10 @@ import {
 import { sincronizarEstadoBootstrapRuntime } from '../runtime/bootstrapRuntime';
 import { $ajustes, $modoPrivacidad } from '../../store';
 import { calcularPrecargaHojasSegura } from './bootstrapPure';
+import {
+  notificarLimiteRamPrecarga,
+  type ResultadoPrecargaRam,
+} from './bootstrapRamNotice';
 import type {
   AjustesConfigSalida,
   ContextoApiKeysIA,
@@ -228,8 +232,9 @@ export async function recargarRamFavoritosConOverlay(
 ): Promise<void> {
   pantallaCtrl.invocarPantallaCarga('Inyectando modelos en RAM...');
   invocarServicioBootstrap('cerrarConfiguracion');
+  let resPrecarga: ResultadoPrecargaRam | null = null;
   try {
-    await gestionarRamFavoritosEel(vocesFavoritas);
+    resPrecarga = await gestionarRamFavoritosEel(vocesFavoritas);
     await esperarCancelable(3500, timers);
   } catch (err) {
     console.error('🔥 Error en la inyección dinámica de RAM:', err);
@@ -241,6 +246,7 @@ export async function recargarRamFavoritosConOverlay(
         pantalla.style.display = 'none';
       }, 500);
     }
+    if (resPrecarga) notificarLimiteRamPrecarga(resPrecarga);
   }
 }
 

@@ -475,7 +475,6 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    border: 1px solid var(--ui-divider);
     background: var(--ui-card);
     color: var(--ui-ink);
     font-weight: 700;
@@ -495,7 +494,6 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
 
 .btn-tienda-descargar {
     padding: 6px 12px;
-    border: 1px solid var(--ui-divider);
     border-radius: var(--ui-radius-sm, 6px);
     background: var(--ui-elevated);
     color: var(--ui-ink);
@@ -515,7 +513,6 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
 
 .btn-tienda-descargar:hover:not(:disabled) {
     background: var(--ui-hover-bg);
-    border-color: var(--ui-hover-ink);
     color: var(--ui-hover-ink);
     transform: translateY(-1px);
 }
@@ -738,34 +735,6 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
     color: var(--ui-hover-ink);
 }
 
-.btn-tienda-voces {
-    width: 100%;
-    margin-top: 8px;
-    padding: 7px 10px;
-    border: 1px solid var(--ui-divider);
-    border-radius: var(--ui-radius-sm, 6px);
-    background: var(--ui-card);
-    color: var(--ui-ink);
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-}
-
-.btn-tienda-voces svg {
-    color: currentColor;
-    transition: color 0.18s ease;
-}
-
-.btn-tienda-voces:hover {
-    background: var(--ui-hover-bg);
-    border-color: var(--ui-hover-ink);
-    color: var(--ui-hover-ink);
-}
 
 /* ==========================================================================
    MODALES DE CAPTURA (GUARDAR Y VER / LIGHTBOX)

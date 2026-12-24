@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useStore } from '@nanostores/preact';
 import type { JSX } from 'preact';
+import { $idiomaActual, t } from '../../../i18n';
 import { $modoLectura } from '../../../store';
 import type { ModoLectura } from '../../../store';
 import { seleccionarModoLectura } from './barraAcciones';
@@ -53,13 +54,14 @@ interface OpcionModoDef {
   titulo: string;
   subtitulo: string;
   i18n: string;
+  i18nSub: string;
   icono: () => JSX.Element;
 }
 
 const OPCIONES_MODO: ReadonlyArray<OpcionModoDef> = [
-  { modo: 'libro', titulo: 'Libro', subtitulo: 'Con voz', i18n: 'btn-modo-libro', icono: () => <IconoModoLibro /> },
-  { modo: 'sin_lectura', titulo: 'Sin lectura', subtitulo: 'Solo visor', i18n: 'btn-sin-lectura', icono: () => <IconoModoSinLectura /> },
-  { modo: 'comic', titulo: 'Cómic', subtitulo: 'Viñetas', i18n: 'btn-modo-comic', icono: () => <IconoModoComic /> },
+  { modo: 'libro', titulo: 'Libro', subtitulo: 'Con voz', i18n: 'btn-modo-libro', i18nSub: 'sub-modo-libro', icono: () => <IconoModoLibro /> },
+  { modo: 'sin_lectura', titulo: 'Sin lectura', subtitulo: 'Solo visor', i18n: 'btn-sin-lectura', i18nSub: 'sub-sin-lectura', icono: () => <IconoModoSinLectura /> },
+  { modo: 'comic', titulo: 'Cómic', subtitulo: 'Viñetas', i18n: 'btn-modo-comic', i18nSub: 'sub-modo-comic', icono: () => <IconoModoComic /> },
 ];
 
 function calcularPosicionPopover(): { top: number; left: number } {
@@ -82,6 +84,7 @@ interface PropsPopoverModo {
 }
 
 export function SelectorModoLecturaPopover({ abierto, onCerrar }: PropsPopoverModo) {
+  useStore($idiomaActual);
   const modoActual = useStore($modoLectura);
   const [pos, setPos] = useState<{ top: number; left: number }>({ top: 64, left: 16 });
 
@@ -118,7 +121,8 @@ export function SelectorModoLecturaPopover({ abierto, onCerrar }: PropsPopoverMo
         id="modo-lectura-popover"
         className="modo-lectura-popover"
         role="menu"
-        aria-label="Seleccionar modo de lectura"
+        aria-label={t('aria-modo-lectura-popover', 'Seleccionar modo de lectura')}
+        data-i18n-aria-label="aria-modo-lectura-popover"
         style={{ top: `${pos.top}px`, left: `${pos.left}px` }}
       >
         <div className="modo-lectura-grid">
@@ -135,8 +139,12 @@ export function SelectorModoLecturaPopover({ abierto, onCerrar }: PropsPopoverMo
                 onClick={() => elegirModo(op.modo)}
               >
                 <span className="modo-lectura-opcion-icono">{op.icono()}</span>
-                <span className="modo-lectura-opcion-titulo" data-i18n={op.i18n}>{op.titulo}</span>
-                <span className="modo-lectura-opcion-sub">{op.subtitulo}</span>
+                <span className="modo-lectura-opcion-titulo" data-i18n={op.i18n}>
+                  {t(op.i18n, op.titulo)}
+                </span>
+                <span className="modo-lectura-opcion-sub" data-i18n={op.i18nSub}>
+                  {t(op.i18nSub, op.subtitulo)}
+                </span>
               </button>
             );
           })}

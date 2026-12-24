@@ -7,7 +7,7 @@ import {
   sincronizarDireccionComicBridge,
 } from '../../core/webviewBridge';
 import { cargarPaginaVisorLegacy, notificarToastVisorLegacy } from '../../core/runtime/visorRuntime';
-import { dibujarCanvasLegacy } from '../../core/runtime/uiRuntimeHelpers';
+import { dibujarCanvasLegacy, esTutorialActivoLegacy } from '../../core/runtime/uiRuntimeHelpers';
 import { $leyendo, $modoLectura, $paginaActual } from '../../store';
 import type { AudioSfxVinieta, LayoutEditableComicResponse, PdfBBox, PuntoNorm } from '../../types/bridge';
 import { $secuenciaVinietas } from '../audio/secuenciaVinietasEngine';
@@ -114,8 +114,47 @@ function aplicarRespuesta(res: LayoutEditableComicResponse, pagina: number): voi
   redibujar();
 }
 
+let layoutDemoTutorialActual: LayoutEditorComic | null = null;
+let layoutDemoTutorialInicial: LayoutEditorComic | null = null;
+let onCambioEditorComicTutorial: ((layout: LayoutEditorComic) => void) | null = null;
+
+export function establecerLayoutDemoComicTutorial(
+  layout: LayoutEditorComic | null,
+  inicial?: LayoutEditorComic | null,
+): void {
+  layoutDemoTutorialActual = layout ? structuredClone(layout) : null;
+  layoutDemoTutorialInicial = inicial !== undefined ? (inicial ? structuredClone(inicial) : null) : layoutDemoTutorialActual;
+  if (layout && $editorVinietas.get().activo) {
+    patch({
+      layout: structuredClone(layout),
+      seleccion: null,
+      sucio: false,
+      cargando: false,
+      error: '',
+    });
+    redibujar();
+  }
+}
+
+export function obtenerLayoutDemoComicTutorial(): LayoutEditorComic | null {
+  return layoutDemoTutorialActual ? structuredClone(layoutDemoTutorialActual) : null;
+}
+
+export function registrarOnCambioEditorComicTutorial(
+  cb: ((layout: LayoutEditorComic) => void) | null,
+): void {
+  onCambioEditorComicTutorial = cb;
+}
+
 async function cargarLayoutPagina(pagina: number): Promise<void> {
   patch({ cargando: true, pagina, error: '', layout: LAYOUT_VACIO, seleccion: null });
+  if (esTutorialActivoLegacy() && layoutDemoTutorialActual) {
+    aplicarRespuesta(
+      { ok: true, tiene_override: false, vinietas: layoutDemoTutorialActual.vinietas, globos: layoutDemoTutorialActual.globos },
+      pagina,
+    );
+    return;
+  }
   const res = await obtenerLayoutEditableComicBridge(pagina);
   if ($editorVinietas.get().pagina !== pagina) return;
   if (!res?.ok) {
@@ -131,6 +170,12 @@ export async function guardarLayoutEditor(opciones?: { recargarPagina?: boolean 
   if (promesaGuardadoEnCurso) return promesaGuardadoEnCurso;
   const st = $editorVinietas.get();
   if (st.pagina < 0 || st.guardando) return false;
+  if (esTutorialActivoLegacy()) {
+    layoutDemoTutorialActual = structuredClone(st.layout);
+    patch({ guardando: false, sucio: false, error: '' });
+    onCambioEditorComicTutorial?.(structuredClone(st.layout));
+    return true;
+  }
   const recargar = opciones?.recargarPagina ?? true;
   promesaGuardadoEnCurso = (async () => {
     patch({ guardando: true, error: '' });
@@ -158,6 +203,15 @@ export async function asegurarGuardadoEditorAntesDeCambiarPagina(paginaDestino: 
 export async function restaurarLayoutEditor(): Promise<void> {
   const st = $editorVinietas.get();
   if (st.pagina < 0) return;
+  if (esTutorialActivoLegacy() && layoutDemoTutorialInicial) {
+    layoutDemoTutorialActual = structuredClone(layoutDemoTutorialInicial);
+    aplicarRespuesta(
+      { ok: true, tiene_override: false, vinietas: layoutDemoTutorialInicial.vinietas, globos: layoutDemoTutorialInicial.globos },
+      st.pagina,
+    );
+    onCambioEditorComicTutorial?.(structuredClone(layoutDemoTutorialInicial));
+    return;
+  }
   patch({ cargando: true, error: '' });
   const res = await restaurarLayoutEditableComicBridge(st.pagina);
   if (!res?.ok) {
@@ -171,6 +225,10 @@ export async function restaurarLayoutEditor(): Promise<void> {
 
 function actualizarLayout(layout: LayoutEditorComic, seleccion?: RefElementoComic | null): void {
   patch({ layout, sucio: true, ...(seleccion !== undefined ? { seleccion } : {}) });
+  if (esTutorialActivoLegacy()) {
+    layoutDemoTutorialActual = structuredClone(layout);
+    onCambioEditorComicTutorial?.(structuredClone(layout));
+  }
   redibujar();
 }
 
@@ -181,6 +239,11 @@ export function establecerHerramientaEditor(herramienta: HerramientaEditorViniet
     siguienteRenumerarVinieta: 1,
     seleccion: herramienta === 'seleccionar' ? $editorVinietas.get().seleccion : null,
   });
+  redibujar();
+}
+
+export function seleccionarElementoEditorTutorial(ref: RefElementoComic | null): void {
+  patch({ herramienta: 'seleccionar', seleccion: ref });
   redibujar();
 }
 
@@ -424,7 +487,13 @@ function actualizarBotonToolbar(activo: boolean): void {
 
 export async function abrirEditorVinietas(): Promise<void> {
   const enComic = modoComicActivo || $modoLectura.get() === 'comic';
-  if (!enComic || $editorVinietas.get().activo) return;
+  if (!enComic) return;
+  if ($editorVinietas.get().activo) {
+    if (esTutorialActivoLegacy() && layoutDemoTutorialActual) {
+      await cargarLayoutPagina($paginaActual.get());
+    }
+    return;
+  }
   modoComicActivo = true;
   patch({ ...ESTADO_INICIAL, activo: true });
   actualizarBotonToolbar(true);

@@ -340,6 +340,115 @@ class VitsAdapter:
         sr = int(getattr(model.config, "sampling_rate", 16000))
         return output, sr
 
+    def _resolve_model_id(self, voice_id: str, model_id: str = "") -> str:
+        if model_id:
+            return model_id
+        vid = (voice_id or "").strip().lower()
+        if vid.startswith("supertonic:"):
+            return "supertonic-3"
+        if vid.startswith("coqui:"):
+            return "coqui-vits"
+        if vid.startswith("mms:"):
+            return "mms-tts"
+        return ""
+
+    def is_loaded(self, voice_id: str, model_id: str = "") -> bool:
+        mid = self._resolve_model_id(voice_id, model_id)
+        if mid == "supertonic-3":
+            return any(isinstance(k, tuple) and k[0] == "supertonic-3" for k in self._models)
+        if mid == "coqui-vits":
+            safe_id = voice_id.replace(":", "__").replace("/", "_")
+            local_dir = os.path.join(self._coqui_dir, safe_id)
+            return any(
+                isinstance(k, tuple) and k[0] in ("coqui_sherpa", "coqui-vits") and (len(k) < 2 or k[1] == local_dir)
+                for k in self._models
+            )
+        if mid == "mms-tts":
+            iso3 = _resolve_iso3(parse_prefixed_voice(voice_id, "spa"))
+            return any(
+                isinstance(k, tuple) and k[0] in ("sherpa", "torch_mms") and len(k) > 1 and k[1] == iso3
+                for k in self._models
+            )
+        return False
+
+    def preload(self, voice_id: str, threads: int = 2, model_id: str = "") -> bool:
+        mid = self._resolve_model_id(voice_id, model_id)
+        ok, _ = self.is_available(mid)
+        if not ok:
+            return False
+        safe_threads = max(1, int(threads))
+        try:
+            if mid == "supertonic-3":
+                voice_name = parse_prefixed_voice(voice_id, "M1")
+                target_dir = self._resolve_supertonic_dir(voice_name)
+                if not os.path.isfile(os.path.join(target_dir, "onnx", "tts.json")):
+                    return False
+                os.environ["SUPERTONIC_CACHE_DIR"] = target_dir
+                os.environ["SUPERTONIC_INTRA_OP_THREADS"] = str(safe_threads)
+                os.environ["SUPERTONIC_INTER_OP_THREADS"] = "1"
+                cache_key = ("supertonic-3", safe_threads, target_dir)
+                if cache_key not in self._models:
+                    from supertonic import TTS as SupertonicTTS  # type: ignore
+
+                    self._models[cache_key] = SupertonicTTS(auto_download=False)
+                return True
+            if mid == "coqui-vits":
+                safe_id = voice_id.replace(":", "__").replace("/", "_")
+                local_dir = os.path.join(self._coqui_dir, safe_id)
+                model_p = os.path.join(local_dir, "model.onnx")
+                tokens_p = os.path.join(local_dir, "tokens.txt")
+                if not (os.path.isfile(model_p) and os.path.isfile(tokens_p) and _is_mod_available("sherpa_onnx", self._check_module)):
+                    return False
+                import sherpa_onnx  # type: ignore
+
+                cache_key = ("coqui_sherpa", local_dir, safe_threads)
+                if cache_key not in self._models:
+                    espeak_dir = os.path.join(local_dir, "espeak-ng-data")
+                    data_dir = espeak_dir if os.path.isdir(espeak_dir) else ""
+                    cfg = sherpa_onnx.OfflineTtsConfig(
+                        model=sherpa_onnx.OfflineTtsModelConfig(
+                            vits=sherpa_onnx.OfflineTtsVitsModelConfig(
+                                model=model_p,
+                                lexicon="",
+                                tokens=tokens_p,
+                                data_dir=data_dir,
+                            ),
+                            num_threads=safe_threads,
+                        ),
+                        max_num_sentences=1,
+                    )
+                    espeak_voice = self._detect_coqui_espeak_voice(model_p, "es") if data_dir else ""
+                    self._models[cache_key] = (sherpa_onnx.OfflineTts(cfg), espeak_voice)
+                return True
+            if mid == "mms-tts":
+                iso3 = _resolve_iso3(parse_prefixed_voice(voice_id, "spa"))
+                local_dir = os.path.join(self._mms_dir, f"vits-mms-{iso3}") if self._mms_dir else f"vits-mms-{iso3}"
+                model_p = os.path.join(local_dir, "model.onnx")
+                tokens_p = os.path.join(local_dir, "tokens.txt")
+                if not (os.path.isfile(model_p) and os.path.isfile(tokens_p) and _is_mod_available("sherpa_onnx", self._check_module)):
+                    return False
+                import sherpa_onnx  # type: ignore
+
+                cache_key = ("sherpa", iso3, safe_threads)
+                if cache_key not in self._models:
+                    cfg = sherpa_onnx.OfflineTtsConfig(
+                        model=sherpa_onnx.OfflineTtsModelConfig(
+                            vits=sherpa_onnx.OfflineTtsVitsModelConfig(
+                                model=model_p,
+                                lexicon="",
+                                tokens=tokens_p,
+                                data_dir="",
+                            ),
+                            num_threads=safe_threads,
+                        ),
+                        max_num_sentences=1,
+                    )
+                    self._models[cache_key] = sherpa_onnx.OfflineTts(cfg)
+                return True
+        except Exception:
+            return False
+        return False
+
     def unload(self, model_id: str | None = None) -> None:
         if model_id is None:
             self._models.clear()

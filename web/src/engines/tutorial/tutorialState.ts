@@ -54,6 +54,7 @@ export interface TutorialRuntimeState {
   progresoModulos: string[];
   progresoSubmodulos: string[];
   audioMuteado: boolean;
+  pausado: boolean;
   renderToken: number;
   soloLecturaPrevio: boolean;
   prevIdiomaVal: string;
@@ -124,6 +125,7 @@ export const tutorialState: TutorialRuntimeState = {
   progresoModulos: [],
   progresoSubmodulos: [],
   audioMuteado: false,
+  pausado: false,
   renderToken: 0,
   soloLecturaPrevio: false,
   prevIdiomaVal: '',

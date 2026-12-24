@@ -6,12 +6,13 @@ sources:
   - backend/documento/edicion_pdf/**
   - backend/documento/elementos_pdf/**
   - backend/documento/historial_pdf.py
+  - backend/documento/guardado_seguro.py
   - backend/documento/gestor_fuentes.py
   - web/src/components/editorHerramientas/**
   - web/src/components/figurasPdf/**
   - web/src/engines/editor/**
   - web/src/engines/herramientas/**
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
@@ -28,7 +29,8 @@ Interactive in-place PDF editing engine and vector shape annotation tool suite f
   - Drawing native vector annotations including rectangles, circles/ellipses, and arrows (`web/src/engines/herramientas/figurasPdfEngine.ts:invocarCrearFiguraRpc`).
   - Interactive manipulation of raster images, FreeText annotations, and vector shapes with 8-handle resizing and free angle rotation (`web/src/engines/herramientas/moverElementosEngine.ts:iniciarOperacionCajaMover`).
   - Zone cropping into movable duplicate or cutout image elements (`backend/documento/elementos_pdf/imagenes.py:recortar_zona_como_imagen_pdf`).
-  - Reversible mutation history with up to 15 full-document disk snapshots (`backend/documento/historial_pdf.py:MAX_SNAPSHOTS`).
+  - Reversible mutation history with up to 15 full-document disk snapshots (`backend/documento/historial_pdf.py:MAX_SNAPSHOTS`) and **Shadow-Baseline Safe Save** (`backend/documento/guardado_seguro.py`) with a persistent journal (`lira_db/guardado_seguro_pendientes`) and window-close confirmation hook.
+  - Improved font catalog/rendering (`edicion_pdf/fuentes.py`, `fuentes_render.py`, `gestor_fuentes.py`), paragraph geometry reflow (`geometria_caja.py`, `layout_texto.py`, `parrafos.py`), and in-editor font/search UI (`editorTextoBuscadorModal.ts`, `editorTextoFuentes.ts`, `editorTextoPopup.ts`).
 
 ## Components (C4 level 3)
 

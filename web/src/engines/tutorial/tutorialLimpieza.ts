@@ -4,6 +4,7 @@
  */
 
 import { cerrarConfiguracion } from '../../components/config/configRendimientoStore';
+import { establecerModoLecturaUI } from '../audio/karaokeControles';
 import { cerrarTiendaVoces } from '../../components/tiendaVoces/tiendaVocesStore';
 import { $modoCapturaTeatro } from '../../components/teatro/teatroState';
 import {
@@ -14,6 +15,10 @@ import {
   $paginaInicioMarcaje,
 } from '../../components/teatro/teatroMarcajeStore';
 import { cerrarExploradorSimuladoTutorial } from './tutorialExploradorSimulado';
+import { cerrarEditorVinietas } from '../comic/editorVinietasEngine';
+import { cerrarSecuenciaVinietas } from '../audio/secuenciaVinietasEngine';
+import { $modoLectura } from '../../store';
+import { limpiarDemoComicTutorial } from './demosComic';
 import { limpiarInterceptorPaso1 } from './pasos/pasosLecturaInicio';
 import { tutorialHooks } from './tutorialHooks';
 import { detenerStoryboardPaso } from './tutorialStoryboard';
@@ -143,6 +148,8 @@ const PASOS_BROCHA_TEATRO_TOUR = new Set([
   'paso_m4_brocha_activar',
   'paso_m4_brocha_pintar',
   'paso_m4_brocha_probar',
+  'paso_m8_practica_teatro_comic',
+  'paso_m8_practica_secuencia',
 ]);
 
 function cerrarPanelesAjenosAlPasoTutorial(pasoActualId: string): void {
@@ -172,6 +179,18 @@ function cerrarPanelesAjenosAlPasoTutorial(pasoActualId: string): void {
   }
 }
 
+export function limpiarEstadoComicTutorial(): void {
+  cerrarSecuenciaVinietas();
+  cerrarEditorVinietas();
+  limpiarDemoComicTutorial();
+  if ($modoLectura.get() === 'comic') {
+    establecerModoLecturaUI('libro', { silencioso: true, persistirPreferencia: false });
+  }
+  document.body.classList.remove('modo-comic-activo');
+  const seq = document.getElementById('secuencia-vinietas-overlay');
+  if (seq) seq.style.display = 'none';
+}
+
 export function limpiarEstadoBrochaTeatroTutorial(): void {
   $modoMarcajeTeatroActivo.set(false);
   $inicioMarcajePendiente.set(null);
@@ -194,6 +213,9 @@ export function limpiarListenersCondicionales(): void {
   tutorialHooks.removerKeyboardHint();
   tutorialHooks.removerDragHint();
   desinstalarListenerScrollHintsTutorial();
+  if (!esTutorialActivo() || tutorialState.hubAbierto) {
+    limpiarEstadoComicTutorial();
+  }
   syncTutorialLegacy({
     tutorialGuiaCorteV: null,
     tutorialGuiaLimiteH: null,

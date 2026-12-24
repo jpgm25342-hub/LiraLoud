@@ -12,6 +12,7 @@ import {
   type HerramientaEditorVinietas,
 } from '../../engines/comic/editorVinietasEngine';
 import { globosDeVinieta } from '../../engines/comic/editorVinietasPure';
+import { $idiomaActual, t } from '../../i18n';
 import { $leyendo } from '../../store';
 import { EditorVinietasAudioPopover } from './EditorVinietasAudioPopover';
 
@@ -55,12 +56,23 @@ const HERRAMIENTAS: ReadonlyArray<BotonHerramientaDef> = [
 ];
 
 function textoAyudaHerramienta(herramienta: HerramientaEditorVinietas, siguienteVinieta: number): string {
-  if (herramienta === 'vinieta') return 'Arrastra sobre el lienzo para crear una viñeta roja.';
-  if (herramienta === 'globo') return 'Arrastra sobre el lienzo para agregar un globo de texto.';
-  if (herramienta === 'renumerar') {
-    return `Haz clic en los números en orden (siguiente viñeta: ${siguienteVinieta}).`;
+  if (herramienta === 'vinieta') {
+    return t('ayuda-vinieta-dibujar', 'Arrastra sobre el lienzo para crear una viñeta roja.');
   }
-  return 'Arrastra las esquinas para adaptar a cortes diagonales, los bordes para margen o un número sobre otro para reordenar.';
+  if (herramienta === 'globo') {
+    return t('ayuda-globo-dibujar', 'Arrastra sobre el lienzo para agregar un globo de texto.');
+  }
+  if (herramienta === 'renumerar') {
+    return t(
+      'ayuda-vinietas-renumerar',
+      'Haz clic en los números en orden (siguiente viñeta: {siguiente}).',
+      { siguiente: siguienteVinieta }
+    );
+  }
+  return t(
+    'ayuda-vinietas-seleccionar',
+    'Arrastra las esquinas para adaptar a cortes diagonales, los bordes para margen o un número sobre otro para reordenar.'
+  );
 }
 
 interface BarraEstadoProps {
@@ -75,12 +87,19 @@ interface BarraEstadoProps {
 
 function BarraEstadoEditor(props: BarraEstadoProps) {
   const conteo = props.cargando
-    ? 'Detectando viñetas...'
-    : `${props.totalVinietas} viñetas · ${props.totalGlobos} globos`;
+    ? t('lbl-vinietas-detectando', 'Detectando viñetas...')
+    : t('lbl-vinietas-conteo', '{vinietas} viñetas · {globos} globos', {
+        vinietas: props.totalVinietas,
+        globos: props.totalGlobos,
+      });
   const ayuda = props.error || textoAyudaHerramienta(props.herramienta, props.siguienteVinieta);
   return (
     <div className="editor-vinietas-estado">
-      {props.guardando && <span className="editor-vinietas-ayuda">Guardando cambios...</span>}
+      {props.guardando && (
+        <span className="editor-vinietas-ayuda" data-i18n="lbl-vinietas-guardando-cambios">
+          {t('lbl-vinietas-guardando-cambios', 'Guardando cambios...')}
+        </span>
+      )}
       <span className="editor-vinietas-conteo">{conteo}</span>
       <span className="editor-vinietas-ayuda">{ayuda}</span>
     </div>
@@ -98,7 +117,9 @@ interface AccionesEditorProps {
 }
 
 function GrupoAccionesEditor(p: AccionesEditorProps) {
-  const etiquetaAudio = p.conteoAudiosSel > 0 ? `♪ Audio (${p.conteoAudiosSel})` : 'Insertar audio';
+  const etiquetaAudio = p.conteoAudiosSel > 0
+    ? t('btn-vinietas-audio-conteo', '♪ Audio ({count})', { count: p.conteoAudiosSel })
+    : t('btn-vinietas-insertar-audio', 'Insertar audio');
   return (
     <div className="editor-vinietas-grupo">
       <button
@@ -107,9 +128,12 @@ function GrupoAccionesEditor(p: AccionesEditorProps) {
         className={`editor-vinietas-btn${p.audioActivo ? ' activo' : ''}`}
         disabled={p.ocupado}
         onClick={p.onAlternarAudio}
-        title="Insertar efecto de sonido (SFX) en la viñeta seleccionada"
+        title={t('ttl-vinietas-audio', 'Insertar efecto de sonido (SFX) en la viñeta seleccionada')}
+        data-i18n-title="ttl-vinietas-audio"
       >
-        <span>{etiquetaAudio}</span>
+        <span data-i18n={p.conteoAudiosSel > 0 ? undefined : 'btn-vinietas-insertar-audio'}>
+          {etiquetaAudio}
+        </span>
       </button>
       <button
         type="button"
@@ -117,10 +141,10 @@ function GrupoAccionesEditor(p: AccionesEditorProps) {
         className="editor-vinietas-btn"
         disabled={p.ocupado || !p.haySeleccion}
         onClick={() => eliminarSeleccionEditor()}
-        title="Eliminar la viñeta o globo seleccionado (Supr)"
+        title={t('ttl-vinietas-eliminar', 'Eliminar la viñeta o globo seleccionado (Supr)')}
         data-i18n-title="ttl-vinietas-eliminar"
       >
-        <span data-i18n="btn-vinietas-eliminar">Eliminar</span>
+        <span data-i18n="btn-vinietas-eliminar">{t('btn-vinietas-eliminar', 'Eliminar')}</span>
       </button>
       <button
         type="button"
@@ -128,10 +152,12 @@ function GrupoAccionesEditor(p: AccionesEditorProps) {
         className={`editor-vinietas-btn${p.sucio ? ' primario' : ''}`}
         disabled={p.ocupado}
         onClick={() => { void guardarLayoutEditor(); }}
-        title="Guardar cambios y actualizar la lectura (Ctrl+S)"
+        title={t('ttl-vinietas-guardar', 'Guardar cambios y actualizar la lectura (Ctrl+S)')}
         data-i18n-title="ttl-vinietas-guardar"
       >
-        <span data-i18n="btn-vinietas-guardar">{p.guardando ? 'Guardando...' : 'Guardar'}</span>
+        <span data-i18n={p.guardando ? 'btn-vinietas-guardando' : 'btn-vinietas-guardar'}>
+          {p.guardando ? t('btn-vinietas-guardando', 'Guardando...') : t('btn-vinietas-guardar', 'Guardar')}
+        </span>
       </button>
       <button
         type="button"
@@ -139,10 +165,10 @@ function GrupoAccionesEditor(p: AccionesEditorProps) {
         className="editor-vinietas-btn"
         disabled={p.ocupado}
         onClick={() => { void restaurarLayoutEditor(); }}
-        title="Restaurar autodetección automática en esta página"
+        title={t('ttl-vinietas-restaurar', 'Restaurar autodetección automática en esta página')}
         data-i18n-title="ttl-vinietas-restaurar"
       >
-        <span data-i18n="btn-vinietas-restaurar">Restaurar</span>
+        <span data-i18n="btn-vinietas-restaurar">{t('btn-vinietas-restaurar', 'Restaurar')}</span>
       </button>
       <button
         type="button"
@@ -150,10 +176,10 @@ function GrupoAccionesEditor(p: AccionesEditorProps) {
         className="editor-vinietas-btn cerrar"
         disabled={p.guardando}
         onClick={() => { void cerrarEditorVinietas(); }}
-        title="Cerrar editor de viñetas"
+        title={t('ttl-vinietas-cerrar', 'Cerrar editor de viñetas')}
         data-i18n-title="ttl-vinietas-cerrar"
       >
-        <span data-i18n="btn-vinietas-cerrar">Cerrar</span>
+        <span data-i18n="btn-vinietas-cerrar">{t('btn-vinietas-cerrar', 'Cerrar')}</span>
       </button>
     </div>
   );
@@ -173,6 +199,7 @@ function contarAudiosVinieta(vinieta: ReturnType<typeof resolverVinietaSeleccion
 }
 
 export function EditorVinietasBar() {
+  useStore($idiomaActual);
   const st = useStore($editorVinietas);
   const leyendo = useStore($leyendo);
   const secuencia = useStore($secuenciaVinietas);
@@ -190,7 +217,7 @@ export function EditorVinietasBar() {
 
   const manejarClickAudio = () => {
     if (!vinietaSel) {
-      mostrarAvisoEditorVinietas('Selecciona una viñeta antes de insertar audio');
+      mostrarAvisoEditorVinietas(t('msg-vinietas-selecciona-para-audio', 'Selecciona una viñeta antes de insertar audio'));
       return;
     }
     setAudioAbierto((v) => !v);
@@ -201,7 +228,8 @@ export function EditorVinietasBar() {
       id="editor-vinietas-bar"
       className="editor-vinietas-bar"
       role="toolbar"
-      aria-label="Editor de viñetas y globos"
+      aria-label={t('aria-editor-vinietas', 'Editor de viñetas y globos')}
+      data-i18n-aria-label="aria-editor-vinietas"
     >
       {audioAbierto && vinietaSel && (
         <EditorVinietasAudioPopover
@@ -221,11 +249,11 @@ export function EditorVinietasBar() {
             className={`editor-vinietas-btn${st.herramienta === h.id ? ' activo' : ''}`}
             disabled={ocupado}
             onClick={() => establecerHerramientaEditor(h.id)}
-            title={h.titulo}
+            title={t(h.i18nTitle, h.titulo)}
             data-i18n-title={h.i18nTitle}
             aria-pressed={st.herramienta === h.id}
           >
-            <span data-i18n={h.i18n}>{h.texto}</span>
+            <span data-i18n={h.i18n}>{t(h.i18n, h.texto)}</span>
           </button>
         ))}
       </div>

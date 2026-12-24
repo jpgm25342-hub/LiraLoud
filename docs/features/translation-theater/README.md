@@ -14,7 +14,7 @@ sources:
   - web/src/core/runtime/traduccionDocRuntime.ts
   - web/src/engines/audio/karaokeTraduccion.ts
   - web/src/components/config/configTraduccionStore.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
@@ -24,10 +24,10 @@ The Translation, Dictionary & Theater Mode feature provides bilingual learning o
 
 ## Purpose & Users
 
-- **Bilingual Readers & Language Learners**: Read foreign language documents with live translated subtitles synchronized with audio playback, or hear dual-readings (original sentence followed by translated sentence) with instant cloud or offline neural translation.
-- **Document Translators (In-Place PDF)**: Translate PDF pages directly inside the document (single page, custom page range, or all pages) while preserving original typography, color palette, and multi-column layout via DocLayout-YOLO and the PDF editor.
-- **Academic, Technical & Domain Specialists**: Expand domain-specific acronyms, technical terms, and complex abbreviations into phonetic or descriptive spoken forms before TTS synthesis runs, scoped globally or per-book.
-- **Audiobook & Play Enthusiasts**: Assign distinctive synthetic character voices to detected dramatis personae (e.g., `Hamlet:`, `Narrador:`), dynamically switching TTS voice profiles, speed, and pitch as characters speak.
+- **Bilingual Readers & Language Learners**: Read foreign language documents with live translated subtitles synchronized with audio playback, or hear dual-readings (original sentence followed by translated sentence) across a searchable **133-language selector** (`SelectorIdiomaTraduccion.tsx`, `idiomasTraduccionCatalog.ts`) with offline Argos catalog (`IDIOMAS_ARGOS_CODES`) and Strict Privacy Mode filtering.
+- **Document Translators (In-Place PDF & Comic)**: Translate PDF pages and comic speech bubbles directly inside the document (`traduccion_pdf/motor.py`, `comic_motor.py`) while preserving typography, color palette, and layout, backed by persistent translation memory (`traduccion_doc_memoria.json`).
+- **Academic, Technical & Domain Specialists**: Expand domain-specific acronyms, technical terms, and complex abbreviations into phonetic or descriptive spoken forms before TTS synthesis runs, scoped globally or per-book (`DiccionarioTerminos.tsx`).
+- **Audiobook & Play Enthusiasts**: Assign distinctive synthetic character voices to detected dramatis personae (e.g., `Hamlet:`, `Narrador:` in `dos_puntos` mode) or paint character ranges directly on text/bubbles via **Theater Brush Marking Mode** (`TeatroMarcajeBar.tsx`, `teatroMarcajeStore.ts`), with live voice switching and obra switching (`teatroStore.ts`).
 
 ## Components (C4 level 3)
 

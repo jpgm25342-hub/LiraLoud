@@ -225,8 +225,8 @@ export const PASOS_HERR_CUADERNO: PasoTour[] = [
       }
       if (esMinimalistaDom()) {
         return tutorialState.subEtapaZenCuaderno === 0
-          ? "Ahora que ya probaste la Nota Rápida, pasemos al Cuaderno completo. Abre el <b>Menú Principal</b> resaltado o pulsa la tecla <kbd class='tour-kbd-btn'>N</kbd>."
-          : "Ahora haz clic en <b>Cuaderno de Notas</b> resaltado.";
+          ? getTourText('tour-paso9-7-zen-menu', "Ahora que ya probaste la Nota Rápida, pasemos al Cuaderno completo. Abre el <b>Menú Principal</b> resaltado o pulsa la tecla <kbd class='tour-kbd-btn'>N</kbd>.")
+          : getTourText('tour-paso9-7-zen-cuaderno', 'Ahora haz clic en <b>Cuaderno de Notas</b> resaltado.');
       }
       return cfgExtr().instCuaderno;
     },

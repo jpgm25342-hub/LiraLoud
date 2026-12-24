@@ -1,4 +1,5 @@
 import { useStore } from '@nanostores/preact';
+import { $idiomaActual, t } from '../../i18n';
 import { $modoLectura } from '../../store';
 import { esModoTeatroComic } from './teatroMarcajePure';
 import {
@@ -14,6 +15,7 @@ import {
 } from './teatroMarcajeStore';
 
 export function TeatroMarcajeBar() {
+  useStore($idiomaActual);
   const activo = useStore($modoMarcajeTeatroActivo);
   const herramienta = useStore($herramientaMarcajeTeatro);
   const personaje = useStore($personajeMarcajeActivo);
@@ -26,13 +28,13 @@ export function TeatroMarcajeBar() {
 
   const textoGuia = esComic
     ? herramienta === 'borrar'
-      ? 'Haz clic sobre un globo marcado para borrarlo'
-      : 'Haz clic sobre los globos de diálogo de este personaje'
+      ? t('teatro-marcaje-guia-borrar-globo', 'Haz clic sobre un globo marcado para borrarlo')
+      : t('teatro-marcaje-guia-marcar-globo', 'Haz clic sobre los globos de diálogo de este personaje')
     : herramienta === 'borrar'
-      ? 'Haz clic sobre un bloque marcado para borrarlo'
+      ? t('teatro-marcaje-guia-borrar-bloque', 'Haz clic sobre un bloque marcado para borrarlo')
       : inicioPendiente === null
-        ? 'Clic en la palabra de Inicio'
-        : 'Ahora clic en la palabra de Fin';
+        ? t('teatro-marcaje-guia-inicio', 'Clic en la palabra de Inicio')
+        : t('teatro-marcaje-guia-fin', 'Ahora clic en la palabra de Fin');
 
   return (
     <div
@@ -40,7 +42,7 @@ export function TeatroMarcajeBar() {
       data-testid="teatro-marcaje-bar"
       className="teatro-marcaje-bar"
       role="toolbar"
-      aria-label="Marcaje de personaje en modo teatro"
+      aria-label={t('teatro-marcaje-aria', 'Marcaje de personaje en modo teatro')}
       style={`--teatro-actor-color: ${color};`}
     >
       <div className="teatro-marcaje-card">
@@ -57,7 +59,7 @@ export function TeatroMarcajeBar() {
           className={`teatro-marcaje-btn teatro-marcaje-btn--marcar${herramienta === 'marcar' ? ' is-active' : ''}`}
           onClick={() => seleccionarHerramientaMarcaje('marcar')}
         >
-          Marcar
+          {t('teatro-marcaje-btn-marcar', 'Marcar')}
         </button>
 
         <button
@@ -66,14 +68,14 @@ export function TeatroMarcajeBar() {
           className={`teatro-marcaje-btn teatro-marcaje-btn--borrar${herramienta === 'borrar' ? ' is-active' : ''}`}
           onClick={() => seleccionarHerramientaMarcaje('borrar')}
         >
-          Borrar
+          {t('teatro-marcaje-btn-borrar', 'Borrar')}
         </button>
 
         <button
           type="button"
           data-testid="btn-teatro-marcaje-guardar"
           className="teatro-marcaje-btn teatro-marcaje-btn--guardar"
-          title="Guardar marcas y volver al Cásting de Voces"
+          title={t('teatro-marcaje-ttl-guardar', 'Guardar marcas y volver al Cásting de Voces')}
           onClick={() => void guardarBorradorMarcajeTeatro()}
         >
           ✓
@@ -83,7 +85,7 @@ export function TeatroMarcajeBar() {
           type="button"
           data-testid="btn-teatro-marcaje-descartar"
           className="teatro-marcaje-btn teatro-marcaje-btn--descartar"
-          title="Descartar cambios y volver al Cásting de Voces"
+          title={t('teatro-marcaje-ttl-descartar', 'Descartar cambios y volver al Cásting de Voces')}
           onClick={() => descartarBorradorMarcajeTeatro()}
         >
           ✕

@@ -9,6 +9,7 @@ import {
   retrocederPasoTutorial,
   saltarTutorial,
   toggleAudioTutorial,
+  togglePausaTutorial,
   volverAlHubDesdeTour,
 } from '../../engines/tutorial/tutorialLazy';
 
@@ -53,6 +54,33 @@ export function TourGuia() {
                 <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
               </svg>
               <span data-i18n="tour-btn-repetir">Repetir</span>
+            </button>
+            <button
+              id="btn-tour-pause"
+              class="tour-btn-skip"
+              onClick={() => togglePausaTutorial()}
+              title="Pausar el tutorial"
+              data-i18n-title="tour-btn-pausa-title"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+            >
+              <svg
+                class="lira-svg-icon"
+                viewBox="0 0 24 24"
+                width="13"
+                height="13"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="6" y="4" width="4" height="16" />
+                <rect x="14" y="4" width="4" height="16" />
+              </svg>
+              <span id="tour-btn-pausa-texto" data-i18n="tour-btn-pausa">
+                Pausa
+              </span>
             </button>
             <button
               id="btn-tour-audio-toggle"

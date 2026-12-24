@@ -5,6 +5,9 @@ import {
   sincronizarPaginaVisorBridge,
 } from '../../core/webviewBridge';
 import { $paginaActual, $totalPaginas } from '../../store';
+import { getRuntimeField } from '../../store/runtimeState';
+import { esTutorialActivoLegacy } from '../../core/runtime/uiRuntimeHelpers';
+import { construirEscenasDemoComicTutorial } from '../tutorial/demosComic';
 import type { EscenaVinieta, PdfBBox } from '../../types/bridge';
 import { detenerLectura } from './karaokeEngine';
 import { hablarTexto } from './karaokeHablar';
@@ -192,6 +195,9 @@ async function resolverImagenEscenaEscalada(
   maxAncho: number,
   maxAlto: number
 ): Promise<string> {
+  if (esTutorialActivoLegacy()) {
+    return recortarVinietaCanvas(imagenPagina, escena.bbox_norm, maxAncho, maxAlto, escena.puntos_norm ?? null);
+  }
   const res = await obtenerImagenVinietaEscaladaBridge(
     numPagina,
     escena.bbox_norm,
@@ -556,6 +562,22 @@ async function cargarPaginaSecuencia(
 ): Promise<void> {
   limpiarCacheVinietas();
   patchEstado({ cargando: true, estado: 'cargando', error: '' });
+  if (esTutorialActivoLegacy()) {
+    const escenasDemo = construirEscenasDemoComicTutorial();
+    const datosDemo = getRuntimeField('datosPagina') as { imagen?: string } | null | undefined;
+    const lienzo = document.getElementById('lienzo-pdf') as HTMLCanvasElement | null;
+    const imagenDemo =
+      datosDemo?.imagen || (lienzo && lienzo.width > 0 ? lienzo.toDataURL('image/png') : '');
+    if (escenasDemo.length > 0 && imagenDemo) {
+      await aplicarRespuestaPagina(
+        { ok: true, num_pagina: 0, total_paginas: 1, escenas: escenasDemo, imagen: imagenDemo },
+        numPagina,
+        indiceInicial,
+        token,
+      );
+      return;
+    }
+  }
   const resp = await obtenerEscenasVinietasPaginaBridge(
     numPagina,
     null,

@@ -445,26 +445,6 @@ body.modo-minimalista #btn-zen-menu.tour-spotlight-active {
 
 
 
-#btn-zen-menu.tour-spotlight-active svg,
-#btn-zen-menu.tour-spotlight-active svg *,
-#btn-zen-crear-nota.tour-spotlight-active svg,
-#btn-zen-crear-nota.tour-spotlight-active svg *,
-#btn-zen-gestor-notas.tour-spotlight-active svg,
-#btn-zen-gestor-notas.tour-spotlight-active svg *,
-#btn-zen-descarga-mp3.tour-spotlight-active svg,
-#btn-zen-descarga-mp3.tour-spotlight-active svg *,
-#btn-zen-summary-ocr.tour-spotlight-active svg,
-#btn-zen-summary-ocr.tour-spotlight-active svg *,
-#btn-zen-summary-limites.tour-spotlight-active svg,
-#btn-zen-summary-limites.tour-spotlight-active svg *,
-#zen-details-limites summary.tour-spotlight-active svg,
-#zen-details-limites summary.tour-spotlight-active svg *,
-#btn-abrir-descarga.tour-spotlight-active svg,
-#btn-abrir-descarga.tour-spotlight-active svg *,
-#btn-menu-ocr.tour-spotlight-active svg,
-#btn-menu-ocr.tour-spotlight-active svg *,
-#btn-config.tour-spotlight-active svg,
-#btn-config.tour-spotlight-active svg *,
 .zen-color-swatch.tour-spotlight-active,
 .color-option.tour-spotlight-active {
     outline: 3px solid var(--ui-contraste);
@@ -507,6 +487,11 @@ body.tour-paso-lectura #lienzo-pdf {
 /* Barra flotante de Modo Brocha (Marcaje) siempre interactiva por encima del overlay y el visor durante el tour */
 body.tour-guia-activo #teatro-marcaje-bar {
     z-index: 97000;
+}
+
+#editor-vinietas-bar {
+    z-index: 97000;
+    position: fixed;
 }
 
 /* En Modo Minimalista, asegurar que la barra Zen y sus popups desplegables queden siempre por encima del visor */
@@ -768,27 +753,30 @@ body.tour-guia-activo #menu-contextual {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 5px 11px;
+    box-sizing: border-box;
+    min-height: 24px;
+    line-height: 1;
+    vertical-align: middle;
+    padding: 4px 10px;
     background: var(--ui-elevated);
     border: 1px solid var(--ui-divider);
-    border-bottom: 3px solid var(--ui-divider);
     border-radius: 6px;
     color: var(--ui-ink);
     font-family: 'Consolas', monospace;
     font-size: 0.92rem;
     font-weight: 800;
-    box-shadow: var(--ui-shadow-sm);
+    box-shadow: 0 3px 0 var(--ui-divider), var(--ui-shadow-sm);
     animation: tourKeycapPress 1.5s infinite ease-in-out;
 }
 
 @keyframes tourKeycapPress {
     0%, 100% {
         transform: translateY(0);
-        border-bottom-width: 3px;
+        box-shadow: 0 3px 0 var(--ui-divider), var(--ui-shadow-sm);
     }
     50% {
         transform: translateY(2px);
-        border-bottom-width: 1px;
+        box-shadow: 0 1px 0 var(--ui-divider), var(--ui-shadow-sm);
     }
 }
 
@@ -1547,9 +1535,8 @@ body.tour-guia-activo #menu-contextual {
 
 .tour-hub-btn-sec,
 .tour-cierre-btn-sec {
-    background: var(--ui-control-bg);
+    background: var(--bg-secundario); 
     color: var(--ui-ink);
-    border: 1px solid var(--ui-border);
     border-radius: 8px;
     padding: 7px 12px;
     font-size: 0.85rem;
@@ -1560,8 +1547,9 @@ body.tour-guia-activo #menu-contextual {
 
 .tour-hub-btn-sec:hover,
 .tour-cierre-btn-sec:hover {
-    background: var(--ui-control-hover-bg);
-    border-color: var(--ui-accent-warm);
+    background: opacity: 0.8;
+    transform: translateY(-0.6px);
+
 }
 
 .tour-hub-btn-primario,
@@ -1709,7 +1697,7 @@ body.tour-guia-activo #menu-contextual {
     text-align: left;
     background: var(--ui-panel);
     color: var(--ui-ink);
-    border: 1px solid var(--ui-border);
+    
     border-radius: 8px;
     padding: 6px 9px;
     font-size: 0.8rem;
@@ -1718,8 +1706,7 @@ body.tour-guia-activo #menu-contextual {
 }
 
 .tour-hub-sub-btn:hover {
-    border-color: var(--ui-accent-warm);
-    background: var(--ui-control-hover-bg);
+    background: var(--bg-secundario);
 }
 
 .tour-hub-sub-code {
@@ -2195,7 +2182,6 @@ body.tour-guia-activo #menu-contextual {
 .tour-hub-row-badge.is-done {
     background: var(--ui-accent-warm-tint);
     color: var(--ui-accent-warm);
-    border-color: var(--ui-accent-warm);
 }
 
 .tour-hub-row-chevron {
@@ -2475,22 +2461,23 @@ body.tour-guia-activo #menu-contextual {
 .tour-exp-overlay {
     position: fixed;
     inset: 0;
-    z-index: 10020;
+    z-index: 120000;
     background: var(--ui-panel);
     display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
+    align-items: stretch;
+    justify-content: stretch;
+    padding: 0;
 }
 
 .tour-exp-dialog {
     width: 100%;
-    max-width: 680px;
+    height: 100%;
+    max-width: none;
     background: var(--ui-panel);
     color: var(--ui-ink);
-    border: 1px solid var(--ui-divider);
-    border-radius: 8px;
-    box-shadow: 0 18px 44px var(--ui-divider);
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -2580,9 +2567,10 @@ body.tour-guia-activo #menu-contextual {
 }
 
 .tour-exp-body {
+    flex: 1;
     display: grid;
-    grid-template-columns: 175px 1fr;
-    min-height: 220px;
+    grid-template-columns: 200px 1fr;
+    min-height: 0;
 }
 
 .tour-exp-sidebar {
@@ -3992,4 +3980,130 @@ body.tour-tienda-abierta #tour-card {
         animation: none;
         transform: translate(56px, 56px);
     }
+}
+
+/* Módulo 8 · Cómic y Manga */
+body.modo-tutorial-activo #editor-vinietas-bar {
+    z-index: 97000;
+}
+
+.tour-anim-m8-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-border);
+    border-radius: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.tour-anim-m8-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--ui-elevated);
+    color: var(--ui-ink-muted);
+    border: 1px solid var(--ui-border);
+}
+
+.tour-anim-m8-badge-ok {
+    color: var(--ui-contraste);
+    border-color: var(--ui-contraste);
+    background: var(--ui-contraste-tint);
+}
+
+.tour-anim-m8-panels-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.tour-anim-m8-panel {
+    width: 68px;
+    height: 54px;
+    border: 2px solid var(--ui-border);
+    border-radius: 8px;
+    background: var(--ui-panel);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: var(--ui-ink);
+    position: relative;
+}
+
+.tour-anim-m8-panel-ok {
+    border-color: var(--ui-contraste);
+}
+
+.tour-anim-m8-panel-short {
+    width: 48px;
+    border-style: dashed;
+    border-color: var(--ui-contraste);
+}
+
+.tour-anim-m8-bubble {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 18px;
+    height: 12px;
+    border-radius: 6px;
+    border: 1.5px solid var(--ui-contraste);
+    background: var(--ui-contraste-tint);
+}
+
+.tour-anim-m8-handle {
+    position: absolute;
+    right: -5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 8px;
+    height: 16px;
+    border-radius: 4px;
+    background: var(--ui-contraste);
+}
+
+.tour-anim-m8-scanline-h {
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    height: 2px;
+    background: var(--ui-contraste);
+    top: 58%;
+}
+
+.tour-anim-m8-dock {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+}
+
+.tour-anim-m8-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+}
+
+.tour-anim-m8-pill-active {
+    border-color: var(--ui-contraste);
+    color: var(--ui-contraste);
+    background: var(--ui-contraste-tint);
+}
+
+.tour-anim-m8-arrow {
+    font-weight: 700;
+    color: var(--ui-contraste);
 }

@@ -17,7 +17,7 @@ export const PASOS_MODULOS_5: PasoTour[] = [
     getInstruccion: () =>
       getTourText(
         'tour-paso-m5-ia-intro-instruccion',
-        '¿Qué pasa si lees un libro de cientos de páginas y necesitas ubicar un dato exacto sin perder tiempo? Lira AI analiza tu documento y responde con citas de página verificables. Para lograrlo puedes usar <b>Ollama</b>, un motor local que corre sin internet en tu PC, pero recuerda que requiere descargar e instalar Ollama junto con un modelo en tu equipo. Si prefieres rapidez sin cargar tu computadora, puedes conectar APIs en la nube como <b>Gemini</b>, <b>Groq</b>, <b>OpenRouter</b>, <b>OpenAI</b> o <b>DeepSeek</b> usando tu propia API key. Ahora abramos Lira AI para conocer sus cuatro herramientas paso a paso.',
+        'Cuando lees un libro de cientos de páginas y necesitas ubicar un dato exacto sin perder tiempo, Lira AI analiza tu documento y responde con citas de página verificables. Para lograrlo puedes usar <b>Ollama</b>, un motor local que corre sin internet en tu PC, pero recuerda que requiere descargar e instalar Ollama junto con un modelo en tu equipo. Si prefieres rapidez sin cargar tu computadora, puedes conectar APIs en la nube como <b>Gemini</b>, <b>Groq</b>, <b>OpenRouter</b>, <b>OpenAI</b> o <b>DeepSeek</b> usando tu propia API key. Ahora abramos Lira AI para conocer sus cuatro herramientas paso a paso.',
       ),
     getTargets: () => {
       if (document.body.classList.contains('modo-zen')) {
@@ -42,7 +42,7 @@ export const PASOS_MODULOS_5: PasoTour[] = [
     getInstruccion: () =>
       getTourText(
         'tour-paso-m5-trad-motores-instruccion',
-        'Ya conoces cómo consultar tus libros con Lira AI; pero ¿qué pasa si necesitas leer un libro o artículo en otro idioma? LiraLoud incluye dos motores: <b>Google Translate</b>, que funciona en línea con más de ciento treinta idiomas usando internet, y <b>Argos Translate</b>, un motor local offline que traduce sin conexión pero requiere descargar los paquetes de idioma una sola vez en tu PC. En Configuración puedes elegir entre tres modos: <b>Híbrido</b>, <b>Solo Google en línea</b> o <b>Solo motor local</b>. Ahora abramos el Traductor para configurarlo en vivo.',
+        'Ya conoces cómo consultar tus libros con Lira AI; ahora, cuando necesites leer un libro o artículo en otro idioma, LiraLoud incluye dos motores: <b>Google Translate</b>, que funciona en línea con más de ciento treinta idiomas usando internet, y <b>Argos Translate</b>, un motor local offline que traduce sin conexión pero requiere descargar los paquetes de idioma una sola vez en tu PC. En Configuración puedes elegir entre tres modos: <b>Híbrido</b>, <b>Solo Google en línea</b> o <b>Solo motor local</b>. Ahora abramos el Traductor para configurarlo en vivo.',
       ),
     getTargets: () => {
       if (document.body.classList.contains('modo-zen')) {
@@ -66,7 +66,7 @@ export const PASOS_MODULOS_5: PasoTour[] = [
     getInstruccion: () =>
       getTourText(
         'tour-paso-m5-trad-doc-instruccion',
-        'Ya probaste la traducción en vivo mientras escuchas; pero ¿qué pasa si prefieres traducir una página completa o un libro entero para leerlo directamente en tu idioma? Desde el panel de Traducción puedes traducir la <b>Página actual</b>, hacerlo por <b>rango</b> de páginas o procesar <b>Todas las páginas</b>, e incluso usar <b>Forzar retraducción</b> si cambias de motor. Todo funciona con el motor que elegiste: Google en línea, Argos local con sus paquetes descargados o el modo <b>Híbrido</b>. Con esto terminamos el Módulo 5.',
+        'Ya probaste la traducción en vivo mientras escuchas; en los casos en que prefieras traducir una página completa o un libro entero para leerlo directamente en tu idioma, desde el panel de Traducción puedes traducir la <b>Página actual</b>, hacerlo por <b>rango</b> de páginas o procesar <b>Todas las páginas</b>, e incluso usar <b>Forzar retraducción</b> si cambias de motor. Todo funciona con el motor que elegiste: Google en línea, Argos local con sus paquetes descargados o el modo <b>Híbrido</b>. Con esto terminamos el Módulo 5.',
       ),
     getTargets: () => {
       if (document.body.classList.contains('modo-zen')) {

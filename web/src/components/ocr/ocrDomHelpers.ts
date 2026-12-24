@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import {
   dibujarBuscadorLegacy,
   obtenerCanvasOcrLegacy,
@@ -46,18 +47,43 @@ export function sincronizarAutoOcrDom(activo: boolean): void {
   document.getElementById('zen-btn-toggle-auto-ocr')?.classList.toggle('tool-active-underline', activo);
 }
 
+let listenerIdiomaOcrRegistrado = false;
+
+function actualizarEtiquetasSelectoresIdiomaDom(): void {
+  if (typeof document === 'undefined') return;
+  const etiquetasPorId = new Map(
+    IDIOMAS_OCR_CATALOGO.map((item) => [item.id, t(item.i18nKey, item.nombre)])
+  );
+  document.querySelectorAll('[data-ocr-idioma-select]').forEach((sel) => {
+    if (!(sel instanceof HTMLSelectElement)) return;
+    const valorActual = sel.value;
+    Array.from(sel.options).forEach((opt) => {
+      const etiqueta = etiquetasPorId.get(opt.value);
+      if (etiqueta) opt.textContent = etiqueta;
+    });
+    if (valorActual) sel.value = valorActual;
+  });
+}
+
 export function poblarSelectoresIdiomaDom(idioma: string): void {
   if (typeof document === 'undefined') return;
+  if (typeof window !== 'undefined' && !listenerIdiomaOcrRegistrado) {
+    listenerIdiomaOcrRegistrado = true;
+    window.addEventListener('lira:idioma-cambiado', () => {
+      actualizarEtiquetasSelectoresIdiomaDom();
+    });
+  }
   document.querySelectorAll('[data-ocr-idioma-select]').forEach((sel) => {
     if (!(sel instanceof HTMLSelectElement)) return;
     if (sel.dataset.ocrPopulated === '1') {
+      actualizarEtiquetasSelectoresIdiomaDom();
       sel.value = idioma;
       return;
     }
     const opciones = IDIOMAS_OCR_CATALOGO.map((item) => {
       const opt = document.createElement('option');
       opt.value = item.id;
-      opt.textContent = item.nombre;
+      opt.textContent = t(item.i18nKey, item.nombre);
       return opt;
     });
     sel.replaceChildren(...opciones);

@@ -6,19 +6,29 @@ sources:
   - backend/documento/gestor_documento_lectura.py
   - backend/documento/docx_engine.py
   - backend/documento/historial_pdf.py
+  - backend/documento/comic_layout_engine.py
+  - backend/documento/comic_deteccion.py
+  - backend/documento/comic_ordenamiento.py
+  - backend/documento/comic_escenas.py
+  - backend/documento/comic_overrides.py
   - web/src/engines/visor/**
   - web/src/engines/pdf/**
   - web/src/engines/herramientas/webReaderEngine.ts
+  - web/src/engines/herramientas/bibliotecaEngine.ts
+  - web/src/components/biblioteca/**
+  - web/src/components/organizarPdf/**
+  - web/src/components/lector/EditorVinietasBar.tsx
+  - web/src/components/lector/ReproducirSecuenciaOverlay.tsx
   - web/src/core/runtime/visorRuntime.ts
   - web/src/core/runtime/pdfRuntime.ts
   - web/src/types/bridge.d.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
 # Document Viewer (PDF / DOCX / Web)
 
-The Document Viewer provides multi-format document rendering, pre-rendering pipelines, spatial reading flow control, and interactive page geometry manipulation in LIRALOUD2. It normalizes native PDFs, Word documents (`.docx`/`.doc`), eBooks (`.epub`, `.fb2`, `.cbz`), images, and scraped web pages into a unified PyMuPDF document representation rendered on an HTML5 interactive canvas.
+The Document Viewer provides multi-format document rendering, pre-rendering pipelines, spatial reading flow control, Comic & Manga Mode, Online Library (*Biblioteca*), PDF page organization, and interactive page geometry manipulation in LIRALOUD2. It normalizes native PDFs, Word documents (`.docx`/`.doc`), eBooks (`.epub`, `.fb2`), comics (`.cbz`/`.cbr`), images (`.webp`, `.png`, `.jpg`, `.bmp`, `.tiff`), and scraped web pages into a unified PyMuPDF document representation rendered on an HTML5 interactive canvas.
 
 ## Purpose & Users
 
@@ -29,6 +39,9 @@ The Document Viewer provides multi-format document rendering, pre-rendering pipe
   - Speculative pre-rendering & lookahead: Background caching of adjacent page bitmaps and pre-translation pipelines (`web/src/engines/pdf/pdfCargaPreRender.ts:programarPreRenderizadoYPreTraduccion`).
   - Spatial layout manipulation: Interactive vertical cut lines (`cortesV`) for multi-column documents and per-column horizontal reading limits (`limitesH`) (`web/src/engines/visor/visorEventosDrag.ts:manejarMouseDown`).
   - Exclusion zones: Visual masking of headers, footers, sidebars, or figures with Alt+Drag box creation (`web/src/engines/visor/visorEventosDrag.ts:manejarMouseDownZonaExcluida`).
+  - **Comic & Manga Mode**: RT-DETR INT8 ONNX vignette and speech-bubble detection (`comic_layout_engine.py`, `comic_deteccion.py`), R→L / L→R reading order (`comic_ordenamiento.py`), normalized `[0..1]` manual overrides (`comic_overrides.py`), Comic sub-dock (`EditorVinietasBar.tsx`), and animated vignette sequence playback (`ReproducirSecuenciaOverlay.tsx`).
+  - **Online Library (*Biblioteca*)**: Netflix-style modal (`bibliotecaEngine.ts`, `web/src/components/biblioteca/`) integrating Gutendex, Open Library, Internet Archive, and MangaDex chapter PDF building.
+  - **Organize PDF**: Page reordering, rotation, deletion, and merging (`web/src/components/organizarPdf/`).
   - Reading progress & geometry persistence: Auto-saving last read page, segmentation heuristics, and page layout geometry in `biblioteca.json` (`backend/core/gestor_archivos.py:guardar_progreso_libro`).
 
 ## Components (C4 level 3)

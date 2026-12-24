@@ -1053,6 +1053,16 @@ select option {
     color: var(--ui-ink);
 }
 
+select option:where([data-origen="piper"], [data-tipo="local"]) {
+    color: var(--ui-hover-ink);
+    font-weight: 500;
+}
+
+select option:where([data-favorita="true"]) {
+    color: var(--ui-accent-warm);
+    font-weight: bold;
+}
+
 /* Efecto hover en navegadores compatibles cuando despliegas el menú */
 select option:hover,
 select option:focus,
@@ -1398,6 +1408,7 @@ select option:checked {
     border: 2px solid var(--teatro-actor-color, var(--ui-mode-teatro));
     box-shadow: var(--ui-shadow-lg);
     font-size: 13px;
+    transform: translateY(28px);
 }
 
 .teatro-marcaje-actor {

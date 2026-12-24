@@ -3,6 +3,7 @@ import {
   leerEstadoRecorteLegacy, notificarAvisoCapturaLegacy,
 } from '../../core/runtime/capturaRuntime';
 import { sincronizarEstadoCapturaLegacy } from '../../core/runtime/uiRuntimeOps';
+import { t } from '../../i18n';
 import { calcularInterseccionRecorteCanvas } from './capturaExtraccionPure';
 import { abrirModalGuardarCaptura } from './capturaExtraccionStore';
 
@@ -58,10 +59,12 @@ function crearBannerInstruccionRecorte(): HTMLDivElement {
     pointerEvents: 'none', display: 'flex', alignItems: 'center', gap: '8px',
   });
   const msg = document.createElement('span');
-  msg.textContent = 'Arrastra un recuadro sobre el contenido que deseas guardar';
+  msg.setAttribute('data-i18n', 'captura-banner-arrastra');
+  msg.textContent = t('captura-banner-arrastra', 'Arrastra un recuadro sobre el contenido que deseas guardar');
   const esc = document.createElement('span');
   Object.assign(esc.style, { opacity: '0.7', fontSize: '11px' });
-  esc.textContent = '(Esc para cancelar)';
+  esc.setAttribute('data-i18n', 'captura-banner-esc');
+  esc.textContent = t('captura-banner-esc', '(Esc para cancelar)');
   banner.append(crearSvgCamaraBanner(), msg, esc);
   return banner;
 }
@@ -154,7 +157,10 @@ export async function procesarRecorteVisual(
   boxLeft: number, boxTop: number, boxRight: number, boxBottom: number
 ): Promise<void> {
   const canvas = obtenerCanvasVisorActivo();
-  if (!canvas) { await notificarAvisoCapturaLegacy('alerta', 'No se encontró el lienzo del documento.'); return; }
+  if (!canvas) {
+    await notificarAvisoCapturaLegacy('alerta', t('captura-err-sin-lienzo', 'No se encontró el lienzo del documento.'));
+    return;
+  }
   const rect = calcularInterseccionRecorteCanvas(
     { left: boxLeft, top: boxTop, right: boxRight, bottom: boxBottom },
     canvas.getBoundingClientRect(), canvas.width, canvas.height

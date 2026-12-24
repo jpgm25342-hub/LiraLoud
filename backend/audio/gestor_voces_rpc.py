@@ -1,6 +1,7 @@
 import os
 import re
 import gc
+import time
 import base64
 import tempfile
 import numpy as np
@@ -31,6 +32,12 @@ from backend.audio.voice_catalogue import (
     eliminar_voz_local as _eliminar_voz_local,
 )
 from backend.audio.tts.live_bridge import get_live_tts_bridge
+from backend.audio.tts.compute_budget import (
+    COLCHON_RAM_LIBRE_MB,
+    obtener_ram_disponible_mb as _obtener_ram_disponible_mb,
+    puede_precargar_modelo_ram,
+)
+from backend.audio.tts.model_catalog import get_model_spec
 
 DIRECTORIO_PIPER = estado_app.directorio_piper
 os.makedirs(DIRECTORIO_PIPER, exist_ok=True)
@@ -202,33 +209,165 @@ def _precargar_modelo_piper_favorito(ruta_onnx):
         print(f"❌ Error precargando {ruta_onnx}: {e}")
 
 
-@eel.expose
-def gestionar_ram_favoritos(favoritos_ids):
-    """Mantiene en RAM solo las voces Piper/Kokoro que son favoritas."""
-    tiene_kokoro_fav, rutas_favoritas = _clasificar_rutas_favoritas(favoritos_ids)
+PESO_ESTIMADO_KOKORO_MB = get_model_spec("kokoro-82m").ram_estimate_mb
+PESO_ESTIMADO_PIPER_DEFAULT_MB = 85
 
-    if tiene_kokoro_fav:
-        try:
-            eel.actualizar_log_carga("Cargando motor neuronal Kokoro-82M en RAM...")
-            kokoro_engine_global.asegurar_modelo_cargado(
-                log_callback=eel.actualizar_log_carga
-            )
-        except Exception as e:
-            print(f"❌ Error precargando Kokoro-82M: {e}")
 
+def _estimar_peso_piper_mb(ruta_onnx):
+    """Estima el consumo en RAM (MB) de un modelo Piper ONNX."""
+    try:
+        if ruta_onnx and os.path.isfile(ruta_onnx):
+            return max(60, int((os.path.getsize(ruta_onnx) / (1024 * 1024)) * 1.6))
+    except Exception:
+        pass
+    return PESO_ESTIMADO_PIPER_DEFAULT_MB
+
+
+def _liberar_voces_no_favoritas(rutas_favoritas):
+    """Libera de RAM las voces Piper que ya no están en favoritos."""
+    rutas_set = set(rutas_favoritas)
+    liberadas = False
     for ruta in list(estado_app.voces_cargadas.keys()):
-        if ruta not in rutas_favoritas:
+        if ruta not in rutas_set:
             nombre_voz = os.path.basename(ruta)
             eel.actualizar_log_carga(f"Liberando memoria: {nombre_voz}...")
             del estado_app.voces_cargadas[ruta]
+            if hasattr(estado_app, "voces_uso_tiempo") and ruta in estado_app.voces_uso_tiempo:
+                del estado_app.voces_uso_tiempo[ruta]
+            liberadas = True
+    if liberadas:
+        gc.collect()
+
+
+def _kokoro_esta_cargado():
+    """Indica si el motor Kokoro-82M ya está cargado en RAM."""
+    return (
+        getattr(kokoro_engine_global, "session", None) is not None
+        and bool(getattr(kokoro_engine_global, "vocab", None))
+    )
+
+
+def _intentar_precargar_kokoro():
+    """Precarga Kokoro-82M si ya está en RAM o cabe dentro del colchón seguro."""
+    if _kokoro_esta_cargado():
+        return True
+    if not puede_precargar_modelo_ram(_obtener_ram_disponible_mb(), PESO_ESTIMADO_KOKORO_MB):
+        return False
+    try:
+        eel.actualizar_log_carga("Cargando motor neuronal Kokoro-82M en RAM...")
+        return bool(
+            kokoro_engine_global.asegurar_modelo_cargado(
+                log_callback=eel.actualizar_log_carga
+            )
+        )
+    except Exception as e:
+        print(f"❌ Error precargando Kokoro-82M: {e}")
+        return False
+
+
+def _intentar_precargar_piper(ruta_onnx):
+    """Precarga una voz Piper si ya está en RAM o cabe dentro del colchón seguro."""
+    if ruta_onnx in estado_app.voces_cargadas:
+        if hasattr(estado_app, "voces_uso_tiempo"):
+            estado_app.voces_uso_tiempo[ruta_onnx] = time.time()
+        return True
+    peso_mb = _estimar_peso_piper_mb(ruta_onnx)
+    if not puede_precargar_modelo_ram(_obtener_ram_disponible_mb(), peso_mb):
+        return False
+    _precargar_modelo_piper_favorito(ruta_onnx)
+    if ruta_onnx in estado_app.voces_cargadas:
+        if hasattr(estado_app, "voces_uso_tiempo"):
+            estado_app.voces_uso_tiempo[ruta_onnx] = time.time()
+        return True
+    return False
+
+
+def _clasificar_favoritos_extendidos(favoritos_ids, bridge):
+    """Retorna lista deduplicada de (preload_key, sample_voice_id, est_mb) para voces extendidas."""
+    vistos = set()
+    resultado = []
+    for vid in favoritos_ids:
+        if not bridge.is_preloadable_extended_voice(vid):
+            continue
+        key = bridge.get_extended_preload_key(vid)
+        if key in vistos:
+            continue
+        vistos.add(key)
+        est_mb = bridge.get_voice_ram_estimate_mb(vid)
+        resultado.append((key, vid, est_mb))
+    return resultado
+
+
+@eel.expose
+def gestionar_ram_favoritos(favoritos_ids):
+    """Mantiene en RAM las voces favoritas respetando el colchón seguro de RAM libre."""
+    tiene_kokoro_fav, rutas_favoritas = _clasificar_rutas_favoritas(favoritos_ids)
+    estado_app.rutas_favoritas_ram = set(rutas_favoritas)
+
+    _liberar_voces_no_favoritas(rutas_favoritas)
+
+    bridge = get_live_tts_bridge()
+    extendidas_fav = _clasificar_favoritos_extendidos(favoritos_ids, bridge)
+
+    cargadas = 0
+    modelos_cargados = []
+    omitidas = []
+    total_modelos = len(rutas_favoritas) + (1 if tiene_kokoro_fav else 0) + len(extendidas_fav)
+
+    if tiene_kokoro_fav:
+        if _intentar_precargar_kokoro():
+            cargadas += 1
+            modelos_cargados.append("Kokoro-82M")
+        else:
+            omitidas.append("Kokoro-82M")
 
     for ruta_onnx in rutas_favoritas:
-        if ruta_onnx not in estado_app.voces_cargadas:
-            _precargar_modelo_piper_favorito(ruta_onnx)
+        nombre_piper = os.path.basename(ruta_onnx)
+        if _intentar_precargar_piper(ruta_onnx):
+            cargadas += 1
+            modelos_cargados.append(nombre_piper)
+        else:
+            omitidas.append(nombre_piper)
 
-    eel.actualizar_log_carga("¡Todos los modelos listos!")
+    for preload_key, sample_vid, est_mb in extendidas_fav:
+        if bridge.is_extended_voice_loaded(sample_vid):
+            cargadas += 1
+            modelos_cargados.append(preload_key)
+            continue
+        if not puede_precargar_modelo_ram(_obtener_ram_disponible_mb(), est_mb, COLCHON_RAM_LIBRE_MB):
+            omitidas.append(preload_key)
+            continue
+        if bridge.preload_extended_voice(sample_vid):
+            cargadas += 1
+            modelos_cargados.append(preload_key)
+        else:
+            total_modelos = max(0, total_modelos - 1)
+
+    ram_libre_final = _obtener_ram_disponible_mb()
+    ram_txt = f"{ram_libre_final:.0f} MB" if ram_libre_final is not None else "N/D"
+    print(
+        f"🧠 [RAM-PRECARGA] Cargados ({cargadas}/{total_modelos}): {modelos_cargados} "
+        f"| Omitidos ({len(omitidas)}): {omitidas} | RAM libre: {ram_txt} (colchón {COLCHON_RAM_LIBRE_MB} MB)"
+    )
+
+    if omitidas:
+        eel.actualizar_log_carga(
+            f"Límite seguro de RAM ({COLCHON_RAM_LIBRE_MB} MB libres): "
+            f"precargadas {cargadas}/{total_modelos} voces favoritas."
+        )
+    else:
+        eel.actualizar_log_carga("¡Todos los modelos listos!")
     gc.collect()
-    return True
+    return {
+        "ok": True,
+        "cargadas": cargadas,
+        "total": total_modelos,
+        "omitidas": len(omitidas),
+        "modelos_cargados": modelos_cargados,
+        "modelos_omitidos": omitidas,
+        "colchon_mb": COLCHON_RAM_LIBRE_MB,
+        "motivo": "ram_limit" if omitidas else "ok",
+    }
 
 
 # ==========================================

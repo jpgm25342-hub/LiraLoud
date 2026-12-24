@@ -187,15 +187,15 @@ export const PASOS_HERR_OCR_CONFIG: PasoTour[] = [
     storyboardCues: [
       {
         id: 'cue_m7_vivo_audio',
-        palabraClave: 'Audio',
+        palabraClave: 'audio',
         adelantoPct: 0.03,
         fallbackPct: 0,
       },
       {
         id: 'cue_m7_vivo_pdf',
-        palabraClave: 'PDF',
+        palabraClave: 'descargar',
         adelantoPct: 0.03,
-        fallbackPct: 0.48,
+        fallbackPct: 0.52,
       },
     ],
     onCueChange: (cueId) => {

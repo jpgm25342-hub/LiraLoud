@@ -197,6 +197,8 @@ test.describe('LiraLoud v3 — Tutorial Modular Estilo Sifu (M1–M9)', () => {
     await page.locator('#btn-tour-hub-completo').click();
     await expect(page.locator('#tour-hub-overlay')).toBeHidden();
     await expect(page.locator('#tour-card')).toBeVisible();
+    await expect(page.locator('#tour-step-badge')).toHaveText('M1 · 1.1');
+    await expect(page.locator('#btn-tour-prev')).toBeHidden();
 
     expect(badResponses).toEqual([]);
     expect(consoleErrors).toEqual([]);
@@ -253,14 +255,14 @@ test.describe('LiraLoud v3 — Tutorial Modular Estilo Sifu (M1–M9)', () => {
     await page.locator('#btn-tour-cierre-hub').click();
     await expect(page.locator('#tour-hub-overlay')).toBeVisible();
     await expect(page.locator('[data-tour-iniciar-submodulo="m2_motores_voz"]')).toContainText('✓');
-    await expect(page.locator('#tour-hub-overlay')).toContainText('1/26');
+    await expect(page.locator('#tour-hub-overlay')).toContainText('1/29');
 
     expect(badResponses).toEqual([]);
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
   });
 
-  test('módulo completo M8 (Cómic y Manga) y retorno mid-step con #btn-tour-hub', async ({ page }) => {
+  test('módulo completo M8 (Cómic y Manga: 5 submódulos, cómic demo en RAM y retorno mid-step)', async ({ page }) => {
     const { consoleErrors, pageErrors, badResponses } = attachListeners(page);
 
     await installEelMock(page);
@@ -272,27 +274,82 @@ test.describe('LiraLoud v3 — Tutorial Modular Estilo Sifu (M1–M9)', () => {
     });
     await expect(page.locator('#tour-hub-overlay')).toBeVisible();
 
-    // Expandir m8 y lanzar módulo completo M8
+    // Expandir m8 y lanzar módulo completo M8 (5 submódulos, 9 láminas)
     await page.locator('[data-tour-toggle-modulo="m8"]').click();
     await page.locator('[data-tour-iniciar-modulo="m8"]').click();
     await expect(page.locator('#tour-card')).toBeVisible();
-    await expect(page.locator('#tour-card .tour-anim-comic-vinietas')).toBeVisible();
+    await expect(page.locator('#tour-card .tour-anim-scene')).toHaveCount(3);
+    await expect(page.locator('body')).toHaveClass(/modo-comic-activo/);
+    await expect(page.locator('#btn-zen-menu.tour-spotlight-active')).toHaveCount(0);
+    // Verificar que el cómic demo ilustrado se pintó realmente en #lienzo-pdf (800x1100 con píxeles visibles)
+    await expect
+      .poll(async () => page.evaluate(() => {
+        const c = document.getElementById('lienzo-pdf') as HTMLCanvasElement | null;
+        if (!c || c.width < 400 || c.height < 400) return false;
+        const ctx = c.getContext('2d');
+        if (!ctx) return false;
+        const px = ctx.getImageData(100, 200, 1, 1).data;
+        return px[3] > 0;
+      }))
+      .toBe(true);
 
-    // Avanzar al segundo paso de M8 (m8_secuencia_teatro)
+    // 2/9: paso_m8_comic_direccion
     await page.locator('#btn-tour-next').click();
-    await expect(page.locator('#tour-card .tour-anim-comic-teatro')).toBeVisible();
+    await expect(page.locator('#tour-card .tour-anim-scene')).toHaveCount(3);
 
-    // Probar retorno mid-step al Hub con #btn-tour-hub
+    // Probar retorno mid-step al Hub con #btn-tour-hub y verificar limpieza de modo-comic-activo
     await page.locator('#btn-tour-hub').click();
     await expect(page.locator('#tour-hub-overlay')).toBeVisible();
+    await expect(page.locator('body')).not.toHaveClass(/modo-comic-activo/);
 
-    // Relanzar M8 (m8 sigue expandido al volver al Hub) y completarlo para marcar módulo m8 completo
+    // Relanzar M8 completo y completar sus 9 láminas (incluyendo las 5 prácticas en RAM)
     await page.locator('[data-tour-iniciar-modulo="m8"]').click();
-    await expect(page.locator('#tour-card .tour-anim-comic-vinietas')).toBeVisible();
-    await page.locator('#btn-tour-next').click();
-    await expect(page.locator('#tour-card .tour-anim-comic-teatro')).toBeVisible();
-    await page.locator('#btn-tour-next').click();
+    await expect(page.locator('#tour-card .tour-anim-scene')).toHaveCount(3);
+    await page.locator('#btn-tour-next').click(); // -> paso_m8_comic_direccion
+    await page.locator('#btn-tour-next').click(); // -> paso_comic_vinietas (3 escenas)
+    await expect(page.locator('#tour-card .tour-anim-scene')).toHaveCount(3);
+    await page.locator('#btn-tour-next').click(); // -> paso_m8_practica_margen_vinieta
+    await expect(page.locator('#editor-vinietas-bar')).toBeVisible();
+    await page.locator('#btn-tour-comic-ajustar').click(); // -> paso_m8_practica_borrar_globo
+
+    await expect(page.locator('#btn-tour-comic-borrar-globo')).toBeVisible();
+    await expect(page.locator('#btn-ed-eliminar')).toBeEnabled();
+    await page.locator('#btn-tour-comic-borrar-globo').click(); // -> paso_m8_practica_crear_globo
+
+    await expect(page.locator('#btn-tour-comic-crear-globo')).toBeVisible();
+    await expect(page.locator('#editor-vinietas-bar')).not.toHaveClass(/tour-spotlight-active/);
+    await expect(page.locator('#btn-ed-tool-globo')).toHaveClass(/tour-spotlight-active/);
+    await page.locator('#btn-ed-tool-globo').click({ force: true });
+    await expect(page.locator('#tour-drag-guide-hint')).toBeVisible();
+    await page.locator('#btn-tour-comic-crear-globo').click(); // -> paso_m8_practica_orden
+
+    await expect(page.locator('#btn-tour-comic-ordenar')).toBeVisible();
+    await page.locator('#btn-tour-comic-ordenar').click(); // -> paso_comic_secuencia_teatro
+
+    await expect(page.locator('#tour-card .tour-anim-scene')).toHaveCount(3);
+    await page.locator('#btn-tour-next').click(); // -> paso_m8_practica_teatro_comic
+
+    await expect(page.locator('#btn-tour-comic-teatro')).toBeVisible();
+    await expect(page.locator('#modal-teatro')).toBeVisible();
+    const btnGloboLuna = page.locator('[data-testid="btn-globo-teatro-Luna"]');
+    await expect(btnGloboLuna).toBeVisible();
+    await expect(btnGloboLuna).toHaveClass(/tour-spotlight-active/);
+    await btnGloboLuna.click({ force: true });
+    await expect(page.locator('#modal-teatro')).toBeHidden();
+    await expect(page.locator('#teatro-marcaje-bar')).toBeVisible();
+    await page.locator('#btn-tour-comic-teatro').click(); // -> paso_m8_practica_secuencia
+
+    await expect(page.locator('#btn-reproducir-secuencia')).toBeVisible();
+    await expect(page.locator('#btn-tour-comic-secuencia')).toBeVisible();
+    await page.locator('#btn-tour-comic-secuencia').click();
+    await expect(page.locator('#secuencia-vinietas-overlay')).toBeVisible();
+    await page.locator('#btn-secuencia-cerrar').click(); // -> #tour-cierre-overlay
+    await expect(page.locator('#secuencia-vinietas-overlay')).toBeHidden();
+
     await expect(page.locator('#tour-cierre-overlay')).toBeVisible();
+    await expect(page.locator('body')).not.toHaveClass(/modo-comic-activo/);
+    await expect(page.locator('#btn-reproducir-secuencia')).toBeHidden();
+    await expect(page.locator('#editor-vinietas-bar')).toBeHidden();
 
     const calls = await getEelMockCalls(page);
     const guardados = calls.filter((c) => c.method === 'guardar_estado_tutorial');
@@ -300,10 +357,16 @@ test.describe('LiraLoud v3 — Tutorial Modular Estilo Sifu (M1–M9)', () => {
       modulos_completados?: string[];
     };
     expect(ultimoPayload?.modulos_completados).toContain('m8');
+    // Aislamiento estricto en RAM: 0 llamadas de guardado de layout, marcas de teatro o escenas al backend
+    expect(calls.filter((c) => c.method === 'guardar_layout_editable_comic')).toHaveLength(0);
+    expect(calls.filter((c) => c.method === 'guardar_marcas_teatro')).toHaveLength(0);
+    expect(calls.filter((c) => c.method === 'obtener_escenas_vinietas_pagina')).toHaveLength(0);
 
     await page.locator('#btn-tour-cierre-hub').click();
     await expect(page.locator('#tour-hub-overlay')).toBeVisible();
     await expect(page.locator('[data-tour-modulo-id="m8"]')).toContainText('✓');
+    await expect(page.locator('#tour-drag-guide-hint')).toHaveCount(0);
+    await expect(page.locator('#tour-mouse-hint')).toHaveCount(0);
 
     expect(badResponses).toEqual([]);
     expect(consoleErrors).toEqual([]);
@@ -376,7 +439,7 @@ test.describe('LiraLoud v3 — Tutorial Modular Estilo Sifu (M1–M9)', () => {
       await expect(page.locator(`#tour-card [data-cue="${cueId}"]`)).toHaveCount(1);
     }
     await page.locator('#btn-tour-next').click();
-    await expect(page.locator('#tour-card-title-texto')).toContainText('3.3');
+    await expect(page.locator('#tour-card-title-texto')).toContainText('Filtros de Lectura');
 
     // Volver al Hub
     await page.locator('#btn-tour-hub').click();
@@ -1155,11 +1218,18 @@ test.describe('LiraLoud v3 — Tutorial Modular Estilo Sifu (M1–M9)', () => {
     await expect(page.locator('#tab-idioma')).toBeVisible();
     await expect(page.locator('#tour-card .tour-anim-scene')).toHaveCount(3);
 
-    // Retorno al Hub limpia #modalConfig y tour-config-abierto
-    await page.locator('#btn-tour-hub').click();
-    await expect(page.locator('#tour-hub-overlay')).toBeVisible();
+    // Completar Módulo 9 -> #tour-cierre-overlay con botón "Finalizar tutorial" que cierra el tour y vuelve a la app normal
+    await page.locator('#btn-tour-next').click();
+    await expect(page.locator('#tour-cierre-overlay')).toBeVisible();
     await expect(page.locator('#modalConfig')).toBeHidden();
     await expect(page.locator('body')).not.toHaveClass(/tour-config-abierto/);
+    const btnFinalizar = page.locator('#btn-tour-cierre-finalizar');
+    await expect(btnFinalizar).toBeVisible();
+    await expect(btnFinalizar).toContainText(/Finalizar tutorial|Finish tutorial/i);
+    await btnFinalizar.click();
+    await expect(page.locator('#tour-cierre-overlay')).toBeHidden();
+    await expect(page.locator('#tour-hub-overlay')).toBeHidden();
+    await expect(page.locator('#tour-card')).toBeHidden();
 
     expect(badResponses).toEqual([]);
     expect(consoleErrors).toEqual([]);
@@ -1191,6 +1261,9 @@ test.describe('LiraLoud v3 — Tutorial Modular Estilo Sifu (M1–M9)', () => {
     await page.locator('#btn-tour-next').click();
     await expect(page.locator('#tour-card .tour-anim-scene')).toHaveCount(3);
     await expect(page.locator('#tour-card')).toContainText(/Forzar OCR|Rango|Alta precisión/i);
+    await expect
+      .poll(async () => (await page.locator('#tour-card').boundingBox())?.x ?? 999)
+      .toBeLessThan(60);
     const ocrAbierto = await page.evaluate(() => {
       const zenDet = document.getElementById('zen-details-ocr') as HTMLDetailsElement | null;
       const deskMenu = document.getElementById('dropdown-ocr-menu');
@@ -1224,8 +1297,14 @@ test.describe('LiraLoud v3 — Tutorial Modular Estilo Sifu (M1–M9)', () => {
     await expect(page.locator('body')).toHaveClass(/tour-descarga-abierto/);
     await expect(page.locator('#tour-card')).not.toContainText(/Paso 9\.9|Configuración/i);
 
-    // 4. Retorno al Hub limpia #modal-descarga y tour-descarga-abierto
-    await page.locator('#btn-tour-hub').click();
+    // 4. Un solo avance en paso_10t_descargar_audio debe abrir #tour-cierre-overlay (sin repetir)
+    await page.locator('#btn-tour-next').click();
+    await expect(page.locator('#tour-cierre-overlay')).toBeVisible();
+    await expect(page.locator('#modal-descarga')).toBeHidden();
+    await expect(page.locator('body')).not.toHaveClass(/tour-descarga-abierto/);
+
+    // 5. Retorno al Hub desde cierre deja 0 residuos
+    await page.locator('#btn-tour-cierre-hub').click();
     await expect(page.locator('#tour-hub-overlay')).toBeVisible();
     await expect(page.locator('#modal-descarga')).toBeHidden();
     await expect(page.locator('body')).not.toHaveClass(/tour-descarga-abierto/);

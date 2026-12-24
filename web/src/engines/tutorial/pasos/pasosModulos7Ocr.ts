@@ -97,14 +97,14 @@ export const PASOS_MODULOS_7_OCR: PasoTour[] = [
     getInstruccion: () =>
       getTourText(
         'tour-paso-m7-ocr-intro-inst',
-        '¿Qué pasa si abres un documento escaneado, una fotocopia o una imagen donde no puedes seleccionar el texto ni escucharlo? LiraLoud analiza la página con RapidOCR y la convierte en texto interactivo al instante. Además, con Auto-OCR activo, cada página escaneada se procesa automáticamente mientras navegas. Ahora abramos el menú de OCR para ver dónde está cada opción y cuándo conviene usarla.',
+        'En los casos en que abras un documento escaneado, una fotocopia o una imagen donde no puedes seleccionar el texto ni escucharlo, LiraLoud analiza la página con RapidOCR y la convierte en texto interactivo al instante. Además, con Auto-OCR activo, cada página escaneada se procesa automáticamente mientras navegas. Ahora abramos el menú de OCR para ver dónde está cada opción y cuándo conviene usarla.',
       ),
   },
   {
     id: 'paso_m7_ocr_modos',
     animacionId: 'anim-m7-ocr-modos',
     autoAvanzarTrasLectura: true,
-    posicion: 'right-panel',
+    posicion: () => (esMinimalistaDom() ? 'left-panel' : 'right-panel'),
     getTargets: () => targetDesktopVisible('btn-menu-ocr'),
     accionCondicional: () => {
       abrirMenuOcrEnVivo();
@@ -165,7 +165,7 @@ export const PASOS_MODULOS_7_OCR: PasoTour[] = [
     getInstruccion: () =>
       getTourText(
         'tour-paso-m7-exportar-intro-inst',
-        '¿Qué pasa si quieres escuchar un documento en tu teléfono sin pantalla, o descargar tu PDF con tus subrayados y cambios? Para abrir la ventana de exportación, solo ve al Menú Principal y elige Descargar o Exportar. Desde esa misma ventana podrás trabajar tanto con Audio en MP3 o WAV como con Documentos en PDF. Abrámoslo ahora para recorrer cada pestaña.',
+        'Cuando quieras escuchar un documento en tu teléfono sin pantalla, o descargar tu PDF con tus subrayados y cambios, solo ve al Menú Principal y elige Descargar o Exportar. Desde esa misma ventana podrás trabajar tanto con Audio en MP3 o WAV como con Documentos en PDF. Abrámoslo ahora para recorrer cada pestaña.',
       ),
   },
 ];

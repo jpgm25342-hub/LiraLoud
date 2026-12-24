@@ -1,6 +1,7 @@
 import { useStore } from '@nanostores/preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { aplicarTraduccionesLegacy } from '../../core/runtime/configRuntime';
+import { $idiomaActual, t } from '../../i18n';
 import {
   $exportadorMP3,
   cambiarTabModalDescarga,
@@ -63,6 +64,7 @@ function useExportadorDialogLifecycle(abierto: boolean): void {
 }
 
 export function ExportadorMP3Modal() {
+  useStore($idiomaActual);
   const estado = useStore($exportadorMP3);
   const modalRef = useRef<HTMLDivElement>(null);
   useExportadorDialogLifecycle(estado.abierto);
@@ -79,20 +81,22 @@ export function ExportadorMP3Modal() {
       <div id="panel-descarga" style="width: 560px; padding: 22px 25px; border-radius: 12px; box-shadow: var(--ui-shadow-modal); background: var(--ui-panel); border: 1px solid var(--ui-divider);">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 2px solid var(--ui-divider); padding-bottom: 10px; margin-bottom: 12px;">
           <h3 style="margin:0; color: var(--ui-ink); border:none; padding:0;">
-            <span id="exportador-mp3-titulo-lbl" data-i18n="lbl-exportar-audio">Exportar y Guardar Estudio</span>
+            <span id="exportador-mp3-titulo-lbl" data-i18n="lbl-exportar-audio">
+              {t('lbl-exportar-audio', 'Exportar y Guardar Estudio')}
+            </span>
           </h3>
-          <button type="button" className="btn-cerrar-x" onClick={() => void cerrarModalDescarga()} title="Cerrar" data-i18n-title="btn-cerrar">
+          <button type="button" className="btn-cerrar-x" onClick={() => void cerrarModalDescarga()} title={t('btn-cerrar', 'Cerrar')} data-i18n-title="btn-cerrar">
             ×
           </button>
         </div>
         <div className="tabs-descarga-header" style="display:flex; gap:8px; margin-bottom:15px; border-bottom:1px solid var(--ui-divider); padding-bottom:8px;">
           <button type="button" id="tab-btn-export-mp3" className={estado.tabActiva === 'mp3' ? 'tab-btn active' : 'tab-btn'} onClick={() => cambiarTabModalDescarga('mp3')} style="flex:1; display:flex; align-items:center; justify-content:center; gap:7px; border-radius:6px;">
             <IconoMicExport />
-            <span data-i18n="tab-export-mp3">Exportar Audio MP3</span>
+            <span data-i18n="tab-export-mp3">{t('tab-export-mp3', 'Exportar Audio MP3')}</span>
           </button>
           <button type="button" id="tab-btn-export-pdf" className={estado.tabActiva === 'pdf' ? 'tab-btn active' : 'tab-btn'} onClick={() => cambiarTabModalDescarga('pdf')} style="flex:1; display:flex; align-items:center; justify-content:center; gap:7px; border-radius:6px;">
             <IconoPdfExport />
-            <span data-i18n="tab-export-pdf">Guardar / Exportar PDF</span>
+            <span data-i18n="tab-export-pdf">{t('tab-export-pdf', 'Guardar / Exportar PDF')}</span>
           </button>
         </div>
         <ExportadorMP3TabAudio activo={estado.tabActiva === 'mp3'} estado={estado} />

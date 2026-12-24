@@ -6,7 +6,7 @@ sources:
   - Instalador_LiraLoud.iss
   - LiraLoud.spec
   - package.json
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
@@ -37,9 +37,9 @@ The release pipeline is automated through `construir_release.ps1` (`construir_re
 4. **Distribution directory preparation (`Invoke-DistPrep`)**:
    - Runs `preparar_dist.ps1` (if present) or validates that `dist\LiraLoud\LiraLoud.exe` was generated with non-zero size (`construir_release.ps1:51-59`).
 5. **Installer generation (`Invoke-InnoSetupBuild`)**:
-   - Invokes Inno Setup (`ISCC.exe`) with multi-language installer script `Instalador_LiraLoud.iss`:
+   - Invokes Inno Setup (`ISCC.exe`) with multi-language installer script `Instalador_LiraLoud.iss` (default `AppVersion` `2.1.0` in `Instalador_LiraLoud.iss:8`):
      ```powershell
-     & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion="2.0.0" /DDistDir="dist\LiraLoud" /DOutputBaseFilename="LiraLoud_Setup" /DCompressionLevel="lzma2/normal" Instalador_LiraLoud.iss
+     & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion="2.1.0" /DDistDir="dist\LiraLoud" /DOutputBaseFilename="LiraLoud_Setup" /DCompressionLevel="lzma2/normal" Instalador_LiraLoud.iss
      ```
    - Outputs `installer\LiraLoud_Setup.exe` configured for per-user installation without elevation requirement (`PrivilegesRequired=lowest`, `DefaultDirName={localappdata}\Programs\LiraLoud`).
 6. **Artifact verification and hashing (`Write-ReleaseChecksums`)**:
@@ -50,13 +50,13 @@ The release pipeline is automated through `construir_release.ps1` (`construir_re
 
 ```powershell
 # Standard release build
-powershell -ExecutionPolicy Bypass -File construir_release.ps1 -Version "2.0.0"
+powershell -ExecutionPolicy Bypass -File construir_release.ps1 -Version "2.1.0"
 
 # Release build with automated test suites execution
-powershell -ExecutionPolicy Bypass -File construir_release.ps1 -Version "2.0.0" -RunTests
+powershell -ExecutionPolicy Bypass -File construir_release.ps1 -Version "2.1.0" -RunTests
 
 # Quick installer re-packaging skipping PyInstaller
-powershell -ExecutionPolicy Bypass -File construir_release.ps1 -Version "2.0.0" -SkipPyInstaller
+powershell -ExecutionPolicy Bypass -File construir_release.ps1 -Version "2.1.0" -SkipPyInstaller
 ```
 
 ## Verify

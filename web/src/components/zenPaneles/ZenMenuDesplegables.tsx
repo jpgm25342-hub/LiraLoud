@@ -1,4 +1,6 @@
 import type { JSX } from 'preact';
+import { useStore } from '@nanostores/preact';
+import { $idiomaActual, t } from '../../i18n';
 import { invocarServicioApp } from '../../core/appServices';
 import { getRuntimeField } from '../../store/runtimeState';
 import {
@@ -7,6 +9,7 @@ import {
 import {
   cambiarIdiomaOCR, ejecutarOpcionOCRMenu, toggleAutoOCRClic, toggleOcrAltaPrecisionClic,
 } from '../ocr';
+import { IDIOMAS_OCR_CATALOGO } from '../ocr/ocrPure';
 import { actualizarCampoTraduccion } from '../config';
 import { SelectorIdiomaTraduccion, TraduccionDocumentoSeccion } from '../traduccion';
 import {
@@ -36,6 +39,7 @@ function aplicarZoomZen(valor: number): void {
 }
 
 export function ZenDetailsOcr() {
+  useStore($idiomaActual);
   return (
     <div className="zen-grid-item">
       <details id="zen-details-ocr" name="zen-menu-details" style={{ position: 'relative' }}>
@@ -56,8 +60,10 @@ export function ZenDetailsOcr() {
           </button>
           <div className="ocr-menu-lang-box" onClick={(ev) => ev.stopPropagation()}>
             <label htmlFor="zen-sel-ocr-idioma" data-i18n="lbl-ocr-idioma">Idioma OCR</label>
-            <select id="zen-sel-ocr-idioma" className="ocr-lang-select" data-ocr-idioma-select defaultValue="latin" onChange={(ev) => cambiarIdiomaOCR(ev.currentTarget.value)}>
-              <option value="latin">Latino (ES, EN, FR, DE, PT...)</option>
+            <select id="zen-sel-ocr-idioma" className="ocr-lang-select" data-ocr-idioma-select data-ocr-populated="1" defaultValue="latin" onChange={(ev) => cambiarIdiomaOCR(ev.currentTarget.value)}>
+              {IDIOMAS_OCR_CATALOGO.map((item) => (
+                <option key={item.id} value={item.id}>{t(item.i18nKey, item.nombre)}</option>
+              ))}
             </select>
           </div>
         </div>

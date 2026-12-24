@@ -197,6 +197,50 @@ class KittenAdapter:
             rtfx=rtfx,
         )
 
+    def _resolve_model_id(self, voice_id: str, model_id: str = "") -> str:
+        if model_id:
+            return model_id
+        vid = (voice_id or "").strip().lower()
+        if vid.startswith("kitten-mini:"):
+            return "kitten-tts-2-mini"
+        return "kitten-tts-2-pico"
+
+    def is_loaded(self, voice_id: str, model_id: str = "") -> bool:
+        mid = self._resolve_model_id(voice_id, model_id)
+        repo_id = _KITTEN_REPOS.get(mid)
+        if not repo_id:
+            return False
+        source = self._resolve_source(mid, repo_id, voice_id)
+        pool_key = f"{mid}:{source}"
+        if hasattr(self._pool, "has"):
+            return bool(self._pool.has(pool_key))
+        return pool_key in getattr(self._pool, "_entries", {})
+
+    def preload(self, voice_id: str, threads: int = 2, model_id: str = "") -> bool:
+        mid = self._resolve_model_id(voice_id, model_id)
+        ok, _ = self.is_available(mid)
+        if not ok:
+            return False
+        repo_id = _KITTEN_REPOS.get(mid)
+        if not repo_id:
+            return False
+        source = self._resolve_source(mid, repo_id, voice_id)
+        if source == repo_id:
+            return False
+        pool_key = f"{mid}:{source}"
+        est_mb = get_model_spec(mid).ram_estimate_mb
+        safe_threads = max(1, int(threads))
+        try:
+            self._pool.get_or_create(
+                pool_key,
+                safe_threads,
+                est_mb,
+                lambda t: self._load_model(source, t),
+            )
+            return True
+        except Exception:
+            return False
+
     def unload(self, model_id: str | None = None) -> None:
         prefix = f"{model_id}:" if model_id else None
         self._pool.unload(prefix)

@@ -1,5 +1,6 @@
 import { useStore } from '@nanostores/preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { $idiomaActual, t } from '../../i18n';
 import { traducirTextoLegacy } from '../../core/runtime/uiRuntimeOps';
 import {
   $busquedaActoresTeatro,
@@ -120,6 +121,7 @@ function FilaActor({
   onDragEndFila,
   onDropFila,
 }: FilaActorProps) {
+  useStore($idiomaActual);
   return (
     <div
       className={`fila-termino fila-actor${arrastrando ? ' dragging' : ''}`}
@@ -188,14 +190,14 @@ function FilaActor({
         )}
         <span
           className="btn-editar-term"
-          title="Editar"
+          title={t('ttl-editar', 'Editar')}
           onClick={() => prepararEdicionActorTeatro(personaje)}
         >
           <IconoEditarActor />
         </span>
         <span
           className="btn-borrar-term"
-          title="Eliminar"
+          title={t('ttl-eliminar', 'Eliminar')}
           onClick={() => void borrarActorTeatro(personaje)}
         >
           ✕
@@ -206,6 +208,7 @@ function FilaActor({
 }
 
 export function TeatroActores() {
+  useStore($idiomaActual);
   const db = useStore($dbTeatro);
   const obraActual = useStore($obraActualTeatro);
   const filtro = useStore($busquedaActoresTeatro);
@@ -270,7 +273,7 @@ export function TeatroActores() {
                 id="btn-teatro-modo-comic"
                 data-testid="btn-teatro-modo-comic"
                 className="btn-teatro-modo-captura is-active"
-                title="En modo cómic el reparto funciona por selección de globos de diálogo"
+                title={t('teatro-ttl-modo-comic-globos', 'En modo cómic el reparto funciona por selección de globos de diálogo')}
               >
                 <IconoGloboDialogo />
                 <span>Globos</span>
@@ -283,8 +286,8 @@ export function TeatroActores() {
                 className={`btn-teatro-modo-captura${modoEfectivo === 'marcaje' ? ' is-active' : ''}`}
                 title={
                   modoEfectivo === 'marcaje'
-                    ? 'Lógica actual: Por Marcaje (pincel). Clic para cambiar a captura por dos puntos (Nombre:)'
-                    : 'Lógica actual: Por dos puntos (Nombre:). Clic para cambiar a marcaje con pincel'
+                    ? t('teatro-ttl-logica-marcaje', 'Lógica actual: Por Marcaje (pincel). Clic para cambiar a captura por dos puntos (Nombre:)')
+                    : t('teatro-ttl-logica-dos-puntos', 'Lógica actual: Por dos puntos (Nombre:). Clic para cambiar a marcaje con pincel')
                 }
                 onClick={() =>
                   void establecerModoCapturaTeatro(
@@ -295,10 +298,10 @@ export function TeatroActores() {
                 {modoEfectivo === 'marcaje' ? (
                   <>
                     <IconoPincelMarcaje />
-                    <span>Marcaje</span>
+                    <span>{t('teatro-btn-marcaje', 'Marcaje')}</span>
                   </>
                 ) : (
-                  <span>Nombre:</span>
+                  <span>{t('teatro-btn-nombre', 'Nombre:')}</span>
                 )}
               </button>
             )}
@@ -306,11 +309,11 @@ export function TeatroActores() {
               <span className="modo-captura-dot" />
               {esComic ? (
                 <span key="badge-globos">
-                  <b>Modo Globos:</b> Toca el globo del personaje y haz clic sobre sus globos de diálogo.
+                  <b>{t('teatro-badge-globos-titulo', 'Modo Globos:')}</b> {t('teatro-badge-globos-desc', 'Toca el globo del personaje y haz clic sobre sus globos de diálogo.')}
                 </span>
               ) : modoEfectivo === 'marcaje' ? (
                 <span key="badge-marcaje">
-                  <b>Modo Marcaje:</b> Toca el pincel del personaje y marca Inicio → Fin en el texto.
+                  <b>{t('teatro-badge-marcaje-titulo', 'Modo Marcaje:')}</b> {t('teatro-badge-marcaje-desc', 'Toca el pincel del personaje y marca Inicio → Fin en el texto.')}
                 </span>
               ) : (
                 <span key="badge-dos-puntos" data-i18n="lbl-modo-captura-teatro">

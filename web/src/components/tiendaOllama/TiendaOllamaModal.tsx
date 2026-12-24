@@ -1,6 +1,6 @@
 import { useStore } from '@nanostores/preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { traducirTextoLegacy } from '../../core/runtime/uiRuntimeOps';
+import { $idiomaActual, t } from '../../i18n';
 import { OllamaHardwareBanner } from './OllamaHardwareBanner';
 import { OllamaModelCard } from './OllamaModelCard';
 import {
@@ -23,6 +23,7 @@ import {
 } from './tiendaOllamaStore';
 
 export function TiendaOllamaModal() {
+  useStore($idiomaActual);
   const abierta = useStore($tiendaOllamaAbierta);
   const queryHF = useStore($queryHF);
   const cargandoCatalogo = useStore($cargandoCatalogo);
@@ -71,11 +72,11 @@ export function TiendaOllamaModal() {
     };
   }, [abierta]);
 
-  const tituloTexto = traducirTextoLegacy(
+  const tituloTexto = t(
     'lbl-tienda-ollama-titulo',
     'Tienda de Modelos IA (Ollama / Hugging Face)'
   );
-  const placeholderTexto = traducirTextoLegacy(
+  const placeholderTexto = t(
     'ph-buscar-modelo-gguf',
     'Buscar modelo GGUF (ej. qwen, llama, gemma)...'
   );
@@ -85,17 +86,24 @@ export function TiendaOllamaModal() {
       return (
         <div
           data-testid="ollama-privacidad-bloqueo"
+          data-i18n="lbl-ollama-privacidad-bloqueo"
           style="font-size:12px; color:var(--ui-accent-warm); padding:12px; border:1px solid var(--ui-divider); border-radius:var(--ui-radius-md, 8px); background:var(--ui-accent-warm-tint);"
         >
-          Modo privacidad activo (100% offline): la búsqueda y descarga de modelos externos desde Hugging Face está bloqueada.
+          {t(
+            'lbl-ollama-privacidad-bloqueo',
+            'Modo privacidad activo (100% offline): la búsqueda y descarga de modelos externos desde Hugging Face está bloqueada.'
+          )}
         </div>
       );
     }
 
     if (cargandoCatalogo) {
       return (
-        <div style="font-size:12px; color:var(--ui-ink-muted); padding:12px; text-align:center;">
-          Consultando Hugging Face API...
+        <div
+          data-i18n="lbl-ollama-consultando-hf"
+          style="font-size:12px; color:var(--ui-ink-muted); padding:12px; text-align:center;"
+        >
+          {t('lbl-ollama-consultando-hf', 'Consultando Hugging Face API...')}
         </div>
       );
     }
@@ -160,7 +168,8 @@ export function TiendaOllamaModal() {
           <button
             type="button"
             className="btn-cerrar-x"
-            aria-label="Cerrar"
+            aria-label={t('btn-cerrar', 'Cerrar')}
+            data-i18n-aria-label="btn-cerrar"
             onClick={cerrarTiendaOllama}
           >
             ×

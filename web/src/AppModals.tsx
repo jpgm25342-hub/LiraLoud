@@ -9,6 +9,7 @@ import { $bibliotecaAbierta } from './engines/herramientas/bibliotecaEngine';
 import { BuscadorPdfPanel } from './components/buscadorPdf';
 import { CapturaModales } from './components/capturaExtraccion';
 import { ConfigModal } from './components/config';
+import { ActualizadorModal } from './components/actualizador';
 import { CreditosModal } from './components/creditos';
 import { DiccionarioModal } from './components/diccionario';
 import { EditorHerramientasUI } from './components/editorHerramientas';
@@ -51,6 +52,7 @@ export function AppModals() {
       <ConfigModal />
       <ExportadorMP3Modal />
       <CreditosModal />
+      <ActualizadorModal />
       <BuscadorPdfPanel />
       <OcrModales />
       <TraduccionDocModales />

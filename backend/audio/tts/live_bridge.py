@@ -35,6 +35,7 @@ from backend.audio.tts.hardware_profiler import (
 from backend.audio.tts.hybrid_router import HybridRouter
 from backend.audio.tts.model_catalog import (
     MODEL_CATALOG,
+    get_model_spec,
     resolve_piper_model_id,
 )
 from backend.audio.tts.registry import EngineRegistry
@@ -130,7 +131,10 @@ def _detectar_extended_si_aplica(cand: str, vid: str) -> str | None:
 
 
 def _detectar_piper_si_aplica(cand: str, vid: str) -> str | None:
-    """Detecta si cand o vid corresponden a un modelo Piper."""
+    """Detecta si cand o vid corresponden a un modelo Piper (excluyendo Local-*-kokoro/pocket)."""
+    for s in (cand, vid):
+        if "-kokoro-" in s or "-pocket-" in s:
+            return None
     if cand.startswith("local-") or vid.startswith("local-"):
         return resolve_piper_model_id(vid or cand)
     return None
@@ -306,6 +310,59 @@ class LiveTTSBridge:
             privacy_strict=privacy_strict,
         )
         return self._synthesize_via_adapter(adapter, req, model_id, voz_id)
+
+    def is_preloadable_extended_voice(self, voice_id: str) -> bool:
+        vid = (voice_id or "").strip().lower()
+        return (
+            vid.startswith(("kitten-pico:", "kitten-mini:", "supertonic:", "coqui:", "mms:", "pocket:"))
+            or "-pocket-" in vid
+            or vid == "pocket-tts"
+            or vid == "pocket"
+        )
+
+    def get_extended_preload_key(self, voice_id: str) -> str:
+        vid = (voice_id or "").strip()
+        low = vid.lower()
+        if low.startswith("supertonic:"):
+            return "supertonic-3"
+        if low.startswith("kitten-pico:"):
+            return "kitten-tts-2-pico"
+        if low.startswith("kitten-mini:"):
+            return "kitten-tts-2-mini"
+        if low.startswith("pocket:") or "-pocket-" in low or low in ("pocket", "pocket-tts"):
+            return "pocket-tts"
+        if low.startswith("coqui:") or low.startswith("mms:"):
+            return vid
+        return vid
+
+    def get_voice_ram_estimate_mb(self, voice_id: str) -> int:
+        mid = _map_legacy_engine_to_model_id(voice_id, voice_id)
+        return get_model_spec(mid).ram_estimate_mb
+
+    def is_extended_voice_loaded(self, voice_id: str) -> bool:
+        if not self.is_preloadable_extended_voice(voice_id):
+            return False
+        try:
+            mid = _map_legacy_engine_to_model_id(voice_id, voice_id)
+            adapter = self.registry.get_adapter_for_model(mid)
+            if hasattr(adapter, "is_loaded"):
+                return bool(adapter.is_loaded(voice_id))
+        except Exception:
+            return False
+        return False
+
+    def preload_extended_voice(self, voice_id: str) -> bool:
+        if not self.is_preloadable_extended_voice(voice_id):
+            return False
+        try:
+            mid = _map_legacy_engine_to_model_id(voice_id, voice_id)
+            adapter = self.registry.get_adapter_for_model(mid)
+            if not hasattr(adapter, "preload"):
+                return False
+            threads = self.compute_budget.threads_per_worker(mid, self.hardware)
+            return bool(adapter.preload(voice_id, threads=threads))
+        except Exception:
+            return False
 
     def record_paragraph_metrics(
         self,

@@ -1,4 +1,5 @@
 import { useStore } from '@nanostores/preact';
+import { $idiomaActual, t } from '../../i18n';
 import {
   $dbTeatro,
   $obraActualTeatro,
@@ -38,6 +39,7 @@ function IconoMascarasObra() {
 }
 
 export function TeatroSidebar() {
+  useStore($idiomaActual);
   const db = useStore($dbTeatro);
   const obraActual = useStore($obraActualTeatro);
   const obrasOrdenadas = ordenarNombresObrasTeatro(db);
@@ -47,7 +49,7 @@ export function TeatroSidebar() {
       {obrasOrdenadas.map((obra) => {
         const esEsteLibro = obra === 'Este Libro';
         const tituloObra = esEsteLibro
-          ? 'Reglas exclusivas de este PDF'
+          ? t('ttl-este-libro-pdf', 'Reglas exclusivas de este PDF')
           : obra;
         return (
           <div
@@ -61,11 +63,11 @@ export function TeatroSidebar() {
               title={tituloObra}
             >
               {esEsteLibro ? <IconoRelojLibroTeatro /> : <IconoMascarasObra />}
-              {obra}
+              {esEsteLibro ? t('lbl-este-libro', 'Este Libro') : obra}
             </span>
             <span
               className="btn-cerrar-bloque"
-              title="Eliminar obra"
+              title={t('ttl-eliminar-obra', 'Eliminar obra')}
               onClick={(e) => {
                 e.stopPropagation();
                 void eliminarObraTeatro(obra);

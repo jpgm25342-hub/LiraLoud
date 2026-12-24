@@ -498,6 +498,10 @@ body.modo-minimalista #btn-play:hover {
     user-select: none;
 }
 
+#zen-panel-menu {
+    flex-direction: column;
+}
+
 #zen-panel-menu.zen-sin-etiquetas .zen-btn-label {
     display: none;
 }
