@@ -5,9 +5,10 @@ sources:
   - backend/audio/**
   - web/src/engines/audio/**
   - web/src/core/runtime/audioRuntime.ts
+  - web/src/core/bootstrap/bootstrapRamNotice.ts
   - web/src/components/tiendaVoces/**
   - web/src/components/config/configVoiceLabAudio.ts
-verified: ed42828
+verified: cf3bf22
 status: current
 ---
 
@@ -18,6 +19,7 @@ The Audio & TTS Playback feature orchestrates synthesized speech production, mul
 ## Purpose & Users
 
 - **Readers & Learners**: Listen to continuous synthesized narration of loaded documents with real-time word-by-word visual karaoke highlighting and bilingual learning translation playback.
+- **Low-Memory / Multi-Voice Systems**: Benefit from RAM-aware favorite-voice preloading (`COLCHON_RAM_LIBRE_MB = 1536`, `RamBudgetManager`), LRU Piper eviction (`LIMITE_VOCES_RAM = 3`), and `ComputeBudget` concurrency pools that prevent CPU/RAM oversubscription.
 - **Audio Enthusiasts & Voice Crafters**: Blend acoustic vectors (Kokoro Voice Lab), clone voices zero-shot from audio snippets (Pocket-TTS), install neural voices via Hugging Face Hub, and customize EQ / audio-ducking profiles.
 - **Accessibility & Hands-Free Users**: Control playback via global Windows System Media Transport Controls (SMTC) or keyboard shortcuts while other media sources duck or pause intelligently.
 

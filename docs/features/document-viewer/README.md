@@ -22,7 +22,7 @@ sources:
   - web/src/core/runtime/visorRuntime.ts
   - web/src/core/runtime/pdfRuntime.ts
   - web/src/types/bridge.d.ts
-verified: ed42828
+verified: cf3bf22
 status: current
 ---
 

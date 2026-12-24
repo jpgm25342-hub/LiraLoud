@@ -8,7 +8,7 @@ sources:
   - web/src/engines/tutorial/tutorialMotor.ts
   - web/src/engines/tutorial/tutorialNavegacion.ts
   - web/src/engines/tutorial/tutorialAudio.ts
-verified: 347c70e
+verified: cf3bf22
 status: current
 ---
 
@@ -32,13 +32,13 @@ sequenceDiagram
 
     Shell->>Archivos: cargar_estado_tutorial()
     Archivos-->>Shell: {"completado": false, "modulos_completados": [], "submodulos_completados": []}
-    Shell->>Lifecycle: abrirTutorial(0, {auto: true})
+    Shell->>Lifecycle: abrirTutorial(0, {auto: true}) [via tutorialLazy.ts]
     Lifecycle->>Selector: mostrarSelectorIdiomaInicial(abrirTutorial)
     Selector->>DOM: Render #lira-modal-idioma-inicial
     User->>Selector: Selects language & clicks Continue
     Selector->>Shell: sincronizarVozConIdiomaUI(lang)
     Selector->>Hub: abrirHubTutorial()
-    Hub->>DOM: Render #tour-hub-overlay (M1–M9, 22 submodules)
+    Hub->>DOM: Render #tour-hub-overlay (M1–M9, 29 submodules)
     User->>Hub: Selects Module or Submodule
     Hub->>Bootstrap: prepararContextoSubmodulo(submoduloId)
     Hub->>Lifecycle: abrirTutorial(pasoInicial, {modoEjecucion})
@@ -63,8 +63,8 @@ sequenceDiagram
     User->>Nav: Clicks "Siguiente" or performs action
     Nav->>Engine: avanzarPasoTour()
     Engine->>Engine: Resolve step targets (DOM bounding rect)
-    Engine->>Hints: Update spotlight rect & animated click hints
-    Engine->>Audio: narrarPasoTutorial(locucion, autoAvanzar)
+    Engine->>Hints: Update spotlight rect (--ui-contraste) & animated click hints
+    Engine->>Audio: narrarPasoTutorial(locucion, autoAvanzar) [syncs tutorialStoryboard.ts onCueChange]
     
     alt Edge-TTS Available & Online
         Audio->>Backend: sintetizar_audio_tutorial(texto, voz, lang)
@@ -112,7 +112,7 @@ sequenceDiagram
     Lifecycle->>Archivos: guardar_estado_tutorial(completado=true)
     Archivos->>Archivos: Write BASE_DIR/tutorial_estado.json
     Archivos-->>Lifecycle: {"ok": true, "completado": true}
-    Lifecycle->>Lifecycle: localStorage.setItem("liraloud_tutorial_completado", "true")
+    Lifecycle->>Lifecycle: localStorage.setItem("liraloud_tutorial_progreso_v1", ...) & "liraloud_tutorial_completado"
     Lifecycle->>Lifecycle: setTimeout(reload, 120ms)
     Lifecycle->>User: window.location.reload()
 ```

@@ -9,7 +9,9 @@ sources:
   - backend/ia/rag_module/nucleo.py
   - backend/ia/llm_providers/provider_factory.py
   - backend/audio/voice_downloader.py
-verified: ed42828
+  - backend/core/version.py
+  - backend/core/actualizador.py
+verified: cf3bf22
 status: current
 ---
 
@@ -29,6 +31,7 @@ flowchart TB
     end
 
     huggingFace["Hugging Face Hub<br/>[External Cloud Repository]<br/>huggingface.co"]
+    githubReleases["GitHub Releases API<br/>[External Cloud Repository]<br/>api.github.com"]
     cloudLLMs["Cloud LLM Providers<br/>[External SaaS APIs]<br/>Gemini, Groq, OpenAI, DeepSeek, OpenRouter"]
     onlineLibs["Online Library APIs<br/>[External Read-Only Catalogs]<br/>Gutendex, Open Library, Internet Archive, MangaDex"]
 
@@ -37,6 +40,7 @@ flowchart TB
     system -->|"Local LLM queries and embeddings (HTTP)"| ollamaEngine
     system -->|"Audio session ducking, system media controls, native TTS"| winMedia
     system -->|"Downloads neural voice models and ONNX checkpoints (HTTPS)"| huggingFace
+    system -->|"Checks app releases & downloads SHA-256 verified installers (HTTPS)"| githubReleases
     system -->|"Streaming prompts and completions (HTTPS REST)"| cloudLLMs
     system -->|"Catalog search, covers & public-domain downloads (HTTPS)"| onlineLibs
 ```
@@ -50,6 +54,7 @@ flowchart TB
 | Local Ollama Server | Offline LLM and embedding engine running as an external daemon on the host machine | HTTP REST API on `http://127.0.0.1:11434` (`backend/ia/rag_module/nucleo.py:27-31`, `backend/ia/llm_providers/provider_factory.py:29-30`) | TBD |
 | Windows Media & Audio Subsystem | Operating system media controls (System Media Transport Controls / SMTC), audio ducking via Windows Core Audio (WASAPI / `pycaw`), and native OneCore voices | Win32 / COM / WinSDK bindings (`app_principal.pyw:20-27`, `LiraLoud.spec:45-47`) | TBD |
 | Hugging Face Hub | Cloud model repository providing downloadable neural voice weights (Kokoro, Piper ONNX, Pocket-TTS) and model metadata | HTTPS requests to `https://huggingface.co/` with optional user token (`backend/audio/voice_downloader.py:44-58`) | TBD |
+| GitHub Releases API | External release distribution endpoint for in-app auto-update checks, release notes, `sha256sums.txt`, and Windows installer `.exe` downloads | HTTPS requests to `https://api.github.com/repos/jpgm25342-hub/LiraLoud/releases/latest` and whitelisted GitHub CDN hosts (`backend/core/version.py:1-3`, `backend/core/actualizador.py:13-20`) | TBD |
 | Cloud LLM Providers | External AI service providers offering streaming inference for RAG analysis, document summarization, and chat | HTTPS REST APIs using user-supplied API keys for Google Gemini, Groq, OpenAI, DeepSeek, and OpenRouter (`backend/ia/rag_module/nucleo.py:41-59`, `backend/ia/llm_providers/provider_factory.py:25-36`) | TBD |
 | Online Library APIs (Biblioteca) | External read-only public-domain book, comic, and manga catalogs | HTTPS REST requests to `gutendex.com`, `openlibrary.org`, `archive.org`, and `api.mangadex.org` (`backend/estudio/biblioteca_apis.py:17-20`, `backend/estudio/biblioteca_apis_extra.py:17-20`) | TBD |
 

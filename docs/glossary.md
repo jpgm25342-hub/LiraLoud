@@ -10,7 +10,7 @@ sources:
   - backend/documento/ocr_engine.py
   - backend/ia/rag_module/nucleo.py
   - backend/ia/traductor.py
-verified: ed42828
+verified: cf3bf22
 status: current
 ---
 
@@ -31,6 +31,7 @@ Canonical domain terms used across LiraLoud's architecture and feature documenta
 | **Biblioteca JSON** | Persistent per-document reading catalog storing last read page, layout geometry (`cortesV`, `limitesH`, `zonasExcluidas`), and segmentation settings. | Favorites list (`favoritos.json`) | `biblioteca.json`, `backend/core/gestor_archivos.py` |
 | **Comic / Manga Mode** | Specialized visual reading mode using RT-DETR INT8 ONNX vignette/bubble detection, R→L & L→R reading order, vignette editor sub-dock, and animated sequence playback. | Standard PDF text-layer narration | `backend/documento/comic_engine.py`, `web/src/engines/comic/` |
 | **Companion Browser Extension** | Separate external Chromium/Edge extension (`liraloud-extension`, tracked outside this repo) sending web pages and PDF URLs to LiraLoud over local HTTP loopback `127.0.0.1:54321`. | Built-in Web Reader engine (`webReaderEngine.ts`) | `backend/estudio/servidor_extension.py`, `backend/estudio/extension_mirror.py` |
+| **ComputeBudget / RamBudgetManager** | Global Horno synthesis concurrency coordinator (`cloud_io`, `local_heavy`, `local_light` pools with dynamic ONNX thread scaling) and dynamic RAM LRU manager (18% RAM bounded 768–2560 MB) preventing CPU oversubscription and OOM. | Hybrid TTS Router (`registry.py`) | `backend/audio/tts/compute_budget.py` |
 | **Cortes Verticales (`cortesV`)** | Vertical dividing lines placed on a PDF canvas to split multi-column layouts into ordered reading columns. | Horizontal column limits (`limitesH`) | `backend/documento/layout_cortes.py`, `web/src/engines/pdf/pdfLayoutCortesEngine.ts` |
 | **CropBox Derotation** | Coordinate matrix conversion mapping between rotated PDF page space and visible display orientation during element editing. | Canvas zoom scaling | `backend/documento/edicion_pdf/`, `web/src/engines/visor/visorGeometriaPure.ts` |
 | **DocLayout-YOLO** | ONNX vision model performing document layout segmentation to detect text blocks, titles, tables, headers, footers, and figures to exclude. | RapidOCR (character recognition) | `backend/documento/layout_engine.py`, `layout_models/` |
@@ -41,6 +42,7 @@ Canonical domain terms used across LiraLoud's architecture and feature documenta
 | **GestorTraduccionHibrida** | Multi-tier translation orchestrator cascading across Google GTX, Google Dict, MyMemory, and offline Argos Translate with MD5 disk caching. | UI internationalization (`web/src/i18n/`) | `backend/ia/traductor.py`, `traducciones_cache.json` |
 | **Hybrid TTS Router** | Hardware-aware dispatcher selecting and routing across local neural TTS engines (Kokoro, Pocket-TTS, Piper, Kitten TTS 2, Coqui VITS, MMS-TTS, OneCore) and optional Edge TTS. | Phase 0 RAG Router | `backend/audio/tts/registry.py`, `backend/audio/motor_audio/` |
 | **Incremental Save** | PyMuPDF save strategy appending edits to the end of a PDF file, falling back to full atomic `.tmp` replacement when `NEEDS_FULL_SAVE` is required. | Undo snapshot cloning (`historial_pdf.py`) | `backend/documento/gestor_documento_edicion_rpc.py` |
+| **In-App Auto-Updater (`Actualizador`)** | Built-in release checker and installer launcher querying GitHub Releases API over whitelisted HTTPS hosts, verifying `sha256sums.txt` before atomic `os.replace`, and respecting `modo_privacidad_estricta`. | Manual GitHub browser download | `backend/core/actualizador.py`, `backend/core/actualizador_rpc.py`, `web/src/components/actualizador/` |
 | **Karaoke Sync / Highlighting** | Real-time word- or sentence-level visual highlighting synchronized with TTS audio progression across PDF coordinates or LiraAI chat spans (`.ia-k-palabra`). | Persistent PDF highlight annotations (`study-notes`) | `web/src/engines/audio/`, `web/src/engines/liraAIAudioEngine.ts` |
 | **LazyModalSlot** | Preact dynamic import wrapper deferring heavy modal bundle loading until the corresponding Nanostore open-state atom becomes true. | Static top-level modal imports | `web/src/components/common/LazyModalSlot.tsx`, `web/src/AppModals.tsx` |
 | **Learning Mode (`Aprendizaje Dual`)** | Bilingual playback mode narrating each sentence in its source language followed immediately by its translated speech. | Translation-only playback | `web/src/engines/audio/karaokeTraduccion.ts` |
@@ -50,6 +52,7 @@ Canonical domain terms used across LiraLoud's architecture and feature documenta
 | **Master Sample Rate (`sr_maestro`)** | Target audio sample rate (e.g., 22,050 Hz or 24,000 Hz) to which heterogeneous TTS outputs are resampled during multi-track audiobook export. | Individual neural TTS engine native rate | `backend/audio/exportador_audio.py`, `backend/audio/pistas_exporter.py` |
 | **Phase 0 Router** | Query-complexity dispatcher inside LiraRAG routing prompts to predefined academic templates, dynamic sub-question decomposition, or direct passage retrieval. | LLM provider factory (`provider_factory.py`) | `backend/ia/rag_module/` |
 | **Pywebview Bridge (`puente_webview`)** | Bidirectional RPC layer registering Python functions (`@eel.expose` / `@puente_webview.expose`) onto `window.pywebview.api` for the Preact SPA. | Localhost HTTP Extension Server (`127.0.0.1:54321`) | `backend/core/webview_bridge.py`, `web/src/core/webviewBridge.ts`, `web/src/types/bridge.d.ts` |
+| **RAM Safety Cushion (`COLCHON_RAM_LIBRE_MB`)** | Minimum 1,536 MB (1.5 GB) free system RAM reserve enforced before preloading favorite TTS voices at startup; omitted voices load on demand and trigger a UI toast notice. | `LIMITE_VOCES_RAM` (max 3 Piper voices in RAM) | `backend/audio/tts/compute_budget.py`, `web/src/core/bootstrap/bootstrapRamNotice.ts` |
 | **RapidOCR** | Local ONNX Runtime OCR engine using PaddleOCR models to extract text and word-level bounding boxes from scanned PDF pages. | DocLayout-YOLO (layout segmentation) | `backend/documento/ocr_engine.py`, `backend/documento/ocr_modelos.py` |
 | **Raycasting (Layout)** | Geometric projection algorithm tracing vertical gutters between text columns until hitting layout obstacles to place `cortesV`. | Visual PDF shape drawing | `backend/documento/layout_cortes.py` |
 | **Reciprocal Rank Fusion (RRF)** | Hybrid retrieval scoring formula (`1 / (60 + rank)`) merging SQLite FTS5 BM25 rankings with ChromaDB vector similarity rankings. | Single-index lexical or vector search | `backend/ia/rag_module/` |

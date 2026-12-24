@@ -14,10 +14,12 @@ Este documento describe la arquitectura modular actual de **LiraLoud**, basada e
   - `http_server.py`: Servidor HTTP local `LiraHttpServer` con `SO_EXCLUSIVEADDRUSE`.
   - `logger_config.py`: Logging persistente rotativo en `app.log`.
   - `gestor_archivos.py`: Lectura y escritura de archivos `.json` de configuración, memoria y biblioteca.
+  - `actualizador.py` y `actualizador_rpc.py`: Auto-actualizador in-app contra GitHub Releases con lista blanca de hosts/redirecciones, verificación SHA-256 (`sha256sums.txt`) y bloqueo en Modo Privacidad Estricta.
+  - `version.py`: Constantes de versión de la aplicación (`APP_VERSION`) y repositorio GitHub.
   - `utils.py`: Utilidades puras compartidas.
 - **`backend/audio/`**: Síntesis de voz, streaming, exportación y control multimedia.
   - `motor_audio/`: Paquete modular de síntesis (`comun.py`, `sintesis.py`, `streaming.py`, `prerender.py`, `exportacion_rpc.py`).
-  - `tts/`: Arquitectura multi-motor con `model_catalog.py`, `catalog_extended.py`, `hybrid_router.py`, `hardware_profiler.py`, `circuit_breaker.py`, `compute_budget.py`, `elbow_solver.py`, `thread_band.py`, `multilingual_engines.py` y `adapters/` (`kokoro_adapter.py`, `pocket_adapter.py`, `piper_adapter.py`, `kitten_adapter.py`, `vits_adapter.py`, `onecore_adapter.py`, `edge_adapter.py`, `base_onnx.py`).
+  - `tts/`: Arquitectura multi-motor con `model_catalog.py`, `catalog_extended.py`, `hybrid_router.py`, `hardware_profiler.py`, `circuit_breaker.py`, `compute_budget.py` (gestión de colchón de 1.5 GB de RAM libre y pools de concurrencia TTS), `elbow_solver.py`, `thread_band.py`, `multilingual_engines.py` y `adapters/` (`kokoro_adapter.py`, `pocket_adapter.py`, `piper_adapter.py`, `kitten_adapter.py`, `vits_adapter.py`, `onecore_adapter.py`, `edge_adapter.py`, `base_onnx.py`).
   - `espeak_lock.py`, `kokoro_engine.py`, `kokoro_catalogo.py`, `kokoro_fonemas.py`, `pocket_engine.py`, `voice_catalogue.py`, `voice_downloader.py`, `voice_lab_rpc.py`, `gestor_voces_rpc.py`, `exportador_audio.py`, `exportador_texto.py`, `pistas_exporter.py`, `media_control.py`, `motor_audio_tutorial.py`.
 - **`backend/documento/`**: Procesamiento de PDF/Word/cómics, edición, traducción, OCR y layout.
   - Módulos RPC: `gestor_documento_rpc.py`, `gestor_documento_pagina_rpc.py`, `gestor_documento_edicion_rpc.py`, `gestor_documento_layout_rpc.py`, `gestor_documento_comic_rpc.py`, `gestor_documento_organizador_rpc.py`, `gestor_documento_traduccion_rpc.py`, `gestor_documento_export_rpc.py`, `gestor_documento_lectura.py`.
@@ -39,17 +41,17 @@ Este documento describe la arquitectura modular actual de **LiraLoud**, basada e
 ### 🌐 Frontend (`web/src/` y `web/css/`)
 - `web/index.html`: Punto de entrada de la SPA Vite (`vite.config.ts`, `tsconfig.json`, `package.json`).
 - `web/src/`:
-  - `core/`: `webviewBridge.ts`, `appServices.ts`, `estadoCore.ts`, `estadoCatalogos.ts`, `bootstrap/`, `dialogos/`, `runtime/`.
+  - `core/`: `webviewBridge.ts`, `appServices.ts`, `estadoCore.ts`, `estadoCatalogos.ts`, `bootstrap/` (incluyendo `bootstrapRamNotice.ts`), `dialogos/`, `runtime/`.
   - `store/`: Estado reactivo con Nanostores.
-  - `components/`: Componentes Preact organizados por dominio (`biblioteca/`, `buscadorPdf/`, `capturaExtraccion/`, `common/LazyModalSlot.tsx`, `config/`, `creditos/`, `diccionario/`, `editor/`, `editorHerramientas/`, `exportadorMP3/`, `figurasPdf/`, `lector/`, `liraAI/`, `notas/`, `ocr/`, `organizarPdf/`, `shell/`, `teatro/`, `tiendaOllama/`, `tiendaVoces/`, `traduccion/`, `tutorial/`, `zenPaneles/`).
-  - `engines/`: Motores de renderizado, karaoke, tutorial y audio en cliente.
+  - `components/`: Componentes Preact organizados por dominio (`actualizador/`, `biblioteca/`, `buscadorPdf/`, `capturaExtraccion/`, `common/LazyModalSlot.tsx`, `config/`, `creditos/` con `creditosCatalogo.ts`, `diccionario/`, `editor/`, `editorHerramientas/`, `exportadorMP3/`, `figurasPdf/`, `lector/`, `liraAI/`, `notas/`, `ocr/`, `organizarPdf/`, `shell/`, `teatro/`, `tiendaOllama/`, `tiendaVoces/`, `traduccion/`, `tutorial/`, `zenPaneles/`).
+  - `engines/`: Motores de renderizado, karaoke, `tutorial/` (Hub Sifu M1–M9 con demos de cómic M8 y storyboard sincronizado) y audio en cliente.
   - `i18n/`: Internacionalización en 10 idiomas (`es`, `en`, `fr`, `de`, `pt`, `ru`, `zh`, `hi`, `ar`, `bn`).
   - `types/`: Contratos TypeScript compartidos y declaraciones del puente RPC (`bridge.d.ts`).
 - `web/css/`: Arquitectura de tokens semánticos sin `!important`:
   - `01-core/` (`variables.css`, `base.css`, `controles.css`, `animations.css`)
   - `02-generales/` (`barra-superior.css`, `menu-zen.css`, `overlays.css`)
   - `03-config/` (`audio.css`, `avanzado.css`, `estilo.css`, `idioma.css`, `shell.css`, `teclado.css`)
-  - `04-funciones/` (`abreviaturas-teatro.css`, `biblioteca.css`, `creditos.css`, `editor-vinietas.css`, `ia.css`, `lanzador.css`, `notas.css`, `ocr-editor.css`, `organizar-pdf.css`, `secuencia-vinietas.css`, `tiendas.css`, `tutorial.css`)
+  - `04-funciones/` (`abreviaturas-teatro.css`, `actualizador.css`, `biblioteca.css`, `creditos.css`, `editor-vinietas.css`, `ia.css`, `lanzador.css`, `notas.css`, `ocr-editor.css`, `organizar-pdf.css`, `secuencia-vinietas.css`, `tiendas.css`, `tutorial.css`)
 
 ---
 

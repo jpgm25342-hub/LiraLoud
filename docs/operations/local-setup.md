@@ -8,7 +8,7 @@ sources:
   - tsconfig.json
   - playwright.config.ts
   - app_principal.pyw
-verified: ed42828
+verified: cf3bf22
 status: current
 ---
 

@@ -1,6 +1,6 @@
 import webbrowser
-import eel
 
+from backend.core.webview_bridge import eel
 from backend.core import actualizador
 
 

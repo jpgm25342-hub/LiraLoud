@@ -7,10 +7,12 @@ sources:
   - backend/core/webview_bridge.py
   - backend/estudio/servidor_extension.py
   - backend/core/gestor_archivos.py
+  - backend/core/actualizador.py
+  - backend/core/actualizador_rpc.py
   - backend/audio/voice_downloader.py
   - backend/ia/rag_module/proveedores.py
   - backend/core/logger_config.py
-verified: ed42828
+verified: cf3bf22
 status: current
 ---
 
@@ -97,6 +99,7 @@ flowchart TD
 | **Boundary 4** (Backend → Local Ollama `127.0.0.1:11434`) | **Denial of Service / Failure** | Unresponsive local daemon blocks backend workers. | Ollama server is crashed or hangs on a large prompt, stalling Python threads. | Requests to Ollama are executed asynchronously in thread pool executors (`concurrent.futures.ThreadPoolExecutor`, `backend/ia/rag_module/proveedores.py:100-150`). | Set explicit connect and read timeouts on Ollama HTTP client requests. |
 | **Boundary 5** (Backend → Cloud APIs) | **Information Disclosure** | User document excerpts leaked to external cloud providers when privacy is desired. | User assumes RAG is 100% offline but has a cloud provider configured, sending document context across the internet. | Privacy Mode toggle blocks cloud voices and restricts execution to local offline models (`backend/estudio/servidor_extension.py:537-555`). | Clearly indicate in the UI whether the active AI provider is local (Ollama) or external cloud (Gemini, Groq, OpenAI). |
 | **Boundary 5** (Backend → Cloud APIs) | **Spoofing / Man-in-the-Middle** | Interception of outbound API keys or prompt text over untrusted networks. | Public Wi-Fi attacker intercepts API calls to Hugging Face or OpenAI. | All outbound requests enforce HTTPS and default TLS certificate verification via `certifi` (`app_principal.pyw:30-36`). | Mitigated by standard TLS 1.2+ certificate pinning and verification. |
+| **Boundary 5** (Backend → GitHub Releases) | **Tampering / Spoofing / Path Traversal** | Malicious redirect, corrupted/trojanized installer binary, or path traversal in release asset filename during in-app auto-update. | Compromised DNS/redirect points installer download to a non-GitHub host, or asset name contains `../`. | `HOSTS_GITHUB_PERMITIDOS` HTTPS-only whitelist, `_GitHubSafeRedirectHandler` blocking non-GitHub redirects (`redirect_no_permitido`), `sanitizar_nombre_instalador` (`^[A-Za-z0-9._-]+\.exe$`, rejecting `/`, `\`, `..`), mandatory `sha256sums.txt` SHA-256 verification before atomic `os.replace` and detached `subprocess.Popen`, and full block when `modo_privacidad_estricta == True` (`backend/core/actualizador.py`). | Mitigated by code; if `sha256_url` is absent on a release, verification is skipped (`sha256_verificado = False`). |
 
 ## Cross-Document References
 

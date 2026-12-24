@@ -5,13 +5,16 @@ sources:
   - app_principal.pyw
   - backend/core/http_server.py
   - backend/core/webview_bridge.py
+  - backend/core/version.py
+  - backend/core/actualizador.py
+  - backend/core/actualizador_rpc.py
   - backend/estudio/servidor_extension.py
   - backend/ia/rag_module/nucleo.py
   - backend/ia/fts_store.py
   - web/src/main.tsx
   - web/src/AppModals.tsx
   - web/index.html
-verified: ed42828
+verified: cf3bf22
 status: current
 ---
 
@@ -77,10 +80,10 @@ flowchart TB
 
 | Container | Technology | Responsibility | Code Location | Deployed As |
 |---|---|---|---|---|
-| Single Page Application (UI) | Preact 10, TypeScript, Vite, Nano Stores | Renders document viewers (PDF canvas, Comic/Manga mode, text editor), audio karaoke playback controls, RAG assistant panels, and `LazyModalSlot` dynamic modal chunks | `web/src/main.tsx`, `web/src/AppModals.tsx`, `web/index.html` | Static assets with Vite manual chunks served by `LiraHttpServer` into Edge WebView2 |
+| Single Page Application (UI) | Preact 10, TypeScript, Vite, Nano Stores | Renders document viewers (PDF canvas, Comic/Manga mode, text editor), audio karaoke playback controls, RAG assistant panels, `ActualizadorModal`, `CreditosModal` (SBOM), and `LazyModalSlot` dynamic modal chunks | `web/src/main.tsx`, `web/src/AppModals.tsx`, `web/index.html` | Static assets with Vite manual chunks served by `LiraHttpServer` into Edge WebView2 |
 | Local Asset Server (`LiraHttpServer`) | Python `wsgiref` + `ThreadingMixIn` + `bottle` | Serves SPA ES modules and CSS on loopback with TCP backlog 128, `SO_EXCLUSIVEADDRUSE` Windows port-hijack guard, and no-cache headers | `backend/core/http_server.py:72-120` | In-process local WSGI server bound to `127.0.0.1` |
 | pywebview Bridge | Python `puente_webview`, Win32 Edge WebView2 | Exposes Python RPC methods dynamically onto `window.pywebview.api` and pushes JavaScript evaluations to the UI (legacy `window.eel` and `web/js/` runtimes retired) | `backend/core/webview_bridge.py:27-118` | In-process Python bridge object attached to `webview.create_window` |
-| RPC Dispatcher & Core State | Python 3.10+ | Centralizes global runtime state (`estado_app`), handles thread-safe coordination, and routes UI events to domain engines | `backend/core/estado_global.py`, `app_principal.pyw:40-85` | In-process Python controller |
+| RPC Dispatcher & Core State | Python 3.10+ | Centralizes global runtime state (`estado_app`), handles thread-safe coordination, routes UI events to domain engines, and manages in-app auto-updates (`actualizador.py`, `actualizador_rpc.py`) | `backend/core/estado_global.py`, `backend/core/actualizador.py`, `backend/core/actualizador_rpc.py`, `app_principal.pyw:40-85` | In-process Python controller |
 | Audio Synthesis Engine | Kokoro-82M (ONNX), Pocket-TTS, Piper ONNX, Kitten TTS 2, Coqui VITS, MMS-TTS, Windows OneCore, Edge TTS | Generates speech audio chunks, manages multi-threaded pre-rendering worker pools, and streams audio data to the player | `backend/audio/motor_audio/`, `backend/audio/tts/registry.py` | In-process multi-threaded background worker pool |
 | Document Processing Engine | PyMuPDF (fitz), DocLayout-YOLO (ONNX), RT-DETR INT8 (ONNX), RapidOCR (ONNX) | Extracts structured text from PDFs/DOCX/EPUB/FB2/CBZ/CBR, computes reading orders, detects comic vignettes/bubbles via RT-DETR, performs local OCR, and handles visual page annotations | `backend/documento/` | In-process Python processing pipelines |
 | RAG & AI Subsystem | LiraRAG, ChromaDB, SQLite FTS5, LLMProviderFactory | Executes hybrid search (BM25 + vector similarity), manages context windows, and interfaces with local Ollama or cloud LLMs | `backend/ia/rag_module/nucleo.py:17-80`, `backend/ia/fts_store.py:65-120` | In-process AI reasoning modules |

@@ -11,7 +11,7 @@ sources:
   - web/src/components/capturaExtraccion/**
   - web/src/core/runtime/capturaRuntime.ts
   - web/src/components/zenPaneles/SubrayadorExtraccionesModal.tsx
-verified: ed42828
+verified: cf3bf22
 status: current
 ---
 

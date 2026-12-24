@@ -4,12 +4,14 @@ owner: TBD
 sources:
   - backend/audio/motor_audio/streaming.py
   - backend/audio/motor_audio/sintesis.py
+  - backend/audio/tts/compute_budget.py
   - backend/audio/gestor_voces_rpc.py
   - backend/audio/voice_downloader.py
   - backend/audio/media_control.py
   - web/src/engines/audio/dspAudioPiper.ts
   - web/src/engines/audio/dspAudioEngine.ts
-verified: ed42828
+  - web/src/core/bootstrap/bootstrapRamNotice.ts
+verified: cf3bf22
 status: current
 ---
 
@@ -62,6 +64,8 @@ sequenceDiagram
 - **Thread-Safe Phonemization**: Concurrent oven workers (`worker_horno`) serialize all native `libespeak-ng` calls through `ESPEAK_GLOBAL_LOCK` (`backend/audio/espeak_lock.py`) to prevent phoneme table corruption.
 - **Comic Vignette Sequence Playback**: In Comic/Manga mode, `secuenciaVinietasEngine.ts` steps through ordered `EscenaVinieta` items, dispatching TTS via `karaokeHablar.ts:hablarTexto` and concurrent SFX groups via `secuenciaSfxPlayer.ts:reproducirGrupoSfxYEsperar`.
 - **Pre-baking Optimization**: The oven (`pasteleria_dict`) indexes results by normalized text, voice ID, and speed multiplier. If the user navigates linearly, sentences are loaded instantly from RAM without invoking ONNX/Torch inference.
+- **ComputeBudget Concurrency & Thread Scaling**: `sintesis.py` acquires a `ComputeBudget.synthesis_slot` (`backend/audio/tts/compute_budget.py`) before synthesis, capping workers by pool (`cloud_io` max 3, `local_heavy` max 1, `local_light` max 2 on Tier 3+ plugged in) and scaling ONNX threads dynamically.
+- **RAM-Aware Favorite Preloading & LRU Eviction**: At startup, `gestionar_ram_favoritos` (`backend/audio/gestor_voces_rpc.py`) checks `puede_precargar_modelo_ram` against `COLCHON_RAM_LIBRE_MB = 1536` (1.5 GB free RAM cushion) and `RamBudgetManager` (18% dynamic RAM ratio bounded 768–2560 MB), while `_recolectar_lru_piper_ram` enforces `LIMITE_VOCES_RAM = 3`. If any favorite voices are omitted to preserve the cushion, `bootstrapRamNotice.ts` (`notificarLimiteRamPrecarga`) displays a warning toast so omitted voices load on demand.
 
 ---
 

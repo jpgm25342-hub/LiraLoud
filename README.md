@@ -46,14 +46,17 @@ So I built **LiraLoud** — a dignified, free, open-source, offline-first all-te
 - **Hybrid AI & RAG (*LiraAI*)**: ChromaDB + SQLite FTS5 Reciprocal Rank Fusion (RRF), exact bounding-box citations back to PDF coordinates, adaptive document-type summaries, 10-language chip routing, and a local **Ollama** GGUF store alongside cloud providers (Gemini, Groq, OpenAI-compatible).
 - **Theater Mode & Reading Filters**: Multi-voice dialogue casting, brush marking mode (`TeatroMarcajeBar`), and global + per-book abbreviation dictionaries.
 - **Study Toolkit & Export Studio**: Obsidian-compatible Markdown notebook (`lira_notas/`), `faster-whisper` + Silero VAD voice dictation, screen region capture, Chrome/Edge companion extension (`liraloud-extension/` on `127.0.0.1:54321`), and MP3/WAV/section/text/PDF export.
-- **Sifu Vertical Tutorial Hub & Multilingual UI**: 10 UI languages (`es`, `en`, `fr`, `de`, `pt`, `ru`, `zh`, `hi`, `ar`, `bn`), distraction-free Zen Mode, semantic CSS token themes (`--ui-contraste`, zero `!important`), and modular audio-synced tutorial lessons.
+- **Sifu Vertical Tutorial Hub & Multilingual UI**: 10 UI languages (`es`, `en`, `fr`, `de`, `pt`, `ru`, `zh`, `hi`, `ar`, `bn`), distraction-free Zen Mode, semantic CSS token themes (`--ui-contraste`, zero `!important`), and the **Sifu Vertical Tutorial Hub** with **9 interactive modules (M1–M9, 29 submodules)** including M8 Comic & Manga practice demos (`comicDemoPorIdioma.json`), audio-synced storyboard cues (`onCueChange`), dual progress persistence, and lazy loading.
+- **In-App Auto-Updater (`v2.2.0`)**: Checks GitHub Releases (`api.github.com/repos/jpgm25342-hub/LiraLoud/releases/latest`, `backend/core/version.py`, `actualizador.py`), enforces a strict GitHub HTTPS host/redirect whitelist (`HOSTS_GITHUB_PERMITIDOS`, `_GitHubSafeRedirectHandler`) and filename traversal sanitization, streams installer downloads with mandatory `sha256sums.txt` SHA-256 verification before launching, respects **Strict Privacy Mode** (blocks all update checks/downloads), and supports startup check, manual check in the Config footer, and per-version skip (`liraloud_update_skipped_version`).
+- **RAM-Aware TTS Preloading & Compute Budget**: `compute_budget.py` and `bootstrapRamNotice.ts` maintain a 1.5 GB free-RAM safety floor (`COLCHON_RAM_LIBRE_MB = 1536`), a dynamic `RamBudgetManager` (18% ceiling bounded 768 MB–2560 MB) with LRU Piper eviction (`LIMITE_VOCES_RAM = 3`), hardware-aware concurrency pools & ONNX thread scaling, and toast notifications when favorite voices defer to on-demand loading.
+- **Credits & Open-Source SBOM Modal**: Built-in `CreditosModal.tsx` and `creditosCatalogo.ts` listing third-party libraries, AI/TTS models, licenses, and icon attributions.
 
 ---
 
 ## Quick Start
 
 ### Option 1: Windows Installer (Recommended)
-1. Download `LiraLoud_Setup.exe` (and optionally `LiraLoud_Setup.exe.sigstore.json`) from the GitHub Releases page (built with **Inno Setup 6**, installer version `2.1.0`).
+1. Download `LiraLoud_Setup.exe` (and optionally `LiraLoud_Setup.exe.sigstore.json`) from the GitHub Releases page (current app version `2.2.0` in `backend/core/version.py`, built with **Inno Setup 6**, installer script version `2.1.0`).
 2. *(Optional)* Verify installer integrity before running:
    - **SHA-256 (PowerShell):**
      ```powershell
@@ -127,9 +130,9 @@ LiraLoud stores user data locally in the application directory (`backend/core/ge
 
 ## Architecture & Repository Layout
 
-- **Frontend (`web/src/`, `web/css/`)**: TypeScript + Preact 10 + Nanostores + Vite 6 SPA (`package.json` `3.0.0-alpha.0`). Uses `LazyModalSlot` for code-split modals, typed `webviewBridge.ts` over `window.pywebview.api`, and semantic CSS tokens (`web/css/01-core/` through `04-funciones/`). Legacy `web/js/` and `window.eel` bridges have been retired.
+- **Frontend (`web/src/`, `web/css/`)**: TypeScript + Preact 10 + Nanostores + Vite 6 SPA (`package.json` `3.0.0-alpha.0`). Uses `LazyModalSlot` for code-split modals (`components/actualizador/`, `CreditosModal.tsx`), typed `webviewBridge.ts` over `window.pywebview.api`, `bootstrapRamNotice.ts`, and semantic CSS tokens (`web/css/01-core/` through `04-funciones/`). Legacy `web/js/` and `window.eel` bridges have been retired.
 - **Backend (`app_principal.pyw`, `backend/`)**: `LiraHttpServer` (`SO_EXCLUSIVEADDRUSE`) + modular packages:
-  - `backend/core/`: global state, `webview_bridge.py`, `http_server.py`, `gestor_archivos.py`, logging.
+  - `backend/core/`: global state, `webview_bridge.py`, `http_server.py`, `gestor_archivos.py`, `actualizador.py`, `actualizador_rpc.py`, `version.py`, logging.
   - `backend/audio/`: `motor_audio/` (streaming, prerender, synthesis, export), `tts/` (adapters, `hybrid_router.py`, `hardware_profiler.py`), Voice Lab, SMTC.
   - `backend/documento/`: `edicion_pdf/`, `elementos_pdf/`, `traduccion_pdf/`, `guardado_seguro.py`, `organizador_pdf.py`, comic detection & ordering, OCR & layout engines.
   - `backend/ia/`: `rag_module/`, `fts_store.py`, `ollama_store.py`, `llm_providers/`, `traductor.py`.
@@ -160,8 +163,8 @@ npm run test:py:fast    # Fast Python unit tests
 
 - **No Telemetry**: LiraLoud does not collect telemetry, analytics, or personal data.
 - **Offline-First**: Local TTS (Kokoro, Piper, Pocket-TTS, Kitten, VITS, MMS, OneCore), RapidOCR, RT-DETR/DocLayout-YOLO, Argos Translate, ChromaDB/FTS5, and Ollama run 100% locally.
-- **Strict Privacy Mode**: Disables cloud TTS (Edge TTS), online translation, and cloud LLM providers.
-- **Optional Network Calls**: Only triggered when you explicitly use Edge TTS, cloud LLM providers, Online Library (*Biblioteca*) APIs, or Hugging Face / Ollama model downloads.
+- **Strict Privacy Mode**: Disables cloud TTS (Edge TTS), online translation, cloud LLM providers, and all GitHub Releases auto-updater checks/downloads.
+- **Optional Network Calls**: Only triggered when you explicitly use Edge TTS, cloud LLM providers, Online Library (*Biblioteca*) APIs, Hugging Face / Ollama model downloads, or the in-app GitHub Releases auto-updater.
 
 ---
 

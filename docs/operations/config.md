@@ -4,6 +4,10 @@ owner: TBD
 sources:
   - backend/core/gestor_archivos.py
   - backend/core/logger_config.py
+  - backend/core/version.py
+  - backend/core/actualizador.py
+  - backend/audio/tts/compute_budget.py
+  - backend/audio/gestor_voces_rpc.py
   - backend/audio/voice_downloader.py
   - backend/audio/kokoro_engine.py
   - backend/audio/kokoro_fonemas.py
@@ -13,7 +17,7 @@ sources:
   - backend/documento/edicion_pdf/fuentes.py
   - backend/estudio/servidor_extension.py
   - app_principal.pyw
-verified: ed42828
+verified: cf3bf22
 status: current
 ---
 
@@ -73,6 +77,8 @@ Logging is configured through `backend/core/logger_config.py:70-120`:
 
 - **Extension HTTP Companion Server**: Listens on `http://127.0.0.1:54321` (`backend/estudio/servidor_extension.py:44`).
 - **Ollama Local LLM Endpoint**: Defaults to `http://127.0.0.1:11434` (`backend/ia/llm_providers/provider_factory.py:33`).
+- **In-App Auto-Updater**: Uses `APP_VERSION` and `GITHUB_RELEASES_API_URL` (`backend/core/version.py`), persists skipped update tags in browser `localStorage` (`liraloud_update_skipped_version` in `web/src/components/actualizador/actualizadorStore.ts`), and stages downloaded installers in `{tempdir}/liraloud_update/` (`backend/core/actualizador.py`).
+- **RAM-Aware TTS Preloading**: Reserves `COLCHON_RAM_LIBRE_MB = 1536` (1.5 GB free RAM cushion) in `backend/audio/tts/compute_budget.py` and enforces `LIMITE_VOCES_RAM = 3` for LRU Piper voice eviction in `backend/audio/gestor_voces_rpc.py`.
 
 ## Open questions
 

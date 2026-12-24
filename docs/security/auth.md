@@ -9,11 +9,13 @@ sources:
   - backend/estudio/biblioteca_apis.py
   - backend/estudio/biblioteca_apis_extra.py
   - backend/core/gestor_archivos.py
+  - backend/core/actualizador.py
+  - backend/core/actualizador_rpc.py
   - backend/audio/voice_downloader.py
   - backend/ia/rag_module/proveedores.py
   - backend/ia/llm_providers/provider_factory.py
   - backend/core/logger_config.py
-verified: ed42828
+verified: cf3bf22
 status: current
 ---
 
@@ -95,6 +97,9 @@ Because LiraLoud runs as a single-user desktop application bound to the local OS
   - Groq, OpenAI, DeepSeek, OpenRouter: Transmitted via HTTP request headers (`Authorization: Bearer <api_key>`) over TLS (`backend/ia/llm_providers/openai_compatible_provider.py`, `backend/ia/rag_module/proveedores.py:45-65`).
 - **Online Library APIs (Biblioteca)**:
   - Read-only unauthenticated HTTPS requests to `gutendex.com`, `openlibrary.org`, `archive.org`, and `api.mangadex.org` (`backend/estudio/biblioteca_apis.py`, `backend/estudio/biblioteca_apis_extra.py`), gated by Strict Privacy Mode when enabled.
+- **In-App Auto-Updater (GitHub Releases)**:
+  - Unauthenticated HTTPS requests to `api.github.com/repos/jpgm25342-hub/LiraLoud/releases/latest` and whitelisted GitHub release CDN hosts (`HOSTS_GITHUB_PERMITIDOS` in `backend/core/actualizador.py:13-20`).
+  - Completely blocked when `estado_app.modo_privacidad_estricta == True` (returns `motivo: "privacidad"`), and all HTTP redirects are validated by `_GitHubSafeRedirectHandler` (`backend/core/actualizador.py:39-46`).
 
 ## Secrets Management
 

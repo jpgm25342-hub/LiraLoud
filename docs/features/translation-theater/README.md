@@ -14,7 +14,7 @@ sources:
   - web/src/core/runtime/traduccionDocRuntime.ts
   - web/src/engines/audio/karaokeTraduccion.ts
   - web/src/components/config/configTraduccionStore.ts
-verified: ed42828
+verified: cf3bf22
 status: current
 ---
 

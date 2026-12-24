@@ -9,11 +9,13 @@ sources:
   - backend/ia/fts_store.py
   - backend/ia/rag_module/nucleo.py
   - backend/audio/tts/registry.py
+  - backend/audio/tts/compute_budget.py
+  - backend/audio/gestor_voces_rpc.py
   - backend/audio/espeak_lock.py
   - scripts/check-v3-cc.mjs
   - scripts/check-v3-rules.mjs
   - Instalador_LiraLoud.iss
-verified: ed42828
+verified: cf3bf22
 status: current
 ---
 
@@ -36,6 +38,7 @@ Every explicit metric in this specification is derived directly from code config
 | Extension Document Handoff | 5.0 seconds maximum HTTP payload wait | Python `requests.post` timeout on `127.0.0.1:54321/abrir` | `app_principal.pyw:49-53` | Enforced on desktop launcher |
 | Lexical Full-Text Search | Offline BM25 ranking via SQLite FTS5 with WAL mode and threading locks | SQLite query execution in `fts_index.sqlite` | `backend/ia/fts_store.py:65-72` | Implemented, thread-safe and offline |
 | Audio Streaming & Worker Pre-bake | Multi-threaded background synthesis pipeline preventing UI freeze | Background worker thread pool | `app_principal.pyw:75-77`, `backend/audio/motor_audio.py` | Active in audio subsystem |
+| TTS Concurrency & RAM Budget | `ComputeBudget` pools (`cloud_io` max 3, `local_heavy` max 1, `local_light` max 2 on Tier 3+ plugged in), dynamic ONNX thread scaling, `RamBudgetManager` (18% RAM bounded 768–2560 MB), and `COLCHON_RAM_LIBRE_MB = 1536` (1.5 GB free RAM cushion) | `ComputeBudget`, `RamBudgetManager`, `puede_precargar_modelo_ram` | `backend/audio/tts/compute_budget.py`, `backend/audio/gestor_voces_rpc.py` | Enforced during Horno synthesis and startup favorite-voice preloading |
 | Cloud LLM Token Tracking | Real-time session accounting per provider (e.g. 1M TPM for Gemini Free Tier, 6k TPM for Groq Free Tier, 8k Context for Ollama) | `token_stats.json` tracking | `backend/ia/rag_module/nucleo.py:62-75` | Tracked dynamically in `LiraRAG` |
 | UI Minimum Resolution | 900 x 620 pixels minimum desktop window | Window creation parameters in `webview.create_window` | `app_principal.pyw:95-103` | Enforced by pywebview runtime |
 | Installation Privilege Requirement | Standard user privileges without UAC elevation requirement | `PrivilegesRequired=lowest` | `Instalador_LiraLoud.iss:25` | Enforced in Inno Setup script |

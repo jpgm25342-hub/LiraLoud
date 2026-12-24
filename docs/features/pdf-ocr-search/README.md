@@ -14,7 +14,7 @@ sources:
   - web/src/core/runtime/buscadorOcrRuntime.ts
   - web/src/engines/pdf/pdfLayoutPure.ts
   - web/src/engines/pdf/pdfLayoutCortesEngine.ts
-verified: ed42828
+verified: cf3bf22
 status: current
 ---
 

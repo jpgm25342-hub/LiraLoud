@@ -8,7 +8,7 @@ sources:
   - web/src/engines/tutorial/tutorialState.ts
   - web/src/engines/tutorial/tutorialAudio.ts
   - web/src/engines/tutorial/tutorialHints.ts
-verified: 347c70e
+verified: cf3bf22
 status: current
 ---
 
@@ -80,4 +80,4 @@ stateDiagram-v2
 - **Full window reload on exit**: `cerrarTutorial` calls `window.location.reload()` after 120ms (`web/src/engines/tutorial/tutorialCicloVida.ts:200`) to guarantee that all patched DOM elements, mock dictionaries, and temporary layout guidelines reset cleanly.
 - **Strict privacy mode block**: When `estado_app.modo_privacidad_estricta` is set to `True`, the backend TTS synthesis immediately aborts with `Modo privacidad activo` (`backend/audio/motor_audio_tutorial.py:68`), which safely triggers the frontend fallback to the browser's local `speechSynthesis` API without crashing.
 - **Extended backward-compatible state**: `tutorial_estado.json` persists `completado`, `modulos_completados`, and `submodulos_completados`, while remaining compatible with legacy `{"completado": true/false}` payloads.
-- **Asynchronous state sync**: Frontend sets `localStorage.setItem('liraloud_tutorial_completado', 'true')` in addition to calling the asynchronous RPC `guardar_estado_tutorial(...)` (`web/src/engines/tutorial/tutorialCicloVida.ts:143`) to provide resilience in webview environments where RPC callbacks might be interrupted by reloads.
+- **Asynchronous state sync**: Frontend persists progress to `localStorage` (`liraloud_tutorial_progreso_v1` and `liraloud_tutorial_completado`) in addition to calling the asynchronous RPC `guardar_estado_tutorial(...)` (`web/src/engines/tutorial/tutorialCicloVida.ts` / `tutorialHub.ts`) to provide resilience in webview environments where RPC callbacks might be interrupted by reloads.

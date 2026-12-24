@@ -3,8 +3,12 @@ title: App Shell, Settings, Zen Mode & i18n — Flows
 owner: TBD
 sources:
   - web/src/main.tsx
+  - web/src/AppModals.tsx
   - web/src/core/webviewBridge.ts
   - web/src/core/bootstrap/bootstrapOnload.ts
+  - web/src/core/bootstrap/bootstrapRamNotice.ts
+  - web/src/components/actualizador/**
+  - web/src/components/config/ConfigFooter.tsx
   - web/src/store/ajustesSync.ts
   - backend/core/gestor_archivos.py
   - web/src/i18n/index.ts
@@ -12,7 +16,7 @@ sources:
   - web/src/engines/herramientas/zenModeEngine.ts
   - web/src/engines/herramientas/atajosEngine.ts
   - web/src/engines/herramientas/atajosPure.ts
-verified: ed42828
+verified: cf3bf22
 status: current
 ---
 
@@ -47,6 +51,7 @@ sequenceDiagram
     Bridge-->>Main: Resolves settings promise
     Main->>Main: Hydrates Nanostores ($ajustes, $modoPrivacidad)
     Main->>Main: bootstrapOnload: finishes asset scans
+    Main->>Main: bootstrapOnload: checks favorite-voice RAM preload (bootstrapRamNotice.ts) & triggers background verificarActualizacionApp()
     Main->>Main: PantallaCarga.retirarPantallaCarga() (fade out)
     Main-->>User: Main application shell visible and ready
 ```

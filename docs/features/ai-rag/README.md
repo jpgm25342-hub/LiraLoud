@@ -12,7 +12,7 @@ sources:
   - web/src/engines/liraAIAudioEngine.ts
   - web/src/engines/liraAIAudioText.ts
   - web/src/engines/liraAIAudioEventos.ts
-verified: ed42828
+verified: cf3bf22
 status: current
 ---
 

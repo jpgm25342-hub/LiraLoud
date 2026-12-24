@@ -8,7 +8,7 @@ sources:
   - backend/audio/motor_audio/exportacion_rpc.py
   - backend/documento/gestor_documento_export_rpc.py
   - web/src/components/exportadorMP3/**
-verified: ed42828
+verified: cf3bf22
 status: current
 ---
 
