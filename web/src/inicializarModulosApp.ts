@@ -26,6 +26,7 @@ import {
   toggleModoRecorteExtraccion,
 } from './components/capturaExtraccion';
 import { inicializarConfigBase } from './components/config';
+import { abrirModalOrganizarPdf, cerrarModalOrganizarPdf } from './components/organizarPdf/organizarPdfState';
 import { abrirModalCreditos, cerrarModalCreditos } from './components/creditos';
 import {
   abrirDiccionario, abrirDiccionarioConPalabra, abrirRenombrarSeccionActual,
@@ -80,17 +81,17 @@ import {
   sincronizarIndicadorTeatroZen, sincronizarVocesLibroTeatro, toggleActorIndividualTeatro,
   type OracionTeatroInput,
 } from './components/teatro';
-import { abrirTiendaOllama, cerrarTiendaOllama, registrarBridgeEelOllama } from './components/tiendaOllama';
-import { abrirTiendaVoces, cerrarTiendaVoces, registrarBridgeEelTiendaVoces } from './components/tiendaVoces';
+import { abrirTiendaOllama, cerrarTiendaOllama, registrarBridgeEelOllama } from './components/tiendaOllama/tiendaOllamaStore';
+import { abrirTiendaVoces, cerrarTiendaVoces, registrarBridgeEelTiendaVoces } from './components/tiendaVoces/tiendaVocesStore';
 import {
-  activarModoCuadroTexto, actualizarAjustesCuadroTexto, cambiarCapaElementoMover,
+  activarModoCuadroTexto, actualizar_progreso_descarga_biblioteca, actualizarAjustesCuadroTexto, cambiarCapaElementoMover,
   cargarYRenderizarElementosMover, cerrarOtrasFuncionesPrincipales, construirApiEditorCursores,
   construirApiPdfEditorUtils, crearCajaTextoFlotante, ejecutarDeshacerMoverElementos,
   eliminarCuadroTextoActual, eliminarElementoMover, guardarCuadroTextoActual,
   inicializarCuadroTextoListeners, inicializarFigurasPdfListeners, iniciarCreacionCuadroTexto,
   iniciarRotacionLibreElemento, limpiarCapaMoverElementos, limpiarEstadoMoverElementos,
   limpiarSeleccionFiguraRecienCreada, posicionarToolbar, posicionarToolbarFiguras,
-  reemplazarImagenElementoMover, registrarSyncMoverLegacy, registrarUiCallbacksFiguras,
+  reemplazarImagenElementoMover, registrarBridgeEelBiblioteca, registrarSyncMoverLegacy, registrarUiCallbacksFiguras,
   reposicionarMarcoFiguraRecienCreada, reproyectarElementosMover, restablecerRotacionImagenMover,
   rotarImagenElementoMover, seleccionarCuadroTexto, seleccionarElementoPendienteMover,
   sincronizarSelectTraduccion, sincronizarTraduccionDesdeZen, toggleEtiquetasZen,
@@ -110,6 +111,10 @@ import { getRuntimeField, initRuntimeDefaults } from './store/runtimeState';
 function inicializarTiendasYNotas(): void {
   registrarBridgeEelOllama();
   registrarBridgeEelTiendaVoces();
+  registrarServiciosApp({
+    abrirModalOrganizarPdf,
+    cerrarModalOrganizarPdf,
+  });
   registrarServiciosApp({
     abrirTiendaOllama, cerrarTiendaOllama, abrirTiendaVoces, cerrarTiendaVoces,
     abrirPanelNotaRapida, cerrarPanelNotaRapida, togglePanelNotaRapida,
@@ -245,6 +250,7 @@ function inicializarExportadorBuscadorOcrCaptura(): void {
     actualizar_progreso_ocr_batch: ocr.actualizar_progreso_ocr_batch, finalizar_batch_ocr: ocr.finalizar_batch_ocr,
     actualizar_progreso_traduccion_doc: traduccionDoc.actualizar_progreso_traduccion_doc,
     finalizar_traduccion_documento: traduccionDoc.finalizar_traduccion_documento,
+    actualizar_progreso_descarga_biblioteca,
     abrir_desde_extension: ocr.abrir_desde_extension, toggleMenuOCR: ocr.toggleMenuOCR,
     cerrarMenuOCR: ocr.cerrarMenuOCR, ejecutarOpcionOCRMenu: ocr.ejecutarOpcionOCRMenu,
     forzarOCRPaginaActual: ocr.forzarOCRPaginaActual,
@@ -267,6 +273,7 @@ function inicializarExportadorBuscadorOcrCaptura(): void {
   });
   ocr.inicializarOcrListeners();
   traduccionDoc.registrarCallbacksTraduccionDoc();
+  registrarBridgeEelBiblioteca();
   registrarBridgeGuardadoSeguro();
   inicializarCuadroTextoListeners();
 }

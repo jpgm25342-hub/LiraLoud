@@ -41,7 +41,7 @@ export function OllamaDescargasPanel() {
           <div
             key={mod}
             id={`ollama-panel-row-${safeId}`}
-            style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-bottom:6px; border-bottom:1px solid rgba(148,163,184,0.2);"
+            style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-bottom:6px; border-bottom:1px solid var(--ui-border-subtle);"
           >
             <div style="flex:1; min-width:0;">
               <div style="font-weight:600; color:inherit; word-break:break-all; font-size:11.5px;">

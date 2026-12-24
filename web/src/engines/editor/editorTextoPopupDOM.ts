@@ -249,7 +249,7 @@ function crearResizeHandlePopup(): HTMLDivElement {
     height: '16px',
     cursor: 'nwse-resize',
     zIndex: '2',
-    background: 'linear-gradient(135deg, transparent 50%, var(--ui-border-strong, #8b949e) 50%)',
+    background: 'linear-gradient(135deg, transparent 50%, var(--ui-border-strong) 50%)',
   });
   return resizeHandle;
 }

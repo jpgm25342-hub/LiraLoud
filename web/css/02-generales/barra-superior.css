@@ -1,3 +1,53 @@
+.pdf-toolbar-inline {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    position: relative;
+}
+
+.fila-controles {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-reproductor {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#texto-lectura {
+    display: none;
+}
+
+.paginacion-container {
+    display: flex;
+    align-items: center;
+}
+
+.btn-nav.custom-nav-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+#input-pagina-actual {
+    width: 40px;
+    margin: 0 5px;
+}
+
+#btn-pdf {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    justify-content: center;
+}
+
 /* --- TABS DE CONFIGURACIÓN --- */
 .tabs-config-header {
     display: flex;
@@ -25,58 +75,58 @@
 
 /* Iluminación verde clara al acercar el ratón (Hover) hacia los iconos de las pestañas */
 .tab-btn:hover:not(.active) {
-    background-color: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background-color: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
     opacity: 1;
     transform: translateY(-1px);
 }
 
 /* Colores SVG dinámicos (Hover) */
 .tab-btn:hover:not(.active) .svg-main {
-    fill: var(--ui-hover-svg-main) !important;
+    fill: var(--ui-hover-svg-main);
 }
 
 .tab-btn:hover:not(.active) .svg-sec {
-    fill: var(--ui-hover-svg-sec) !important;
+    fill: var(--ui-hover-svg-sec);
 }
 
 .tab-btn:hover:not(.active) .svg-ter {
-    fill: var(--ui-hover-svg-ter) !important;
+    fill: var(--ui-hover-svg-ter);
 }
 
 .tab-btn:hover:not(.active) .svg-bg {
-    fill: var(--ui-hover-svg-bg) !important;
+    fill: var(--ui-hover-svg-bg);
 }
 
 .tab-btn:hover:not(.active) .svg-accent {
-    fill: var(--ui-hover-svg-accent) !important;
+    fill: var(--ui-hover-svg-accent);
 }
 
 /* color verde sólido al estar seleccionado (Activo) */
 .tab-btn.active,
 .tab-btn.active:hover {
-    background: var(--ui-active-bg) !important;
-    color: var(--ui-active-ink) !important;
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
     opacity: 1;
     box-shadow: var(--ui-shadow-active);
 }
 
 .tab-btn.active svg.svg-icon,
 .tab-btn.active:hover svg.svg-icon {
-    color: var(--ui-active-ink) !important;
+    color: var(--ui-active-ink);
 }
 
 /* Colores SVG dinámicos [cambia de color los iconos y letras a blanco] (Activo) */
 .tab-btn.active .svg-main {
-    fill: var(--ui-active-ink) !important;
+    fill: var(--ui-active-ink);
 }
 
 .tab-btn.active .svg-sec {
-    fill: var(--ui-on-accent-muted) !important;
+    fill: var(--ui-on-accent-muted);
 }
 
 .tab-btn.active .svg-ter {
-    fill: var(--ui-on-accent-subtle) !important;
+    fill: var(--ui-on-accent-subtle);
 }
 
 /* Confirmación de pulsación (Sistema 1) */
@@ -135,15 +185,15 @@
 
 /* Buscadores de Voz e Idioma Redondeados */
 .combo-contenedor input[type="text"] {
-    border-radius: 20px !important;
-    padding: 6px 12px !important;
+    border-radius: 20px;
+    padding: 6px 12px;
  
 }
 
 
 /* BOTONES DE REPRODUCTOR (Play, Pause, Stop) */
 .btn-reproductor {
-    background-color: transparent !important;
+    background-color: transparent;
     color: var(--ui-ink);
     /* Color base de los íconos */
     transition: all 0.3s ease-in-out;
@@ -154,14 +204,14 @@
 }
 
 .btn-reproductor:hover {
-    background-color: var(--ui-hover-bg) !important;
+    background-color: var(--ui-hover-bg);
     color: var(--ui-hover-ink);
     transform: scale(1.15);
 }
 
 .btn-reproductor:active {
     transform: scale(0.92);
-    background-color: var(--ui-on-accent-tint-hover) !important;
+    background-color: var(--ui-on-accent-tint-hover);
 }
 
 /* NUEVAS CLASES DE BOTONES ESTETICOS */
@@ -173,13 +223,13 @@
 }
 
 .btn-dorado:hover {
-    background-color: var(--ui-control-hover-bg) !important;
+    background-color: var(--ui-control-hover-bg);
     transform: translateY(-2px);
     box-shadow: var(--ui-shadow-card);
 }
 
 .btn-dorado:active {
-    background-color: var(--ui-control-bg) !important;
+    background-color: var(--ui-control-bg);
     transform: scale(0.96);
 }
 
@@ -191,13 +241,13 @@
 }
 
 .btn-azul:hover {
-    background-color: var(--ui-control-hover-bg) !important;
+    background-color: var(--ui-control-hover-bg);
     transform: translateY(-2px);
     box-shadow: var(--ui-shadow-card);
 }
 
 .btn-azul:active {
-    background-color: var(--ui-control-bg) !important;
+    background-color: var(--ui-control-bg);
     transform: scale(0.96);
 }
 
@@ -209,7 +259,7 @@
     padding: 4px 8px;
     border-radius: 6px;
     box-shadow: var(--ui-shadow-card);
-    overflow: visible !important;
+    overflow: visible;
 }
 
 .tool-group {
@@ -262,7 +312,7 @@
 }
 
 .palette.hidden {
-    display: none !important;
+    display: none;
 }
 
 .color-swatch {
@@ -280,8 +330,8 @@
 
 /* GESTOR DE EXTRACCIÓN (#modal-subrayados / #panel-subrayados) */
 .modal-subrayados-overlay {
-    z-index: 100000 !important;
-    pointer-events: auto !important;
+    z-index: 100000;
+    pointer-events: auto;
     background: var(--ui-backdrop-subtle);
     backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
@@ -463,57 +513,90 @@
 
 /* Enable horizontal scrolling without scrollbars on narrow screens to prevent wrapping/squishing */
 .fila-top {
-    overflow: visible !important;
+    overflow: visible;
 }
 
 .fila-ajustes {
-    overflow: visible !important;
+    overflow: visible;
 }
 
 /* Force standard height, padding and capsule shape on all top row buttons/interactive blocks */
 .fila-top .btn-principal,
 .fila-top .btn-secundario,
 .fila-top #btn-abrir-descarga,
+.fila-top #btn-reproducir-secuencia,
+.fila-top #btn-editar-vinietas,
 .fila-top #btn-kofi-global,
 .fila-top #btn-solo-lectura,
 .fila-top summary.btn-secundario {
-    height: 38px !important;
-    padding: 0 16px !important;
-    border-radius: 20px !important;
-    box-sizing: border-box !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 6px !important;
-    font-size: 13px !important;
-    font-weight: bold !important;
-    white-space: nowrap !important;
-    flex-shrink: 0 !important;
-    margin: 0 !important;
-    line-height: 1.2 !important;
-    border: none !important;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 20px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin: 0;
+    line-height: 1.2;
+    border: none;
 }
 
 #btn-kofi-global.hidden-kofi {
-    display: none !important;
+    display: none;
+}
+
+#btn-reproducir-secuencia.oculto-modo,
+#btn-editar-vinietas.oculto-modo {
+    display: none;
+}
+
+#btn-reproducir-secuencia,
+#btn-editar-vinietas {
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    border: 1px solid var(--ui-divider);
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+#btn-reproducir-secuencia:hover,
+#btn-editar-vinietas:hover {
+    background-color: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    transform: translateY(-2px);
+    border-color: var(--ui-divider);
+}
+
+#btn-reproducir-secuencia.activo,
+#btn-editar-vinietas.activo {
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    box-shadow: var(--ui-shadow-card);
 }
 
 #btn-solo-lectura {
     background: var(--ui-control-bg);
     color: var(--ui-control-ink);
-    border: 1px solid var(--ui-divider) !important;
+    border: 1px solid var(--ui-divider);
     cursor: pointer;
     transition: transform 0.2s, background 0.2s, border-color 0.2s, color 0.2s;
 }
 
-#btn-solo-lectura .icon-voz-off { display: none !important; }
-#btn-solo-lectura .icon-voz-on { display: inline-block !important; }
-#btn-solo-lectura.activo .icon-voz-on { display: none !important; }
-#btn-solo-lectura.activo .icon-voz-off { display: inline-block !important; }
+#btn-solo-lectura svg.icon-voz-off,
+#btn-solo-lectura svg.icon-modo-comic { display: none; }
+#btn-solo-lectura svg.icon-voz-on { display: inline-block; }
+#btn-solo-lectura.activo svg.icon-voz-on,
+#btn-solo-lectura.activo svg.icon-modo-comic { display: none; }
+#btn-solo-lectura.activo svg.icon-voz-off { display: inline-block; }
 
 #btn-solo-lectura:hover {
-    background-color: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background-color: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
     transform: translateY(-2px);
     border-color: var(--ui-divider);
 }
@@ -522,6 +605,114 @@
     background: var(--ui-active-bg);
     color: var(--ui-active-ink);
     box-shadow: var(--ui-shadow-card);
+}
+
+
+
+#btn-direccion-comic {
+    align-items: center;
+    justify-content: center;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    transition: transform 0.15s, background 0.15s, color 0.15s;
+}
+
+#btn-direccion-comic:hover {
+    background:var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    transform: translateY(-1px);
+}
+
+#btn-solo-lectura.modo-comic svg.icon-voz-on,
+#btn-solo-lectura.modo-comic svg.icon-voz-off { display: none; }
+#btn-solo-lectura.modo-comic svg.icon-modo-comic { display: inline-block; }
+
+/* ── Popover compacto selector de modo de lectura (estilo lanzador PDF) ── */
+.modo-lectura-popover-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 4490;
+    background: transparent;
+}
+
+.modo-lectura-popover {
+    position: fixed;
+    z-index: 4500;
+    width: 284px;
+    max-width: 92vw;
+    padding: 10px;
+    box-sizing: border-box;
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-divider);
+    border-top: 3px solid var(--ui-accent-warm);
+    border-radius: var(--ui-radius-lg);
+    box-shadow: var(--ui-shadow-modal);
+    animation: liraDialogSlideIn 0.16s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.modo-lectura-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.modo-lectura-opcion {
+    background: var(--ui-card);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-divider);
+    border-radius: var(--ui-radius-md);
+    padding: 10px 6px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    box-shadow: var(--ui-shadow-card);
+    transition: transform 0.16s cubic-bezier(0.34, 1.4, 0.64, 1), background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    user-select: none;
+}
+
+.modo-lectura-opcion:hover {
+    transform: translateY(-2px);
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.modo-lectura-opcion.activo {
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+}
+
+.modo-lectura-opcion-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    transition: transform 0.16s ease;
+}
+
+.modo-lectura-opcion:hover .modo-lectura-opcion-icono {
+    transform: scale(1.1);
+}
+
+.modo-lectura-opcion-titulo {
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+}
+
+.modo-lectura-opcion-sub {
+    font-size: 9.5px;
+    opacity: 0.72;
+    line-height: 1.1;
+    text-align: center;
 }
 
 .btn-zen-teatro-aviso {
@@ -591,58 +782,58 @@ body.modo-minimalista.teatro-activo .btn-zen-teatro-aviso {
 
 /* Reset specific elements list-style for summary */
 .fila-top details summary {
-    list-style: none !important;
-    outline: none !important;
+    list-style: none;
+    outline: none;
 }
 
 .fila-top details summary::-webkit-details-marker {
-    display: none !important;
+    display: none;
 }
 
 /* Standardize the inline PDF toolbar (highlighter, eraser, extraction) to match button height */
 .fila-top .pdf-toolbar-inline {
-    height: 38px !important;
-    padding: 0 8px !important;
-    border-radius: 20px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    box-sizing: border-box !important;
-    background: var(--ui-card) !important;
-    border: 1px solid var(--ui-divider) !important;
-    box-shadow: var(--ui-shadow-card) !important;
-    flex-shrink: 0 !important;
-    gap: 6px !important;
-    margin: 0 !important;
-    overflow: visible !important;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    box-shadow: var(--ui-shadow-card);
+    flex-shrink: 0;
+    gap: 6px;
+    margin: 0;
+    overflow: visible;
 }
 
 /* Align and size inner tools inside the highlighter inline toolbar */
 .fila-top .pdf-toolbar-inline .tool-group {
-    height: 28px !important;
-    align-items: center !important;
+    height: 28px;
+    align-items: center;
 }
 
 .fila-top .pdf-toolbar-inline .tool-btn,
 .fila-top .pdf-toolbar-inline .dropdown-btn {
-    height: 28px !important;
-    padding: 0 8px !important;
-    box-sizing: border-box !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    border-radius: 4px !important;
+    height: 28px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
     color: var(--ui-svg-main);
 }
 
 .fila-top .pdf-toolbar-inline button.btn-secundario {
-    height: 28px !important;
-    width: 28px !important;
-    padding: 0 !important;
-    border-radius: 4px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    background-color: var(--bg-secundario)!important;
+    height: 28px;
+    width: 28px;
+    padding: 0;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-secundario);
 }
 
 #btn-gestor-extraccion {
@@ -653,41 +844,41 @@ body.modo-minimalista.teatro-activo .btn-zen-teatro-aviso {
 
 /* Paginación container standard alignment and sizing */
 .fila-top .paginacion-container {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 2px !important;
-    flex-shrink: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
 }
 
 .fila-top .paginacion-container .btn-nav {
-    height: 38px !important;
-    width: 38px !important;
-    padding: 0 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    border-radius: 50% !important;
-    background: transparent !important;
-    color: var(--ui-ink) !important;
+    height: 38px;
+    width: 38px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ui-ink);
 }
 
 .fila-top .paginacion-container .btn-nav:hover {
-    background: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
 }
 
 .fila-top .paginacion-container input[type="number"] {
-    height: 32px !important;
-    width: 50px !important;
-    border-radius: 6px !important;
-    border: 1px solid var(--ui-divider) !important;
-    background: var(--ui-input-bg) !important;
-    color: var(--ui-ink) !important;
-    padding: 0 4px !important;
-    font-size: 13px !important;
-    text-align: center !important;
-    margin: 0 4px !important;
-    box-sizing: border-box !important;
+    height: 32px;
+    width: 50px;
+    border-radius: 6px;
+    border: 1px solid var(--ui-divider);
+    background: var(--ui-input-bg);
+    color: var(--ui-ink);
+    padding: 0 4px;
+    font-size: 13px;
+    text-align: center;
+    margin: 0 4px;
+    box-sizing: border-box;
 }
 
 
@@ -695,30 +886,30 @@ body.modo-minimalista.teatro-activo .btn-zen-teatro-aviso {
 
 /* Box-columnas (Límites: + -) */
 .fila-top .box-columnas {
-    height: 38px !important;
-    padding: 0 12px !important;
-    border-radius: 20px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    box-sizing: border-box !important;
-    flex-shrink: 0 !important;
-    gap: 6px !important;
-    background: var(--ui-elevated) !important;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    gap: 6px;
+    background: var(--ui-elevated);
 }
 
 .fila-top .box-columnas .btn-mini {
-    height: 24px !important;
-    width: 24px !important;
-    padding: 0 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    border-radius: 50% !important;
-    border: 1px solid var(--ui-divider) !important;
-    background: var(--ui-control-bg) !important;
-    color: var(--ui-control-ink) !important;
-    font-size: 14px !important;
-    font-weight: bold !important;
+    height: 24px;
+    width: 24px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--ui-divider);
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    font-size: 14px;
+    font-weight: bold;
 }
 
 @keyframes rotarInfinito {
@@ -732,71 +923,72 @@ body.modo-minimalista.teatro-activo .btn-zen-teatro-aviso {
 
 /* Robot Auto-Layout: Estado Apagado (Gris sutil) */
 .btn-layout-robot {
-    color: var(--ui-ink-muted) !important;
-    border-color: var(--ui-divider) !important;
-    transition: all 0.2s ease !important;
+    color: var(--ui-ink-muted);
+    border-color: var(--ui-divider);
+    transition: all 0.2s ease;
 }
 
 /* Robot Auto-Layout: Estado Activo (Consistente con paleta 60-30-10) */
 .tool-active-auto-layout {
-    background: var(--ui-active-bg) !important;
-    color: var(--ui-active-ink) !important;
-    border-color: var(--ui-active-bg) !important;
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    border-color: var(--ui-active-bg);
 }
 
 .tool-active-auto-layout svg line {
-    stroke: var(--ui-active-ink) !important;
+    stroke: var(--ui-active-ink);
 }
 
 /* Gear button standard sizing */
 .fila-top .btn-engranaje {
-    height: 38px !important;
-    width: 38px !important;
-    padding: 0 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex-shrink: 0 !important;
-    border-radius: 50% !important;
-    background: transparent !important;
+    height: 38px;
+    width: 38px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: transparent;
 }
 
 .fila-top .btn-engranaje:hover {
-    background: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
 }
 
 .fila-top .btn-engranaje svg {
-    width: 20px !important;
-    height: 20px !important;
+    width: 20px;
+    height: 20px;
 }
 
 /* Premium Star Button for Voice Favorites */
 #btn-pin-voz {
-    background: none !important;
-    border: none !important;
-    cursor: pointer !important;
-    font-size: 18px !important;
-    color: var(--ui-accent-warm) !important;
-    padding: 0 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 28px !important;
-    height: 28px !important;
-    transition: transform 0.2s ease !important;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    color: var(--ui-accent-warm);
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    transition: transform 0.2s ease;
 }
 
 #btn-pin-voz:hover {
-    transform: scale(1.25) !important;
+    transform: scale(1.25);
 }
 
 .fila-top {
-    overflow: visible !important;
-    justify-content: space-between !important;
+    overflow: visible;
+    justify-content: space-between;
 }
 
 .fila-ajustes {
-    overflow: visible !important;
+    overflow: visible;
 }
+
 

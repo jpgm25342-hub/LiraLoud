@@ -29,17 +29,21 @@ function obtenerTargetsFiltrosZenPaso3(): HTMLElement[] {
   return el ? [el] : [];
 }
 
+export function obtenerTargetsFiltrosPaso3(): HTMLElement[] {
+  if (esMinimalistaDom()) return obtenerTargetsFiltrosZenPaso3();
+  const fila = document.querySelector<HTMLElement>('.fila-filtros');
+  return fila ? [fila] : [];
+}
+
 function obtenerTargetsPaso3(): HTMLElement[] {
   if (tutorialState.subEtapaPaso3 === 2) {
-    if (esMinimalistaDom()) return obtenerTargetsFiltrosZenPaso3();
-    const fila = document.querySelector<HTMLElement>('.fila-filtros');
-    return fila ? [fila] : [];
+    return obtenerTargetsFiltrosPaso3();
   }
   const visor = document.getElementById('visor-container');
   return visor ? [visor] : [];
 }
 
-function obtenerInstruccionFiltrosPaso3(): string {
+export function obtenerInstruccionFiltrosPaso3(): string {
   if (esMinimalistaDom()) {
     const pMenu = document.getElementById('zen-panel-menu');
     const menuAbierto = Boolean(pMenu && (pMenu.classList.contains('zen-active') || pMenu.style.display === 'block'));

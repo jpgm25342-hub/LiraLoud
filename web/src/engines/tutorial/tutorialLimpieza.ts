@@ -3,7 +3,26 @@
  * Licensed under the Apache License, Version 2.0
  */
 
+import { cerrarConfiguracion } from '../../components/config/configRendimientoStore';
+import { establecerModoLecturaUI } from '../audio/karaokeControles';
+import { cerrarTiendaVoces } from '../../components/tiendaVoces/tiendaVocesStore';
+import { $modoCapturaTeatro } from '../../components/teatro/teatroState';
+import {
+  $inicioMarcajePendiente,
+  $marcasTeatroBorrador,
+  $marcasTeatroGuardadas,
+  $modoMarcajeTeatroActivo,
+  $paginaInicioMarcaje,
+} from '../../components/teatro/teatroMarcajeStore';
+import { cerrarExploradorSimuladoTutorial } from './tutorialExploradorSimulado';
+import { cerrarEditorVinietas } from '../comic/editorVinietasEngine';
+import { cerrarSecuenciaVinietas } from '../audio/secuenciaVinietasEngine';
+import { $modoLectura } from '../../store';
+import { limpiarDemoComicTutorial } from './demosComic';
+import { limpiarInterceptorPaso1 } from './pasos/pasosLecturaInicio';
 import { tutorialHooks } from './tutorialHooks';
+import { detenerStoryboardPaso } from './tutorialStoryboard';
+import { desinstalarListenerScrollHintsTutorial } from './tutorialHintsScroll';
 import {
   cerrarMenuOcrTour,
   cerrarModalDescargaTour,
@@ -32,6 +51,12 @@ const PASOS_CONFIG_TOUR = new Set([
   'paso_11d_tab_estilo',
   'paso_11e_tab_rendimiento',
   'paso_11f_tab_idioma',
+  'paso_m9_estilo_temas_vivo',
+  'paso_m9_botones_vivo',
+  'paso_m9_resaltado_vivo',
+  'paso_m9_atajos_vivo',
+  'paso_m9_rendimiento_vivo',
+  'paso_estilo_temas_atajos',
 ]);
 
 function limpiarTimersEIntervalosTutorial(): void {
@@ -119,6 +144,14 @@ function cerrarPanelesNotasYGestorAjenos(pasoActualId: string): void {
   }
 }
 
+const PASOS_BROCHA_TEATRO_TOUR = new Set([
+  'paso_m4_brocha_activar',
+  'paso_m4_brocha_pintar',
+  'paso_m4_brocha_probar',
+  'paso_m8_practica_teatro_comic',
+  'paso_m8_practica_secuencia',
+]);
+
 function cerrarPanelesAjenosAlPasoTutorial(pasoActualId: string): void {
   const estaEnTraductor = pasoActualId.includes('trad') || pasoActualId === 'paso_10k_probar_traductor';
   if (!estaEnTraductor) {
@@ -127,23 +160,62 @@ function cerrarPanelesAjenosAlPasoTutorial(pasoActualId: string): void {
     desactivarTraduccionYSubtitulosTour();
   }
   cerrarPanelesNotasYGestorAjenos(pasoActualId);
-  if (pasoActualId !== 'paso_10s_reconocimiento_ocr') cerrarMenuOcrTour();
-  if (pasoActualId !== 'paso_10t_descargar_audio') cerrarModalDescargaTour();
+  const saliendo = !esTutorialActivo() || tutorialState.hubAbierto;
+  if (saliendo || (pasoActualId !== 'paso_m7_ocr_modos' && pasoActualId !== 'paso_10s_reconocimiento_ocr')) {
+    cerrarMenuOcrTour();
+  }
+  if (saliendo || pasoActualId !== 'paso_10t_descargar_audio') {
+    cerrarModalDescargaTour();
+  }
   if (!PASOS_EDICION_TOUR.has(pasoActualId)) setDetailsOpenTour('zen-details-edicion-bar', false);
   if (!PASOS_CONFIG_TOUR.has(pasoActualId)) {
     document.body.classList.remove('tour-config-abierto');
+    cerrarConfiguracion();
     const modalCfg = document.getElementById('modalConfig');
     if (modalCfg) modalCfg.style.display = 'none';
   }
+  if (!esTutorialActivo() || tutorialState.hubAbierto || !PASOS_BROCHA_TEATRO_TOUR.has(pasoActualId)) {
+    limpiarEstadoBrochaTeatroTutorial();
+  }
+}
+
+export function limpiarEstadoComicTutorial(): void {
+  cerrarSecuenciaVinietas();
+  cerrarEditorVinietas();
+  limpiarDemoComicTutorial();
+  if ($modoLectura.get() === 'comic') {
+    establecerModoLecturaUI('libro', { silencioso: true, persistirPreferencia: false });
+  }
+  document.body.classList.remove('modo-comic-activo');
+  const seq = document.getElementById('secuencia-vinietas-overlay');
+  if (seq) seq.style.display = 'none';
+}
+
+export function limpiarEstadoBrochaTeatroTutorial(): void {
+  $modoMarcajeTeatroActivo.set(false);
+  $inicioMarcajePendiente.set(null);
+  $paginaInicioMarcaje.set(null);
+  $marcasTeatroBorrador.set({});
+  $marcasTeatroGuardadas.set({});
+  $modoCapturaTeatro.set('dos_puntos');
 }
 
 export function limpiarListenersCondicionales(): void {
   tutorialHooks.detenerAudioTutorial();
+  detenerStoryboardPaso();
+  limpiarInterceptorPaso1();
+  cerrarExploradorSimuladoTutorial();
+  cerrarTiendaVoces();
   limpiarTimeoutsTutorial();
   limpiarTimersEIntervalosTutorial();
   limpiarListenersPaso3Y4Tutorial();
   tutorialHooks.removerMouseHintPaso3();
   tutorialHooks.removerKeyboardHint();
+  tutorialHooks.removerDragHint();
+  desinstalarListenerScrollHintsTutorial();
+  if (!esTutorialActivo() || tutorialState.hubAbierto) {
+    limpiarEstadoComicTutorial();
+  }
   syncTutorialLegacy({
     tutorialGuiaCorteV: null,
     tutorialGuiaLimiteH: null,
@@ -164,7 +236,8 @@ export function limpiarListenersCondicionales(): void {
     'tour-activo-zen-menu',
     'tour-diccionario-abierto',
     'tour-teatro-abierto',
-    'tour-ia-abierto'
+    'tour-ia-abierto',
+    'tour-tienda-abierta'
   );
   resetearSubEtapasTutorial();
   cerrarPanelesAjenosAlPasoTutorial(tutorialHooks.getPasosTour()[tutorialState.pasoActual]?.id || '');

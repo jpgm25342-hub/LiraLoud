@@ -11,7 +11,7 @@ sources:
   - backend/documento/gestor_documento_rpc.py
   - backend/documento/docx_engine.py
   - backend/estudio/web_reader.py
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 

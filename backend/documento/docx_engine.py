@@ -319,25 +319,43 @@ def convertir_imagen_a_pdf(ruta_imagen: str) -> str:
         return ruta_pdf_salida
 
     logger.info(f"🖼️ [ImageEngine] Convirtiendo imagen '{os.path.basename(ruta_imagen)}' a PDF...")
-    img_doc = fitz.open(ruta_imagen)
+    stream_png = None
     try:
-        rect_orig = img_doc[0].rect
-        w, h = float(rect_orig.width), float(rect_orig.height)
-        # Escalar proporcionalmente a un ancho de lectura cómodo (~595pt A4) si la imagen es muy grande o muy pequeña
-        if w > 0 and h > 0:
-            escala = 595.0 / w if (w > 900.0 or w < 400.0) else 1.0
-            ancho_pag = max(300.0, w * escala)
-            alto_pag = max(300.0, h * escala)
-        else:
-            ancho_pag, alto_pag = 595.0, 842.0
+        img_doc = fitz.open(ruta_imagen)
+        try:
+            rect_orig = img_doc[0].rect
+            w, h = float(rect_orig.width), float(rect_orig.height)
+        finally:
+            img_doc.close()
+    except Exception:
+        # Formatos como .webp no siempre son abiertos directamente por fitz.open; usar Pillow
+        import io
+        from PIL import Image
 
-        pdf_doc = fitz.open()
-        pagina = pdf_doc.new_page(width=ancho_pag, height=alto_pag)
+        with Image.open(ruta_imagen) as pil_img:
+            if pil_img.mode not in ("RGB", "RGBA"):
+                pil_img = pil_img.convert("RGB")
+            w, h = float(pil_img.width), float(pil_img.height)
+            buf = io.BytesIO()
+            pil_img.save(buf, format="PNG")
+            stream_png = buf.getvalue()
+
+    # Escalar proporcionalmente a un ancho de lectura cómodo (~595pt A4) si la imagen es muy grande o muy pequeña
+    if w > 0 and h > 0:
+        escala = 595.0 / w if (w > 900.0 or w < 400.0) else 1.0
+        ancho_pag = max(300.0, w * escala)
+        alto_pag = max(300.0, h * escala)
+    else:
+        ancho_pag, alto_pag = 595.0, 842.0
+
+    pdf_doc = fitz.open()
+    pagina = pdf_doc.new_page(width=ancho_pag, height=alto_pag)
+    if stream_png is not None:
+        pagina.insert_image(fitz.Rect(0, 0, ancho_pag, alto_pag), stream=stream_png)
+    else:
         pagina.insert_image(fitz.Rect(0, 0, ancho_pag, alto_pag), filename=ruta_imagen)
-        pdf_doc.save(ruta_pdf_salida, garbage=1, deflate=True)
-        pdf_doc.close()
-    finally:
-        img_doc.close()
+    pdf_doc.save(ruta_pdf_salida, garbage=1, deflate=True)
+    pdf_doc.close()
 
     return ruta_pdf_salida
 

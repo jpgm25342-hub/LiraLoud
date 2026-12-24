@@ -9,6 +9,7 @@ from typing import List, Dict, Any, Optional
 from backend.ia.rag_module.comun import (
     LLMProviderFactory,
     PLANTILLAS_SUBPREGUNTAS,
+    detectar_tipo_documento,
     run_async_safely,
     logger,
 )
@@ -33,8 +34,19 @@ class RAGConsultasMixin(RAGConsultasSubpreguntasMixin):
         ("resumen", (
             "resumen", "resumir", "de que trata", "de qué trata", "sobre que trata", "sobre qué trata",
             "de que va", "de qué va", "explica el documento", "explicame el documento", "explícame el documento",
-            "puntos principales", "puntos clave", "de que habla", "de qué habla",
+            "puntos principales", "puntos clave", "puntos o resultados", "más importantes", "mas importantes",
+            "de que habla", "de qué habla",
             "summary", "summarize", "what is this document about", "main points", "key points",
+            "most important points",
+            # Chips localizados (FR, DE, PT, AR, BN, HI, RU, ZH)
+            "de quoi traite ce document", "points ou résultats les plus importants",
+            "worum geht es in diesem dokument", "wichtigsten punkte oder ergebnisse",
+            "sobre o que trata este documento", "pontos ou resultados mais importantes",
+            "عمّ يتحدث هذا المستند", "أهم النقاط أو النتائج",
+            "এই নথিটি কী নিয়ে", "সবচেয়ে গুরুত্বপূর্ণ পয়েন্ট বা ফলাফল",
+            "यह दस्तावेज़ किस बारे में है", "सबसे महत्वपूर्ण बिंदु या परिणाम",
+            "о чём этот документ", "самые важные пункты или результаты",
+            "这篇文档主要讲什么", "最重要的观点或结果是什么",
         )),
         ("conceptos", (
             "glosario", "conceptos clave", "terminos tecnicos", "términos técnicos",
@@ -52,25 +64,65 @@ class RAGConsultasMixin(RAGConsultasSubpreguntasMixin):
         )),
     )
 
-    def _enrutar_consulta(self, pregunta: str, tipo_solicitud: Optional[str] = None) -> tuple:
+    def _seleccionar_plantilla_resumen_adaptable(self, doc_id: Optional[str]) -> Dict[str, Any]:
+        """Selecciona la plantilla de resumen adecuada al tipo real de documento."""
+        muestra = ""
+        if doc_id:
+            try:
+                self._asegurar_documento_en_memoria(doc_id)
+                muestra = self.documentos_texto.get(doc_id, "") or ""
+                if not muestra:
+                    chunks = self.documentos_chunks.get(doc_id, []) or []
+                    muestra = "\n".join(str(c.get("texto_puro") or c.get("texto") or "") for c in chunks[:5])
+            except Exception:
+                muestra = ""
+        tipo_doc = detectar_tipo_documento(muestra)
+        mapa = {
+            "academico": "academico",
+            "narrativo": "resumen_narrativo",
+            "tecnico": "resumen_tecnico",
+            "general": "resumen",
+        }
+        clave = mapa.get(tipo_doc, "resumen")
+        logger.info(f"📚 [RAG Resumen Adaptable] Tipo detectado='{tipo_doc}' -> plantilla='{clave}'")
+        return PLANTILLAS_SUBPREGUNTAS[clave]
+
+    def _enrutar_consulta(
+        self,
+        pregunta: str,
+        tipo_solicitud: Optional[str] = None,
+        doc_id: Optional[str] = None,
+    ) -> tuple:
         """
         Fase 0: Enrutador de Complejidad.
-        - Vía 1: Plantillas Predefinidas (Académico, Resumen, Conclusiones, Glosario, Análisis Crítico).
+        - Vía 1: Plantillas Predefinidas (Académico, Resumen adaptable por tipo, Conclusiones, Glosario, Análisis Crítico).
         - Vía 2: Desglose Dinámico con Structured Output (prompts libres largos > 180 chars o con múltiples intenciones).
         - Vía 3: Pase Directo (preguntas cortas / puntuales <= 180 chars).
         """
         idioma_ui = getattr(self, "idioma_ui_activo", None)
         # Vía 1: Solicitudes con plantilla explícita
         if tipo_solicitud and str(tipo_solicitud).lower() in PLANTILLAS_SUBPREGUNTAS:
-            return ("via_1", localizar_plantilla_subpreguntas(PLANTILLAS_SUBPREGUNTAS[str(tipo_solicitud).lower()], idioma_ui))
+            clave_sol = str(tipo_solicitud).lower()
+            plantilla_base = (
+                self._seleccionar_plantilla_resumen_adaptable(doc_id)
+                if clave_sol == "resumen"
+                else PLANTILLAS_SUBPREGUNTAS[clave_sol]
+            )
+            return ("via_1", localizar_plantilla_subpreguntas(plantilla_base, idioma_ui))
 
         preg_norm = (pregunta or "").strip().lower()
         if not preg_norm:
-            return ("via_1", localizar_plantilla_subpreguntas(PLANTILLAS_SUBPREGUNTAS["resumen"], idioma_ui))
+            plantilla_base = self._seleccionar_plantilla_resumen_adaptable(doc_id)
+            return ("via_1", localizar_plantilla_subpreguntas(plantilla_base, idioma_ui))
 
         for clave_plantilla, keywords in self._REGLAS_PLANTILLA_KEYWORDS:
             if any(kw in preg_norm for kw in keywords):
-                return ("via_1", localizar_plantilla_subpreguntas(PLANTILLAS_SUBPREGUNTAS[clave_plantilla], idioma_ui))
+                plantilla_base = (
+                    self._seleccionar_plantilla_resumen_adaptable(doc_id)
+                    if clave_plantilla == "resumen"
+                    else PLANTILLAS_SUBPREGUNTAS[clave_plantilla]
+                )
+                return ("via_1", localizar_plantilla_subpreguntas(plantilla_base, idioma_ui))
 
         # Vía 2: Desglose Dinámico para preguntas libres extensas (> 180 caracteres)
         if len(pregunta.strip()) > 180 or ("?" in pregunta and pregunta.count("?") >= 2):
@@ -303,12 +355,13 @@ class RAGConsultasMixin(RAGConsultasSubpreguntasMixin):
         tipo_solicitud: Optional[str],
         modo_salida: str,
         temperatura: float,
+        contexto_extra: str = "",
     ) -> Optional[Dict[str, Any]]:
         """Enruta la consulta y ejecuta Vía 1 (plantilla) o Vía 2 (desglose), o retorna None para Vía 3."""
         if tipo_solicitud == "personalizado":
             via, plantilla = ("via_2", None) if (modo_salida == "trazabilidad" or len(pregunta.strip()) > 180) else ("via_3", None)
         else:
-            via, plantilla = self._enrutar_consulta(pregunta, tipo_solicitud)
+            via, plantilla = self._enrutar_consulta(pregunta, tipo_solicitud, doc_id=doc_id)
         logger.info(f"🚦 [RAG Enrutador] Consulta dirigida por: {via.upper()} (Modo: {modo_salida})")
 
         subpreguntas = None
@@ -330,6 +383,7 @@ class RAGConsultasMixin(RAGConsultasSubpreguntasMixin):
             modo_salida=modo_salida,
             temperatura=temperatura,
             pregunta_original=texto_usuario,
+            contexto_extra=contexto_extra,
         )
         if resultado.get("exito"):
             self.agregar_mensaje_chat(doc_id=doc_id, role="user", texto=texto_usuario)
@@ -376,6 +430,7 @@ class RAGConsultasMixin(RAGConsultasSubpreguntasMixin):
             tipo_solicitud=tipo_solicitud,
             modo_salida=modo_salida,
             temperatura=temperatura,
+            contexto_extra=contexto_extra,
         )
         if resultado_vias is not None:
             return resultado_vias
@@ -489,17 +544,21 @@ class RAGConsultasMixin(RAGConsultasSubpreguntasMixin):
         self,
         doc_id: str,
         enfoque: str = "general",
-        modo_salida: str = "trazabilidad"
+        modo_salida: str = "trazabilidad",
+        contexto_extra: str = "",
+        ignorar_pdf: bool = False,
     ) -> Dict[str, Any]:
         """
-        Genera resúmenes estructurados según el enfoque solicitado (resumen general, academico, etc.).
+        Genera resúmenes estructurados según el enfoque solicitado (resumen adaptable, academico, etc.).
         """
         tipo_sol = "academico" if enfoque == "academico" else "resumen"
         return self.preguntar_al_documento(
             doc_id=doc_id,
             pregunta="",
             tipo_solicitud=tipo_sol,
-            modo_salida=modo_salida
+            modo_salida=modo_salida,
+            contexto_extra=contexto_extra,
+            ignorar_pdf=ignorar_pdf,
         )
 
     # =========================================================================

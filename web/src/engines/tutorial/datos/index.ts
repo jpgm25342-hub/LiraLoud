@@ -4,6 +4,7 @@
  */
 
 import abreviaturasJson from './datosAbreviaturas.json';
+import comicDemoJson from './comicDemoPorIdioma.json';
 import calibracionJson from './calibracion.json';
 import extraccionEsItJson from './extraccionEsIt.json';
 import extraccionZhBnJson from './extraccionZhBn.json';
@@ -20,6 +21,7 @@ import type {
   DatosTeatroIdioma,
   DatosTraduccionIdioma,
 } from '../types';
+import type { DatosComicDemoIdioma } from '../datosTypes';
 
 export const CALIBRACION_POR_IDIOMA: Record<string, DatosCalibracionIdioma> = calibracionJson;
 export const DEMO_PASO4_POR_IDIOMA: Record<string, DatosPaso4Idioma> = paso4Json;
@@ -31,3 +33,4 @@ export const DEMO_EXTRACCION_POR_IDIOMA: Record<string, DatosExtraccionIdioma> =
   ...extraccionEsItJson,
   ...extraccionZhBnJson,
 };
+export const COMIC_DEMO_POR_IDIOMA: Record<string, DatosComicDemoIdioma> = comicDemoJson;

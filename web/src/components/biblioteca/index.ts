@@ -1,0 +1,1 @@
+export { BibliotecaModal } from './BibliotecaModal';

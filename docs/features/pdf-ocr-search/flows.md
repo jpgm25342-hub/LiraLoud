@@ -10,7 +10,7 @@ sources:
   - backend/documento/gestor_documento_layout_rpc.py
   - web/src/components/ocr/ocrStore.ts
   - web/src/components/buscadorPdf/buscadorPdfStore.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 

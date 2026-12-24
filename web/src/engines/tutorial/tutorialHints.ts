@@ -4,9 +4,14 @@
  */
 
 import { atajoLegibleAgregarLimite, getTourText, teclasDelAtajo } from './tutorialDatos';
+import {
+  calcularPosicionHintEnVisorPure,
+  calcularRectDragHintEnVisorPure,
+  instalarListenerScrollHintsTutorial,
+} from './tutorialHintsScroll';
 import { tutorialHooks } from './tutorialHooks';
 import { esTutorialActivo, getTutorialHostWindow, tutorialState } from './tutorialState';
-import type { PalabraDemoTutorial } from './types';
+import type { OpcionesKeyboardHint, PalabraDemoTutorial } from './types';
 
 const PASOS_MOUSE_HINT_COORD = new Set([
   'paso_3_leer_y_pausar',
@@ -18,6 +23,13 @@ const PASOS_MOUSE_HINT_COORD = new Set([
   'paso_8c_comprobar_desactivado',
   'paso_9b_explicar_dos_puntos',
   'paso_9d_probar_teatro',
+  'paso_m4_brocha_pintar',
+  'paso_m8_practica_margen_vinieta',
+  'paso_m8_practica_borrar_globo',
+  'paso_m8_practica_crear_globo',
+  'paso_m8_practica_orden',
+  'paso_m8_practica_teatro_comic',
+  'paso_m4_brocha_probar',
   'paso_10k_probar_traductor',
   'paso_10l_subrayar_azul',
   'paso_10m_subrayar_rosa',
@@ -102,6 +114,26 @@ function puedeMostrarMouseHintEnCoordenadas(): boolean {
   return !estaLecturaActivaTour();
 }
 
+function reposicionarHintsActivosEnScroll(): void {
+  if (!esTutorialActivo()) return;
+  const m = tutorialState.ultimoHintMouse;
+  if (m && document.getElementById('tour-mouse-hint')) {
+    if (m.tipo === 'elemento' && m.el) {
+      posicionarMouseHintEnElemento(m.el, m.textoBadge, m.tipoClick);
+    } else if (m.tipo === 'coordenadas' && typeof m.pdfX === 'number' && typeof m.pdfY === 'number') {
+      posicionarMouseHintEnCoordenadas(m.pdfX, m.pdfY, m.textoBadge, m.tipoClick);
+    }
+  }
+  const k = tutorialState.ultimoHintKbd;
+  if (k && document.getElementById('tour-keyboard-hint')) {
+    posicionarKeyboardHint(k.pdfX, k.pdfY, k.textoBadge, k.onClickCallback, k.opciones);
+  }
+  const d = tutorialState.ultimoHintDrag;
+  if (d && document.getElementById('tour-drag-guide-hint')) {
+    posicionarDragHintEnCoordenadas(d.pdfX0, d.pdfY0, d.pdfX1, d.pdfY1, d.textoBadge);
+  }
+}
+
 export function posicionarMouseHintEnElemento(
   el: HTMLElement | null,
   textoBadge: string | null = null,
@@ -113,11 +145,18 @@ export function posicionarMouseHintEnElemento(
   if (r.width === 0 && r.height === 0) return;
 
   const hint = asegurarMouseHintDOM(textoBadge || 'Haz clic aquí', tipoClick);
+  if (r.bottom < 0 || r.top > window.innerHeight) {
+    hint.style.display = 'none';
+    return;
+  }
   const screenX = r.left + r.width / 2;
-  const screenY = r.bottom + 8;
+  const hayEspacioAbajo = r.bottom + 76 <= window.innerHeight;
+  const screenY = hayEspacioAbajo ? r.bottom + 12 : Math.max(10, Math.round(r.top - 64));
+  hint.querySelector('.tour-mouse-icon')?.classList.toggle('arrow-up', !hayEspacioAbajo ? false : true);
   hint.style.left = `${Math.max(10, Math.round(screenX - 14))}px`;
   hint.style.top = `${Math.max(10, Math.round(screenY))}px`;
   hint.style.display = 'block';
+  instalarListenerScrollHintsTutorial(reposicionarHintsActivosEnScroll);
 }
 
 export function posicionarMouseHintEnCoordenadas(
@@ -139,17 +178,30 @@ export function posicionarMouseHintEnCoordenadas(
     ? getTourText('tour-paso3-badge-mouse-salto', 'Clic derecho para leer')
     : getTourText('tour-paso3-badge-mouse', 'Clic izquierdo para leer'));
   const hint = asegurarMouseHintDOM(textoMouse, tipoClick);
+  hint.querySelector('.tour-mouse-icon')?.classList.remove('arrow-up');
 
   const canvas = document.getElementById('lienzo-pdf');
   const datos = getTutorialHostWindow()?.datosPagina;
   if (!canvas || !datos) return;
 
   const canvasRect = canvas.getBoundingClientRect();
-  const scaleX = canvasRect.width / (datos.ancho_pagina_pdf || 800);
-  const scaleY = canvasRect.height / (datos.alto_pagina_pdf || 1100);
-  hint.style.left = `${Math.max(10, Math.round(canvasRect.left + pdfX * scaleX - 14))}px`;
-  hint.style.top = `${Math.max(10, Math.round(canvasRect.top + pdfY * scaleY - 56))}px`;
-  hint.style.display = 'block';
+  const visorRect = document.getElementById('visor-container')?.getBoundingClientRect() || null;
+  const pos = calcularPosicionHintEnVisorPure({
+    pdfX,
+    pdfY,
+    anchoPdf: datos.ancho_pagina_pdf || 800,
+    altoPdf: datos.alto_pagina_pdf || 1100,
+    canvasRect,
+    visorRect,
+    offsetX: 14,
+    offsetY: 56,
+    minLeft: 10,
+    minTop: 10,
+  });
+  hint.style.left = `${pos.left}px`;
+  hint.style.top = `${pos.top}px`;
+  hint.style.display = pos.visible ? 'block' : 'none';
+  instalarListenerScrollHintsTutorial(reposicionarHintsActivosEnScroll);
 }
 
 function buscarPalabraSecuencialHint(
@@ -220,28 +272,52 @@ function asegurarKeyboardHintDOM(keysHtml: string): HTMLElement {
   return kbdHint;
 }
 
+function construirHtmlMouseCompactoHint(tipoClick: 'izquierdo' | 'derecho'): string {
+  const clase = tipoClick === 'derecho' ? 'click-derecho' : 'click-izquierdo';
+  return `
+    <div class="tour-mouse-icon tour-mouse-icon-compact ${clase}">
+      <div class="tour-click-ripple"></div>
+      <div class="tour-mouse-left-btn"></div>
+      <div class="tour-mouse-right-btn"></div>
+      <div class="tour-mouse-divider"></div>
+      <div class="tour-mouse-wheel"></div>
+      <div class="tour-mouse-arrow-down"></div>
+    </div>
+  `.trim();
+}
+
+function construirHtmlTeclasHint(opciones?: OpcionesKeyboardHint): string {
+  const teclas = opciones?.teclas?.length ? opciones.teclas : teclasDelAtajo();
+  const keysHtml = teclas
+    .map((k) => `<span class="tour-kbd-btn">${k}</span>`)
+    .join('<span class="tour-kbd-plus">+</span>');
+  if (!opciones?.conMouse) return keysHtml;
+  return `${keysHtml}<span class="tour-kbd-plus">+</span>${construirHtmlMouseCompactoHint(opciones.conMouse)}`;
+}
+
 export function posicionarKeyboardHint(
   pdfX = 390,
   pdfY = 220,
   textoBadge: string | null = null,
-  onClickCallback: (() => void) | null = null
+  onClickCallback: (() => void) | null = null,
+  opciones?: OpcionesKeyboardHint
 ): void {
   if (!esTutorialActivo()) {
     removerKeyboardHint();
     return;
   }
-  tutorialState.ultimoHintKbd = { pdfX, pdfY, textoBadge, onClickCallback };
-  const keysHtml = teclasDelAtajo()
-    .map((k) => `<span class="tour-kbd-btn">${k}</span>`)
-    .join('<span class="tour-kbd-plus">+</span>');
+  tutorialState.ultimoHintKbd = { pdfX, pdfY, textoBadge, onClickCallback, opciones };
+  const keysHtml = construirHtmlTeclasHint(opciones);
   const kbdHint = asegurarKeyboardHintDOM(keysHtml);
+  const esClickeable = typeof onClickCallback === 'function';
+  kbdHint.classList.toggle('tour-keyboard-passive', !esClickeable);
 
   renderizarTourHintBadge(
     document.getElementById('tour-keyboard-badge-text'),
     textoBadge || `${atajoLegibleAgregarLimite()} (o clic aquí)`,
-    'teclado'
+    opciones?.conMouse ? 'cursor' : 'teclado'
   );
-  kbdHint.onclick = typeof onClickCallback === 'function'
+  kbdHint.onclick = esClickeable
     ? (e: MouseEvent) => { e.stopPropagation(); onClickCallback(); }
     : null;
 
@@ -249,16 +325,30 @@ export function posicionarKeyboardHint(
   const datos = getTutorialHostWindow()?.datosPagina;
   if (canvas && datos) {
     const canvasRect = canvas.getBoundingClientRect();
-    const scaleX = canvasRect.width / (datos.ancho_pagina_pdf || 800);
-    const scaleY = canvasRect.height / (datos.alto_pagina_pdf || 1100);
-    kbdHint.style.left = `${Math.max(15, Math.round(canvasRect.left + pdfX * scaleX - 160))}px`;
-    kbdHint.style.top = `${Math.max(15, Math.round(canvasRect.top + pdfY * scaleY - 55))}px`;
+    const visorRect = document.getElementById('visor-container')?.getBoundingClientRect() || null;
+    const pos = calcularPosicionHintEnVisorPure({
+      pdfX,
+      pdfY,
+      anchoPdf: datos.ancho_pagina_pdf || 800,
+      altoPdf: datos.alto_pagina_pdf || 1100,
+      canvasRect,
+      visorRect,
+      offsetX: 160,
+      offsetY: 55,
+      minLeft: 15,
+      minTop: 15,
+    });
+    kbdHint.style.left = `${pos.left}px`;
+    kbdHint.style.top = `${pos.top}px`;
+    kbdHint.style.transform = '';
+    kbdHint.style.display = pos.visible ? 'block' : 'none';
   } else {
     kbdHint.style.left = '50%';
     kbdHint.style.top = '30%';
     kbdHint.style.transform = 'translate(-50%, -50%)';
+    kbdHint.style.display = 'block';
   }
-  kbdHint.style.display = 'block';
+  instalarListenerScrollHintsTutorial(reposicionarHintsActivosEnScroll);
 }
 
 export function removerKeyboardHint(): void {
@@ -270,3 +360,72 @@ export function removerMouseHintPaso3(): void {
   tutorialState.ultimoHintMouse = null;
   document.querySelectorAll('#tour-mouse-hint, .tour-mouse-box').forEach((el) => el.remove());
 }
+
+export function removerDragHint(): void {
+  tutorialState.ultimoHintDrag = null;
+  document.querySelectorAll('#tour-drag-guide-hint').forEach((el) => el.remove());
+}
+
+export function posicionarDragHintEnCoordenadas(
+  pdfX0: number,
+  pdfY0: number,
+  pdfX1: number,
+  pdfY1: number,
+  textoBadge: string | null = null
+): void {
+  if (!esTutorialActivo()) return;
+  tutorialState.ultimoHintDrag = { pdfX0, pdfY0, pdfX1, pdfY1, textoBadge };
+  const canvas = document.getElementById('lienzo-pdf') as HTMLCanvasElement | null;
+  if (!canvas) return;
+  const r = canvas.getBoundingClientRect();
+  if (r.width === 0 || r.height === 0) return;
+
+  const datos = getTutorialHostWindow()?.datosPagina;
+  const anchoPdf = datos?.ancho_pagina_pdf || 800;
+  const altoPdf = datos?.alto_pagina_pdf || 1100;
+  const visor = document.getElementById('visor-container');
+  const visorRect = visor ? visor.getBoundingClientRect() : null;
+  const rect = calcularRectDragHintEnVisorPure({
+    pdfX0,
+    pdfY0,
+    pdfX1,
+    pdfY1,
+    anchoPdf,
+    altoPdf,
+    canvasRect: r,
+    visorRect,
+  });
+
+  let hint = document.getElementById('tour-drag-guide-hint');
+  if (!hint) {
+    hint = document.createElement('div');
+    hint.id = 'tour-drag-guide-hint';
+    hint.innerHTML = [
+      '<div class="tour-drag-guide-frame"></div>',
+      '<div class="tour-drag-guide-selection"></div>',
+      '<div class="tour-drag-guide-cursor">',
+      '  <span class="tour-drag-guide-ripple"></span>',
+      '  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-6.5 1.8L9.8 20z" fill="currentColor"/></svg>',
+      '</div>',
+      '<div class="tour-drag-guide-badge"></div>',
+    ].join('');
+    document.body.appendChild(hint);
+  }
+
+  const badgeEl = hint.querySelector('.tour-drag-guide-badge');
+  if (badgeEl) {
+    badgeEl.textContent = textoBadge || getTourText('tour-paso-m6-drag-badge', 'Mantén clic izquierdo → Arrastra en diagonal → Suelta');
+  }
+
+  if (!rect.visible) {
+    hint.style.display = 'none';
+    return;
+  }
+  hint.style.display = 'block';
+  hint.style.left = `${rect.left}px`;
+  hint.style.top = `${rect.top}px`;
+  hint.style.width = `${rect.width}px`;
+  hint.style.height = `${rect.height}px`;
+  instalarListenerScrollHintsTutorial(reposicionarHintsActivosEnScroll);
+}
+

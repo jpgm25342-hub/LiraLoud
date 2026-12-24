@@ -68,7 +68,7 @@ function GrupoSubrayador() {
 
 export function HerramientasEdicion() {
   return (
-    <div className="pdf-toolbar-inline" style="display: flex; gap: 8px; align-items: center; position: relative;">
+    <div className="pdf-toolbar-inline">
       <GrupoSubrayador />
       <GrupoHerramienta grupo="group-erase" id="btn-erase" titulo="Activar Borrador" i18n="ttl-activar-borrador" herramienta="borrador">
         <IconoBorrador />

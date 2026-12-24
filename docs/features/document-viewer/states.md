@@ -9,7 +9,7 @@ sources:
   - web/src/engines/visor/visorEventosClick.ts
   - web/src/engines/visor/visorCanvasRenderer.ts
   - backend/documento/gestor_documento_rpc.py
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 

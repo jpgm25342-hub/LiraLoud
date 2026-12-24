@@ -132,11 +132,11 @@
 }
 
 .subcard-dashed > div:first-child > div:first-child {
-    color: var(--ui-ink-muted) !important;
+    color: var(--ui-ink-muted);
 }
 
 .subcard-dashed > div:first-child > div:nth-child(2) {
-    color: var(--ui-ink-muted) !important;
+    color: var(--ui-ink-muted);
 }
 
 .detalles-kokoro-lab {
@@ -168,3 +168,4 @@
     background: var(--ui-accent-warm);
     box-shadow: var(--ui-shadow-sm);
 }
+

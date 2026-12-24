@@ -67,6 +67,25 @@ def _resolve_voice_for_language(model: object, requested_voice: str, lang: str) 
     return str(lang_voices[0])
 
 
+def _ensure_kitten_g2p_fallback(lang: str) -> None:
+    """Fall back to Kitten's built-in EspeakG2P if an optional misaki G2P dependency is missing."""
+    espeak_map = {"ja": "ja", "zh": "cmn", "ko": "ko", "vi": "vi"}
+    espeak_lang = espeak_map.get((lang or "").strip().lower())
+    if not espeak_lang:
+        return
+    try:
+        from kittenml.kittentts2_tiny.frontend import espeak as kitten_espeak  # type: ignore
+        from kittenml.kittentts2_tiny.frontend import phonemize_v1  # type: ignore
+    except Exception:
+        return
+    if lang in phonemize_v1._CACHE:
+        return
+    try:
+        phonemize_v1.get_g2p(lang)
+    except (ImportError, ModuleNotFoundError):
+        phonemize_v1._CACHE[lang] = kitten_espeak.EspeakG2P(language=espeak_lang)
+
+
 def _is_mod_available(name: str, check_fn: ModuleCheckFn) -> bool:
     try:
         return check_fn(name)
@@ -149,12 +168,16 @@ class KittenAdapter:
         voice_name = _resolve_voice_for_language(model, requested_voice, lang)
         t0 = time.perf_counter()
         speed = float(request.speed or 1.0)
-        audio = model.generate(  # type: ignore
-            request.text,
-            voice=voice_name,
-            language=lang,
-            speed=speed,
-        )
+        from backend.audio.espeak_lock import ESPEAK_GLOBAL_LOCK
+
+        with ESPEAK_GLOBAL_LOCK:
+            _ensure_kitten_g2p_fallback(lang)
+            audio = model.generate(  # type: ignore
+                request.text,
+                voice=voice_name,
+                language=lang,
+                speed=speed,
+            )
         inf_s = max(0.001, time.perf_counter() - t0)
 
         sr = int(getattr(model, "sample_rate", 24000))
@@ -173,6 +196,50 @@ class KittenAdapter:
             inference_s=inf_s,
             rtfx=rtfx,
         )
+
+    def _resolve_model_id(self, voice_id: str, model_id: str = "") -> str:
+        if model_id:
+            return model_id
+        vid = (voice_id or "").strip().lower()
+        if vid.startswith("kitten-mini:"):
+            return "kitten-tts-2-mini"
+        return "kitten-tts-2-pico"
+
+    def is_loaded(self, voice_id: str, model_id: str = "") -> bool:
+        mid = self._resolve_model_id(voice_id, model_id)
+        repo_id = _KITTEN_REPOS.get(mid)
+        if not repo_id:
+            return False
+        source = self._resolve_source(mid, repo_id, voice_id)
+        pool_key = f"{mid}:{source}"
+        if hasattr(self._pool, "has"):
+            return bool(self._pool.has(pool_key))
+        return pool_key in getattr(self._pool, "_entries", {})
+
+    def preload(self, voice_id: str, threads: int = 2, model_id: str = "") -> bool:
+        mid = self._resolve_model_id(voice_id, model_id)
+        ok, _ = self.is_available(mid)
+        if not ok:
+            return False
+        repo_id = _KITTEN_REPOS.get(mid)
+        if not repo_id:
+            return False
+        source = self._resolve_source(mid, repo_id, voice_id)
+        if source == repo_id:
+            return False
+        pool_key = f"{mid}:{source}"
+        est_mb = get_model_spec(mid).ram_estimate_mb
+        safe_threads = max(1, int(threads))
+        try:
+            self._pool.get_or_create(
+                pool_key,
+                safe_threads,
+                est_mb,
+                lambda t: self._load_model(source, t),
+            )
+            return True
+        except Exception:
+            return False
 
     def unload(self, model_id: str | None = None) -> None:
         prefix = f"{model_id}:" if model_id else None

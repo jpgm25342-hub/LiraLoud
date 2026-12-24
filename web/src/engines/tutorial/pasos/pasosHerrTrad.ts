@@ -86,7 +86,7 @@ export const PASOS_HERR_TRAD: PasoTour[] = [
     },
     posicion: 'adaptable-paso-1',
     getTitulo: () => esMinimalistaDom() && tutorialState.subEtapaZenTraductor === 0
-      ? getTourText('tour-traductor-titulo-zen-menu', '✨ Paso 8.1: Abrir Menú Zen')
+      ? getTourText('tour-traductor-titulo-zen-menu', 'Abrir Menú Zen')
       : getTourText('tour-traductor-titulo', cfgTrad().tituloPaso1),
     getInstruccion: () => {
       const cfg = cfgTrad();

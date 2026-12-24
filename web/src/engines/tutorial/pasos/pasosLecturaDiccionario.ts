@@ -3,6 +3,7 @@
  * Licensed under the Apache License, Version 2.0
  */
 
+import { cerrarDiccionario } from '../../../components/diccionario/diccionarioStore';
 import { DEMO_ABREVIATURAS_POR_IDIOMA } from '../datos';
 import { detectarIdiomaTutorialActivo, getTourText } from '../tutorialDatos';
 import { tutorialHooks } from '../tutorialHooks';
@@ -17,6 +18,7 @@ import {
   actualizarBurbujaCardTour,
   esMinimalistaDom,
   esPasoActivoTour,
+  esperarFinNarracionYEjecutar,
   iniciarMonitorLecturaDemoTour,
   registrarListenerUnicoTour,
   vincularAperturaModalDesdeZenONormal,
@@ -81,7 +83,7 @@ function accionPaso7a(siguiente: () => void): void {
       if (tutorialState.intervalPaso5) clearInterval(tutorialState.intervalPaso5);
       tutorialState.intervalPaso5 = null;
       tutorialHooks.removerMouseHintPaso3();
-      setTimeout(() => siguiente(), 120);
+      esperarFinNarracionYEjecutar(() => esPasoActivoTour('paso_7a_campo_sigla'), siguiente, 120);
     }
   }, 80);
 }
@@ -95,8 +97,9 @@ function vincularCierreModalDiccionario(siguiente: () => void, activarEjemplo: b
     if (yaAvanzo) return;
     yaAvanzo = true;
     tutorialHooks.asegurarEstadoDiccionarioTutorial(activarEjemplo, false);
+    cerrarDiccionario();
     if (modalDicc) modalDicc.style.display = 'none';
-    setTimeout(() => siguiente(), 100);
+    esperarFinNarracionYEjecutar(() => esPasoActivoTour('paso_7b_campo_significado'), siguiente, 100);
   };
   registrarListenerUnicoTour(btnCerrar, avanzar);
   if (modalDicc?.style.display === 'none') {
@@ -166,7 +169,7 @@ function accionPaso8Leer(siguiente: () => void): void {
     },
     onPrimerTickLectura: () => {
       tutorialHooks.removerMouseHintPaso3();
-      actualizarBurbujaCardTour(`<span style="color:#38bdf8; font-weight:bold;">🎙️ ¡Escuchando conversión en vivo!</span><br>📄 <b>En PDF:</b> <i>"${cfg.texto}"</i><br>🔊 <b>Voz:</b> <i>"${cfg.textoExpandido}"</i>`);
+      actualizarBurbujaCardTour(`<span style="color:var(--ui-hover-ink); font-weight:bold;">🎙️ ${getTourText('tour-dicc-escuchando', '¡Escuchando conversión en vivo!')}</span><br>📄 <b>${getTourText('tour-dicc-en-pdf', 'En PDF:')}</b> <i>"${cfg.texto}"</i><br>🔊 <b>${getTourText('tour-dicc-voz', 'Voz:')}</b> <i>"${cfg.textoExpandido}"</i>`);
     },
     onCompletado: () => {
       tutorialHooks.removerMouseHintPaso3();
@@ -185,15 +188,14 @@ export const PASOS_LECTURA_DICCIONARIO: PasoTour[] = [
           return btn ? [btn] : [];
         }
         abrirZenPanelMenuSiCerrado();
-        const btnDicc = (document.getElementById('btn-zen-dicc')
-          || document.querySelector('#zen-panel-menu button[onclick*="abrirDiccionario"]')) as HTMLElement | null;
+        const btnDicc = document.getElementById('btn-zen-dicc');
         return btnDicc ? [btnDicc] : [];
       }
       const btn = document.getElementById('btn-dicc');
       return btn ? [btn] : [];
     },
     posicion: 'adaptable-paso-1',
-    getTitulo: () => getTourText('tour-paso5-titulo', '📖 Paso 5: Abrir Gestor de Abreviaturas'),
+    getTitulo: () => getTourText('tour-paso5-titulo', 'Abrir Gestor de Abreviaturas'),
     getInstruccion: () => {
       if (esMinimalistaDom()) {
         return tutorialState.subEtapaZenDicc === 0
@@ -214,7 +216,7 @@ export const PASOS_LECTURA_DICCIONARIO: PasoTour[] = [
         esSubEtapaMenu: tutorialState.subEtapaZenDicc === 0,
         onAbrirMenuZen: () => { tutorialState.subEtapaZenDicc = 1; tutorialHooks.renderizarPasoTour(); },
         btnZenId: 'btn-zen-dicc',
-        btnZenSelector: '#zen-panel-menu button[onclick*="abrirDiccionario"]',
+        btnZenSelector: '#btn-zen-dicc',
         btnNormalId: 'btn-dicc',
         onAbrirModal: () => setTimeout(() => siguiente(), 60),
       });
@@ -227,7 +229,7 @@ export const PASOS_LECTURA_DICCIONARIO: PasoTour[] = [
       return el ? [el] : [];
     },
     posicion: 'right-panel',
-    getTitulo: () => getTourText('tour-paso5-1-titulo', '📝 Paso 5.1: Capturar o Escribir la Sigla'),
+    getTitulo: () => getTourText('tour-paso5-1-titulo', 'Capturar o escribir la sigla'),
     getInstruccion: () => {
       const cfg = cfgAbrev();
       return getTourText('tour-paso5-1-instruccion', `Con el diccionario abierto se activa el <b>Modo Captura</b>: haz clic directamente sobre la sigla <code>${cfg.siglaEjemplo}</code> en el documento para capturarla automáticamente, o escríbela en el campo <b>'Sigla'</b>.`, cfg as unknown as Record<string, unknown>);
@@ -264,7 +266,7 @@ export const PASOS_LECTURA_DICCIONARIO: PasoTour[] = [
     },
     posicion: 'right-panel',
     getTitulo: () => tutorialState.subEtapaPaso7c === 0
-      ? getTourText('tour-paso5-2-titulo', '🗣️ Paso 5.2: Significado Completo y Guardar')
+      ? getTourText('tour-paso5-2-titulo', 'Significado completo y guardar')
       : getTourText('tour-paso5-3-titulo-b', '✅ ¡Abreviatura Registrada! Ahora Cierra el Panel'),
     getInstruccion: () => {
       const cfg = cfgAbrev();
@@ -277,7 +279,7 @@ export const PASOS_LECTURA_DICCIONARIO: PasoTour[] = [
         return getTourText('tour-paso5-2-detalle', '💡 <i>Puedes editar el texto si quieres, o darle directamente a <b>Guardar</b>. Al guardar, se registrará con su ortografía exacta.</i>');
       }
       const cfg = cfgAbrev();
-      return `<div style="line-height:1.45;"><b>🔄 Vista Previa de Conversión en Vivo:</b><br>📄 <b>En PDF:</b> <i>"${cfg.texto}"</i><br>🔊 <b>La voz leerá:</b> <span style="color:#38bdf8; font-weight:600;">"${cfg.textoExpandido}"</span></div>`;
+      return `<div style="line-height:1.45;"><b>🔄 ${getTourText('tour-dicc-preview-titulo', 'Vista Previa de Conversión en Vivo:')}</b><br>📄 <b>${getTourText('tour-dicc-en-pdf', 'En PDF:')}</b> <i>"${cfg.texto}"</i><br>🔊 <b>${getTourText('tour-dicc-voz-leera', 'La voz leerá:')}</b> <span style="color:var(--ui-hover-ink); font-weight:600;">"${cfg.textoExpandido}"</span></div>`;
     },
     accionCondicional: accionPaso7b,
   },
@@ -286,11 +288,11 @@ export const PASOS_LECTURA_DICCIONARIO: PasoTour[] = [
     targetSelector: '#visor-container',
     posicion: 'top-right',
     sinSpotlightAnim: true,
-    getTitulo: () => getTourText('tour-paso5-3-titulo', '🔊 Paso 5.3: Comprobar Conversión en la Lectura'),
+    getTitulo: () => getTourText('tour-paso5-3-titulo', 'Comprobar conversión en la lectura'),
     getInstruccion: () => getTourText('tour-paso5-3-instruccion', '¡Listo! Haz clic izquierdo sobre el documento para escuchar cómo LiraLoud pronuncia el significado completo de las siglas registradas.'),
     getDetalleExtra: () => {
       const cfg = cfgAbrev();
-      return `<div style="line-height:1.45;">📄 <b>Texto en PDF:</b> <i>"${cfg.texto}"</i><br>🔊 <b>Voz expandida:</b> <span style="color:#38bdf8; font-weight:600;">"${cfg.textoExpandido}"</span></div>`;
+      return `<div style="line-height:1.45;">📄 <b>${getTourText('tour-dicc-texto-pdf', 'Texto en PDF:')}</b> <i>"${cfg.texto}"</i><br>🔊 <b>${getTourText('tour-dicc-voz-expandida', 'Voz expandida:')}</b> <span style="color:var(--ui-hover-ink); font-weight:600;">"${cfg.textoExpandido}"</span></div>`;
     },
     accionCondicional: accionPaso8Leer,
   },

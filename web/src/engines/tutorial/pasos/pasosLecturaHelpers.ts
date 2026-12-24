@@ -3,6 +3,7 @@
  * Licensed under the Apache License, Version 2.0
  */
 
+import { estaNarrandoAudioTutorial } from '../tutorialAudio';
 import { tutorialHooks } from '../tutorialHooks';
 import {
   esTutorialActivo,
@@ -54,6 +55,31 @@ export function registrarListenerUnicoTour(el: HTMLElement | null, fn: () => voi
   tutorialState.targetCondicionalActivo = el;
   tutorialState.listenerCondicionalActivo = fn;
   el.addEventListener(evento, fn, { once: true });
+}
+
+export function esperarFinNarracionYEjecutar(
+  tokenGuard: () => boolean,
+  fn: () => void,
+  retardoMinMs = 280,
+  maxEsperaMs = 20000
+): void {
+  if (!estaNarrandoAudioTutorial()) {
+    const t = setTimeout(() => { if (tokenGuard()) fn(); }, retardoMinMs);
+    tutorialState.timeouts.push(t);
+    return;
+  }
+  const inicio = Date.now();
+  const iv = setInterval(() => {
+    if (!tokenGuard()) {
+      clearInterval(iv);
+      return;
+    }
+    if (!estaNarrandoAudioTutorial() || Date.now() - inicio >= maxEsperaMs) {
+      clearInterval(iv);
+      const t = setTimeout(() => { if (tokenGuard()) fn(); }, 350);
+      tutorialState.timeouts.push(t);
+    }
+  }, 250);
 }
 
 export function abrirZenPanelMenuSiCerrado(): void {

@@ -7,7 +7,7 @@ sources:
   - backend/documento/buscador_pdf.py
   - web/src/components/ocr/ocrStore.ts
   - web/src/components/buscadorPdf/buscadorPdfStore.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 

@@ -249,7 +249,7 @@ function obtenerTextoExitoSubrayado(
   cfg: { exitoSubrayadoAzul?: string; exitoSubrayadoRosa?: string; exitoSubrayado?: string }
 ): string {
   if (esAzul) {
-    return cfg.exitoSubrayadoAzul || '<span style="color:#00ffff; font-weight:bold;">✔ 1ª Oración Subrayada en Azul</span>';
+    return cfg.exitoSubrayadoAzul || '<span style="color:var(--ui-hover-ink); font-weight:bold;">✔ 1ª Oración Subrayada en Azul</span>';
   }
   return cfg.exitoSubrayadoRosa || cfg.exitoSubrayado || '';
 }
@@ -274,7 +274,7 @@ export function simularSubrayadoDemo(color: string, siguiente?: () => void): voi
 function mostrarFlashCapturaDemo(): void {
   const visorEl = document.getElementById('visor-container') || document.body;
   const flash = document.createElement('div');
-  flash.style.cssText = 'position:absolute;inset:0;background:rgba(255,255,255,0.7);z-index:99999;pointer-events:none;transition:opacity 0.4s ease;';
+  flash.style.cssText = 'position:absolute;inset:0;background:var(--ui-panel-glass);z-index:99999;pointer-events:none;transition:opacity 0.4s ease;';
   visorEl.appendChild(flash);
   setTimeout(() => {
     flash.style.opacity = '0';
@@ -283,6 +283,7 @@ function mostrarFlashCapturaDemo(): void {
 }
 
 export function simularCapturaDemo(siguiente?: () => void, customDataUrl?: string): void {
+  tutorialHooks.removerDragHint();
   const cfg = DEMO_EXTRACCION_POR_IDIOMA[detectarIdiomaTutorialActivo()] || DEMO_EXTRACCION_POR_IDIOMA.es;
   tutorialState.demoCapturaHecha = true;
   const esValido = typeof customDataUrl === 'string' && customDataUrl.startsWith('data:image') && customDataUrl.length > 200;
@@ -314,20 +315,29 @@ function aplicarCheckboxIds(ids: string[], activa: boolean): void {
   const safeCheck = getTutorialHostWindow()?.safeCheck;
   for (const id of ids) {
     if (typeof safeCheck === 'function') safeCheck(id, activa);
-    else {
-      const el = document.getElementById(id) as HTMLInputElement | null;
-      if (el) el.checked = activa;
+    const el = document.getElementById(id) as HTMLInputElement | null;
+    if (el) {
+      el.checked = activa;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
     }
   }
+}
+
+function normalizarDestinoSelectTraduccion(codigo: string): string {
+  const norm = String(codigo || '').trim();
+  if (!norm) return 'es';
+  if (norm.toLowerCase() === 'zh') return 'zh-CN';
+  return norm;
 }
 
 function aplicarSelectIds(ids: string[], valor: string): void {
   const safeUI = getTutorialHostWindow()?.safeUI;
   for (const id of ids) {
     if (typeof safeUI === 'function') safeUI(id, valor);
-    else {
-      const el = document.getElementById(id) as HTMLSelectElement | null;
-      if (el) el.value = valor;
+    const el = document.getElementById(id) as HTMLSelectElement | null;
+    if (el) {
+      el.value = valor;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
     }
   }
 }
@@ -338,9 +348,10 @@ export function configurarTraduccionTutorial(
   destino = 'es',
   modo = 'solo_traduccion'
 ): void {
+  const destinoNorm = normalizarDestinoSelectTraduccion(destino);
   aplicarCheckboxIds(['chk-traduccion-activa', 'main-chk-traduccion-activa', 'zen-chk-traduccion-activa'], activa);
   aplicarSelectIds(['sel-traduccion-origen', 'main-sel-traduccion-origen', 'zen-sel-traduccion-origen'], origen);
-  aplicarSelectIds(['sel-traduccion-destino', 'main-sel-traduccion-destino', 'zen-sel-traduccion-destino'], destino);
+  aplicarSelectIds(['sel-traduccion-destino', 'main-sel-traduccion-destino', 'zen-sel-traduccion-destino'], destinoNorm);
   aplicarSelectIds(['sel-traduccion-modo', 'main-sel-traduccion-modo', 'zen-sel-traduccion-modo'], modo);
   if (!activa) {
     const detMain = document.getElementById('details-traduccion-main') as HTMLDetailsElement | null;
@@ -353,12 +364,16 @@ export function configurarTraduccionTutorial(
 
 export function cargarDemoTraduccion(): void {
   const cfg = DEMO_TRADUCCION_POR_IDIOMA[detectarIdiomaTutorialActivo()] || DEMO_TRADUCCION_POR_IDIOMA.es;
+  const destinoNorm = normalizarDestinoSelectTraduccion(cfg.destino);
   const win = getTutorialHostWindow();
   const cache = win?.cacheTraduccionesJS || new Map<string, { texto_traducido: string; origen_detectado: string }>();
   const resCache = { texto_traducido: cfg.textoTraducido, origen_detectado: cfg.origen };
+  const destinosCache = Array.from(new Set([cfg.destino, destinoNorm]));
   for (const m of ['hibrido', 'online', 'offline', 'libre']) {
-    cache.set(`${cfg.origen}-->${cfg.destino}::${m}::${cfg.textoDoc.trim()}`, resCache);
-    cache.set(`auto-->${cfg.destino}::${m}::${cfg.textoDoc.trim()}`, resCache);
+    for (const dest of destinosCache) {
+      cache.set(`${cfg.origen}-->${dest}::${m}::${cfg.textoDoc.trim()}`, resCache);
+      cache.set(`auto-->${dest}::${m}::${cfg.textoDoc.trim()}`, resCache);
+    }
   }
   syncTutorialLegacy({ cacheTraduccionesJS: cache });
 
@@ -367,7 +382,7 @@ export function cargarDemoTraduccion(): void {
     eelObj.traducir_texto_backend = (_txt: string, orig: string) =>
       Promise.resolve({ texto_traducido: cfg.textoTraducido, origen_detectado: orig });
   }
-  configurarTraduccionTutorial(true, cfg.origen, cfg.destino, 'solo_traduccion');
+  configurarTraduccionTutorial(true, cfg.origen, destinoNorm, 'solo_traduccion');
   cargarTextoDemoEnVisor(cfg.textoDoc, cfg.tituloDoc, cfg.subtituloDoc);
 }
 

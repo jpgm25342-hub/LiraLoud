@@ -10,7 +10,7 @@ sources:
   - backend/estudio/gestor_notas.py
   - backend/core/logger_config.py
   - .gitignore
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
@@ -40,7 +40,8 @@ Because LiraLoud is an assistive reading and research tool, it processes user-ow
 | User Document Text Chunks & BM25 Index | Internal | `lira_db/fts_index.sqlite` (SQLite FTS5 + WAL) | Local OS user, SQLite driver | N/A (Local file) | None (Unencrypted SQLite database) | Retained indefinitely to accelerate document search | `backend/ia/fts_store.py:65-90` |
 | Dense Vector Embeddings & Chat History | Internal | `lira_db/` (ChromaDB collections, `chat_history.json`, `token_stats.json`) | Local OS user, ChromaDB / DuckDB | Outbound HTTPS if cloud embedding is used | None (Unencrypted files on local disk) | Retained until user purges document vectors or chat history | `backend/ia/rag_module/nucleo.py:25-70` |
 | OCR Word Boxes & Layout Caches | Internal | `lira_db/ocr_cache/` (JSON cache keyed by page MD5) | Local OS user, RapidOCR engine | N/A (Local file) | None (Plaintext JSON cache) | Retained indefinitely to avoid re-running OCR on identical pages | `backend/documento/ocr_engine.py:40-48` |
-| Reading Library & History | Internal | `biblioteca.json`, `favoritos.json` | Local OS user, Python runtime | N/A (Local file) | None (Plaintext JSON) | Retained across sessions until cleared by user | `backend/core/gestor_archivos.py:18-25` |
+| Reading Library & History | Internal | `biblioteca.json`, `catalogo_biblioteca.json`, `cache_portadas/`, `favoritos.json` | Local OS user, Python runtime | N/A (Local file) | None (Plaintext JSON / image cache) | Retained across sessions until cleared by user | `backend/core/gestor_archivos.py:18-25`, `backend/estudio/gestor_biblioteca.py` |
+| Translation Memory & Tutorial State | Internal | `traduccion_doc_memoria.json`, `tutorial_estado.json` | Local OS user, Python runtime | N/A (Local file) | None (Plaintext JSON) | Retained across sessions | `backend/documento/traduccion_pdf/memoria.py`, `backend/core/gestor_archivos.py:387-410` |
 | Reading Preferences & Phonetic Rules | Public / Internal | `ajustes_lectura.json`, `abreviaturas.json`, `voz_default.json`, `teatro.json` | Local OS user, Extension sync | Loopback HTTP (`127.0.0.1:54321`) | None (Plaintext JSON) | Retained indefinitely | `backend/core/gestor_archivos.py:16-35`, `backend/estudio/servidor_extension.py:318-335` |
 | Offline Voice & AI Models | Public | `piper_voices/`, `kokoro_models/`, `pocket_models/` | Local OS user, ONNX Runtime | HTTPS when downloading from Hugging Face | None (Pre-trained binary ONNX/PyTorch models) | Retained on disk until manually removed | `backend/audio/voice_downloader.py:100-150` |
 | Diagnostic Application Logs | Internal | `app.log` (or `%LOCALAPPDATA%/LiraLoud/app.log`) | Local OS user, Python logger | N/A (Local file) | None (Rotating plaintext log file; API keys sanitized) | Retained via rotating handler (max 10 MB, 5 backups, `TBD (owner: TBD)`) | `backend/core/logger_config.py:45-75` |

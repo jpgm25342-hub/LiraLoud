@@ -13,7 +13,9 @@ import type {
 } from '../../../web/src/types/bridge';
 
 export type EelMockResponseMap = {
-  [K in keyof EelRpcSignatures]?: ReturnType<EelRpcSignatures[K]>;
+  [K in keyof EelRpcSignatures]?: ReturnType<NonNullable<EelRpcSignatures[K]>>;
+} & {
+  traducir_texto?: { ok?: boolean; texto_traducido?: string; traducido?: string };
 };
 
 export interface EelMockCallRecord {
@@ -144,6 +146,8 @@ export const DEFAULT_MOCK_API_KEYS: ApiKeysConfig = {
 
 export const DEFAULT_MOCK_TUTORIAL: EstadoTutorial = {
   completado: true,
+  modulos_completados: [],
+  submodulos_completados: [],
 };
 
 export function buildDefaultEelResponses(
@@ -192,6 +196,41 @@ export function buildDefaultEelResponses(
     registrar_log_frontend: undefined,
     detener_streaming_backend: undefined,
     limpiar_pasteleria: undefined,
+    iniciar_streaming_hibrido: { ok: true, id_sesion: 1 },
+    obtener_chunk_audio: { t: 'fin' },
+    obtener_escenas_vinietas_pagina: { ok: true, escenas: [], direccion: 'ltr' },
+    obtener_imagen_vinieta_escalada: { ok: false, error: 'mock-fallback-canvas' },
+    establecer_comic_solo_globos: { comic_solo_globos: true },
+    obtener_layout_editable_comic: { ok: true, num_pagina: 0, direccion: 'ltr', solo_globos: true, tiene_override: false, vinietas: [], globos: [] },
+    guardar_layout_editable_comic: { ok: true, num_pagina: 0, direccion: 'ltr', solo_globos: true, tiene_override: true, vinietas: [], globos: [] },
+    restaurar_layout_editable_comic: { ok: true, num_pagina: 0, direccion: 'ltr', solo_globos: true, tiene_override: false, vinietas: [], globos: [] },
+    seleccionar_pdfs_multiples: {
+      ok: true,
+      archivos: [
+        { ruta: 'C:/mock/uno.pdf', nombre: 'uno.pdf', total_paginas: 2 },
+        { ruta: 'C:/mock/dos.pdf', nombre: 'dos.pdf', total_paginas: 3 },
+      ],
+    },
+    obtener_info_pdf_organizador: {
+      ok: true,
+      archivo: { ruta: 'C:/mock/abierto.pdf', nombre: 'abierto.pdf', total_paginas: 3 },
+    },
+    obtener_miniaturas_organizador: {
+      ok: true,
+      ruta: 'C:/mock/abierto.pdf',
+      nombre: 'abierto.pdf',
+      total_paginas: 3,
+      inicio: 0,
+      paginas: [
+        { indice: 0, miniatura: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' },
+        { indice: 1, miniatura: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' },
+        { indice: 2, miniatura: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' },
+      ],
+    },
+    juntar_pdfs_como_copia: { ok: true, ruta: 'C:/mock/unido.pdf', total_paginas: 5, archivos_unidos: 2 },
+    aplicar_fusion_pdf_actual: { ok: true, ruta: 'C:/mock/abierto.pdf', total_paginas: 5, archivos_unidos: 2 },
+    guardar_orden_paginas_como_copia: { ok: true, ruta: 'C:/mock/reordenado.pdf', total_paginas: 2 },
+    aplicar_orden_paginas_pdf_actual: { ok: true, ruta: 'C:/mock/abierto.pdf', total_paginas: 2 },
     ...overrides,
   };
 }

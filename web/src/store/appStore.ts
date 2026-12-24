@@ -15,6 +15,7 @@ export const DEFAULT_AJUSTES_LECTURA: AjustesLectura = {
   modo_zen: true,
   etiquetas_zen: true,
   tutorial_completado: false,
+  comic_solo_globos: true,
 };
 
 /** Mapa reactivo tipado con los ajustes de lectura persistidos en Python. */
@@ -37,6 +38,11 @@ export const $rutaPDFActual = atom<string | null>(null);
 
 /** Indica si el motor de lectura/audio está reproduciendo actualmente. */
 export const $leyendo = atom<boolean>(false);
+
+export type ModoLectura = 'libro' | 'sin_lectura' | 'comic';
+
+/** Modo de lectura actual del visor (`libro`, `sin_lectura`, `comic`). */
+export const $modoLectura = atom<ModoLectura>('libro');
 
 export interface AppStoreState {
   ajustes: AjustesLectura;

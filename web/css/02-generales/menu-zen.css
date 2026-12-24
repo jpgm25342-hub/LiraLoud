@@ -8,57 +8,84 @@
 /* ========================================= */
 
 body.modo-minimalista .fila-ajustes>*:not(.fila-controles) {
-    display: none !important;
+    display: none;
+}
+
+body.modo-minimalista #banner-container .fila-top .pdf-toolbar-inline,
+body.modo-minimalista #banner-container #texto-lectura {
+    display: none;
 }
 
 body.modo-minimalista .fila-ajustes {
-    display: flex !important;
-    background: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
+    display: flex;
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
 }
 
 body.modo-minimalista .fila-controles {
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-    overflow: visible !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: visible;
 }
 
-body.modo-minimalista .fila-top>*:not(.fila-controles):not(.paginacion-container):not(#btn-pdf):not(#btn-config):not(#btn-kofi-global):not(#btn-solo-lectura):not(#btn-zen-teatro-aviso) {
-    display: none !important;
+body.modo-minimalista .fila-top>*:not(.fila-controles):not(.paginacion-container):not(.zen-grupo-modo-izq):not(.zen-comic-subdock):not(#btn-pdf):not(#btn-config):not(#btn-reproducir-secuencia):not(#btn-editar-vinietas):not(#btn-kofi-global):not(#btn-solo-lectura):not(#btn-direccion-comic):not(#btn-zen-teatro-aviso):not(#modo-lectura-popover-backdrop):not(#modo-lectura-popover) {
+    display: none;
+}
+
+.zen-grupo-modo-izq,
+.zen-comic-subdock {
+    display: contents;
+}
+
+.zen-comic-subdock-sep {
+    display: none;
 }
 
 body.modo-minimalista .fila-controles>#btn-stop {
-    display: none !important;
+    display: none;
 }
 
-/* Botón Solo Lectura Flotante en Modo Minimalista (Extrema izquierda, simétrico con Ko-fi) */
-body.modo-minimalista #btn-solo-lectura {
-    position: fixed !important;
-    top: 27px !important;
-    left: 25px !important;
-    z-index: 1000 !important;
-    margin: 0 !important;
-    box-shadow: var(--ui-shadow-md) !important;
+/* Contenedor flex flotante izquierda en Modo Minimalista desacoplado (cero solapamiento entre botones) */
+body.modo-minimalista:not(.zen-unir-solo-lectura) .zen-grupo-modo-izq {
+    position: fixed;
+    top: 27px;
+    left: 25px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+body.modo-minimalista #btn-solo-lectura,
+body.modo-minimalista #btn-direccion-comic,
+body.modo-minimalista #btn-editar-vinietas {
+    position: static;
+    margin: 0;
+    box-shadow: var(--ui-shadow-md);
+}
+
+body.modo-minimalista #btn-editar-vinietas.oculto-modo {
+    display: none;
 }
 
 body.modo-minimalista.teatro-activo #btn-zen-teatro-aviso {
-    position: fixed !important;
-    top: 27px !important;
-    left: 156px;
-    z-index: 1000 !important;
-    display: inline-flex !important;
-    margin: 0 !important;
-    box-shadow: var(--ui-shadow-md) !important;
+    position: static;
+    display: inline-flex;
+    margin: 0;
+    box-shadow: var(--ui-shadow-md);
+    background: var(--ui-panel);
+    border-color: var(--ui-control-bg);
+    color: var(--ui-ink);
 }
 
 /* Opción: Unir botón Solo Lectura al menú principal (sin flotar ni sombra) */
 body.modo-minimalista.zen-unir-solo-lectura .fila-top,
 body.modo-minimalista.zen-unir-solo-lectura .fila-ajustes,
 body.modo-minimalista.zen-unir-solo-lectura .fila-controles {
-    display: contents !important;
+    display: contents;
 }
 
 body.modo-minimalista.zen-unir-solo-lectura #btn-pdf {
@@ -66,12 +93,23 @@ body.modo-minimalista.zen-unir-solo-lectura #btn-pdf {
 }
 
 body.modo-minimalista.zen-unir-solo-lectura #btn-solo-lectura {
-    position: static !important;
-    top: auto !important;
-    left: auto !important;
-    z-index: auto !important;
-    margin: 0 !important;
-    box-shadow: none !important;
+    position: static;
+    top: auto;
+    left: auto;
+    z-index: auto;
+    margin: 0;
+    box-shadow: none;
+    order: 2;
+}
+
+body.modo-minimalista.zen-unir-solo-lectura #btn-direccion-comic,
+body.modo-minimalista.zen-unir-solo-lectura #btn-editar-vinietas {
+    position: static;
+    top: auto;
+    left: auto;
+    z-index: auto;
+    margin: 0;
+    box-shadow: none;
     order: 2;
 }
 
@@ -98,48 +136,115 @@ body.modo-minimalista.zen-unir-solo-lectura #btn-zen-menu {
 body.modo-minimalista.zen-unir-solo-lectura #btn-solo-lectura.activo,
 body.ui-dark-mode.modo-minimalista.zen-unir-solo-lectura #btn-solo-lectura,
 body.ui-dark-mode.modo-minimalista.zen-unir-solo-lectura #btn-solo-lectura.activo {
-    box-shadow: none !important;
+    box-shadow: none;
 }
 
 body.modo-minimalista.zen-unir-solo-lectura.teatro-activo #btn-zen-teatro-aviso {
+    position: fixed;
+    top: 27px;
     left: 25px;
+    z-index: 1000;
+}
+
+/* Sub-píldora contextual de Cómic debajo del globo central en Modo Minimalista */
+body.modo-minimalista .zen-comic-subdock {
+    display: none;
+}
+
+body.modo-minimalista .zen-comic-subdock.activo {
+    position: fixed;
+    top: 96px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 94000;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
+    border-radius: 999px;
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-border);
+    box-shadow: var(--ui-shadow-sm);
+}
+
+body.modo-minimalista .zen-comic-subdock.activo .zen-comic-subdock-sep {
+    display: inline-block;
+    width: 1px;
+    height: 16px;
+    background: var(--ui-border);
+    margin: 0 2px;
+    flex-shrink: 0;
+}
+
+body.modo-minimalista .zen-comic-subdock.activo #btn-direccion-comic,
+body.modo-minimalista .zen-comic-subdock.activo #btn-editar-vinietas,
+body.modo-minimalista .zen-comic-subdock.activo #btn-reproducir-secuencia {
+    position: static;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: none;
+    box-shadow: none;
+    background: transparent;
+    color: var(--ui-ink);
+    font-size: 12px;
+    font-weight: 600;
+    margin: 0;
+}
+
+body.modo-minimalista .zen-comic-subdock.activo #btn-direccion-comic {
+    background: var(--ui-card);
+}
+
+body.modo-minimalista .zen-comic-subdock.activo #btn-direccion-comic:hover,
+body.modo-minimalista .zen-comic-subdock.activo #btn-editar-vinietas:hover,
+body.modo-minimalista .zen-comic-subdock.activo #btn-reproducir-secuencia:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    transform: none;
+}
+
+body.modo-minimalista .zen-comic-subdock.activo #btn-editar-vinietas.activo,
+body.modo-minimalista .zen-comic-subdock.activo #btn-reproducir-secuencia.activo {
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
 }
 
 /* Botón Ko-fi Flotante en Modo Minimalista (Extrema derecha, centrado con la barra) */
 body.modo-minimalista #btn-kofi-global {
-    position: fixed !important;
-    top: 27px !important;
-    right: 25px !important;
-    z-index: 1000 !important;
-    margin: 0 !important;
-    box-shadow: var(--ui-shadow-md) !important;
+    position: fixed;
+    top: 27px;
+    right: 25px;
+    z-index: 1000;
+    margin: 0;
+    box-shadow: var(--ui-shadow-md);
 }
 
 body.modo-minimalista #banner-container {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 15px !important;
-    padding: 10px 20px !important;
-    margin: 15px auto !important;
-    width: fit-content !important;
-    background: var(--ui-panel) !important;
-    border-radius: 50px !important;
-    box-shadow: var(--ui-shadow-md) !important;
-    overflow: visible !important;
-    position: relative !important;
-    z-index: 95000 !important;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    padding: 10px 20px;
+    margin: 15px auto;
+    width: fit-content;
+    background: var(--ui-panel);
+    border-radius: 50px;
+    box-shadow: var(--ui-shadow-md);
+    overflow: visible;
+    position: relative;
+    z-index: 95000;
 }
 
 body.modo-minimalista .fila-top {
-    display: flex !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    border: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    overflow: visible !important;
+    display: flex;
+    background: transparent;
+    box-shadow: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
 }
 
 body.modo-minimalista .fila-filtros {
@@ -176,42 +281,42 @@ body.modo-minimalista .paginacion-container:focus-within {
 
 body.modo-minimalista .paginacion-container button,
 body.modo-minimalista .paginacion-container .btn-nav {
-    color: var(--ui-ink) !important;
+    color: var(--ui-ink);
 }
 
 body.modo-minimalista .paginacion-container button:hover,
 body.modo-minimalista .paginacion-container .btn-nav:hover {
-    background: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
 }
 
 body.modo-minimalista .paginacion-container #total-paginas-texto {
-    color: var(--ui-ink-muted) !important;
+    color: var(--ui-ink-muted);
     font-weight: 500;
 }
 
 body.modo-minimalista .paginacion-container input,
 body.modo-minimalista .paginacion-container input[type="number"] {
-    background: var(--ui-input-bg) !important;
-    color: var(--ui-ink) !important;
-    border: 1px solid var(--ui-divider) !important;
-    border-radius: 6px !important;
-    padding: 0 4px !important;
+    background: var(--ui-input-bg);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-divider);
+    border-radius: 6px;
+    padding: 0 4px;
     font-weight: 600;
     transition: all 0.2s ease;
 }
 
 body.modo-minimalista .paginacion-container input:hover,
 body.modo-minimalista .paginacion-container input[type="number"]:hover {
-    border-color: var(--ui-ink-muted) !important;
+    border-color: var(--ui-ink-muted);
 }
 
 body.modo-minimalista .paginacion-container input:focus,
 body.modo-minimalista .paginacion-container input[type="number"]:focus {
-    background: var(--ui-input-bg) !important;
-    border-color: var(--ui-control-bg) !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    outline: none !important;
+    background: var(--ui-input-bg);
+    border-color: var(--ui-control-bg);
+    box-shadow: var(--ui-focus-ring);
+    outline: none;
 }
 
 /* Zen Panels */
@@ -249,7 +354,7 @@ body.modo-minimalista .paginacion-container input[type="number"]:focus {
 
 /* Zen Triggers */
 .btn-zen-only {
-    display: none !important;
+    display: none;
     background: transparent;
     border: none;
     color: var(--ui-ink);
@@ -263,22 +368,22 @@ body.modo-minimalista .paginacion-container input[type="number"]:focus {
 #btn-zen-menu:hover,
 #btn-zen-summary-edicion:hover,
 #btn-zen-dicc:hover {
-    background: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
 }
 
 
 
 body.modo-minimalista .btn-zen-only {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 40px !important;
-    height: 40px !important;
-    padding: 0 !important;
-    border-radius: 50% !important;
-    flex-shrink: 0 !important;
-    box-sizing: border-box !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-sizing: border-box;
 }
 
 .btn-zen-only > svg,
@@ -288,55 +393,55 @@ body.modo-minimalista .btn-zen-only {
 }
 
 details[open] > summary.btn-zen-only {
-    background: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
 }
 
 details[open] > summary.btn-zen-only > svg,
 details[open] > summary.btn-zen-only > svg path {
-    fill: currentColor !important;
-    color: var(--ui-hover-ink) !important;
+    fill: currentColor;
+    color: var(--ui-hover-ink);
 }
 
 /* Reproductor en Modo Minimalista (Fondo circular idéntico a voces y menú) */
 body.modo-minimalista .btn-reproductor,
 body.modo-minimalista #btn-play {
-    width: 40px !important;
-    height: 40px !important;
-    padding: 0 !important;
-    border-radius: 50% !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-    transition: background 0.3s, color 0.3s, transform 0.2s !important;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.3s, color 0.3s, transform 0.2s;
 }
 
 body.modo-minimalista .btn-reproductor:hover,
 body.modo-minimalista #btn-play:hover {
-    background: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
-    border-radius: 50% !important;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    border-radius: 50%;
     transform: scale(1.05);
 }
 
 /* Fix Overflow in Zen Panel */
 .zen-panel .box-columnas,
 .zen-panel .combo-contenedor {
-    box-sizing: border-box !important;
-    max-width: 100% !important;
+    box-sizing: border-box;
+    max-width: 100%;
 }
 
 /* Efecto Hover para SVGs de paginación */
 .custom-nav-btn {
-    background: transparent !important;
-    border: none !important;
+    background: transparent;
+    border: none;
 }
 
 .custom-nav-btn:hover {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
+    background: transparent;
+    border: none;
+    box-shadow: none;
 }
 
 .custom-nav-btn svg {
@@ -346,7 +451,7 @@ body.modo-minimalista #btn-play:hover {
 
 .custom-nav-btn:hover svg {
     opacity: 1;
-    fill: var(--ui-hover-ink) !important;
+    fill: var(--ui-hover-ink);
 }
 
 /* ========================================== */
@@ -358,8 +463,8 @@ body.modo-minimalista #btn-play:hover {
 /* 2. Hover en Modo Oscuro: Convertir a blanco puro (#ffffff) al pasar el cursor */
 
 .btn-zen-zoom-ctrl:hover {
-    background: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
 }
 
 .zen-grid-menu {
@@ -393,8 +498,12 @@ body.modo-minimalista #btn-play:hover {
     user-select: none;
 }
 
+#zen-panel-menu {
+    flex-direction: column;
+}
+
 #zen-panel-menu.zen-sin-etiquetas .zen-btn-label {
-    display: none !important;
+    display: none;
 }
 
 #zen-panel-menu.zen-sin-etiquetas .zen-grid-item {
@@ -444,16 +553,16 @@ body.modo-minimalista #btn-play:hover {
 details[open] > summary.zen-icon-btn,
 #btn-zen-dicc:hover {
     transform: scale(1.1);
-    background-color: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
+    background-color: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
     box-shadow: var(--ui-shadow-sm);
 }
 
 .zen-icon-btn:hover svg,
 details[open] > summary.zen-icon-btn svg,
 #btn-zen-dicc:hover svg {
-    color: var(--ui-hover-ink) !important;
-    stroke: var(--ui-hover-ink) !important;
+    color: var(--ui-hover-ink);
+    stroke: var(--ui-hover-ink);
 }
 
 .zen-icon-btn:active {
@@ -467,6 +576,33 @@ details[open] > summary.zen-icon-btn svg,
     transition: transform 0.2s ease;
 }
 
+.svg-icon-biblioteca {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+    stroke: none;
+    display: block;
+    flex-shrink: 0;
+}
+
+.svg-icon-ordenar-pdf {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    display: block;
+    flex-shrink: 0;
+}
+
+.svg-icon-rango-paginas {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    stroke: none;
+    display: block;
+    flex-shrink: 0;
+}
+
 /* Popups desplegables en Menú Zen (Filtros, Límites, OCR, Traducción) */
 .zen-dropdown-popup {
     position: absolute;
@@ -478,7 +614,7 @@ details[open] > summary.zen-icon-btn svg,
     border-radius: 10px;
     box-shadow: var(--ui-shadow-menu);
     padding: 12px;
-    z-index: 99999 !important;
+    z-index: 99999;
     border: 1px solid var(--ui-divider);
     box-sizing: border-box;
 }
@@ -524,21 +660,26 @@ details[open] > summary.zen-icon-btn svg,
     flex-shrink: 0;
 }
 
+.zen-ocr-item .svg-icon-rango-paginas {
+    width: 18px;
+    height: 18px;
+}
+
 .zen-ocr-item:not(:hover):not(.tool-active-underline) svg {
-    color: var(--ui-ink) !important;
+    color: var(--ui-ink);
 }
 
 /* Indicador de función activada (Ctrl+U: Subrayado en texto e icono) */
 .zen-ocr-item.tool-active-underline {
-    text-decoration: underline !important;
-    text-decoration-thickness: 2px !important;
-    text-underline-offset: 3px !important;
-    font-weight: 700 !important;
-    color: var(--ui-hover-ink) !important;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    font-weight: 700;
+    color: var(--ui-hover-ink);
 }
 
 .zen-ocr-item.tool-active-underline svg {
-    color: var(--ui-hover-ink) !important;
+    color: var(--ui-hover-ink);
 }
 
 .zen-color-swatch {
@@ -641,4 +782,168 @@ details[open] > summary.zen-icon-btn svg,
 .trad-doc-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+.trad-doc-btn .svg-icon-rango-paginas {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    stroke: none;
+    flex-shrink: 0;
+}
+
+/* ========================================== */
+/* SELECTOR DE IDIOMAS DE TRADUCCIÓN          */
+/* ========================================== */
+.trad-combo {
+    position: relative;
+    width: 100%;
+}
+
+.trad-combo-box {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: var(--ui-radius-sm);
+    border: 1px solid var(--ui-divider);
+    background: var(--ui-input-bg);
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.trad-combo-box:focus-within {
+    border-color: var(--ui-hover-ink);
+    box-shadow: var(--ui-focus-ring);
+}
+
+.trad-combo-input {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 6px;
+    font-size: 12px;
+    border: none;
+    background: transparent;
+    color: var(--ui-ink);
+    outline: none;
+}
+
+.trad-combo-input::placeholder {
+    color: var(--ui-ink-muted);
+}
+
+.trad-combo-arrow {
+    flex-shrink: 0;
+    padding: 4px 7px;
+    font-size: 11px;
+    line-height: 1;
+    border: none;
+    border-left: 1px solid var(--ui-divider);
+    background: transparent;
+    color: var(--ui-ink-muted);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.trad-combo-arrow:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.trad-combo-list {
+    position: absolute;
+    top: calc(100% + 3px);
+    left: 0;
+    right: 0;
+    z-index: 50;
+    max-height: 190px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 3px;
+    border-radius: var(--ui-radius-sm);
+    border: 1px solid var(--ui-divider);
+    background: var(--ui-card);
+    box-shadow: var(--ui-shadow-md);
+}
+
+.trad-combo-list.expandida {
+    max-height: 290px;
+}
+
+.trad-combo-item,
+.trad-combo-more {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    padding: 5px 8px;
+    font-size: 12px;
+    text-align: left;
+    border: none;
+    border-radius: var(--ui-radius-sm);
+    background: transparent;
+    color: var(--ui-ink);
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.trad-combo-item-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.trad-combo-dl-icon {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    color: var(--ui-ink-muted);
+    fill: none;
+    stroke: currentColor;
+}
+
+.trad-combo-item:hover .trad-combo-dl-icon,
+.trad-combo-item.activo .trad-combo-dl-icon {
+    color: currentColor;
+}
+
+.trad-combo-item:hover,
+.trad-combo-more:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.trad-combo-item.activo {
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    font-weight: 600;
+}
+
+.trad-combo-more {
+    margin-top: 3px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--ui-divider);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ui-ink-muted);
+    text-align: center;
+}
+
+.trad-combo-vacio {
+    padding: 6px 8px;
+    font-size: 11.5px;
+    color: var(--ui-ink-muted);
+    text-align: center;
+}
+
+.trad-combo-native-select {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
 }

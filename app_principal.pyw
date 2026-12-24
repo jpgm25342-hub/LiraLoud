@@ -34,6 +34,7 @@ except Exception:
 
 # 3. Protocolo de identidad híbrida (EXE congelado vs Script de desarrollo)
 from backend.core.estado_global import estado_app
+from backend.core.http_server import LiraHttpServer
 from backend.core.webview_bridge import eel, puente_webview
 
 if len(sys.argv) > 1:
@@ -66,6 +67,7 @@ eel.init("web")
 # 4. Registrar todos los módulos RPC en el puente pywebview ANTES de crear la ventana
 import backend.core.utils
 import backend.core.gestor_archivos
+import backend.core.actualizador_rpc
 import backend.estudio.gestor_notas
 import backend.estudio.gestor_extracciones
 import backend.documento.procesador_texto
@@ -75,6 +77,7 @@ import backend.documento.gestor_documento_rpc
 import backend.audio.motor_audio
 import backend.audio.motor_audio_tutorial
 import backend.estudio.servicios_rpc
+import backend.estudio.gestor_biblioteca
 import backend.audio.media_control
 from backend.audio.motor_audio import iniciar_fuerza_laboral
 from backend.estudio.servidor_extension import iniciar_servidor_extension
@@ -84,6 +87,7 @@ iniciar_fuerza_laboral()
 
 os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = (
     "--autoplay-policy=no-user-gesture-required "
+    "--disable-http-cache "
     "--disable-background-timer-throttling "
     "--disable-backgrounding-occluded-windows "
     "--disable-renderer-backgrounding "
@@ -158,6 +162,12 @@ def al_intentar_cerrar_ventana_webview():
 def al_cerrar_ventana_webview():
     logger.info("🔌 [PYWEBVIEW] Cerrando ventana principal de LiraLoud...")
     try:
+        global_srv = getattr(getattr(webview, "http", None), "global_server", None)
+        if global_srv is not None and hasattr(global_srv, "stop"):
+            global_srv.stop()
+    except Exception as e:
+        logger.debug(f"Aviso deteniendo servidor HTTP al cerrar: {e}")
+    try:
         from backend.documento.historial_pdf import limpiar_historial_pdf
         from backend.documento.guardado_seguro import restaurar_respaldos_sin_confirmar
         limpiar_historial_pdf()
@@ -195,7 +205,9 @@ liraloud_profile = os.path.join(os.environ.get("LOCALAPPDATA", ""), "LiraLoudPro
 webview.start(
     gui="edgechromium",
     http_server=True,
+    server=LiraHttpServer,
     debug=True,
+    private_mode=False,
     storage_path=liraloud_profile,
     icon=estado_app.icono_path if os.path.exists(estado_app.icono_path) else None,
 )

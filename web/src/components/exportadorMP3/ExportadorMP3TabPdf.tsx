@@ -1,3 +1,5 @@
+import { useStore } from '@nanostores/preact';
+import { $idiomaActual, t } from '../../i18n';
 import type { EstadoExportadorMP3, ModoCortePdf } from './exportadorMP3Pure';
 import {
   actualizarUIControlesCortePdfExport,
@@ -45,33 +47,38 @@ function CortesPdf({ corteModoPdf }: { corteModoPdf: ModoCortePdf }) {
 }
 
 export function ExportadorMP3TabPdf({ activo, estado }: { activo: boolean; estado: EstadoExportadorMP3 }) {
+  useStore($idiomaActual);
   return (
     <div id="tab-content-export-pdf" style={{ display: activo ? 'block' : 'none', textAlign: 'left' }}>
       <div id="pdf-export-card-rango" style="display: flex; gap: 20px; background: var(--ui-card); padding: 15px; border-radius: 8px; border: 1px solid var(--ui-divider);">
         <div style="flex: 1; display:flex; flex-direction:column; justify-content:space-between;">
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <label style="font-size: 11px; font-weight: bold; color: var(--ui-ink);"><span data-i18n="lbl-paginas">PÁGINAS:</span></label>
-              <button type="button" onClick={aplicarTodoRangoPdfExport} className="btn-export-secondary" data-i18n="btn-todo-documento">Todo el PDF</button>
+              <label style="font-size: 11px; font-weight: bold; color: var(--ui-ink);"><span data-i18n="lbl-paginas">{t('lbl-paginas', 'PÁGINAS:')}</span></label>
+              <button type="button" onClick={aplicarTodoRangoPdfExport} className="btn-export-secondary" data-i18n="btn-todo-documento">{t('btn-todo-documento', 'Todo el PDF')}</button>
             </div>
             <div style="display: flex; align-items: center; gap: 10px; margin-top:8px;">
               <input type="number" id="pdf-export-pag-ini" defaultValue="1" min={1} onChange={() => void previsualizarPaginaPdfExport('ini')} style="width:65px; padding:6px; border: 1px solid var(--ui-divider); border-radius: 4px; background: var(--ui-input-bg); color: var(--ui-ink);" />
-              <span data-i18n="lbl-a" style="color: var(--ui-ink-muted);">a</span>
+              <span data-i18n="lbl-a" style="color: var(--ui-ink-muted);">{t('lbl-a', 'a')}</span>
               <input type="number" id="pdf-export-pag-fin" defaultValue="1" min={1} onChange={() => void previsualizarPaginaPdfExport('fin')} style="width:65px; padding:6px; border: 1px solid var(--ui-divider); border-radius: 4px; background: var(--ui-input-bg); color: var(--ui-ink);" />
             </div>
           </div>
           <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px;">
             <label style="font-size: 12px; display:flex; align-items:center; gap:7px; cursor:pointer; color: var(--ui-ink);">
               <input type="checkbox" id="pdf-chk-subrayados" defaultChecked style="width:15px; height:15px; cursor:pointer;" />
-              <span data-i18n="lbl-pdf-incluir-subrayados">Incluir subrayados y marcatextos</span>
+              <span data-i18n="lbl-pdf-incluir-subrayados">{t('lbl-pdf-incluir-subrayados', 'Incluir subrayados y marcatextos')}</span>
             </label>
-            <label style="font-size: 12px; display:flex; align-items:center; gap:7px; cursor:pointer; color: var(--ui-ink);" title="Fusiona los subrayados y cuadros de texto de forma permanente en la página para que no puedan alterarse">
+            <label
+              style="font-size: 12px; display:flex; align-items:center; gap:7px; cursor:pointer; color: var(--ui-ink);"
+              title={t('ttl-pdf-aplanar', 'Fusiona los subrayados y cuadros de texto de forma permanente en la página para que no puedan alterarse')}
+              data-i18n-title="ttl-pdf-aplanar"
+            >
               <input type="checkbox" id="pdf-chk-aplanar" style="width:15px; height:15px; cursor:pointer;" />
-              <span data-i18n="lbl-pdf-aplanar">Aplanar ediciones (fijar en página)</span>
+              <span data-i18n="lbl-pdf-aplanar">{t('lbl-pdf-aplanar', 'Aplanar ediciones (fijar en página)')}</span>
             </label>
             <label style="font-size: 12px; display:flex; align-items:center; gap:7px; cursor:pointer; color: var(--ui-ink);">
               <input type="checkbox" id="pdf-chk-optimizar" defaultChecked style="width:15px; height:15px; cursor:pointer;" />
-              <span data-i18n="lbl-pdf-optimizar">Optimizar y comprimir tamaño</span>
+              <span data-i18n="lbl-pdf-optimizar">{t('lbl-pdf-optimizar', 'Optimizar y comprimir tamaño')}</span>
             </label>
           </div>
         </div>
@@ -85,8 +92,8 @@ export function ExportadorMP3TabPdf({ activo, estado }: { activo: boolean; estad
         {estado.estadoPdf}
       </p>
       <div style="display: flex; gap: 10px; margin-top: 14px;">
-        <button type="button" id="btn-cancelar-export-pdf" className="btn-export-cancel" onClick={() => void cerrarModalDescarga()} data-i18n="btn-cancelar">Cancelar</button>
-        <button type="button" id="btn-iniciar-export-pdf" className="btn-export-primary" disabled={estado.exportandoPdf} onClick={() => void iniciarExportacionPdfConfigurado()} data-i18n="btn-guardar-pdf-estudio">GUARDAR DOCUMENTO PDF</button>
+        <button type="button" id="btn-cancelar-export-pdf" className="btn-export-cancel" onClick={() => void cerrarModalDescarga()} data-i18n="btn-cancelar">{t('btn-cancelar', 'Cancelar')}</button>
+        <button type="button" id="btn-iniciar-export-pdf" className="btn-export-primary" disabled={estado.exportandoPdf} onClick={() => void iniciarExportacionPdfConfigurado()} data-i18n="btn-guardar-pdf-estudio">{t('btn-guardar-pdf-estudio', 'GUARDAR DOCUMENTO PDF')}</button>
       </div>
     </div>
   );

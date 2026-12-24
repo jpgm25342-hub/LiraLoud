@@ -6,6 +6,13 @@
 import { detectarIdiomaTutorialActivo, getTourText } from './tutorialDatos';
 import { tutorialHooks } from './tutorialHooks';
 import {
+  completarStoryboardPaso,
+  pausarStoryboardPaso,
+  reanudarStoryboardPaso,
+  reiniciarStoryboardPaso,
+  sincronizarProgresoStoryboardAudio,
+} from './tutorialStoryboard';
+import {
   esModoPrivacidadTutorial,
   esTutorialActivo,
   getTutorialHostWindow,
@@ -69,6 +76,7 @@ export function limpiarTextoParaLocucionTour(textoHTML: string): string {
     .replace(/['"«“]?\s*✕\s*['"»”]?/g, ' tache ')
     .replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '')
     .replace(/[👉✨💡📋📚🧠⚙️🎧🔊🎉🎙️✅🎯➔◀✕•]/g, ' ')
+    .replace(/\(\s*[/,·—-]*\s*\)/g, ' ')
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, ' y ')
     .replace(/&lt;/g, '<')
@@ -77,19 +85,33 @@ export function limpiarTextoParaLocucionTour(textoHTML: string): string {
     .trim();
 }
 
-export function detenerAudioTutorial(): void {
-  tutorialSpeechToken += 1;
-  if (tutorialSpeechTimeout) {
-    clearTimeout(tutorialSpeechTimeout);
-    tutorialSpeechTimeout = null;
-  }
+function cancelarAutoAvancePendiente(): void {
   if (tutorialAutoAvanceTimeout) {
     clearTimeout(tutorialAutoAvanceTimeout);
     tutorialAutoAvanceTimeout = null;
   }
+}
+
+export function estaNarrandoAudioTutorial(): boolean {
+  const audio = obtenerAudioElTutorial();
+  if (audio && audio.src && !audio.paused && !audio.ended) return true;
+  if (typeof window !== 'undefined' && window.speechSynthesis?.speaking) return true;
+  return false;
+}
+
+export function detenerAudioTutorial(): void {
+  tutorialSpeechToken += 1;
+  tutorialState.pausado = false;
+  actualizarBotonPausaTour(typeof document !== 'undefined' ? document.getElementById('btn-tour-pause') : null);
+  if (tutorialSpeechTimeout) {
+    clearTimeout(tutorialSpeechTimeout);
+    tutorialSpeechTimeout = null;
+  }
+  cancelarAutoAvancePendiente();
   const audio = obtenerAudioElTutorial();
   if (audio) {
     try {
+      audio.ontimeupdate = null;
       audio.onended = null;
       audio.onerror = null;
       audio.pause();
@@ -150,6 +172,72 @@ export function toggleAudioTutorial(): void {
   }
 }
 
+export function actualizarBotonPausaTour(btn: HTMLElement | null): void {
+  if (!btn) return;
+  const pausado = Boolean(tutorialState.pausado);
+  const svg = pausado
+    ? '<svg class="lira-svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>'
+    : '<svg class="lira-svg-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>';
+  const key = pausado ? 'tour-btn-reanudar' : 'tour-btn-pausa';
+  const txt = getTourText(key, pausado ? 'Reanudar' : 'Pausa');
+  btn.innerHTML = `${svg}<span id="tour-btn-pausa-texto" data-i18n="${key}">${txt}</span>`;
+  btn.title = getTourText(
+    pausado ? 'tour-btn-reanudar-title' : 'tour-btn-pausa-title',
+    pausado ? 'Reanudar el tutorial' : 'Pausar el tutorial'
+  );
+}
+
+function pausarTutorialActual(btn: HTMLElement | null, audio: HTMLAudioElement | null): void {
+  tutorialState.pausado = true;
+  cancelarAutoAvancePendiente();
+  if (tutorialSpeechTimeout) {
+    clearTimeout(tutorialSpeechTimeout);
+    tutorialSpeechTimeout = null;
+  }
+  try {
+    if (audio && audio.src && !audio.paused && !audio.ended) audio.pause();
+    if (typeof window !== 'undefined' && window.speechSynthesis?.speaking) {
+      window.speechSynthesis.pause();
+    }
+  } catch {
+    // ignorar error al pausar
+  }
+  pausarStoryboardPaso();
+  actualizarBotonPausaTour(btn);
+}
+
+function intentarReanudarAudioExistente(audio: HTMLAudioElement | null): boolean {
+  if (audio && audio.src && audio.paused && !audio.ended && audio.currentTime > 0) {
+    void audio.play().catch(() => {});
+    return true;
+  }
+  if (typeof window !== 'undefined' && window.speechSynthesis?.paused) {
+    try {
+      window.speechSynthesis.resume();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+export function togglePausaTutorial(): void {
+  if (!esTutorialActivo()) return;
+  const btn = document.getElementById('btn-tour-pause');
+  const audio = obtenerAudioElTutorial();
+  if (!tutorialState.pausado) {
+    pausarTutorialActual(btn, audio);
+    return;
+  }
+  tutorialState.pausado = false;
+  actualizarBotonPausaTour(btn);
+  reanudarStoryboardPaso();
+  if (!intentarReanudarAudioExistente(audio) && !tutorialState.audioMuteado) {
+    narrarPasoActual(tutorialHooks.getPasosTour()[tutorialState.pasoActual]);
+  }
+}
+
 export function repetirAudioTutorial(): void {
   if (!esTutorialActivo()) return;
   const paso = tutorialHooks.getPasosTour()[tutorialState.pasoActual];
@@ -158,23 +246,24 @@ export function repetirAudioTutorial(): void {
     setTutorialAudioMuteado(false);
     renderizarBotonAudioFallback(document.getElementById('btn-tour-audio-toggle'), false);
   }
+  reiniciarStoryboardPaso();
   narrarPasoActual(paso);
 }
 
 function sigueVigenteAudio(tokenLocal: number): boolean {
-  return tokenLocal === tutorialSpeechToken && esTutorialActivo() && !tutorialState.audioMuteado;
+  return tokenLocal === tutorialSpeechToken && esTutorialActivo() && !tutorialState.audioMuteado && !tutorialState.pausado;
 }
 
 function crearAvanzarSiAuto(tokenLocal: number, pasoActual: number, autoAvanzar: boolean): () => void {
   return () => {
-    if (tokenLocal !== tutorialSpeechToken || !esTutorialActivo()) return;
+    if (tokenLocal !== tutorialSpeechToken || !esTutorialActivo() || tutorialState.pausado) return;
     if (tutorialState.pasoActual !== pasoActual || !autoAvanzar) return;
     if (tutorialAutoAvanceTimeout) {
       clearTimeout(tutorialAutoAvanceTimeout);
       tutorialAutoAvanceTimeout = null;
     }
     tutorialAutoAvanceTimeout = setTimeout(() => {
-      if (tokenLocal !== tutorialSpeechToken || !esTutorialActivo()) return;
+      if (tokenLocal !== tutorialSpeechToken || !esTutorialActivo() || tutorialState.pausado) return;
       if (tutorialState.pasoActual !== pasoActual) return;
       tutorialHooks.avanzarPasoTutorial();
     }, 700);
@@ -195,13 +284,24 @@ function reproducirAudioBase64(
   tokenLocal: number,
   avanzarSiAuto: () => void
 ): Promise<void> {
+  audio.ontimeupdate = null;
   audio.onended = null;
   audio.onerror = null;
   audio.pause();
   audio.currentTime = 0;
   audio.src = `data:${mime || 'audio/mpeg'};base64,${audioB64}`;
-  audio.onended = avanzarSiAuto;
+  audio.ontimeupdate = () => {
+    if (tokenLocal !== tutorialSpeechToken) return;
+    if (audio.duration > 0) {
+      sincronizarProgresoStoryboardAudio(audio.currentTime / audio.duration);
+    }
+  };
+  audio.onended = () => {
+    completarStoryboardPaso();
+    avanzarSiAuto();
+  };
   audio.onerror = () => { if (tokenLocal === tutorialSpeechToken) avanzarSiAuto(); };
+  cancelarAutoAvancePendiente();
   return audio.play();
 }
 
@@ -256,7 +356,17 @@ function hablarConWebSpeech(
     utterance.lang = targetLang;
     utterance.rate = 1.05;
     if (vozLocal) utterance.voice = vozLocal;
-    utterance.onend = avanzarSiAuto;
+    utterance.onstart = () => {
+      if (tokenLocal === tutorialSpeechToken) cancelarAutoAvancePendiente();
+    };
+    utterance.onboundary = (ev) => {
+      if (tokenLocal !== tutorialSpeechToken) return;
+      sincronizarProgresoStoryboardAudio(Math.min(0.98, ev.charIndex / Math.max(1, textoPlano.length)));
+    };
+    utterance.onend = () => {
+      completarStoryboardPaso();
+      avanzarSiAuto();
+    };
     syncTutorialLegacy({ _tutorialActiveUtterance: utterance });
     synth.speak(utterance);
     programarReintentoWebSpeech(textoPlano, targetLang, utterance.voice, tokenLocal, avanzarSiAuto);
@@ -283,7 +393,17 @@ function programarReintentoWebSpeech(
       retry.lang = targetLang;
       retry.rate = 1.05;
       if (voice) retry.voice = voice;
-      retry.onend = avanzarSiAuto;
+      retry.onstart = () => {
+        if (tokenLocal === tutorialSpeechToken) cancelarAutoAvancePendiente();
+      };
+      retry.onboundary = (ev) => {
+        if (tokenLocal !== tutorialSpeechToken) return;
+        sincronizarProgresoStoryboardAudio(Math.min(0.98, ev.charIndex / Math.max(1, textoPlano.length)));
+      };
+      retry.onend = () => {
+        completarStoryboardPaso();
+        avanzarSiAuto();
+      };
       syncTutorialLegacy({ _tutorialActiveUtterance: retry });
       synth.speak(retry);
     } catch {
@@ -306,11 +426,18 @@ export async function narrarPasoTutorial(textoHTML: string, autoAvanzar = false)
   if (autoAvanzar) {
     const palabras = textoPlano.split(/\s+/).length;
     const duracionMs = Math.max(6000, Math.min(35000, Math.round((palabras / 2.2) * 1000) + 1800));
-    tutorialAutoAvanceTimeout = setTimeout(() => {
-      if (tokenLocal !== tutorialSpeechToken || !esTutorialActivo()) return;
-      if (tutorialState.pasoActual !== pasoActual) return;
-      tutorialHooks.avanzarPasoTutorial();
-    }, duracionMs);
+    const programarFallback = (esperaMs: number): void => {
+      tutorialAutoAvanceTimeout = setTimeout(() => {
+        if (tokenLocal !== tutorialSpeechToken || !esTutorialActivo() || tutorialState.pausado) return;
+        if (tutorialState.pasoActual !== pasoActual) return;
+        if (estaNarrandoAudioTutorial()) {
+          programarFallback(1500);
+          return;
+        }
+        tutorialHooks.avanzarPasoTutorial();
+      }, esperaMs);
+    };
+    programarFallback(duracionMs);
   }
 
   tutorialSpeechTimeout = setTimeout(async () => {

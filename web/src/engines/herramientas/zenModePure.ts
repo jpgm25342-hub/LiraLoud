@@ -6,6 +6,7 @@ export interface ReglaCierreZen {
 
 export const REGLAS_CIERRE_ZEN: readonly ReglaCierreZen[] = [
   { claves: ['mp3'], modales: [['modal-descarga', null]] },
+  { claves: ['biblioteca'], modales: [['modal-biblioteca', null]] },
   { claves: ['teatro'], modales: [['modal-teatro', 'cerrarTeatro']] },
   { claves: ['diccionario'], modales: [['modal-diccionario', 'cerrarDiccionario']] },
   { claves: ['ocr'], details: ['zen-details-ocr'] },
@@ -24,6 +25,7 @@ export const REGLAS_CIERRE_ZEN: readonly ReglaCierreZen[] = [
       ['panel-nota-rapida', 'cerrarPanelNotaRapida'],
     ],
   },
+  { claves: ['organizar_pdf'], modales: [['modal-organizar-pdf', 'cerrarModalOrganizarPdf']] },
 ];
 
 const MAPA_SELECT_TRADUCCION_ZEN: Readonly<Record<string, string>> = {

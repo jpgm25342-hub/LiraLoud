@@ -254,3 +254,11 @@ def cancelar_traduccion_documento():
     """Solicita la cancelación de la traducción batch en curso."""
     _evento_cancelar_traduccion_doc.set()
     return True
+
+
+@eel.expose
+def obtener_idiomas_offline_traduccion():
+    """Devuelve los códigos de idiomas con modelos offline locales (Argos Translate) instalados."""
+    from backend.ia.traductor import obtener_idiomas_offline_instalados
+
+    return {"success": True, "idiomas": obtener_idiomas_offline_instalados()}

@@ -1,4 +1,6 @@
 import os
+import re
+import unicodedata
 import gc
 import sys
 import shutil
@@ -98,17 +100,46 @@ def _sintetizar_edge(texto, voz_id, vel, safe_async_run_fn, get_edge_tts_fn):
                     pass
             voz_tecnica = estado_app.catalogo_edge_cache.get(voz_id, "es-MX-DaliaNeural")
 
-        # 2. DESCARGA (Esto baja MP3)
-        try:
-            com = _edge.Communicate(texto, voz_tecnica, rate=tasa)
-            mp3_data = b""
-            async for chunk in com.stream():
-                if chunk["type"] == "audio":
-                    mp3_data += chunk["data"]
-            return mp3_data
-        except Exception as e:
-            print(f"🔥 Error descarga Edge: {e}")
-            return None
+        # 2. DESCARGA (Esto baja MP3) con 1 reintento inteligente ante fallos/rechazo de símbolos
+        import asyncio
+        texto_envio = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", texto).strip()
+        es_voz_cjk = bool(re.match(r"^(zh|ja|ko)-", str(voz_tecnica or ""), re.IGNORECASE))
+
+        def _sanitizar_fallback_edge(txt):
+            limpio = "".join(
+                ch if unicodedata.category(ch)[0] in ("L", "N", "Z", "P") else " "
+                for ch in txt
+            )
+            if not es_voz_cjk:
+                limpio = re.sub(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]+", " ", limpio)
+            return re.sub(r"\s+", " ", limpio).strip()
+
+        backoffs = (0.4, 1.0)
+        for intento in range(3):
+            candidato = texto_envio if intento == 0 else _sanitizar_fallback_edge(texto_envio)
+            if not candidato:
+                return None
+            try:
+                com = _edge.Communicate(candidato, voz_tecnica, rate=tasa)
+                mp3_data = b""
+                async for chunk in com.stream():
+                    if chunk["type"] == "audio":
+                        mp3_data += chunk["data"]
+                if mp3_data:
+                    return mp3_data
+            except Exception as e:
+                if intento < len(backoffs):
+                    await asyncio.sleep(backoffs[intento])
+                    continue
+                print(f"🔥 Error descarga Edge: {e}")
+                return None
+        return None
+
+    def _tiene_contenido_pronunciable(txt):
+        return any(unicodedata.category(ch)[0] in ("L", "N") for ch in str(txt or ""))
+
+    if not _tiene_contenido_pronunciable(texto):
+        return {"pcm": b"", "texto": "", "sr": 24000}
 
     try:
         mp3_bytes = safe_async_run_fn(generar_edge_pcm())
@@ -184,8 +215,12 @@ def _sintetizar_kokoro(texto, voz_id, vel, es_prioridad_max, p, kokoro_engine, e
 
 def _construir_input_feed_piper(voice, texto, vel):
     """Fonemiza el texto y arma el diccionario input_feed para la sesión ONNX de Piper."""
+    from backend.audio.espeak_lock import ESPEAK_GLOBAL_LOCK, limpiar_texto_para_espeak
+
     scale = 1.0 / vel
-    phonemes = voice.phonemize(texto)
+    texto_seguro = limpiar_texto_para_espeak(texto)
+    with ESPEAK_GLOBAL_LOCK:
+        phonemes = voice.phonemize(texto_seguro)
     id_map = voice.config.phoneme_id_map
     phoneme_ids = []
     for item in phonemes:
@@ -225,20 +260,50 @@ def _calcular_perfil_hilos_piper(es_prioridad_max, es_carga_nueva):
     return hilos_so, min(8, max(4, hilos_so // 2)), "Entusiasta/Ryzen"
 
 
+def _obtener_ram_disponible_mb():
+    """Retorna la RAM disponible en MB o None si no hay telemetría."""
+    if not TIENE_PSUTIL or psutil is None:
+        return None
+    try:
+        return psutil.virtual_memory().available / (1024 * 1024)
+    except Exception:
+        return None
+
+
 def _recolectar_lru_piper_ram(path_onnx):
-    """Libera la voz Piper más antigua en RAM si se supera el límite."""
+    """Libera la voz Piper más antigua en RAM si se supera el límite o el colchón seguro."""
     LIMITE_VOCES_RAM = 3
+    COLCHON_RAM_MB = 1536
     estado_app.voces_uso_tiempo[path_onnx] = time.time()
-    if len(estado_app.voces_cargadas) < LIMITE_VOCES_RAM:
+    favoritas_ram = getattr(estado_app, "rutas_favoritas_ram", set()) or set()
+    ram_disp_mb = _obtener_ram_disponible_mb()
+    bajo_colchon = ram_disp_mb is not None and ram_disp_mb < COLCHON_RAM_MB
+
+    no_favoritas_cargadas = [
+        p for p in estado_app.voces_cargadas if p != path_onnx and p not in favoritas_ram
+    ]
+    if not bajo_colchon and len(no_favoritas_cargadas) < LIMITE_VOCES_RAM and len(estado_app.voces_cargadas) >= LIMITE_VOCES_RAM:
+        if favoritas_ram:
+            return
+    elif len(estado_app.voces_cargadas) < LIMITE_VOCES_RAM and not bajo_colchon:
         return
+
     voces_ordenadas = sorted(estado_app.voces_uso_tiempo.items(), key=lambda x: x[1])
-    for v_path, _ in voces_ordenadas:
-        if v_path != path_onnx and v_path in estado_app.voces_cargadas:
-            print(f"🧹 [GC] Liberando memoria RAM: {os.path.basename(v_path)}")
-            del estado_app.voces_cargadas[v_path]
-            del estado_app.voces_uso_tiempo[v_path]
-            gc.collect()
-            break
+    candidatos_no_fav = [
+        v_path for v_path, _ in voces_ordenadas
+        if v_path != path_onnx and v_path in estado_app.voces_cargadas and v_path not in favoritas_ram
+    ]
+    candidatos_todos = [
+        v_path for v_path, _ in voces_ordenadas
+        if v_path != path_onnx and v_path in estado_app.voces_cargadas
+    ]
+    objetivo = candidatos_no_fav[0] if candidatos_no_fav else (candidatos_todos[0] if candidatos_todos else None)
+    if objetivo:
+        print(f"🧹 [GC] Liberando memoria RAM: {os.path.basename(objetivo)}")
+        del estado_app.voces_cargadas[objetivo]
+        if objetivo in estado_app.voces_uso_tiempo:
+            del estado_app.voces_uso_tiempo[objetivo]
+        gc.collect()
 
 
 def _asegurar_sesion_piper(path_onnx, nombre, hilos_nitro, es_carga_nueva):
@@ -253,7 +318,10 @@ def _asegurar_sesion_piper(path_onnx, nombre, hilos_nitro, es_carga_nueva):
     sess_opts.intra_op_num_threads = hilos_nitro
     sess_opts.inter_op_num_threads = 1
     if es_carga_nueva:
-        estado_app.voces_cargadas[path_onnx] = PiperVoice.load(path_onnx, use_cuda=False)
+        from backend.audio.espeak_lock import ESPEAK_GLOBAL_LOCK
+
+        with ESPEAK_GLOBAL_LOCK:
+            estado_app.voces_cargadas[path_onnx] = PiperVoice.load(path_onnx, use_cuda=False)
     estado_app.voces_cargadas[path_onnx].session = ort.InferenceSession(path_onnx, sess_opts)
     estado_app.voces_cargadas[path_onnx]._hilos_activos = hilos_nitro
 
@@ -352,7 +420,7 @@ def _ejecutar_sintesis_local(texto, voz_id, vel, es_prioridad_max, p, hilos_pres
         return _sintetizar_pocket(texto, voz_id, vel, es_prioridad_max, p, _pocket_engine)
 
     if _es_voz_kokoro(voz_id):
-        res_kokoro, _ = _sintetizar_kokoro(
+        res_kokoro, voz_id = _sintetizar_kokoro(
             texto, voz_id, vel, es_prioridad_max, p, _kokoro_engine, _es_voz_kokoro, hilos_presupuesto
         )
         if res_kokoro is not None:

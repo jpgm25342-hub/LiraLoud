@@ -174,7 +174,7 @@ test.describe('LiraLoud v3 — Motor Audio DSP y Karaoke en TypeScript puro', ()
 
   test('ciclo Play -> Pausa -> Reanudar -> Stop, SVG de botón y bloqueo en modoSoloLecturaActivo', async ({ page }) => {
     const { consoleErrors, pageErrors } = attachErrorListeners(page);
-    await prepararAudioKaraoke(page);
+    await prepararAudioKaraoke(page, { obtener_chunk_audio: null });
 
     await page.locator('#btn-play').click();
     await expect.poll(() => page.evaluate(() => Boolean(((window as unknown as { __liraApp: AudioBridgeWindow }).__liraApp).leyendo))).toBe(true);
@@ -200,6 +200,18 @@ test.describe('LiraLoud v3 — Motor Audio DSP y Karaoke en TypeScript puro', ()
 
     await page.locator('#btn-play').click();
     await expect.poll(() => page.evaluate(() => Boolean(((window as unknown as { __liraApp: AudioBridgeWindow }).__liraApp).leyendo))).toBe(true);
+
+    await expect.poll(async () => {
+      const calls = await getEelMockCalls(page);
+      return calls.filter((c) => c.method === 'iniciar_streaming_hibrido').length;
+    }).toBeGreaterThanOrEqual(2);
+
+    const streamCalls = (await getEelMockCalls(page)).filter((c) => c.method === 'iniciar_streaming_hibrido');
+    const textoInicial = String(streamCalls[0]?.args[0] ?? '');
+    const textoReanudado = String(streamCalls[streamCalls.length - 1]?.args[0] ?? '');
+    expect(textoInicial).toContain('Primera');
+    expect(textoReanudado).toContain('oración');
+    expect(textoReanudado).not.toContain('Primera');
 
     await page.locator('#btn-stop').click();
     await expect.poll(() => page.evaluate(() => {

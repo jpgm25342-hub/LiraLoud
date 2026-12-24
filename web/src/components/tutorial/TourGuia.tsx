@@ -9,11 +9,15 @@ import {
   retrocederPasoTutorial,
   saltarTutorial,
   toggleAudioTutorial,
-} from '../../engines/tutorial';
+  togglePausaTutorial,
+  volverAlHubDesdeTour,
+} from '../../engines/tutorial/tutorialLazy';
 
 export function TourGuia() {
   return (
     <>
+      <div id="tour-hub-overlay" class="tour-hub-overlay" style={{ display: 'none' }} />
+      <div id="tour-cierre-overlay" class="tour-cierre-overlay" style={{ display: 'none' }} />
       <div id="tour-guia-overlay" style={{ display: 'none' }} />
       <div
         id="tour-card"
@@ -52,6 +56,33 @@ export function TourGuia() {
               <span data-i18n="tour-btn-repetir">Repetir</span>
             </button>
             <button
+              id="btn-tour-pause"
+              class="tour-btn-skip"
+              onClick={() => togglePausaTutorial()}
+              title="Pausar el tutorial"
+              data-i18n-title="tour-btn-pausa-title"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+            >
+              <svg
+                class="lira-svg-icon"
+                viewBox="0 0 24 24"
+                width="13"
+                height="13"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="6" y="4" width="4" height="16" />
+                <rect x="14" y="4" width="4" height="16" />
+              </svg>
+              <span id="tour-btn-pausa-texto" data-i18n="tour-btn-pausa">
+                Pausa
+              </span>
+            </button>
+            <button
               id="btn-tour-audio-toggle"
               class="tour-btn-skip"
               onClick={() => toggleAudioTutorial()}
@@ -77,6 +108,16 @@ export function TourGuia() {
               <span id="tour-btn-voz-texto" data-i18n="tour-btn-voz">
                 Voz
               </span>
+            </button>
+            <button
+              id="btn-tour-hub"
+              class="tour-btn-skip"
+              onClick={() => volverAlHubDesdeTour()}
+              title="Menú de módulos"
+              data-i18n-title="tour-btn-hub-title"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+            >
+              <span data-i18n="tour-btn-hub">Módulos</span>
             </button>
             <button
               id="btn-tour-skip"

@@ -8,6 +8,7 @@ import {
   mostrarAlertaLegacy,
   mostrarToastLegacy,
 } from '../../core/runtime/uiRuntimeOps';
+import { t } from '../../i18n';
 import { $ajustes } from '../../store';
 import {
   agregarMensajeAIChat,
@@ -117,10 +118,11 @@ export function marcarIAOffline(errorMsg: string): void {
   actualizarEstadoIAState((prev) => ({ ...prev, ollamaOnline: false }));
   actualizarBadgeEstadoIA($configProveedores.get().proveedorActivo);
   const safeMsg = escaparHtmlBasico(errorMsg);
+  const lblDesconectado = t('lbl-ollama-desconectado', '🔴 Desconectado');
   actualizarEstadoOllamaUI(
     'offline',
     errorMsg,
-    `<span style="color:var(--ui-accent-warm); font-weight:bold;">🔴 Desconectado</span> <br><small style="color:var(--ui-ink-muted);">${safeMsg}</small>`
+    `<span style="color:var(--ui-accent-warm); font-weight:bold;">${lblDesconectado}</span> <br><small style="color:var(--ui-ink-muted);">${safeMsg}</small>`
   );
 }
 
@@ -176,12 +178,14 @@ function aplicarEstadoOllamaOnline(res: Record<string, unknown>): void {
     modelosChat: modelos,
   }));
   actualizarBadgeEstadoIA($configProveedores.get().proveedorActivo);
-  const sufijo = modelos.length === 1 ? '' : 's';
-  const detalle = `Puerto 11434, ${modelos.length} modelo${sufijo}`;
+  const detalle = modelos.length === 1
+    ? t('lbl-ollama-puerto-modelos-uno', 'Puerto {port}, {count} modelo', { port: 11434, count: modelos.length })
+    : t('lbl-ollama-puerto-modelos', 'Puerto {port}, {count} modelos', { port: 11434, count: modelos.length });
+  const lblConectado = t('lbl-ollama-conectado-texto', 'Conectado');
   actualizarEstadoOllamaUI(
     'online',
     detalle,
-    `<span style="color:var(--ui-success); font-weight:bold;"><svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg>Conectado</span> (${detalle})`
+    `<span style="color:var(--ui-success); font-weight:bold;"><svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg>${lblConectado}</span> (${detalle})`
   );
   poblarSelectoresModelos(modelos);
 }
@@ -189,7 +193,7 @@ function aplicarEstadoOllamaOnline(res: Record<string, unknown>): void {
 export async function verificarEstadoIA(): Promise<void> {
   const rpc = window.eel?.rag_verificar_estado;
   if (typeof rpc !== 'function') {
-    marcarIAOffline('Reinicio de LiraLoud necesario para sincronizar Eel');
+    marcarIAOffline(t('err-ollama-reinicio-eel', 'Reinicio de LiraLoud necesario para sincronizar Eel'));
     return;
   }
   try {
@@ -198,14 +202,14 @@ export async function verificarEstadoIA(): Promise<void> {
       const msg =
         typeof res?.error === 'string' && res.error
           ? res.error
-          : 'Servidor Ollama no disponible';
+          : t('err-ollama-no-disponible', 'Servidor Ollama no disponible');
       marcarIAOffline(msg);
       return;
     }
     aplicarEstadoOllamaOnline(res);
   } catch (err) {
     console.warn('⚠️ [LiraAI] Error verificando estado de IA:', err);
-    marcarIAOffline('Error de conexión con el backend');
+    marcarIAOffline(t('err-ollama-conexion-backend', 'Error de conexión con el backend'));
   }
 }
 

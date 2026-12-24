@@ -20,6 +20,7 @@ import {
   confirmarPaginaNotaRapida,
   guardarNotaRapida,
 } from './notasStore';
+import { IconoModoLibro } from '../shell/barraSuperior/SelectorModoLecturaPopover';
 import { NotaRapidaToolbar } from './NotaRapidaToolbar';
 import type { EstadoGuardadoNota } from './types';
 
@@ -163,10 +164,12 @@ export function NotaRapidaPanel() {
               'Abrir Gestor Completo de Notas'
             )}
             data-i18n-title="nota-rapida-abrir-cuaderno"
-            data-i18n="nota-rapida-btn-cuaderno"
-            style="padding:3px 7px; font-size:11px;"
+            style="padding:3px 7px; font-size:11px; gap:4px;"
           >
-            {traducirTextoLegacy('nota-rapida-btn-cuaderno', '📖 Cuaderno')}
+            <IconoModoLibro size={13} />
+            <span data-i18n="nota-rapida-btn-cuaderno">
+              {traducirTextoLegacy('nota-rapida-btn-cuaderno', 'Cuaderno')}
+            </span>
           </button>
           <button
             type="button"
@@ -196,10 +199,26 @@ export function NotaRapidaPanel() {
 
         <div className="nota-rapida-row-meta">
           <span
-            style="color:var(--ui-ink-muted); font-weight:600;"
-            data-i18n="notas-lbl-area"
+            className="notas-meta-item"
+            style="font-weight:600; gap:4px;"
           >
-            {traducirTextoLegacy('notas-lbl-area', '🏷️ Área:')}
+            <svg
+              viewBox="0 0 24 24"
+              width="13"
+              height="13"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+              <line x1="7" y1="7" x2="7.01" y2="7" />
+            </svg>
+            <span data-i18n="notas-lbl-area">
+              {traducirTextoLegacy('notas-lbl-area', 'Área:')}
+            </span>
           </span>
           <input
             type="text"

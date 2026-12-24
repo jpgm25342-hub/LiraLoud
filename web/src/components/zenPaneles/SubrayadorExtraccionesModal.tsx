@@ -1,4 +1,4 @@
-import { ejecutarAccionWindowZenLegacy } from '../../core/runtime/zenRuntime';
+import { invocarServicioApp } from '../../core/appServices';
 import { cambiarTabExtraccion } from '../capturaExtraccion';
 
 export function SubrayadorExtraccionesModal() {
@@ -8,7 +8,7 @@ export function SubrayadorExtraccionesModal() {
       className="overlay-diccionario modal-subrayados-overlay"
       style={{ display: 'none' }}
       onClick={(ev) => {
-        if (ev.target === ev.currentTarget) ejecutarAccionWindowZenLegacy('cerrarPanelSubrayados');
+        if (ev.target === ev.currentTarget) invocarServicioApp('cerrarPanelSubrayados');
       }}
     >
       <div id="panel-subrayados" className="subrayador-panel">
@@ -20,7 +20,7 @@ export function SubrayadorExtraccionesModal() {
             <span data-i18n="ext-titulo">Gestor de Extracción</span>
           </div>
           <div className="header-ia-acciones">
-            <button type="button" className="btn-cerrar-ia" onClick={() => ejecutarAccionWindowZenLegacy('cerrarPanelSubrayados')} title="Cerrar Gestor" data-i18n-title="ext-cerrar" aria-label="Cerrar">
+            <button type="button" className="btn-cerrar-ia" onClick={() => invocarServicioApp('cerrarPanelSubrayados')} title="Cerrar Gestor" data-i18n-title="ext-cerrar" aria-label="Cerrar">
               ×
             </button>
           </div>
@@ -32,12 +32,12 @@ export function SubrayadorExtraccionesModal() {
         <div className="subrayador-filtros">
           <div className="subrayador-filtros-head">
             <span data-i18n="ext-filtros">Filtros</span>
-            <button type="button" className="subrayador-limpiar-btn" onClick={() => ejecutarAccionWindowZenLegacy('limpiarFiltrosSubrayados')} data-i18n="ext-limpiar">
+            <button type="button" className="subrayador-limpiar-btn" onClick={() => invocarServicioApp('limpiarFiltrosSubrayados')} data-i18n="ext-limpiar">
               Limpiar
             </button>
           </div>
           <div className="subrayador-filtros-row">
-            <select id="filter-color" className="subrayador-select" defaultValue="" onChange={() => ejecutarAccionWindowZenLegacy('aplicarFiltrosSubrayados')}>
+            <select id="filter-color" className="subrayador-select" defaultValue="" onChange={() => invocarServicioApp('aplicarFiltrosSubrayados')}>
               <option value="" data-i18n="ext-color-todos">Todos los colores</option>
               <option value="#FFFF00" data-i18n="color-amarillo">Amarillo</option>
               <option value="#00FF00" data-i18n="color-verde">Verde</option>
@@ -46,7 +46,7 @@ export function SubrayadorExtraccionesModal() {
               <option value="#f1c40f" data-i18n="color-naranja">Naranja</option>
               <option value="#e74c3c" data-i18n="color-rojo">Rojo</option>
             </select>
-            <input type="number" id="filter-page" className="subrayador-input-pag" placeholder="Pág..." data-i18n-placeholder="ext-ph-pag" onInput={() => ejecutarAccionWindowZenLegacy('aplicarFiltrosSubrayados')} min={1} />
+            <input type="number" id="filter-page" className="subrayador-input-pag" placeholder="Pág..." data-i18n-placeholder="ext-ph-pag" onInput={() => invocarServicioApp('aplicarFiltrosSubrayados')} min={1} />
           </div>
         </div>
 

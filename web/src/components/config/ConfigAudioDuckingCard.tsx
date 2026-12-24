@@ -1,5 +1,6 @@
 import { useStore } from '@nanostores/preact';
 import { useEffect, useRef } from 'preact/hooks';
+import { $idiomaActual, t } from '../../i18n';
 import { inicializarSelectorIdiomaDictado } from '../notas';
 import { actualizarIdiomaDictadoConfig } from './configAudioTabStore';
 import {
@@ -10,6 +11,7 @@ import {
 import { $estadoAudio, $estadoDucking } from './configState';
 
 export function ConfigAudioDuckingCard() {
+  useStore($idiomaActual);
   const ducking = useStore($estadoDucking);
   const audio = useStore($estadoAudio);
   const selectDictadoRef = useRef<HTMLSelectElement>(null);
@@ -99,15 +101,15 @@ export function ConfigAudioDuckingCard() {
             <line x1="12" y1="19" x2="12" y2="23" />
             <line x1="8" y1="23" x2="16" y2="23" />
           </svg>
-          <span data-i18n="lbl-dictado-voz-titulo">Dictado por Voz (Local)</span>
+          <span data-i18n="lbl-dictado-voz-titulo">{t('lbl-dictado-voz-titulo', 'Dictado por Voz (Local)')}</span>
         </h4>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: '140px' }}>
             <label for="sel-idioma-dictado" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ui-ink)', display: 'block' }} data-i18n="lbl-idioma-dictado">
-              Idioma de dictado:
+              {t('lbl-idioma-dictado', 'Idioma de dictado:')}
             </label>
             <div style={{ fontSize: '10px', color: 'var(--ui-ink-muted)' }} data-i18n="lbl-idioma-dictado-sub">
-              Transcripción local bajo demanda para notas
+              {t('lbl-idioma-dictado-sub', 'Transcripción local bajo demanda para notas')}
             </div>
           </div>
           <select

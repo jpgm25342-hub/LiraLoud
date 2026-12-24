@@ -23,7 +23,7 @@
     background: var(--ui-panel);
     border: 1px solid var(--ui-divider);
     border-radius: 12px;
-    overflow: visible !important;
+    overflow: visible;
     width: 175px;
     min-width: 175px;
     height: fit-content;
@@ -34,65 +34,65 @@
 
 /* Estado Colapsado Vertical (Oculta todos los botones de arriba a abajo) */
 .sidebar-izq.colapsado {
-    width: 175px !important;
-    min-width: 175px !important;
-    padding: 10px 12px !important;
-    gap: 0 !important;
+    width: 175px;
+    min-width: 175px;
+    padding: 10px 12px;
+    gap: 0;
 }
 
 .sidebar-izq.colapsado>*:not(.sidebar-header) {
-    display: none !important;
+    display: none;
 }
 
 .sidebar-izq.colapsado .sidebar-header {
-    margin-bottom: 0 !important;
+    margin-bottom: 0;
 }
 
 .sidebar-izq .btn-secundario,
 .sidebar-izq summary.btn-secundario,
 .sidebar-izq #btn-ia,
 .sidebar-izq #btn-abrir-descarga {
-    width: 100% !important;
-    justify-content: flex-start !important;
-    height: 38px !important;
-    padding: 0 12px !important;
-    border-radius: 10px !important;
-    font-size: 13px !important;
-    box-sizing: border-box !important;
-    white-space: nowrap !important;
+    width: 100%;
+    justify-content: flex-start;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    box-sizing: border-box;
+    white-space: nowrap;
 }
 
 .sidebar-izq #dropdown-ocr-container,
 .sidebar-izq #details-traduccion-main {
-    width: 100% !important;
-    position: relative !important;
+    width: 100%;
+    position: relative;
 }
 
 .sidebar-izq #btn-menu-ocr {
-    width: 100% !important;
-    justify-content: space-between !important;
-    height: 38px !important;
-    padding: 0 12px !important;
-    border-radius: 10px !important;
+    width: 100%;
+    justify-content: space-between;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
 }
 
 /* Posicionamiento lateral desplegable para menús desplegables en la barra lateral */
 .sidebar-izq .dropdown-ocr-menu,
 .sidebar-izq .zen-dropdown-popup {
-    left: calc(100% + 8px) !important;
-    top: 0 !important;
-    transform: none !important;
-    z-index: 1100 !important;
+    left: calc(100% + 8px);
+    top: 0;
+    transform: none;
+    z-index: 1100;
 }
 
 /* Ocultar barra lateral en Modo Minimalista / ZEN */
 body.modo-minimalista .sidebar-izq {
-    display: none !important;
+    display: none;
 }
 
 /* Soporte Modo Oscuro para Sidebar */
 #ic_fluent_erase_24_regular {
-    fill: currentColor !important;
+    fill: currentColor;
 }
 
 /* ===== CAJA DE TEXTO FLOTANTE (CREACIÓN Y EDICIÓN) ===== */
@@ -216,9 +216,9 @@ body.ui-dark-mode .fmt-input-num {
 
 .fmt-btn.activo,
 .fmt-btn.active {
-    background-color: var(--ui-control-bg) !important;
-    border-color: var(--ui-divider) !important;
-    color: var(--ui-control-ink) !important;
+    background-color: var(--ui-control-bg);
+    border-color: var(--ui-divider);
+    color: var(--ui-control-ink);
     box-shadow: var(--ui-shadow-inset);
 }
 
@@ -259,28 +259,28 @@ body.ui-dark-mode .fmt-input-num {
 body.ui-dark-mode #btn-text-box svg path[fill="#1C274C"],
 body.ui-dark-mode #btn-text-box-zen svg path[fill="#1C274C"],
 body.ui-dark-mode .zen-item-cuadro-texto svg path[fill="#1C274C"] {
-    fill: var(--ui-svg-main) !important;
-    stroke: none !important;
+    fill: var(--ui-svg-main);
+    stroke: none;
 }
 
 #group-text-box.active #btn-text-box svg path,
 #btn-text-box.activo svg path,
 .zen-item-cuadro-texto.tool-active-underline svg path {
-    stroke: var(--ui-accent-warm) !important;
+    stroke: var(--ui-accent-warm);
 }
 
 #group-text-box.active #btn-text-box svg path[fill="#1C274C"],
 #btn-text-box.activo svg path[fill="#1C274C"],
 .zen-item-cuadro-texto.tool-active-underline svg path[fill="#1C274C"] {
-    fill: var(--ui-accent-warm) !important;
-    stroke: none !important;
+    fill: var(--ui-accent-warm);
+    stroke: none;
 }
 
 body.ui-dark-mode #group-text-box.active #btn-text-box svg path[fill="#1C274C"],
 body.ui-dark-mode #btn-text-box.activo svg path[fill="#1C274C"],
 body.ui-dark-mode .zen-item-cuadro-texto.tool-active-underline svg path[fill="#1C274C"] {
-    fill: var(--ui-ink) !important;
-    stroke: none !important;
+    fill: var(--ui-ink);
+    stroke: none;
 }
 
 /* ==========================================================================
@@ -321,8 +321,8 @@ body.ui-dark-mode #btn-text-box:hover svg path[fill],
 body.ui-dark-mode #group-text-box:hover #btn-text-box svg path[fill],
 body.ui-dark-mode #btn-text-box-zen:hover svg path[fill],
 body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
-    fill: var(--ui-hover-ink) !important;
-    stroke: none !important;
+    fill: var(--ui-hover-ink);
+    stroke: none;
 }
 
 /* 2. BORRADOR: Colores base y SVG blanco en hover SOLO en Modo Oscuro */
@@ -335,13 +335,13 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
 #btn-erase svg,
 #btn-erase-zen svg,
 .zen-item-borrador svg {
-    fill: currentColor !important;
+    fill: currentColor;
 }
 
 #group-erase.active #btn-erase,
 #btn-erase.activo,
 .zen-item-borrador.tool-active-underline {
-    color: var(--ui-accent-warm) !important;
+    color: var(--ui-accent-warm);
 }
 
 
@@ -357,7 +357,7 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
 #group-highlight:hover #btn-highlight svg,
 #btn-highlight-zen:hover svg,
 .zen-item-subrayador:hover svg {
-    filter: brightness(1.45) var(--ui-drop-shadow-glow) !important;
+    filter: brightness(1.45) var(--ui-drop-shadow-glow);
 }
 
 /* 4. NOTAS Y APUNTES: Iconos y estados hover */
@@ -383,14 +383,14 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
 #group-crop-extract.active .tool-btn,
 #btn-crop-extract.active,
 #btn-crop-extract.activo {
-    background-color: var(--ui-hover-bg) !important;
+    background-color: var(--ui-hover-bg);
     outline: 1.5px solid var(--ui-hover-ink);
     border-radius: 4px;
 }
 
 .zen-item-recorte.tool-active-underline {
-    border-bottom: 2px solid var(--ui-hover-ink) !important;
-    color: var(--ui-hover-ink) !important;
+    border-bottom: 2px solid var(--ui-hover-ink);
+    color: var(--ui-hover-ink);
 }
 
 
@@ -400,7 +400,7 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
 
 .capture-card:hover {
     transform: translateY(-2px);
-    box-shadow: var(--ui-shadow-sm) !important;
+    box-shadow: var(--ui-shadow-sm);
 }
 
 .tab-extraccion {
@@ -408,12 +408,12 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
 }
 
 .tab-extraccion:hover {
-    color: var(--ui-hover-ink) !important;
+    color: var(--ui-hover-ink);
 }
 
 .tab-extraccion.active {
-    border-bottom: 2px solid var(--ui-hover-ink) !important;
-    color: var(--ui-ink) !important;
+    border-bottom: 2px solid var(--ui-hover-ink);
+    color: var(--ui-ink);
 }
 
 .capture-card div {
@@ -475,7 +475,6 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    border: 1px solid var(--ui-divider);
     background: var(--ui-card);
     color: var(--ui-ink);
     font-weight: 700;
@@ -495,7 +494,6 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
 
 .btn-tienda-descargar {
     padding: 6px 12px;
-    border: 1px solid var(--ui-divider);
     border-radius: var(--ui-radius-sm, 6px);
     background: var(--ui-elevated);
     color: var(--ui-ink);
@@ -515,7 +513,6 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
 
 .btn-tienda-descargar:hover:not(:disabled) {
     background: var(--ui-hover-bg);
-    border-color: var(--ui-hover-ink);
     color: var(--ui-hover-ink);
     transform: translateY(-1px);
 }
@@ -578,7 +575,7 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
 }
 
 .tienda-voz-eliminada {
-    opacity: 0 !important;
+    opacity: 0;
     transform: translateX(22px);
     overflow: hidden;
     transition: opacity 0.24s ease, transform 0.24s ease;
@@ -738,48 +735,20 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
     color: var(--ui-hover-ink);
 }
 
-.btn-tienda-voces {
-    width: 100%;
-    margin-top: 8px;
-    padding: 7px 10px;
-    border: 1px solid var(--ui-divider);
-    border-radius: var(--ui-radius-sm, 6px);
-    background: var(--ui-card);
-    color: var(--ui-ink);
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-}
-
-.btn-tienda-voces svg {
-    color: currentColor;
-    transition: color 0.18s ease;
-}
-
-.btn-tienda-voces:hover {
-    background: var(--ui-hover-bg);
-    border-color: var(--ui-hover-ink);
-    color: var(--ui-hover-ink);
-}
 
 /* ==========================================================================
    MODALES DE CAPTURA (GUARDAR Y VER / LIGHTBOX)
    ========================================================================== */
 .modal-captura-overlay {
-    z-index: 100000 !important;
+    z-index: 100000;
     background: var(--ui-backdrop);
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
-    pointer-events: auto !important;
+    pointer-events: auto;
 }
 
 .modal-ver-captura-overlay {
-    z-index: 100001 !important;
+    z-index: 100001;
     background: var(--ui-backdrop-strong);
 }
 
@@ -793,7 +762,7 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
     display: flex;
     flex-direction: column;
     animation: fadeIn 0.18s ease;
-    pointer-events: auto !important;
+    pointer-events: auto;
 }
 
 .modal-guardar-captura-card {
@@ -1220,9 +1189,9 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
 }
 
 .capture-card .capture-delete-btn {
-    background: transparent !important;
-    border: none !important;
-    color: var(--ui-ink-muted) !important;
+    background: transparent;
+    border: none;
+    color: var(--ui-ink-muted);
 }
 
 /* === SISTEMA DE MODALES (extraído de modals.css) === */
@@ -1251,18 +1220,18 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
 
 /* Pantalla de carga inicial: debe estar por encima de absolutamente todos los elementos */
 #pantalla-carga {
-    z-index: 2147483647 !important;
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
+    z-index: 2147483647;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
 }
 
 /* Configuración Avanzada y Descarga siempre por encima de la barra flotante Zen y con fondo difuminado */
 #modalConfig,
 #modal-descarga {
-    z-index: 110000 !important;
+    z-index: 110000;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
 }
@@ -1309,7 +1278,7 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
     background: var(--ui-backdrop);
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
-    z-index: 2147483647 !important;
+    z-index: 2147483647;
     justify-content: center;
     align-items: center;
     animation: liraDialogFadeIn 0.18s ease forwards;
@@ -1540,7 +1509,7 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
     margin: 0 0 18px;
     padding: 10px 14px;
     border-radius: 10px;
-    background: var(--ui-surface-alt);
+    background: var(--ui-card);
     border: 1px solid var(--ui-divider);
     display: flex;
     flex-direction: column;
@@ -1599,3 +1568,4 @@ body.ui-dark-mode .zen-item-cuadro-texto:hover svg path[fill] {
     opacity: 0.6;
     cursor: not-allowed;
 }
+

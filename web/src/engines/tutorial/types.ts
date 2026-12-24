@@ -44,6 +44,110 @@ export type PosicionCardTour =
   | 'adaptable-paso-2'
   | string;
 
+export type AnimacionTourId =
+  | 'anim-que-es-liraloud'
+  | 'anim-filtros-escenarios'
+  | 'anim-modos-escenarios'
+  | 'anim-modelos-nube-local'
+  | 'anim-modelos-voz'
+  | 'anim-modos-lectura'
+  | 'anim-tienda-recorrido'
+  | 'anim-eq-ducking'
+  | 'anim-tienda-clonacion'
+  | 'anim-auto-layout-clic-derecho'
+  | 'anim-margenes-auto'
+  | 'anim-m4-abreviaturas-intro'
+  | 'anim-m4-teatro-modos'
+  | 'anim-m5-ia-motores'
+  | 'anim-m5-trad-motores'
+  | 'anim-m5-trad-documento'
+  | 'anim-m6-extraccion-intro'
+  | 'anim-m6-recorte-drag'
+  | 'anim-m6-notas-flujo'
+  | 'anim-m7-ocr-escaneo'
+  | 'anim-m7-ocr-modos'
+  | 'anim-m7-exportar-audio-pdf'
+  | 'anim-m9-temas-colores'
+  | 'anim-m9-resaltado-palabras'
+  | 'anim-modo-zen'
+  | 'anim-estilo-preferencias'
+  | 'anim-ocr-audiolibro'
+  | 'anim-m8-comic-porque'
+  | 'anim-m8-comic-direccion'
+  | 'anim-comic-vinietas'
+  | 'anim-comic-teatro';
+
+export interface OpcionesKeyboardHint {
+  teclas?: string[];
+  conMouse?: 'izquierdo' | 'derecho' | null;
+}
+
+export type FormatoSubmoduloTour = 'practica' | 'animacion' | 'mixto';
+
+export type BootstrapSubmoduloTour =
+  | 'ninguno'
+  | 'lanzador'
+  | 'demo_texto'
+  | 'demo_limites'
+  | 'demo_diccionario'
+  | 'demo_teatro'
+  | 'demo_teatro_brocha'
+  | 'demo_ia'
+  | 'demo_traduccion'
+  | 'demo_extraccion'
+  | 'demo_notas'
+  | 'config_audio'
+  | 'config_estilo'
+  | 'demo_comic';
+
+export type ModoEjecucionTutorial = 'lineal' | 'modulo' | 'submodulo' | 'completo';
+
+export interface SubmoduloTutorialDef {
+  id: string;
+  moduloId: string;
+  codigo: string;
+  tituloKey: string;
+  tituloFallback: string;
+  descKey: string;
+  descFallback: string;
+  formato: FormatoSubmoduloTour;
+  pasoIds: string[];
+  bootstrap: BootstrapSubmoduloTour;
+}
+
+export interface ModuloTutorialDef {
+  id: string;
+  numero: number;
+  icono: string;
+  tituloKey: string;
+  tituloFallback: string;
+  descKey: string;
+  descFallback: string;
+  submodulos: SubmoduloTutorialDef[];
+}
+
+export interface ProgresoTutorialData {
+  completado: boolean;
+  modulos_completados: string[];
+  submodulos_completados: string[];
+}
+
+export interface ResumenProgresoTutorial {
+  modulosCompletados: number;
+  totalModulos: number;
+  submodulosCompletados: number;
+  totalSubmodulos: number;
+  porcentaje: number;
+  siguienteModuloRecomendadoId: string;
+}
+
+export interface StoryboardCueDef {
+  id: string;
+  palabraClave: string;
+  adelantoPct?: number;
+  fallbackPct?: number;
+}
+
 export interface PasoTour {
   id: string;
   titulo?: string;
@@ -54,6 +158,9 @@ export interface PasoTour {
   getDetalleExtra?: () => string;
   locucion?: string;
   getLocucion?: () => string;
+  animacionId?: AnimacionTourId;
+  storyboardCues?: StoryboardCueDef[];
+  onCueChange?: (cueId: string) => void;
   targetSelector?: string;
   getTargets?: () => Array<HTMLElement | null | undefined>;
   posicion?: PosicionCardTour | (() => PosicionCardTour);
@@ -105,6 +212,10 @@ export interface DemoCapturaTutorial {
 export interface OpcionesAbrirTutorial {
   auto?: boolean;
   desdeSelectorIdioma?: boolean;
+  saltarHub?: boolean;
+  abrirHub?: boolean;
+  moduloId?: string;
+  submoduloId?: string;
 }
 
 export interface PalabraDemoTutorial {
@@ -241,7 +352,13 @@ export interface TutorialBridgeCallbacks {
   posicionarMouseHintEnElemento: (el: HTMLElement | null, textoBadge?: string | null, tipoClick?: 'izquierdo' | 'derecho') => void;
   posicionarMouseHintEnCoordenadas: (pdfX: number, pdfY: number, textoBadge?: string | null, tipoClick?: 'izquierdo' | 'derecho') => void;
   posicionarMouseHintPaso3: (palabraBuscar?: string, textoBadge?: string | null, tipoClick?: 'izquierdo' | 'derecho') => void;
-  posicionarKeyboardHint: (pdfX?: number, pdfY?: number, textoBadge?: string | null, onClickCallback?: (() => void) | null) => void;
+  posicionarKeyboardHint: (
+    pdfX?: number,
+    pdfY?: number,
+    textoBadge?: string | null,
+    onClickCallback?: (() => void) | null,
+    opciones?: OpcionesKeyboardHint
+  ) => void;
   removerKeyboardHint: () => void;
   removerMouseHintPaso3: () => void;
   mostrarSelectorIdiomaInicial: () => void;

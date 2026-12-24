@@ -13,13 +13,13 @@ sources:
   - web/src/components/config/configTraduccionStore.ts
   - web/src/components/diccionario/diccionarioStore.ts
   - web/src/components/teatro/teatroLibroEngine.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
 # Flows — Translation, Dictionary & Theater Mode
 
-This document details sequence diagrams and control paths for key workflows: synchronized karaoke live translation, acronym dictionary lookup and auto-expansion, and Theater mode dialogue parsing and multi-voice playback.
+This document details sequence diagrams and control paths for key workflows: synchronized karaoke live translation (133-language selector with offline Argos / Strict Privacy filtering), in-place PDF & comic bubble translation (`traduccion_pdf/comic_motor.py`, `memoria.py`), acronym dictionary lookup, and Theater mode (`dos_puntos` cut handling, brush marking mode via `teatroMarcajeStore.ts`, live voice & obra switching).
 
 ---
 

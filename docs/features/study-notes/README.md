@@ -11,7 +11,7 @@ sources:
   - web/src/components/capturaExtraccion/**
   - web/src/core/runtime/capturaRuntime.ts
   - web/src/components/zenPaneles/SubrayadorExtraccionesModal.tsx
-verified: 347c70e
+verified: cf3bf22
 status: current
 ---
 
@@ -23,7 +23,7 @@ A personal knowledge management, visual extraction, and note-taking subsystem in
 
 - **Target users**: Students, researchers, and self-learners reading PDFs or studying across multiple applications who need to take notes, capture visual excerpts, extract highlights, and transcribe thoughts hands-free.
 - **Main use cases**:
-  - Authoring structured Markdown notes with YAML frontmatter, categorized by book title and topic tag (`backend/estudio/gestor_notas.py:notas_guardar`).
+  - Authoring structured Markdown notes with YAML frontmatter, categorized by book title and topic tag (`backend/estudio/gestor_notas.py:notas_guardar`), with `NotasModal` loaded on-demand via `LazyModalSlot` in `web/src/AppModals.tsx`.
   - Quick note modal docked to current document reading position (`web/src/components/notas/NotaRapidaPanel.tsx:abrirPanelNotaRapida`).
   - Offline microphone voice dictation transcribing speech to text directly into notes (`backend/estudio/servicios_rpc/dictado_rpc.py:transcribir_dictado_voz`).
   - Extracting visual rectangular clippings from PDF pages into `lira_capturas/` with persistent JSON catalog (`backend/estudio/gestor_extracciones.py:guardar_captura_extraccion`).

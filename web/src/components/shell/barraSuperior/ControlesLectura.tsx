@@ -1,3 +1,5 @@
+import { useStore } from '@nanostores/preact';
+import { $idiomaActual, t } from '../../../i18n';
 import {
   abrirComboLive,
   detenerLectura,
@@ -16,7 +18,6 @@ const ESTILO_INPUT_COMBO =
   'width:100%; padding:6px; border: 1px solid var(--ui-divider); border-radius: 4px; font-size: 12px; box-sizing: border-box; background: var(--ui-input-bg); color: var(--ui-ink);';
 const ESTILO_SELECT_COMBO =
   'display:none; position:absolute; width:100%; z-index:2000; background:var(--ui-panel); color:var(--ui-ink); border:1px solid var(--ui-divider);';
-const ESTILO_BTN_REPRODUCTOR = 'display:flex; align-items:center; justify-content:center;';
 
 interface SliderDef {
   tipo: string;
@@ -61,6 +62,7 @@ function ComboIdioma() {
 }
 
 function ComboVoz() {
+  useStore($idiomaActual);
   return (
     <div className="combo-contenedor" style="width: 250px; position: relative;">
       <div style="display: flex; gap: 2px; align-items: center; position: relative;">
@@ -74,7 +76,7 @@ function ComboVoz() {
           style={ESTILO_INPUT_COMBO}
         />
         <span style="position: absolute; right: 55px; top: 6px; color: var(--ui-ink-muted); pointer-events: none; font-size: 10px;">▼</span>
-        <button type="button" id="btn-pin-voz" onClick={() => { void togglePinVoz(); }} title="Favoritos" data-i18n-title="ttl-favoritos" style="background:none; border:none; cursor:pointer;">☆</button>
+        <button type="button" id="btn-pin-voz" onClick={() => { void togglePinVoz(); }} title={t('ttl-favoritos', 'Favoritos')} data-i18n-title="ttl-favoritos" style="background:none; border:none; cursor:pointer;">☆</button>
       </div>
       <select id="selector-voz-live" className="opcion-combo" size={8} onChange={() => seleccionarComboLive('voz')} onClick={() => seleccionarComboLive('voz')} style={ESTILO_SELECT_COMBO} />
     </div>
@@ -82,8 +84,9 @@ function ComboVoz() {
 }
 
 function ControlSlider({ tipo, titulo, i18nTitulo, etiqueta, i18nEtiqueta, rango, numero, min, max, step, valor, unidad }: SliderDef) {
+  useStore($idiomaActual);
   return (
-    <div className="box-columnas" title={titulo} data-i18n-title={i18nTitulo}>
+    <div className="box-columnas" title={t(i18nTitulo, titulo)} data-i18n-title={i18nTitulo}>
       <span style="font-size:11px;" data-i18n={i18nEtiqueta}>{etiqueta}</span>
       <input type="range" id={rango} min={min} max={max} step={step} defaultValue={valor} onInput={() => sincronizarSlider(tipo)} style="width:60px;" />
       <input type="number" id={numero} min={min} max={max} step={step} defaultValue={valor} className="input-valor" onChange={() => sincronizarInput(tipo)} />
@@ -93,24 +96,25 @@ function ControlSlider({ tipo, titulo, i18nTitulo, etiqueta, i18nEtiqueta, rango
 }
 
 export function ControlesLectura() {
+  useStore($idiomaActual);
   return (
-    <div className="fila-ajustes" style="display: flex; align-items: center; gap: 15px; background: var(--ui-canvas); padding: 10px; border-bottom: 2px solid var(--ui-divider);">
-      <div id="texto-lectura" style="display: none !important;" data-i18n="lbl-listo">Listo.</div>
+    <div className="fila-ajustes">
+      <div id="texto-lectura" data-i18n="lbl-listo">Listo.</div>
       <ComboIdioma />
       <ComboVoz />
       {SLIDERS.map((s) => <ControlSlider key={s.tipo} {...s} />)}
-      <div className="fila-controles" style="display: flex; align-items: center; gap: 10px;">
-        <button type="button" className="btn-reproductor" id="btn-play" onClick={() => togglePlayPause()} title="Leer" data-i18n-title="btn-leer" style={ESTILO_BTN_REPRODUCTOR}>
+      <div className="fila-controles">
+        <button type="button" className="btn-reproductor" id="btn-play" onClick={() => togglePlayPause()} title={t('btn-leer', 'Leer')} data-i18n-title="btn-leer">
           <IconoPlay />
         </button>
-        <button type="button" className="btn-reproductor" id="btn-stop" onClick={() => detenerLectura()} title="Detener" data-i18n-title="btn-detener" style={ESTILO_BTN_REPRODUCTOR}>
+        <button type="button" className="btn-reproductor" id="btn-stop" onClick={() => detenerLectura()} title={t('btn-detener', 'Detener')} data-i18n-title="btn-detener">
           <IconoStop />
         </button>
         <ZenEdicionBar />
-        <button type="button" className="btn-zen-only" id="btn-zen-voz" onClick={() => toggleZenVoz()} title="Ajustes de Voz" data-i18n-title="lbl-ajustes-voz">
+        <button type="button" className="btn-zen-only" id="btn-zen-voz" onClick={() => toggleZenVoz()} title={t('lbl-ajustes-voz', 'Ajustes de Voz')} data-i18n-title="lbl-ajustes-voz">
           <IconoZenVoz />
         </button>
-        <button type="button" className="btn-zen-only" id="btn-zen-menu" onClick={() => toggleZenMenu()} title="Menú Principal" data-i18n-title="ttl-menu-principal">
+        <button type="button" className="btn-zen-only" id="btn-zen-menu" onClick={() => toggleZenMenu()} title={t('ttl-menu-principal', 'Menú Principal')} data-i18n-title="ttl-menu-principal">
           <IconoZenMenuHamburguesa />
         </button>
       </div>

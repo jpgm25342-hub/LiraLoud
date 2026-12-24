@@ -29,7 +29,7 @@ interface ConfigLegacyWindowView {
   abrirLegalExterno?: (nombreArchivo: string, forzarExterno?: boolean) => void;
   abrirTutorial?: (
     pasoInicial?: number,
-    opciones?: { auto?: boolean; desdeSelectorIdioma?: boolean }
+    opciones?: { auto?: boolean; desdeSelectorIdioma?: boolean; abrirHub?: boolean }
   ) => void;
   masterGain?: AudioNode | null;
   webkitAudioContext?: typeof AudioContext;
@@ -266,9 +266,12 @@ export function abrirLegalExternoLegacy(archivo: string): void {
   if (typeof fn === 'function') fn(archivo);
 }
 
-export function abrirTutorialLegacy(paso: number): void {
+export function abrirTutorialLegacy(
+  paso: number,
+  opciones?: { auto?: boolean; desdeSelectorIdioma?: boolean; abrirHub?: boolean }
+): void {
   const fn = getWin()?.abrirTutorial;
-  if (typeof fn === 'function') fn(paso);
+  if (typeof fn === 'function') fn(paso, opciones);
 }
 
 export function guardarTodosAjustesRamLegacy(): void {

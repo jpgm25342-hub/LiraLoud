@@ -38,7 +38,7 @@ function ProgresoIndexacionTexto({
     return (
       <>
         ❌{' '}
-        <span style="color:#e74c3c;">
+        <span style="color:var(--ui-danger);">
           {progreso.titulo} {progreso.detalle}
         </span>
       </>

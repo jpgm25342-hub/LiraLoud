@@ -8,7 +8,7 @@ sources:
   - web/src/engines/editor/editorTextoEngine.ts
   - backend/documento/historial_pdf.py
   - backend/documento/gestor_documento_edicion_rpc.py
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 

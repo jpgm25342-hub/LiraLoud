@@ -3,13 +3,16 @@ title: Threat model (STRIDE)
 owner: TBD
 sources:
   - app_principal.pyw
+  - backend/core/http_server.py
   - backend/core/webview_bridge.py
   - backend/estudio/servidor_extension.py
   - backend/core/gestor_archivos.py
+  - backend/core/actualizador.py
+  - backend/core/actualizador_rpc.py
   - backend/audio/voice_downloader.py
   - backend/ia/rag_module/proveedores.py
   - backend/core/logger_config.py
-verified: 347c70e
+verified: cf3bf22
 status: current
 ---
 
@@ -84,7 +87,7 @@ flowchart TD
 
 | Boundary | STRIDE Category | Threat Description | Example Scenario | Existing Mitigation in Code | Identified Gap / Action |
 |---|---|---|---|---|---|
-| **Boundary 1** (Browser → `127.0.0.1:54321`) | **Spoofing** | Untrusted origin invokes loopback server endpoints pretending to be the companion extension. | A malicious website open in the user's browser executes `fetch('http://127.0.0.1:54321/abrir', { method: 'POST', body: ... })` to force LiraLoud to open and render a crafted document. | Server verifies payload structure (`_leer_payload_post_abrir`, `backend/estudio/servidor_extension.py:348-359`). | Missing origin verification or shared secret token between extension and desktop app. Permissive CORS (`Access-Control-Allow-Origin: *`) allows any web origin to post. |
+| **Boundary 1** (Browser → `127.0.0.1:54321` / `LiraHttpServer`) | **Spoofing** | Untrusted origin invokes loopback server endpoints pretending to be the companion extension, or another local process hijacks the loopback asset port on Windows. | A malicious website executes `fetch('http://127.0.0.1:54321/abrir', ...)` or a local process binds the same loopback port. | `LiraHttpServer` enforces `SO_EXCLUSIVEADDRUSE` on Windows (`backend/core/http_server.py:72-90`); extension server verifies payload structure (`_leer_payload_post_abrir`, `backend/estudio/servidor_extension.py:348-359`). | Missing origin verification or shared secret token between extension and desktop app. Permissive CORS (`Access-Control-Allow-Origin: *`) allows any web origin to post. |
 | **Boundary 1** (Browser → `127.0.0.1:54321`) | **Tampering** | Malicious payload modifies global phonetic rules or reading preferences. | A malicious script on the host sends `POST /extension/diccionario` or `POST /extension/teatro` with corrupt data to pollute reading pronunciation. | Request bodies are restricted by maximum size (`max_bytes=256*1024`, `backend/estudio/servidor_extension.py:465-495`) and JSON parsing errors return HTTP 400. | No validation of individual dictionary schema or semantic sanity checks beyond JSON deserialization. |
 | **Boundary 1** (Browser → `127.0.0.1:54321`) | **Denial of Service** | Resource exhaustion via excessive synthesis or file download requests. | Rapidly repeated `POST /abrir` calls pointing to very large remote files exhaust disk space or block worker threads. | Direct downloads enforce timeouts (`timeout=60`, `backend/estudio/servidor_extension.py:165-175`), and processing runs in daemon threads. | No rate limiting per minute or maximum concurrent download limit on the extension HTTP server. |
 | **Boundary 1** (Browser → `127.0.0.1:54321`) | **Information Disclosure** | Local web page queries reading status or extracts study notes. | A local script queries `GET /extension/estado` or `GET /extension/diccionario` to harvest what document or vocabulary the user is currently reading. | None; endpoints respond with 200 OK and JSON state to any localhost request (`backend/estudio/servidor_extension.py:314-335`). | Add local authentication token requirement or strict Origin header check (e.g., `chrome-extension://...`). |
@@ -96,6 +99,7 @@ flowchart TD
 | **Boundary 4** (Backend → Local Ollama `127.0.0.1:11434`) | **Denial of Service / Failure** | Unresponsive local daemon blocks backend workers. | Ollama server is crashed or hangs on a large prompt, stalling Python threads. | Requests to Ollama are executed asynchronously in thread pool executors (`concurrent.futures.ThreadPoolExecutor`, `backend/ia/rag_module/proveedores.py:100-150`). | Set explicit connect and read timeouts on Ollama HTTP client requests. |
 | **Boundary 5** (Backend → Cloud APIs) | **Information Disclosure** | User document excerpts leaked to external cloud providers when privacy is desired. | User assumes RAG is 100% offline but has a cloud provider configured, sending document context across the internet. | Privacy Mode toggle blocks cloud voices and restricts execution to local offline models (`backend/estudio/servidor_extension.py:537-555`). | Clearly indicate in the UI whether the active AI provider is local (Ollama) or external cloud (Gemini, Groq, OpenAI). |
 | **Boundary 5** (Backend → Cloud APIs) | **Spoofing / Man-in-the-Middle** | Interception of outbound API keys or prompt text over untrusted networks. | Public Wi-Fi attacker intercepts API calls to Hugging Face or OpenAI. | All outbound requests enforce HTTPS and default TLS certificate verification via `certifi` (`app_principal.pyw:30-36`). | Mitigated by standard TLS 1.2+ certificate pinning and verification. |
+| **Boundary 5** (Backend → GitHub Releases) | **Tampering / Spoofing / Path Traversal** | Malicious redirect, corrupted/trojanized installer binary, or path traversal in release asset filename during in-app auto-update. | Compromised DNS/redirect points installer download to a non-GitHub host, or asset name contains `../`. | `HOSTS_GITHUB_PERMITIDOS` HTTPS-only whitelist, `_GitHubSafeRedirectHandler` blocking non-GitHub redirects (`redirect_no_permitido`), `sanitizar_nombre_instalador` (`^[A-Za-z0-9._-]+\.exe$`, rejecting `/`, `\`, `..`), mandatory `sha256sums.txt` SHA-256 verification before atomic `os.replace` and detached `subprocess.Popen`, and full block when `modo_privacidad_estricta == True` (`backend/core/actualizador.py`). | Mitigated by code; if `sha256_url` is absent on a release, verification is skipped (`sha256_verificado = False`). |
 
 ## Cross-Document References
 

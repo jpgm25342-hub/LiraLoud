@@ -7,6 +7,7 @@ import {
   sincronizarIdiomaDictadoLegacy,
   sincronizarNotaSeleccionadaLegacy,
 } from '../../core/runtime/uiRuntimeOps';
+import { t } from '../../i18n';
 import { $ajustes } from '../../store';
 import {
   $notaSeleccionada,
@@ -97,7 +98,8 @@ export function inicializarSelectorIdiomaDictado(
   if (sel.options.length === 0) {
     const optAuto = document.createElement('option');
     optAuto.value = 'auto';
-    optAuto.textContent = 'Detección automática';
+    optAuto.setAttribute('data-i18n', 'opt-dictado-auto');
+    optAuto.textContent = t('opt-dictado-auto', 'Detección automática');
     sel.appendChild(optAuto);
   }
   if (sel.options.length <= 1) {

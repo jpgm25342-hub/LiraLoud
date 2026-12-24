@@ -42,7 +42,7 @@ function removerSpotlightLeer(): void {
   document.getElementById('opcion-leer')?.classList.remove('tour-spotlight-active');
 }
 
-function configurarSubEtapaFiltrosPaso3(): void {
+export function configurarSubEtapaFiltrosPaso3(): void {
   tutorialHooks.removerMouseHintPaso3();
   document.body.classList.remove('tour-paso-lectura');
   setBotonSiguienteHabilitadoTour(true);
@@ -112,13 +112,28 @@ function finalizarLecturaPaso3(
 ): void {
   if (ctx.yaAvanzado) return;
   ctx.yaAvanzado = true;
-  tutorialState.subEtapaPaso3 = 2;
   if (tutorialState.intervalPaso3) { clearInterval(tutorialState.intervalPaso3); tutorialState.intervalPaso3 = null; }
   syncTutorialLegacy({ tutorialBloquearEspacio: false });
   tutorialHooks.removerMouseHintPaso3();
   removerSpotlightLeer();
   detenerLecturaActivaTour();
   setBotonSiguienteHabilitadoTour(true);
+
+  if (tutorialState.modoEjecucion !== 'lineal') {
+    actualizarBurbujaCardTour(
+      getTourText('tour-paso3-fin-lectura', '🎉 <b>¡Lectura completada!</b> Ahora revisemos los Filtros de lectura...')
+    );
+    setTimeout(() => {
+      if (esTutorialActivo()) {
+        ctx.yaAvanzado = false;
+        desvincularListeners();
+        tutorialHooks.avanzarPasoTutorial();
+      }
+    }, 700);
+    return;
+  }
+
+  tutorialState.subEtapaPaso3 = 2;
   actualizarBurbujaCardTour(
     getTourText('tour-paso3-fin-lectura', '🎉 <b>¡Lectura completada!</b> Ahora revisemos los Filtros de lectura...')
   );
@@ -137,7 +152,7 @@ function procesarTickSub0Paso3(ctx: ContextoPaso3, isReproduciendo: boolean): vo
       ctx.lecturaActivaDetectada = true;
       tutorialHooks.removerMouseHintPaso3();
       actualizarBurbujaCardTour(
-        `<span style="color:#38bdf8; font-weight:bold;">🎙️ ¡Excelente!</span> ${getTourText('tour-paso3-escuchando', 'Escuchando la lectura punto a punto con karaoke sincronizado...')}`
+        `<span style="color:var(--ui-hover-ink); font-weight:bold;">🎙️ ¡Excelente!</span> ${getTourText('tour-paso3-escuchando', 'Escuchando la lectura punto a punto con karaoke sincronizado...')}`
       );
     }
     ctx.tiempoLecturaSub0 += 100;
@@ -194,7 +209,7 @@ function manejarClicCanvasSub0(e: MouseEvent, ctx: ContextoPaso3): void {
   if (!ctx.lecturaActivaDetectada) {
     ctx.lecturaActivaDetectada = true;
     actualizarBurbujaCardTour(
-      `<span style="color:#38bdf8; font-weight:bold;">🎙️ ¡Excelente!</span> ${getTourText('tour-paso3-escuchando', 'Escuchando la lectura punto a punto con karaoke sincronizado...')}`
+      `<span style="color:var(--ui-hover-ink); font-weight:bold;">🎙️ ¡Excelente!</span> ${getTourText('tour-paso3-escuchando', 'Escuchando la lectura punto a punto con karaoke sincronizado...')}`
     );
   }
 }

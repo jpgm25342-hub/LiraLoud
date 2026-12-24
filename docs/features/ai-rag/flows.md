@@ -11,7 +11,7 @@ sources:
   - web/src/components/liraAI/liraAIChatStore.ts
   - web/src/components/liraAI/liraAICitasNav.ts
   - web/src/engines/liraAIAudioEngine.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
@@ -36,7 +36,7 @@ sequenceDiagram
     User->>UI: Enters query & clicks Send
     UI->>Bridge: rag_preguntar_stream_asistente(pregunta, doc_id)
     Bridge->>RAG: preguntar_stream_async()
-    RAG->>RAG: Phase 0 Routing (Via 1/2/3)
+    RAG->>RAG: Phase 0 Routing (Via 1 Adaptive / Via 2 / Via 3) & 10-Lang UI Prompt Localization
 
     par Parallel Search
         RAG->>FTS: buscar_lexico(query, top_k=15)

@@ -8,7 +8,7 @@ sources:
   - backend/documento/gestor_documento_export_rpc.py
   - web/src/components/exportadorMP3/exportadorMP3Store.ts
   - web/src/core/bootstrap/bootstrapPantallaCarga.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 

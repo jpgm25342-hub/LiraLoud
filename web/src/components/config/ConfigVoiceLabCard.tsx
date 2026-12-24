@@ -32,10 +32,10 @@ function resolverUiGrabacionKokoro(estado: EstadoVoiceLabConfig): {
   estiloBtn: Record<string, string> | undefined;
 } {
   if (estado.grabando) {
-    return { textoBtn: estado.textoBtnGrabar, colorIcon: '#ffffff', estiloBtn: { background: '#c0392b' } };
+    return { textoBtn: estado.textoBtnGrabar, colorIcon: 'var(--ui-active-ink)', estiloBtn: { background: 'var(--ui-danger)' } };
   }
   if (estado.procesandoGrabacion) {
-    return { textoBtn: estado.textoBtnGrabar, colorIcon: '#e74c3c', estiloBtn: { background: 'var(--ui-ink)' } };
+    return { textoBtn: estado.textoBtnGrabar, colorIcon: 'var(--ui-danger)', estiloBtn: { background: 'var(--ui-ink)' } };
   }
   return {
     textoBtn: traducirTextoLegacy('btn-grabar-voz', estado.textoBtnGrabar),

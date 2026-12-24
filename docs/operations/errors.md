@@ -8,7 +8,7 @@ sources:
   - backend/audio/voice_downloader.py
   - backend/core/logger_config.py
   - scripts/check-logs.mjs
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 

@@ -1,5 +1,6 @@
 import { useStore } from '@nanostores/preact';
 import { useRef, useState } from 'preact/hooks';
+import { $idiomaActual, t } from '../../i18n';
 import {
   solicitarTextoLegacy,
   traducirTextoLegacy,
@@ -18,6 +19,7 @@ import {
 import { ordenarNombresSecciones } from './types';
 
 function IconoRelojLibro() {
+  useStore($idiomaActual);
   return (
     <svg
       width="14"
@@ -25,7 +27,7 @@ function IconoRelojLibro() {
       style="vertical-align:-2px; margin-right:5px;"
       aria-hidden="true"
     >
-      <title>Abreviaturas y reglas exclusivas de este PDF</title>
+      <title>{t('ttl-este-libro-svg', 'Abreviaturas y reglas exclusivas de este PDF')}</title>
       <use href="assets/icons.svg#icon-clock" />
     </svg>
   );
@@ -50,9 +52,10 @@ function TabSeccionItem({
   onDragEndTab,
   onDropTab,
 }: TabSeccionItemProps) {
+  useStore($idiomaActual);
   const esEsteLibro = nombreSec === 'Este Libro';
   const tituloTab = esEsteLibro
-    ? 'Reglas exclusivas de este PDF (clic derecho o doble clic para cambiar nombre)'
+    ? t('ttl-este-libro-pdf-rename', 'Reglas exclusivas de este PDF (clic derecho o doble clic para cambiar nombre)')
     : 'Clic derecho o doble clic para cambiar nombre';
 
   const handleDblClick = async (e: MouseEvent) => {
@@ -93,14 +96,14 @@ function TabSeccionItem({
     >
       <span className="tab-nombre-texto" style="flex:1;" title={tituloTab}>
         {esEsteLibro ? <IconoRelojLibro /> : null}
-        {nombreSec}
+        {esEsteLibro ? t('lbl-este-libro', 'Este Libro') : nombreSec}
       </span>
       <div className="tab-acciones">
         <input
           type="checkbox"
           checked={checked}
           style="cursor:pointer;"
-          title="Activar/desactivar bloque"
+          title={t('ttl-activar-bloque', 'Activar/desactivar bloque')}
           onClick={(e) => e.stopPropagation()}
           onChange={(e) => {
             e.stopPropagation();
@@ -109,7 +112,7 @@ function TabSeccionItem({
         />
         <span
           className="btn-cerrar-bloque"
-          title="Eliminar bloque"
+          title={t('ttl-eliminar-bloque', 'Eliminar bloque')}
           onClick={(e) => {
             e.stopPropagation();
             void eliminarSeccionDiccionario(nombreSec);
@@ -123,6 +126,7 @@ function TabSeccionItem({
 }
 
 export function DiccionarioSidebar() {
+  useStore($idiomaActual);
   const db = useStore($dbDiccionario);
   const seccionActual = useStore($seccionActual);
   const [draggingTab, setDraggingTab] = useState<string | null>(null);

@@ -146,7 +146,10 @@ class ExportadorAudio(ExportadorTextoMixin):
             sess_opts.intra_op_num_threads = hilos_nitro
             sess_opts.inter_op_num_threads = 1
 
-            voice = PiperVoice.load(path_onnx, use_cuda=False)
+            from backend.audio.espeak_lock import ESPEAK_GLOBAL_LOCK
+
+            with ESPEAK_GLOBAL_LOCK:
+                voice = PiperVoice.load(path_onnx, use_cuda=False)
             voice.session = ort.InferenceSession(path_onnx, sess_opts)
             self.voces_piper_cache[path_onnx] = voice
             return voice
@@ -165,8 +168,12 @@ class ExportadorAudio(ExportadorTextoMixin):
             return None
 
         try:
+            from backend.audio.espeak_lock import ESPEAK_GLOBAL_LOCK, limpiar_texto_para_espeak
+
             scale = 1.0 / max(0.2, min(5.0, float(velocidad)))
-            phonemes = voice.phonemize(texto)
+            texto_seguro = limpiar_texto_para_espeak(texto)
+            with ESPEAK_GLOBAL_LOCK:
+                phonemes = voice.phonemize(texto_seguro)
             id_map = voice.config.phoneme_id_map
             phoneme_ids = []
 

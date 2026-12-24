@@ -12,7 +12,7 @@ sources:
   - web/src/engines/liraAIAudioEngine.ts
   - web/src/engines/liraAIAudioText.ts
   - web/src/engines/liraAIAudioEventos.ts
-verified: 347c70e
+verified: cf3bf22
 status: current
 ---
 
@@ -102,7 +102,9 @@ flowchart TB
 
 | Component | Responsibility | Source Path |
 |---|---|---|
-| `liraAIChatStore` | Controls UI chat state, active conversation thread, streaming response buffer aggregation, source chip visibility, and cancellation triggers. | `web/src/components/liraAI/liraAIChatStore.ts` |
+| `liraAIChatStore` | Controls UI chat state, active conversation thread, streaming response buffer aggregation, source isolation (`ignorarPdf`), and cancellation triggers. | `web/src/components/liraAI/liraAIChatStore.ts` |
+| `LiraAI` Preact Tabs | Modular Preact UI tabs (`LiraAIChatTab`, `LiraAIFuentesTab`, `LiraAIConfigTab`, `LiraAISolicitudesTab`) for chat, source selection, provider config, and request telemetry. | `web/src/components/liraAI/LiraAIChatTab.tsx` |
+| `TiendaOllamaModal` | On-demand model store modal loaded via `LazyModalSlot` in `AppModals.tsx`. | `web/src/components/tiendaOllama/TiendaOllamaModal.tsx` |
 | `liraAICitasNav` | Parses citation tokens (`[F1]`, `[F2]`), calls backend coordinate resolution, requests page navigation in Document Viewer, and paints transient visual highlights. | `web/src/components/liraAI/liraAICitasNav.ts` |
 | `liraAIAudioEngine` | Manages karaoke-aligned spoken playback of AI responses, extracting clean reading text from Markdown structures and dispatching chunks to TTS audio hooks. | `web/src/engines/liraAIAudioEngine.ts` |
 | `tiendaOllamaStore` | Coordinates hardware capability checks, Hugging Face Hub GGUF catalog searches, model download/pause/cancellation RPC calls, and privacy mode restrictions. | `web/src/components/tiendaOllama/tiendaOllamaStore.ts` |
@@ -111,7 +113,8 @@ flowchart TB
 | `ollama_rpc.py` | Exposes Eel endpoints for querying Hugging Face GGUF catalog, launching background `ollama serve`, and streaming download progress. | `backend/estudio/servicios_rpc/ollama_rpc.py` |
 | `LiraRAG` | Core controller orchestrating vector memory (`ChromaDB`), persistent lexical index (`LiraFTSStore`), provider settings, prompt templates, and chat sessions. | `backend/ia/rag_module/nucleo.py` |
 | `RAGIngestaMixin` | Performs sentence segmentation respecting scientific/medical abbreviations, elastic sliding-window chunking (1200±300 characters), and hybrid indexing. | `backend/ia/rag_module/ingesta.py` |
-| `RAGConsultasMixin` | Implements Phase 0 query routing (Via 1: Templates, Via 2: Structured Decomposition, Via 3: Direct Pass/Reciprocal Rank Fusion), citation remapping, and streaming. | `backend/ia/rag_module/consultas.py` |
+| `RAGConsultasMixin` | Implements Phase 0 query routing (Via 1: Adaptive document-type Templates, Via 2: Structured Decomposition, Via 3: Direct Pass/RRF), source isolation (`ignorar_pdf`), citation remapping, and streaming. | `backend/ia/rag_module/consultas.py` |
+| `idioma_prompts` | Localizes LLM system prompts and template section titles across 10 UI languages (`MAPA_IDIOMAS_UI`: `es`, `en`, `fr`, `de`, `pt`, `ar`, `bn`, `hi`, `ru`, `zh`). | `backend/ia/rag_module/idioma_prompts.py` |
 | `LiraFTSStore` | Thread-safe persistent SQLite FTS5 store configured with unicode61 diacritic removal, BM25 scoring, and chunk metadata tables. | `backend/ia/fts_store.py` |
 | `LLMProviderFactory` | Factory producing unified provider adapters (`BaseLLMProvider`) for Ollama, Gemini, Groq, OpenAI, DeepSeek, and OpenRouter with SSL pooling. | `backend/ia/llm_providers/provider_factory.py` |
 | `ollama_store.py` | Evaluates hardware profiles (VRAM/RAM tiers), queries Hugging Face API, spawns local Ollama daemon, and coordinates model pulls. | `backend/ia/ollama_store.py` |

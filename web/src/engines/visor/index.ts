@@ -10,6 +10,10 @@ import {
   manejarWheel, type VisorDragContext,
 } from './visorEventosDrag';
 import { evaluarInteraccionZonaExcluida, hexToRGBA } from './visorGeometriaPure';
+import {
+  manejarMouseMoveEditorVinietas,
+  tieneArrastreActivoEditorVinietas,
+} from '../comic/editorVinietasEngine';
 import { leerDatosPaginaVisor, leerZonasExcluidasVisor } from '../../core/runtime/visorRuntime';
 import { crearDibujarLineaLegacy, dibujarRecuadroExclusion } from './visorZonasRenderer';
 
@@ -68,6 +72,9 @@ export function crearMotorVisor(): MotorVisorInstancia {
     canvas.addEventListener('contextmenu', (e) => manejarContextMenuCanvas(canvas, e, menuState), { signal });
     canvas.addEventListener('click', (e) => manejarClickCanvas(canvas, e), { signal });
     if (typeof window !== 'undefined') {
+      window.addEventListener('mousemove', (e) => {
+        if (tieneArrastreActivoEditorVinietas()) manejarMouseMoveEditorVinietas(canvas, e);
+      }, { signal });
       window.addEventListener('mouseup', () => manejarMouseUp(renderer.dibujar), { signal });
     }
   }

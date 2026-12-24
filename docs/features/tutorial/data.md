@@ -8,16 +8,16 @@ sources:
   - web/src/engines/tutorial/datosTypes.ts
   - web/src/engines/tutorial/tutorialState.ts
   - web/src/engines/tutorial/datos/
-verified: 347c70e
+verified: cf3bf22
 status: current
 ---
 
 # Data Model
 
 The tutorial subsystem manages state across three distinct persistence layers:
-1. An isolated JSON file on disk (`tutorial_estado.json`) tracking overall completion status.
-2. In-memory runtime state (`tutorialState.ts`) controlling active step indices, sub-stage counters, spotlight coordinates, and mock demo items.
-3. Pre-cached and dynamically synthesized MP3 audio assets stored on the filesystem (`cache_tutorial_audio/`).
+1. Dual progress persistence: an isolated JSON file on disk (`tutorial_estado.json`) synced with `localStorage` (`liraloud_tutorial_progreso_v1`) tracking overall completion and per-module/submodule progress.
+2. In-memory runtime state (`tutorialState.ts`) controlling active step indices, hub/execution mode, sub-stage counters, spotlight coordinates, and mock demo items.
+3. Pre-cached and dynamically synthesized MP3 audio assets stored on the filesystem (`cache_tutorial_audio/`), plus 10-language localized demo JSONs in `web/src/engines/tutorial/datos/` (including `comicDemoPorIdioma.json`, `extraccionEsIt.json`, `extraccionZhBn.json`, `traduccion.json`).
 
 ## Entity-Relationship Diagram
 
@@ -31,21 +31,23 @@ erDiagram
 
     TUTORIAL_STATE_FILE {
         boolean completado
+        string[] modulos_completados
+        string[] submodulos_completados
     }
 
     TUTORIAL_RUNTIME_STATE {
         boolean activo
         boolean completado
         int pasoActual
+        boolean hubAbierto
+        boolean cierreAbierto
+        string modoEjecucion
+        string moduloActivoId
+        string submoduloActivoId
         boolean audioMuteado
+        boolean pausado
         int renderToken
         boolean soloLecturaPrevio
-        string prevIdiomaVal
-        string prevVozVal
-        int subEtapaPaso2
-        int subEtapaPaso3
-        int subEtapaPaso4a
-        int subEtapaZenLimites
     }
 
     TOUR_STEP {
@@ -86,13 +88,15 @@ erDiagram
 
 ## Data Dictionary
 
-### Persistent Tutorial State (`tutorial_estado.json`)
+### Persistent Tutorial State (`tutorial_estado.json` & `liraloud_tutorial_progreso_v1`)
 
-Stored in `BASE_DIR/tutorial_estado.json` (`backend/core/gestor_archivos.py:ARCHIVO_TUTORIAL`).
+Stored in `BASE_DIR/tutorial_estado.json` (`backend/core/gestor_archivos.py:ARCHIVO_TUTORIAL`) and mirrored in `localStorage` under `liraloud_tutorial_progreso_v1` (`tutorialHub.ts:STORAGE_PROGRESO_KEY`).
 
 | Field | Type | Meaning | Valid values | Units / precision | Written by |
 |---|---|---|---|---|---|
 | `completado` | boolean | Indicates whether the user has finished or dismissed the tutorial guide | `true`, `false` | Boolean flag | `gestor_archivos.py:guardar_estado_tutorial` |
+| `modulos_completados` | string[] | Completed Big Module IDs (`m1`–`m9`) | Array of module IDs | — | `tutorialHub.ts`, `gestor_archivos.py` |
+| `submodulos_completados` | string[] | Completed Submodule IDs (29 submodules) | Array of submodule IDs | — | `tutorialHub.ts`, `gestor_archivos.py` |
 
 ### Tutorial Audio Cache (`cache_tutorial_audio/{lang}/{sha1}.mp3`)
 

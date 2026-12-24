@@ -4,6 +4,7 @@
  */
 
 import { tutorialHooks } from './tutorialHooks';
+import { instalarListenerScrollHintsTutorial } from './tutorialHintsScroll';
 import {
   CLASES_MODAL_DERECHO_TOUR,
   calcularPosicionRelativaTour,
@@ -41,11 +42,18 @@ export function cerrarModalDescargaTour(): void {
   getTutorialHostWindow()?.cerrarModalDescarga?.();
   const modalDescarga = document.getElementById('modal-descarga');
   if (modalDescarga) modalDescarga.style.display = 'none';
+  document.body.classList.remove('tour-descarga-abierto');
 }
 
 export function cerrarMenuOcrTour(): void {
+  const detOcr = document.getElementById('zen-details-ocr') as HTMLDetailsElement | null;
+  const estabaAbiertoZen = Boolean(detOcr?.open);
   setDetailsOpenTour('zen-details-ocr', false);
-  document.getElementById('dropdown-ocr-menu')?.classList.remove('show');
+  document.getElementById('dropdown-ocr-menu')?.classList.remove('show', 'activo');
+  if (estabaAbiertoZen) {
+    document.body.classList.remove('tour-activo-zen-menu');
+    ocultarPanelZenTour('zen-panel-menu');
+  }
 }
 
 export function desactivarTraduccionYSubtitulosTour(): void {
@@ -117,12 +125,13 @@ function activarTabLegacyTour(tabId: string): void {
 
 export function asegurarModalConfigAbiertoEnTab(tabId?: string): void {
   const win = getTutorialHostWindow();
+  const modal = document.getElementById('modalConfig');
   if (typeof win?.abrirConfiguracionEnTab === 'function' && tabId) {
     win.abrirConfiguracionEnTab(tabId);
+    if (modal) modal.style.display = 'flex';
     document.body.classList.add('tour-config-abierto');
     return;
   }
-  const modal = document.getElementById('modalConfig');
   if (modal && modal.style.display !== 'flex') {
     if (typeof win?.abrirConfiguracion === 'function') win.abrirConfiguracion();
     else modal.style.display = 'flex';
@@ -215,7 +224,8 @@ function posicionarCardRightPanel(
   cardHeight: number
 ): void {
   const claseModal = resolverClaseModalDerechoTour(paso.id);
-  if (claseModal) {
+  const omitirModalDerecho = paso.id === 'paso_8b_desactivar_abreviatura' && tutorialState.subEtapaPaso8b === 0;
+  if (claseModal && !omitirModalDerecho) {
     posicionarCardModalDerechoTour(card, claseModal, cardHeight);
     return;
   }
@@ -245,6 +255,11 @@ function posicionarCardCenter(card: HTMLElement): void {
   card.style.transform = 'translate(-50%, -50%)';
 }
 
+function posicionarCardLeftPanel(card: HTMLElement, cardHeight: number): void {
+  const top = Math.max(24, Math.round((window.innerHeight - cardHeight) / 2));
+  aplicarPosicionCardFija(card, top, 24);
+}
+
 function esModalNotasAbiertoDom(): boolean {
   const modalNotas = document.getElementById('modal-notas');
   if (!modalNotas) return false;
@@ -261,6 +276,8 @@ function aplicarPosicionCardSegunModo(
 ): void {
   if (posEfectiva === 'bottom-center') {
     posicionarCardBottomCenter(card);
+  } else if (posEfectiva === 'left-panel' && target === document.body) {
+    posicionarCardLeftPanel(card, cardHeight);
   } else if (posEfectiva === 'center' || target === document.body) {
     posicionarCardCenter(card);
   } else if (posEfectiva === 'right-panel') {
@@ -311,7 +328,7 @@ function reposicionarHintsEnResize(): void {
   reposicionarMouseHintEnResize();
   const k = tutorialState.ultimoHintKbd;
   if (k && document.getElementById('tour-keyboard-hint')) {
-    tutorialHooks.posicionarKeyboardHint(k.pdfX, k.pdfY, k.textoBadge, k.onClickCallback);
+    tutorialHooks.posicionarKeyboardHint(k.pdfX, k.pdfY, k.textoBadge, k.onClickCallback, k.opciones);
   }
 }
 
@@ -330,6 +347,7 @@ export function reposicionarTutorialEnResize(): void {
     posicionarCardTour(card, paso, targets[0] || document.body);
   }
   reposicionarHintsEnResize();
+  instalarListenerScrollHintsTutorial(reposicionarHintsEnResize);
 }
 
 export function inicializarResizeTutorialListener(): void {

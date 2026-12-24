@@ -27,6 +27,8 @@ const MAPA_TIPOS_CAMBIO_PDF: Record<string, { key: string; fallback: string }> =
   figura: { key: 'pdf-guard-tipo-figura', fallback: 'Figuras añadidas' },
   elemento: { key: 'pdf-guard-tipo-elemento', fallback: 'Elementos modificados o eliminados' },
   traduccion: { key: 'pdf-guard-tipo-traduccion', fallback: 'Traducción in-place del documento' },
+  organizar: { key: 'pdf-guard-tipo-organizar', fallback: 'Páginas reordenadas o eliminadas' },
+  fusion: { key: 'pdf-guard-tipo-fusion', fallback: 'Fusión de documentos PDF' },
 };
 
 export function mapearClaveI18nTipoCambioPdf(tipo: string): { key: string; fallback: string } {

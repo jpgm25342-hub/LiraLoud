@@ -45,6 +45,46 @@ def es_inicio_seccion(texto: str) -> bool:
     return len(letras) >= 5 and letras.isupper() and len(t.split()) <= 10
 
 
+def detectar_secciones_rango(doc: Any, p_ini: int, p_fin: int) -> List[Dict[str, Any]]:
+    """Detecta secciones/capítulos (0-based) dentro de [p_ini, p_fin] usando TOC o encabezados."""
+    if not doc or p_ini > p_fin:
+        return []
+    mapa_toc = extraer_mapa_capitulos_toc(doc)
+    cortes = sorted(p for p in mapa_toc.keys() if p_ini <= p <= p_fin)
+
+    if not cortes:
+        for p_idx in range(p_ini, p_fin + 1):
+            try:
+                primera_linea = next(
+                    (ln.strip() for ln in doc[p_idx].get_text("text").splitlines() if ln.strip()),
+                    "",
+                )
+            except Exception:
+                primera_linea = ""
+            if primera_linea and es_inicio_seccion(primera_linea):
+                mapa_toc[p_idx] = primera_linea
+                cortes.append(p_idx)
+
+    if not cortes:
+        return [{"inicio_pag": p_ini, "fin_pag": p_fin, "titulo": f"pags_{p_ini + 1}_a_{p_fin + 1}"}]
+
+    if cortes[0] > p_ini:
+        cortes.insert(0, p_ini)
+        mapa_toc.setdefault(p_ini, f"inicio_pag_{p_ini + 1}")
+
+    secciones: List[Dict[str, Any]] = []
+    for idx, inicio_sec in enumerate(cortes):
+        fin_sec = (cortes[idx + 1] - 1) if (idx + 1 < len(cortes)) else p_fin
+        if fin_sec < inicio_sec:
+            continue
+        secciones.append({
+            "inicio_pag": inicio_sec,
+            "fin_pag": fin_sec,
+            "titulo": mapa_toc.get(inicio_sec) or f"seccion_{len(secciones) + 1}",
+        })
+    return secciones
+
+
 class GestorPistasExportacion:
     """Gestiona la escritura de pistas WAV/MP3 secuenciales y el empaquetado opcional en ZIP."""
 

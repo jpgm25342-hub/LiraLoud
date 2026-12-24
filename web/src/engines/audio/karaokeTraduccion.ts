@@ -6,6 +6,7 @@ import {
   leerCachesTraduccionAudioLegacy,
   leerContextoTeatroAudioLegacy,
   leerDatosPaginaAudioLegacy,
+  leerVozActualSecuenciaLegacy,
   leerIndiceOracionAudioLegacy,
   leerLeyendoAudioLegacy,
   leerListaPalabrasActualesAudioLegacy,
@@ -274,7 +275,12 @@ export function programarHornoProactivo(
       }
       if (!textoFuturo.trim()) continue;
       if (palabrasEnHorno >= limitePalabras) break;
-      alimentarHornoOracionFutura(textoFuturo, vozActual, tradCfg);
+      const { teatroActivo } = leerContextoTeatroAudioLegacy();
+      const vozFutura =
+        teatroActivo && oracionFutura.personaje_teatro
+          ? (oracionFutura.voz_teatro || leerVozActualSecuenciaLegacy() || vozActual)
+          : vozActual;
+      alimentarHornoOracionFutura(textoFuturo, vozFutura, tradCfg);
       palabrasEnHorno += textoFuturo.split(' ').length;
     }
   }, 30);

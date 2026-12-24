@@ -1,3 +1,5 @@
+import { useStore } from '@nanostores/preact';
+import { $idiomaActual, t } from '../../i18n';
 import { safeIdOllama } from './types';
 
 export interface OllamaControlButtonsProps {
@@ -26,7 +28,12 @@ export function OllamaControlButtons({
   onReanudar,
   onCancelar,
 }: OllamaControlButtonsProps) {
-  const pausaLabel = estaPausado ? 'Reanudar descarga' : 'Pausar descarga';
+  useStore($idiomaActual);
+  const pausaKey = estaPausado ? 'btn-ollama-reanudar-descarga' : 'btn-ollama-pausar-descarga';
+  const pausaLabel = estaPausado
+    ? t('btn-ollama-reanudar-descarga', 'Reanudar descarga')
+    : t('btn-ollama-pausar-descarga', 'Pausar descarga');
+  const cancelarLabel = t('btn-ollama-cancelar-descarga', 'Cancelar descarga');
   const safePrefijo = idPrefijo || safeIdOllama(nombre);
 
   return (
@@ -36,6 +43,8 @@ export function OllamaControlButtons({
         id={`btn-ollama-${safePrefijo}-pausa`}
         title={pausaLabel}
         aria-label={pausaLabel}
+        data-i18n-title={pausaKey}
+        data-i18n-aria-label={pausaKey}
         onClick={() => (estaPausado ? onReanudar(nombre) : onPausar(nombre))}
         style={BTN_PAUSA_STYLE}
       >
@@ -75,8 +84,10 @@ export function OllamaControlButtons({
       <button
         type="button"
         id={`btn-ollama-${safePrefijo}-cancelar`}
-        title="Cancelar descarga"
-        aria-label="Cancelar descarga"
+        title={cancelarLabel}
+        aria-label={cancelarLabel}
+        data-i18n-title="btn-ollama-cancelar-descarga"
+        data-i18n-aria-label="btn-ollama-cancelar-descarga"
         onClick={() => onCancelar(nombre)}
         style={BTN_CANCELAR_STYLE}
       >

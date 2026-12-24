@@ -1,3 +1,5 @@
+import { $modoCapturaTeatro } from '../../components/teatro';
+import { obtenerModoLecturaPreferido } from '../../engines/audio/karaokeControles';
 import {
   gestionarRamFavoritosEel,
   guardarAjustesLecturaEel,
@@ -14,6 +16,10 @@ import {
 import { sincronizarEstadoBootstrapRuntime } from '../runtime/bootstrapRuntime';
 import { $ajustes, $modoPrivacidad } from '../../store';
 import { calcularPrecargaHojasSegura } from './bootstrapPure';
+import {
+  notificarLimiteRamPrecarga,
+  type ResultadoPrecargaRam,
+} from './bootstrapRamNotice';
 import type {
   AjustesConfigSalida,
   ContextoApiKeysIA,
@@ -89,6 +95,7 @@ function construirAjustesVozYVisor(): Partial<AjustesConfigSalida> {
     omitirReferencias: leerDomCheck('chk-superindices', true),
     omitirSuperindices: leerDomCheck('chk-superindices', true),
     omitirSubindices: leerDomCheck('chk-subindices', false),
+    comic_solo_globos: leerDomCheck('chk-solo-globos', true),
     usarBloquesNativos: leerDomCheck('chk-usar-bloques', true),
   };
 }
@@ -117,13 +124,14 @@ function construirAjustesHerramientasYPrivacidad(): Partial<AjustesConfigSalida>
       : 'cafe',
     buffer_extendido: leerDomCheck('chk-buffer-extendido', false),
     teatro_activo: leerDomCheck('chk-teatro-global', false),
+    teatro_modo_captura: $modoCapturaTeatro.get(),
     precargaRAM: leerDomCheck('chk-precarga-ram', false),
     precarga_hojas: calcularPrecargaHojasSegura(leerDomInt('num-precarga-hojas', 2)),
     ollama_auto_inicio: leerDomCheck('chk-ollama-auto-inicio', false),
     ollama_auto_solicitud: leerDomCheck('chk-ollama-auto-solicitud', false),
     obra_actual: leg.obraActualTeatro ?? undefined,
     mostrarKofi: leerDomCheck('chk-kofi', true),
-    solo_lectura: Boolean(leg.modoSoloLecturaActivo),
+    solo_lectura: obtenerModoLecturaPreferido() === 'sin_lectura',
     auto_avance: leerDomCheck('chk-auto-avance', true),
     idioma_ui: elIdiomaUi instanceof HTMLInputElement ? elIdiomaUi.value : 'en',
     pausa_sistema: leerDomCheck('chk-pausa-sistema', false),
@@ -224,8 +232,9 @@ export async function recargarRamFavoritosConOverlay(
 ): Promise<void> {
   pantallaCtrl.invocarPantallaCarga('Inyectando modelos en RAM...');
   invocarServicioBootstrap('cerrarConfiguracion');
+  let resPrecarga: ResultadoPrecargaRam | null = null;
   try {
-    await gestionarRamFavoritosEel(vocesFavoritas);
+    resPrecarga = await gestionarRamFavoritosEel(vocesFavoritas);
     await esperarCancelable(3500, timers);
   } catch (err) {
     console.error('🔥 Error en la inyección dinámica de RAM:', err);
@@ -237,6 +246,7 @@ export async function recargarRamFavoritosConOverlay(
         pantalla.style.display = 'none';
       }, 500);
     }
+    if (resPrecarga) notificarLimiteRamPrecarga(resPrecarga);
   }
 }
 

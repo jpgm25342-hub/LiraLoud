@@ -31,7 +31,7 @@
     transition: top 0.3s cubic-bezier(0.16, 1, 0.3, 1), left 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     animation: tourCardPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     box-sizing: border-box;
-    z-index: 100010 !important;
+    z-index: 100010;
 }
 
 @keyframes tourCardPop {
@@ -131,7 +131,7 @@
 
 .tour-btn-demo {
     background: var(--ui-control-bg);
-    color: var(--ui-control-ink) !important;
+    color: var(--ui-control-ink);
     border: 1px solid var(--ui-divider);
     box-shadow: var(--ui-shadow-control);
     transition: all 0.2s ease;
@@ -146,8 +146,8 @@
 
 body.tour-guia-activo #banner-container,
 body.tour-activo-lanzador #banner-container {
-    z-index: 92000 !important;
-    position: relative !important;
+    z-index: 92000;
+    position: relative;
 }
 
 #lira-lanzador-overlay.activo,
@@ -156,117 +156,132 @@ body.tour-activo-zen-voz #zen-panel-voz.zen-active,
 body.tour-activo-zen-menu #zen-panel-menu.zen-active,
 #zen-panel-menu.zen-active,
 #zen-panel-menu.zen-active .zen-dropdown-popup {
-    z-index: 95000 !important;
+    z-index: 95000;
 }
 
 .tour-spotlight-active {
-    position: relative !important;
-    z-index: 95000 !important;
+    position: relative;
+    z-index: 95000;
     border-radius: 8px;
-    pointer-events: auto !important;
-    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out !important;
+    outline: 2.5px solid var(--ui-contraste);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--ui-contraste-tint);
+    pointer-events: auto;
+    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out;
 }
 
 /* Switch / Checkbox individual iluminado durante el tutorial */
 .switch-individual.tour-spotlight-active,
 input[type="checkbox"].tour-spotlight-active {
-    border: 2px solid var(--ui-accent-warm) !important;
-    border-radius: 12px !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    accent-color: var(--ui-control-bg) !important;
-    animation: tourBlinkPulse 1.0s infinite alternate ease-in-out !important;
-    position: relative !important;
-    z-index: 100000 !important;
-    pointer-events: auto !important;
-    flex-shrink: 0 !important;
+    border: 2px solid var(--ui-contraste);
+    border-radius: 12px;
+    box-shadow: var(--ui-focus-ring);
+    accent-color: var(--ui-control-bg);
+    animation: tourBlinkPulse 1.0s infinite alternate ease-in-out;
+    position: relative;
+    z-index: 100000;
+    pointer-events: auto;
+    flex-shrink: 0;
 }
 
 
 
 .switch-individual:checked.tour-spotlight-active {
-    background: var(--ui-active-bg) !important;
+    background: var(--ui-active-bg);
 }
 
 .switch-individual:not(:checked).tour-spotlight-active {
-    background: var(--ui-subcard) !important;
+    background: var(--ui-subcard);
 }
 
 .switch-individual.tour-spotlight-active::after,
 body.ui-dark-mode .switch-individual.tour-spotlight-active::after {
-    background: var(--ui-control-ink) !important;
-    top: 0px !important;
-    left: 0px !important;
-    box-shadow: var(--ui-glow-light) !important;
+    background: var(--ui-control-ink);
+    top: 0px;
+    left: 0px;
+    box-shadow: var(--ui-glow-light);
 }
 
 .switch-individual:checked.tour-spotlight-active::after,
 body.ui-dark-mode .switch-individual:checked.tour-spotlight-active::after {
-    transform: translateX(10px) !important;
+    transform: translateX(10px);
 }
 
 .switch-individual:not(:checked).tour-spotlight-active::after,
 body.ui-dark-mode .switch-individual:not(:checked).tour-spotlight-active::after {
-    transform: translateX(0px) !important;
+    transform: translateX(0px);
 }
 
 .fila-termino.tour-spotlight-active {
-    border: 2px solid var(--ui-hover-ink) !important;
-    background: var(--ui-hover-bg) !important;
-    box-shadow: 0 0 0 3px var(--ui-hover-bg), 0 0 18px var(--ui-hover-ink) !important;
-    z-index: 99999 !important;
+    border: 2px solid var(--ui-hover-ink);
+    background: var(--ui-hover-bg);
+    box-shadow: 0 0 0 3px var(--ui-hover-bg), 0 0 18px var(--ui-hover-ink);
+    z-index: 99999;
 }
 
 body.ui-dark-mode .fila-termino.tour-spotlight-active {
-    border: 2px solid var(--ui-accent-warm) !important;
-    background: var(--ui-control-bg) !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    z-index: 99999 !important;
+    border: 2px solid var(--ui-contraste);
+    background: var(--ui-control-bg);
+    box-shadow: var(--ui-focus-ring);
+    z-index: 99999;
 }
 
 /* Durante los pasos del diccionario, teatro o IA en el tutorial, mantener el panel en el lado derecho y por encima del overlay para que no se vea opacado y #tour-card a la izquierda no lo tape */
 body.tour-diccionario-abierto #modal-diccionario,
 body.tour-teatro-abierto #modal-teatro,
 body.tour-ia-abierto #modal-ia {
-    justify-content: flex-end !important;
-    padding-right: 24px !important;
-    z-index: 95000 !important;
-    box-sizing: border-box !important;
+    justify-content: flex-end;
+    padding-right: 24px;
+    z-index: 95000;
+    box-sizing: border-box;
 }
 
 /* Configuración Avanzada mantiene su centrado original durante el tutorial */
-body.tour-config-abierto #modalConfig {
-    justify-content: center !important;
-    align-items: center !important;
-    padding-right: 0 !important;
-    z-index: 100000 !important;
-    box-sizing: border-box !important;
+body.tour-config-abierto #modalConfig,
+body.tour-descarga-abierto #modal-descarga {
+    justify-content: center;
+    align-items: center;
+    padding-right: 0;
+    z-index: 100000;
+    box-sizing: border-box;
+}
+
+#modal-descarga .tab-btn.tour-spotlight-active {
+    background: var(--ui-control-bg);
+    background-color: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    border: 2px solid var(--ui-contraste);
+    border-radius: 6px;
+    box-shadow: var(--ui-focus-ring);
+    animation: tourBlinkPulse 1.15s infinite alternate ease-in-out;
+    position: relative;
 }
 
 /* Pestañas de Configuración Avanzada iluminadas durante el tutorial */
 #modalConfig .tab-btn.tour-spotlight-active {
-    background: var(--ui-control-bg) !important;
-    background-color: var(--ui-control-bg) !important;
-    color: var(--ui-control-ink) !important;
-    border: 2px solid var(--ui-accent-warm) !important;
-    border-radius: 6px !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    animation: tourBlinkPulse 1.15s infinite alternate ease-in-out !important;
-    position: relative !important;
-    z-index: 100005 !important;
-    pointer-events: auto !important;
+    background: var(--ui-control-bg);
+    background-color: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    border: 2px solid var(--ui-contraste);
+    border-radius: 6px;
+    box-shadow: var(--ui-focus-ring);
+    animation: tourBlinkPulse 1.15s infinite alternate ease-in-out;
+    position: relative;
+    z-index: 100005;
+    pointer-events: auto;
 }
 
 body.ui-dark-mode #modalConfig .tab-btn.tour-spotlight-active {
-    background: var(--ui-active-bg) !important;
-    background-color: var(--ui-active-bg) !important;
-    color: var(--ui-active-ink) !important;
-    border: 2px solid var(--ui-accent-warm) !important;
-    border-radius: 6px !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    animation: tourBlinkPulse 1.15s infinite alternate ease-in-out !important;
-    position: relative !important;
-    z-index: 100005 !important;
-    pointer-events: auto !important;
+    background: var(--ui-active-bg);
+    background-color: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    border: 2px solid var(--ui-contraste);
+    border-radius: 6px;
+    box-shadow: var(--ui-focus-ring);
+    animation: tourBlinkPulse 1.15s infinite alternate ease-in-out;
+    position: relative;
+    z-index: 100005;
+    pointer-events: auto;
 }
 
 #modalConfig .tab-btn.tour-spotlight-active span,
@@ -281,45 +296,45 @@ body.tour-traductor-abierto #details-traduccion-main .zen-dropdown-popup,
 body.tour-traductor-abierto #zen-panel-menu,
 body.tour-traductor-abierto #zen-details-traduccion,
 body.tour-traductor-abierto #zen-details-traduccion .zen-dropdown-popup {
-    z-index: 95000 !important;
+    z-index: 95000;
 }
 
 body.tour-gestor-abierto #modal-subrayados {
-    display: block !important;
-    z-index: 95000 !important;
-    pointer-events: auto !important;
-    background: transparent !important;
+    display: block;
+    z-index: 95000;
+    pointer-events: auto;
+    background: transparent;
 }
 body.tour-gestor-abierto #panel-subrayados {
-    right: 0px !important;
-    z-index: 95001 !important;
-    pointer-events: auto !important;
-    box-shadow: var(--ui-shadow-drawer) !important;
+    right: 0px;
+    z-index: 95001;
+    pointer-events: auto;
+    box-shadow: var(--ui-shadow-drawer);
 }
 
 body.tour-nota-rapida-abierta #panel-nota-rapida {
-    display: flex !important;
-    z-index: 95001 !important;
-    pointer-events: auto !important;
-    box-shadow: var(--ui-shadow-modal) !important;
+    display: flex;
+    z-index: 95001;
+    pointer-events: auto;
+    box-shadow: var(--ui-shadow-modal);
 }
 
 body.tour-notas-abierto #modal-notas {
-    display: flex !important;
-    z-index: 95000 !important;
-    pointer-events: auto !important;
-    background: var(--ui-backdrop-subtle) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    display: flex;
+    z-index: 95000;
+    pointer-events: auto;
+    background: var(--ui-backdrop-subtle);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
 }
 body.tour-notas-abierto #panel-notas {
-    z-index: 95001 !important;
-    pointer-events: auto !important;
-    box-shadow: var(--ui-shadow-modal) !important;
+    z-index: 95001;
+    pointer-events: auto;
+    box-shadow: var(--ui-shadow-modal);
 }
 body.tour-notas-abierto #panel-nota-rapida {
-    z-index: 95001 !important;
-    pointer-events: auto !important;
+    z-index: 95001;
+    pointer-events: auto;
 }
 
 #btn-highlight.tour-spotlight-active,
@@ -332,13 +347,13 @@ body.tour-notas-abierto #panel-nota-rapida {
 #btn-gestor-extraccion-zen.tour-spotlight-active,
 #btn-zen-summary-edicion.tour-spotlight-active,
 body.modo-minimalista #btn-zen-summary-edicion.tour-spotlight-active {
-    position: relative !important;
-    z-index: 99999 !important;
-    border: 2px solid var(--ui-accent-warm) !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    border-radius: 6px !important;
-    animation: none !important;
-    pointer-events: auto !important;
+    position: relative;
+    z-index: 99999;
+    border: 2px solid var(--ui-contraste);
+    box-shadow: var(--ui-focus-ring);
+    border-radius: 6px;
+    animation: none;
+    pointer-events: auto;
 }
 
 
@@ -349,16 +364,16 @@ body.modo-minimalista #btn-zen-summary-edicion.tour-spotlight-active {
 #btn-nota-rapida-cuaderno.tour-spotlight-active,
 #panel-nota-rapida .notas-btn-close.tour-spotlight-active,
 #modal-notas .notas-btn-close.tour-spotlight-active {
-    position: relative !important;
-    z-index: 99999 !important;
-    border: 2px solid var(--ui-accent-warm) !important;
-    background: var(--ui-control-bg) !important;
-    background-color: var(--ui-control-bg) !important;
-    color: var(--ui-control-ink) !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out !important;
-    border-radius: 6px !important;
-    pointer-events: auto !important;
+    position: relative;
+    z-index: 99999;
+    border: 2px solid var(--ui-contraste);
+    background: var(--ui-control-bg);
+    background-color: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    box-shadow: var(--ui-focus-ring);
+    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out;
+    border-radius: 6px;
+    pointer-events: auto;
 }
 
 
@@ -369,27 +384,27 @@ body.modo-minimalista #btn-zen-summary-edicion.tour-spotlight-active {
 #btn-gestor-notas.tour-spotlight-active svg *,
 #btn-nota-rapida-cuaderno.tour-spotlight-active svg,
 #btn-nota-rapida-cuaderno.tour-spotlight-active svg * {
-    fill: var(--ui-control-ink) !important;
-    stroke: var(--ui-control-ink) !important;
-    color: var(--ui-control-ink) !important;
+    fill: var(--ui-control-ink);
+    stroke: var(--ui-control-ink);
+    color: var(--ui-control-ink);
 }
 
 body.tour-guia-activo #color-palette {
-    z-index: 99999 !important;
+    z-index: 99999;
 }
 
 .fila-actor.tour-spotlight-active {
-    border: 2px solid var(--ui-hover-ink) !important;
-    background: var(--ui-hover-bg) !important;
-    box-shadow: 0 0 0 3px var(--ui-hover-bg), 0 0 18px var(--ui-hover-ink) !important;
-    z-index: 99999 !important;
+    border: 2px solid var(--ui-hover-ink);
+    background: var(--ui-hover-bg);
+    box-shadow: 0 0 0 3px var(--ui-hover-bg), 0 0 18px var(--ui-hover-ink);
+    z-index: 99999;
 }
 
 body.ui-dark-mode .fila-actor.tour-spotlight-active {
-    border: 2px solid var(--ui-accent-warm) !important;
-    background: var(--ui-control-bg) !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    z-index: 99999 !important;
+    border: 2px solid var(--ui-contraste);
+    background: var(--ui-control-bg);
+    box-shadow: var(--ui-focus-ring);
+    z-index: 99999;
 }
 
 /* Efecto redondeado y resplandor azul eléctrico para botones mini y botones circulares Zen */
@@ -415,48 +430,28 @@ body.modo-minimalista #btn-zen-descarga-mp3.tour-spotlight-active,
 body.modo-minimalista #btn-zen-summary-ocr.tour-spotlight-active,
 body.modo-minimalista #btn-config.tour-spotlight-active,
 body.modo-minimalista #btn-zen-menu.tour-spotlight-active {
-    border-radius: 50% !important;
-    border: 2px solid var(--ui-accent-warm) !important;
-    background: var(--ui-control-bg) !important;
-    background-color: var(--ui-control-bg) !important;
-    color: var(--ui-control-ink) !important;
-    fill: var(--ui-control-ink) !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out !important;
-    position: relative !important;
-    z-index: 99999 !important;
-    pointer-events: auto !important;
+    border-radius: 50%;
+    border: 2px solid var(--ui-contraste);
+    background: var(--ui-control-bg);
+    background-color: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    fill: var(--ui-control-ink);
+    box-shadow: var(--ui-focus-ring);
+    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out;
+    position: relative;
+    z-index: 99999;
+    pointer-events: auto;
 }
 
 
 
-#btn-zen-menu.tour-spotlight-active svg,
-#btn-zen-menu.tour-spotlight-active svg *,
-#btn-zen-crear-nota.tour-spotlight-active svg,
-#btn-zen-crear-nota.tour-spotlight-active svg *,
-#btn-zen-gestor-notas.tour-spotlight-active svg,
-#btn-zen-gestor-notas.tour-spotlight-active svg *,
-#btn-zen-descarga-mp3.tour-spotlight-active svg,
-#btn-zen-descarga-mp3.tour-spotlight-active svg *,
-#btn-zen-summary-ocr.tour-spotlight-active svg,
-#btn-zen-summary-ocr.tour-spotlight-active svg *,
-#btn-zen-summary-limites.tour-spotlight-active svg,
-#btn-zen-summary-limites.tour-spotlight-active svg *,
-#zen-details-limites summary.tour-spotlight-active svg,
-#zen-details-limites summary.tour-spotlight-active svg *,
-#btn-abrir-descarga.tour-spotlight-active svg,
-#btn-abrir-descarga.tour-spotlight-active svg *,
-#btn-menu-ocr.tour-spotlight-active svg,
-#btn-menu-ocr.tour-spotlight-active svg *,
-#btn-config.tour-spotlight-active svg,
-#btn-config.tour-spotlight-active svg *,
 .zen-color-swatch.tour-spotlight-active,
 .color-option.tour-spotlight-active {
-    outline: 3px solid var(--ui-accent-warm) !important;
-    box-shadow: var(--ui-focus-ring) !important;
-    transform: scale(1.2) !important;
-    z-index: 100001 !important;
-    animation: none !important;
+    outline: 3px solid var(--ui-contraste);
+    box-shadow: var(--ui-focus-ring);
+    transform: scale(1.2);
+    z-index: 100001;
+    animation: none;
 }
 
 /* Efecto redondeado tipo cápsula / círculo para campos de idioma, voz y botones Zen */
@@ -465,57 +460,67 @@ body.modo-minimalista #btn-zen-menu.tour-spotlight-active {
 #busqueda-idioma-live.tour-spotlight-active,
 #busqueda-voz-live.tour-spotlight-active,
 #btn-zen-voz.tour-spotlight-active {
-    border-radius: 25px !important;
+    border-radius: 25px;
 }
 
 #busqueda-idioma-live.tour-spotlight-active,
 #busqueda-voz-live.tour-spotlight-active {
-    border: 2px solid var(--ui-accent-warm) !important;
-    outline: none !important;
-    background-color: var(--ui-input-bg) !important;
+    border: 2px solid var(--ui-contraste);
+    outline: none;
+    background-color: var(--ui-input-bg);
 }
 
 /* Opciones desplegables por encima del campo con foco durante el tour */
 body.tour-guia-activo #filtro-idioma,
 body.tour-guia-activo #selector-voz-live {
-    z-index: 96000 !important;
+    z-index: 96000;
 }
 
 /* Quitar oscurecimiento del visor durante la fase de lectura para máxima nitidez */
 body.tour-paso-lectura #visor-container,
 body.tour-paso-lectura #pdf-crop-wrapper,
 body.tour-paso-lectura #lienzo-pdf {
-    position: relative !important;
-    z-index: 92000 !important;
+    position: relative;
+    z-index: 92000;
+}
+
+/* Barra flotante de Modo Brocha (Marcaje) siempre interactiva por encima del overlay y el visor durante el tour */
+body.tour-guia-activo #teatro-marcaje-bar {
+    z-index: 97000;
+}
+
+#editor-vinietas-bar {
+    z-index: 97000;
+    position: fixed;
 }
 
 /* En Modo Minimalista, asegurar que la barra Zen y sus popups desplegables queden siempre por encima del visor */
 body.modo-minimalista #banner-container,
 body.tour-guia-activo.modo-minimalista #banner-container {
-    position: relative !important;
-    z-index: 95000 !important;
+    position: relative;
+    z-index: 95000;
 }
 .zen-dropdown-popup,
 #zen-details-edicion-bar .zen-dropdown-popup,
 body.tour-guia-activo .zen-dropdown-popup {
-    z-index: 99999 !important;
+    z-index: 99999;
 }
 
 .zen-dropdown-popup.tour-spotlight-active {
-    position: absolute !important;
-    z-index: 99999 !important;
+    position: absolute;
+    z-index: 99999;
 }
 
 body.tour-guia-activo .fila-filtros.tour-spotlight-active {
     background: var(--ui-panel-glass);
     padding: 6px 10px;
     border-radius: 8px;
-    z-index: 95000 !important;
+    z-index: 95000;
 }
 
 /* Subtítulos de traducción siempre por encima de cualquier capa del tutorial */
 .subtitulo-traduccion-overlay {
-    z-index: 105000 !important;
+    z-index: 105000;
 }
 
 /* Indicador visual de ratón animado sobre la palabra objetivo */
@@ -568,6 +573,13 @@ body.tour-guia-activo .fila-filtros.tour-spotlight-active {
     filter: var(--ui-drop-shadow-sm);
 }
 
+.tour-mouse-icon.arrow-up .tour-mouse-arrow-down {
+    top: -9px;
+    bottom: auto;
+    border-top: none;
+    border-bottom: 8px solid var(--ui-control-bg);
+}
+
 .tour-mouse-left-btn {
     position: absolute;
     top: 2px;
@@ -609,17 +621,17 @@ body.tour-guia-activo .fila-filtros.tour-spotlight-active {
 }
 
 body.tour-guia-activo #menu-contextual {
-    z-index: 99999 !important;
+    z-index: 99999;
 }
 
 #opcion-leer.tour-spotlight-active {
-    box-shadow: var(--ui-focus-ring) !important;
-    background: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
-    border-radius: 6px !important;
-    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out !important;
-    position: relative !important;
-    z-index: 100000 !important;
+    box-shadow: var(--ui-focus-ring);
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    border-radius: 6px;
+    animation: tourBlinkPulse 1.2s infinite alternate ease-in-out;
+    position: relative;
+    z-index: 100000;
 }
 
 .tour-mouse-divider {
@@ -689,7 +701,7 @@ body.tour-guia-activo #menu-contextual {
     }
 }
 
-/* Indicador de teclado flotante para atajos en el tour (Ctrl/Alt + Espacio) */
+/* Indicador de teclado flotante para atajos en el tour (Ctrl/Alt + Espacio, Shift + Clic) */
 #tour-keyboard-hint {
     position: fixed;
     z-index: 96000;
@@ -698,6 +710,17 @@ body.tour-guia-activo #menu-contextual {
     display: none;
     animation: tourKeyboardBounce 1.5s infinite ease-in-out;
     transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+#tour-keyboard-hint.tour-keyboard-passive {
+    pointer-events: none;
+    cursor: default;
+}
+
+.tour-mouse-icon.tour-mouse-icon-compact {
+    transform: scale(0.84);
+    transform-origin: center;
+    margin: -2px 2px;
 }
 
 @keyframes tourKeyboardBounce {
@@ -730,27 +753,30 @@ body.tour-guia-activo #menu-contextual {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 5px 11px;
+    box-sizing: border-box;
+    min-height: 24px;
+    line-height: 1;
+    vertical-align: middle;
+    padding: 4px 10px;
     background: var(--ui-elevated);
     border: 1px solid var(--ui-divider);
-    border-bottom: 3px solid var(--ui-divider);
     border-radius: 6px;
     color: var(--ui-ink);
     font-family: 'Consolas', monospace;
     font-size: 0.92rem;
     font-weight: 800;
-    box-shadow: var(--ui-shadow-sm);
+    box-shadow: 0 3px 0 var(--ui-divider), var(--ui-shadow-sm);
     animation: tourKeycapPress 1.5s infinite ease-in-out;
 }
 
 @keyframes tourKeycapPress {
     0%, 100% {
         transform: translateY(0);
-        border-bottom-width: 3px;
+        box-shadow: 0 3px 0 var(--ui-divider), var(--ui-shadow-sm);
     }
     50% {
         transform: translateY(2px);
-        border-bottom-width: 1px;
+        box-shadow: 0 1px 0 var(--ui-divider), var(--ui-shadow-sm);
     }
 }
 
@@ -771,15 +797,15 @@ body.tour-guia-activo #menu-contextual {
 
 @keyframes tourBlinkPulse {
     0% {
-        box-shadow: var(--ui-focus-ring);
+        box-shadow: 0 0 0 3px var(--ui-contraste-tint), var(--ui-contraste-pulse-start);
         transform: scale(1);
     }
     50% {
-        box-shadow: var(--ui-focus-ring);
+        box-shadow: 0 0 0 5px var(--ui-contraste-tint), var(--ui-contraste-pulse-mid);
         transform: scale(1.04);
     }
     100% {
-        box-shadow: var(--ui-focus-ring);
+        box-shadow: 0 0 0 3px var(--ui-contraste-tint), var(--ui-contraste-pulse-start);
         transform: scale(1);
     }
 }
@@ -1179,7 +1205,7 @@ body.tour-guia-activo #menu-contextual {
 }
 
 .highlight-pulse-ui {
-    animation: pulseBorder 1.5s infinite alternate !important;
+    animation: pulseBorder 1.5s infinite alternate;
 }
 
 @keyframes pulseBorder {
@@ -1266,12 +1292,2818 @@ body.tour-guia-activo #menu-contextual {
 }
 
 .btn-tutorial-action.finish-btn {
-    background: var(--ui-active-bg) !important;
-    color: var(--ui-active-ink) !important;
-    box-shadow: var(--ui-shadow-card) !important;
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    box-shadow: var(--ui-shadow-card);
 }
 
 .btn-tutorial-action.finish-btn:hover {
-    background: var(--ui-hover-ink) !important;
+    background: var(--ui-hover-ink);
 }
 
+/* =========================================================================
+   MODAL INICIAL DE SELECCION DE IDIOMA DEL TUTORIAL
+   ========================================================================= */
+
+#lira-modal-idioma-inicial {
+    position: fixed;
+    inset: 0;
+    z-index: 98000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ui-backdrop);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: liraFadeInIdioma 0.22s ease-out;
+}
+
+@keyframes liraFadeInIdioma {
+    from {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.lira-idioma-card {
+    width: 500px;
+    max-width: calc(100vw - 32px);
+    background: var(--ui-panel);
+    color: var(--ui-ink);
+    border-radius: 14px;
+    border: 1px solid var(--ui-border);
+    box-shadow: var(--ui-shadow-modal);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.lira-idioma-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--ui-border-subtle);
+    padding-bottom: 12px;
+}
+
+.lira-idioma-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--ui-subcard);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.lira-idioma-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ui-ink);
+}
+
+.lira-idioma-desc {
+    margin: 3px 0 0 0;
+    font-size: 12px;
+    color: var(--ui-ink-muted);
+    line-height: 1.4;
+}
+
+.lira-idioma-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    max-height: 310px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.lira-idioma-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-card);
+    color: var(--ui-ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    user-select: none;
+}
+
+.lira-idioma-item:hover {
+    background: var(--ui-hover-bg);
+    border-color: var(--ui-hover-ink);
+    color: var(--ui-hover-ink);
+}
+
+.lira-idioma-item.activo {
+    background: var(--ui-active-bg);
+    border-color: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    box-shadow: var(--ui-shadow-active);
+}
+
+.lira-idioma-radio-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--ui-ink-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.lira-idioma-item:hover .lira-idioma-radio-dot {
+    border-color: var(--ui-hover-ink);
+}
+
+.lira-idioma-item.activo .lira-idioma-radio-dot {
+    border-color: var(--ui-active-ink);
+}
+
+.lira-idioma-item.activo .lira-idioma-radio-dot::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ui-active-ink);
+}
+
+.lira-idioma-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 8px;
+    border-top: 1px solid var(--ui-border-subtle);
+}
+
+.lira-idioma-btn-continuar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    box-shadow: var(--ui-shadow-card);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.lira-idioma-btn-continuar:hover {
+    background: var(--ui-control-hover-bg);
+    transform: translateY(-1px);
+}
+
+/* ========================================================================== */
+/* HUB MODULAR ESTILO SIFU Y PANTALLA DE CIERRE                               */
+/* ========================================================================== */
+
+#tour-hub-overlay,
+#tour-cierre-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--ui-backdrop-subtle);
+    z-index: 100020;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+.tour-hub-shell {
+    width: min(1040px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--ui-panel);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-border);
+    border-radius: 16px;
+    box-shadow: var(--ui-shadow-modal);
+    padding: 22px 24px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.tour-hub-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.tour-hub-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ui-ink);
+}
+
+.tour-hub-subtitle {
+    margin: 4px 0 0;
+    font-size: 0.88rem;
+    color: var(--ui-ink-muted);
+}
+
+.tour-hub-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tour-hub-btn-sec,
+.tour-cierre-btn-sec {
+    background: var(--bg-secundario); 
+    color: var(--ui-ink);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.tour-hub-btn-sec:hover,
+.tour-cierre-btn-sec:hover {
+    background: opacity: 0.8;
+    transform: translateY(-0.6px);
+
+}
+
+.tour-hub-btn-primario,
+.tour-cierre-btn-primario,
+.tour-hub-btn-iniciar {
+    background: var(--ui-accent-warm);
+    color: var(--ui-panel);
+    border: 1px solid var(--ui-accent-warm);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.tour-hub-btn-primario:hover,
+.tour-cierre-btn-primario:hover,
+.tour-hub-btn-iniciar:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+}
+
+.tour-hub-progreso-bar-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-border);
+}
+
+.tour-hub-progreso-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.tour-hub-progreso-label {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ui-ink);
+}
+
+.tour-hub-progreso-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--ui-border);
+    overflow: hidden;
+}
+
+.tour-hub-progreso-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--ui-accent-warm);
+    transition: width 0.25s ease;
+}
+
+.tour-hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 14px;
+}
+
+.tour-hub-card {
+    background: var(--ui-card);
+    border: 1px solid var(--ui-border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.tour-hub-card.is-completed {
+    border-color: var(--ui-accent-warm);
+}
+
+.tour-hub-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.tour-hub-card-num {
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--ui-accent-warm) 16%, transparent);
+    color: var(--ui-accent-warm);
+    flex-shrink: 0;
+}
+
+.tour-hub-card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.tour-hub-card-title {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--ui-ink);
+}
+
+.tour-hub-card-desc {
+    margin: 3px 0 0;
+    font-size: 0.8rem;
+    color: var(--ui-ink-muted);
+    line-height: 1.35;
+}
+
+.tour-hub-card-badge {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--ui-border);
+    color: var(--ui-ink-muted);
+    flex-shrink: 0;
+}
+
+.tour-hub-card-badge.is-done {
+    border-color: var(--ui-accent-warm);
+    color: var(--ui-accent-warm);
+}
+
+.tour-hub-sub-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tour-hub-sub-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    background: var(--ui-panel);
+    color: var(--ui-ink);
+    
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.tour-hub-sub-btn:hover {
+    background: var(--bg-secundario);
+}
+
+.tour-hub-sub-code {
+    font-weight: 700;
+    color: var(--ui-accent-warm);
+    flex-shrink: 0;
+}
+
+.tour-hub-sub-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tour-hub-sub-pill {
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ui-ink) 8%, transparent);
+    color: var(--ui-ink-muted);
+    flex-shrink: 0;
+}
+
+.tour-hub-sub-check {
+    color: var(--ui-accent-warm);
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.tour-hub-card-actions {
+    margin-top: auto;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.tour-cierre-card {
+    width: min(420px, 94vw);
+    background: var(--ui-panel);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-border);
+    border-radius: 16px;
+    box-shadow: var(--ui-shadow-modal);
+    padding: 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.tour-cierre-check {
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    font-weight: 800;
+    background: color-mix(in srgb, var(--ui-accent-warm) 18%, transparent);
+    color: var(--ui-accent-warm);
+}
+
+.tour-cierre-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.tour-cierre-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+
+/* ========================================================================== */
+/* MICRO-ANIMACIONES DEL TUTORIAL (.tour-anim-stage)                          */
+/* ========================================================================== */
+
+.tour-anim-stage {
+    margin: 6px 0 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-border);
+    color: var(--ui-ink);
+}
+
+.tour-anim {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tour-anim-modelos-voz .tour-anim-fila {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.tour-anim-etiqueta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.tour-anim-barra-track {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--ui-border);
+    overflow: hidden;
+}
+
+.tour-anim-barra-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--ui-accent-warm);
+    transform-origin: left center;
+}
+
+.tour-anim-fill-rapido {
+    width: 92%;
+    animation: tourAnimBarPulse 2.2s ease-in-out infinite;
+}
+
+.tour-anim-fill-medio {
+    width: 74%;
+    animation: tourAnimBarPulse 2.8s ease-in-out infinite;
+}
+
+.tour-anim-fill-neuronal {
+    width: 48%;
+    animation: tourAnimBarPulse 3.4s ease-in-out infinite;
+}
+
+.tour-anim-badge {
+    font-size: 0.72rem;
+    color: var(--ui-ink-muted);
+}
+
+.tour-anim-modos-lectura .tour-anim-switcher {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.tour-anim-modo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 6px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-panel);
+    font-size: 0.74rem;
+    font-weight: 600;
+}
+
+.tour-anim-modo-1 { animation: tourAnimModoHighlight 4.5s ease-in-out infinite 0s; }
+.tour-anim-modo-2 { animation: tourAnimModoHighlight 4.5s ease-in-out infinite 1.5s; }
+.tour-anim-modo-3 { animation: tourAnimModoHighlight 4.5s ease-in-out infinite 3s; }
+
+.tour-anim-svg {
+    width: 18px;
+    height: 18px;
+}
+
+.tour-anim-tienda-clonacion .tour-anim-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+}
+
+.tour-anim-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-panel);
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.tour-anim-svg-escena {
+    width: 100%;
+    max-height: 96px;
+    color: var(--ui-ink);
+}
+
+.tour-anim-margenes-auto .tour-anim-hoja {
+    fill: var(--ui-panel);
+}
+
+.tour-anim-margenes-auto .tour-anim-texto-bloque {
+    fill: color-mix(in srgb, var(--ui-ink) 20%, transparent);
+}
+
+.tour-anim-margenes-auto .tour-anim-handle {
+    fill: var(--ui-accent-warm);
+}
+
+.tour-anim-margenes-auto .tour-anim-linea-margen-top,
+.tour-anim-margenes-auto .tour-anim-linea-margen-bot {
+    color: var(--ui-accent-warm);
+    animation: tourAnimMargenFloat 3s ease-in-out infinite;
+}
+
+.tour-anim-caption {
+    font-size: 0.74rem;
+    color: var(--ui-ink-muted);
+    text-align: center;
+}
+
+.tour-anim-modo-zen {
+    align-items: center;
+}
+
+.tour-anim-zen-barra {
+    display: flex;
+    gap: 8px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-panel);
+    font-size: 0.74rem;
+}
+
+.tour-anim-zen-flecha {
+    font-size: 0.9rem;
+    color: var(--ui-accent-warm);
+}
+
+.tour-anim-zen-globo {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ui-accent-warm);
+    color: var(--ui-accent-warm);
+    background: color-mix(in srgb, var(--ui-accent-warm) 12%, transparent);
+    animation: tourAnimZenPulse 2.4s ease-in-out infinite;
+}
+
+.tour-anim-estilo-preferencias .tour-anim-temas,
+.tour-anim-estilo-preferencias .tour-anim-prefs-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+}
+
+.tour-anim-tema-pill,
+.tour-anim-kbd {
+    font-size: 0.74rem;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-panel);
+}
+
+.tour-anim-ocr-audiolibro .tour-anim-ocr-split {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 12px;
+}
+
+.tour-anim-ocr-doc {
+    position: relative;
+    width: 64px;
+    height: 52px;
+    border-radius: 6px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-panel);
+    overflow: hidden;
+}
+
+.tour-anim-scan-beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--ui-accent-warm);
+    animation: tourAnimScanBeam 2.2s ease-in-out infinite;
+}
+
+.tour-anim-ocr-waves {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 36px;
+}
+
+.tour-anim-wave {
+    width: 5px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--ui-accent-warm);
+    animation: tourAnimWave 1.2s ease-in-out infinite;
+}
+
+.tour-anim-wave:nth-child(2) { animation-delay: 0.15s; }
+.tour-anim-wave:nth-child(3) { animation-delay: 0.3s; }
+.tour-anim-wave:nth-child(4) { animation-delay: 0.45s; }
+
+.tour-anim-comic-vinietas .tour-anim-vinieta-1,
+.tour-anim-comic-vinietas .tour-anim-vinieta-2,
+.tour-anim-comic-vinietas .tour-anim-vinieta-3 {
+    fill: var(--ui-panel);
+}
+
+.tour-anim-comic-vinietas .tour-anim-globo {
+    color: var(--ui-accent-warm);
+    animation: tourAnimZenPulse 2.4s ease-in-out infinite;
+}
+
+.tour-anim-comic-vinietas .tour-anim-orden {
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.tour-anim-comic-teatro .tour-anim-teatro-fila {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tour-anim-personaje {
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-panel);
+    font-size: 0.78rem;
+}
+
+@keyframes tourAnimBarPulse {
+    0%, 100% { opacity: 0.78; transform: scaleX(0.94); }
+    50% { opacity: 1; transform: scaleX(1); }
+}
+
+@keyframes tourAnimModoHighlight {
+    0%, 100% { border-color: var(--ui-border); }
+    33% { border-color: var(--ui-accent-warm); }
+}
+
+@keyframes tourAnimMargenFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(2px); }
+}
+
+@keyframes tourAnimZenPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+}
+
+@keyframes tourAnimScanBeam {
+    0% { top: 4px; }
+    50% { top: 44px; }
+    100% { top: 4px; }
+}
+
+@keyframes tourAnimWave {
+    0%, 100% { transform: scaleY(0.45); }
+    50% { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tour-anim-barra-fill,
+    .tour-anim-modo,
+    .tour-anim-linea-margen-top,
+    .tour-anim-linea-margen-bot,
+    .tour-anim-zen-globo,
+    .tour-anim-scan-beam,
+    .tour-anim-wave,
+    .tour-anim-globo {
+        animation: none;
+    }
+}
+
+/* ============================================================
+   Sifu-Style Vertical Table/List Hub + New Animations
+   ============================================================ */
+
+.tour-hub-progreso-inline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.tour-hub-progreso-inline .tour-hub-progreso-track {
+    width: 140px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--ui-border-subtle);
+    overflow: hidden;
+}
+
+.tour-hub-list {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--ui-border);
+    border-radius: 12px;
+    background: var(--ui-card);
+    overflow-y: auto;
+    max-height: 58vh;
+}
+
+.tour-hub-item {
+    border-bottom: 1px solid var(--ui-divider);
+}
+
+.tour-hub-item:last-child {
+    border-bottom: none;
+}
+
+.tour-hub-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: transparent;
+    border: none;
+    color: var(--ui-ink);
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.16s ease;
+}
+
+.tour-hub-row:hover {
+    background: var(--ui-hover-bg);
+}
+
+.tour-hub-item.expandido > .tour-hub-row {
+    background: var(--ui-elevated);
+}
+
+.tour-hub-row-num {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ui-accent-warm);
+    min-width: 24px;
+}
+
+.tour-hub-row-title {
+    flex: 1;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ui-ink);
+}
+
+.tour-hub-row-badge {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ui-subcard);
+    color: var(--ui-ink-muted);
+    border: 1px solid var(--ui-border-subtle);
+}
+
+.tour-hub-row-badge.is-done {
+    background: var(--ui-accent-warm-tint);
+    color: var(--ui-accent-warm);
+}
+
+.tour-hub-row-chevron {
+    font-size: 0.85rem;
+    color: var(--ui-ink-muted);
+    min-width: 14px;
+    text-align: center;
+}
+
+.tour-hub-panel {
+    padding: 12px 16px 14px 52px;
+    background: var(--ui-panel);
+    border-top: 1px solid var(--ui-divider);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tour-hub-panel-desc {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--ui-ink-muted);
+}
+
+.tour-hub-panel-actions {
+    display: flex;
+    justify-content: flex-start;
+    padding-top: 2px;
+}
+
+.tour-hub-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ui-divider);
+}
+
+.tour-anim-modelos-nube-local {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tour-anim-track-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: var(--ui-ink);
+}
+
+.tour-anim-track-node {
+    font-weight: 600;
+    color: var(--ui-ink);
+}
+
+.tour-anim-track-arrow {
+    color: var(--ui-ink-muted);
+}
+
+.tour-anim-track-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ui-subcard);
+    border: 1px solid var(--ui-border);
+    color: var(--ui-ink);
+}
+
+.tour-anim-bench-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+}
+
+.tour-anim-bench-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 138px;
+    color: var(--ui-ink);
+    font-weight: 600;
+}
+
+.tour-anim-tienda-recorrido {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+}
+
+.tour-anim-recorrido-pasos {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.tour-anim-paso-ui {
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--ui-subcard);
+    border: 1px solid var(--ui-border);
+    font-size: 0.76rem;
+    color: var(--ui-ink);
+}
+
+.tour-anim-paso-ui-3 {
+    border-color: var(--ui-accent-warm);
+    background: var(--ui-accent-warm-tint);
+}
+
+.tour-anim-recorrido-puntero {
+    font-size: 1rem;
+    color: var(--ui-accent-warm);
+}
+
+/* =========================================================
+   STORYBOARD SINCRONIZADO CON AUDIO (M1+)
+   ========================================================= */
+.tour-anim-stage [data-cue] {
+    opacity: 0.16;
+    transform: translateY(4px) scale(0.97);
+    transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.35s ease, background 0.35s ease;
+}
+
+.tour-anim-stage [data-cue].cue-revealed {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.tour-anim-stage [data-cue].cue-current {
+    border-color: var(--ui-accent-warm);
+    box-shadow: 0 0 0 2px var(--ui-accent-warm-tint);
+}
+
+.tour-anim-draw-svg path,
+.tour-anim-draw-svg polyline,
+.tour-anim-draw-svg rect,
+.tour-anim-draw-svg circle,
+.tour-anim-draw-svg line {
+    stroke-dasharray: 120;
+    stroke-dashoffset: 120;
+    transition: stroke-dashoffset 0.6s ease;
+}
+
+.tour-anim-stage .cue-revealed .tour-anim-draw-svg path,
+.tour-anim-stage .cue-revealed .tour-anim-draw-svg polyline,
+.tour-anim-stage .cue-revealed .tour-anim-draw-svg rect,
+.tour-anim-stage .cue-revealed .tour-anim-draw-svg circle,
+.tour-anim-stage .cue-revealed .tour-anim-draw-svg line {
+    stroke-dashoffset: 0;
+}
+
+/* =========================================================
+   ANIMACIÓN: ¿QUÉ ES LIRALOUD?
+   ========================================================= */
+.tour-anim-que-es-liraloud {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tour-anim-ql-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    border-radius: 8px;
+    color: var(--ui-ink);
+}
+
+.tour-anim-ql-wave {
+    width: 64px;
+    height: 20px;
+    color: var(--ui-accent-warm);
+}
+
+.tour-anim-ql-badge {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ui-accent-warm);
+}
+
+.tour-anim-ql-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.tour-anim-ql-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 6px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    border-radius: 8px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--ui-ink);
+}
+
+/* =========================================================
+   ANIMACIÓN: FILTROS POR ESCENARIOS
+   ========================================================= */
+.tour-anim-filtros-escenarios {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.tour-anim-fe-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    border-radius: 8px;
+    font-size: 0.78rem;
+    color: var(--ui-ink);
+}
+
+.tour-anim-fe-label {
+    font-weight: 700;
+    font-size: 0.72rem;
+    color: var(--ui-accent-warm);
+    min-width: 64px;
+}
+
+.tour-anim-fe-line {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+}
+
+.tour-anim-fe-skip {
+    color: var(--ui-ink-muted);
+    text-decoration: line-through;
+    opacity: 0.65;
+}
+
+.tour-anim-fe-arc {
+    width: 36px;
+    height: 14px;
+    color: var(--ui-accent-warm);
+}
+
+.tour-anim-fe-pill {
+    text-align: center;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--ui-accent-warm-tint);
+    border: 1px solid var(--ui-accent-warm);
+    color: var(--ui-ink);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+/* =========================================================
+   EXPLORADOR SIMULADO DE PRÁCTICA (PASO 1)
+   ========================================================= */
+.tour-exp-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120000;
+    background: var(--ui-panel);
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+    padding: 0;
+}
+
+.tour-exp-dialog {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    background: var(--ui-panel);
+    color: var(--ui-ink);
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.tour-exp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: var(--ui-card);
+    border-bottom: 1px solid var(--ui-divider);
+}
+
+.tour-exp-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--ui-ink);
+}
+
+.tour-exp-close {
+    background: transparent;
+    border: none;
+    color: var(--ui-ink-muted);
+    font-size: 0.95rem;
+    cursor: pointer;
+    padding: 3px 8px;
+    border-radius: 4px;
+}
+
+.tour-exp-close:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-ink);
+}
+
+.tour-exp-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background: var(--ui-panel);
+    border-bottom: 1px solid var(--ui-divider);
+}
+
+.tour-exp-nav-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.tour-exp-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    font-size: 0.82rem;
+    color: var(--ui-ink-muted);
+    opacity: 0.55;
+}
+
+.tour-exp-address-bar {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    color: var(--ui-ink);
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    border-radius: 4px;
+}
+
+.tour-exp-search-box input {
+    width: 150px;
+    padding: 4px 8px;
+    font-size: 0.76rem;
+    color: var(--ui-ink-muted);
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    border-radius: 4px;
+}
+
+.tour-exp-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    min-height: 0;
+}
+
+.tour-exp-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px;
+    background: var(--ui-card);
+    border-right: 1px solid var(--ui-divider);
+}
+
+.tour-exp-sidebar-group {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ui-ink-muted);
+    padding: 4px 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.tour-exp-dir {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    padding: 7px 10px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ui-ink);
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.tour-exp-dir.activo {
+    background: var(--ui-accent-warm-tint);
+    border-color: var(--ui-accent-warm);
+    font-weight: 600;
+}
+
+.tour-exp-dir.bloqueado {
+    color: var(--ui-ink-muted);
+    opacity: 0.72;
+}
+
+.tour-exp-dir.bloqueado:hover {
+    background: var(--ui-hover-bg);
+}
+
+.tour-exp-main {
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tour-exp-aviso-bloqueo {
+    padding: 7px 10px;
+    border-radius: 6px;
+    background: var(--ui-accent-warm-tint);
+    border: 1px solid var(--ui-accent-warm);
+    color: var(--ui-ink);
+    font-size: 0.76rem;
+    line-height: 1.35;
+}
+
+.tour-exp-col-headers {
+    display: grid;
+    grid-template-columns: 1.8fr 0.8fr 0.9fr 0.6fr;
+    gap: 8px;
+    padding: 4px 8px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ui-ink-muted);
+    border-bottom: 1px solid var(--ui-divider);
+}
+
+.tour-exp-file {
+    display: grid;
+    grid-template-columns: 1.8fr 0.8fr 0.9fr 0.6fr;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--ui-divider);
+    background: var(--ui-card);
+    cursor: pointer;
+}
+
+.tour-exp-file.selected {
+    border-color: var(--ui-accent-warm);
+    background: var(--ui-accent-warm-tint);
+}
+
+.tour-exp-file-col-name {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.tour-exp-pdf-icon {
+    color: var(--ui-accent-warm);
+    flex-shrink: 0;
+}
+
+.tour-exp-file-name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ui-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tour-exp-file-col {
+    font-size: 0.74rem;
+    color: var(--ui-ink-muted);
+}
+
+.tour-exp-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--ui-card);
+    border-top: 1px solid var(--ui-divider);
+}
+
+.tour-exp-footer-fields {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tour-exp-field-label {
+    font-size: 0.78rem;
+    color: var(--ui-ink);
+    white-space: nowrap;
+}
+
+.tour-exp-field-input {
+    flex: 1;
+    padding: 4px 8px;
+    font-size: 0.78rem;
+    color: var(--ui-ink);
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-divider);
+    border-radius: 4px;
+}
+
+.tour-exp-filter-box {
+    padding: 4px 8px;
+    font-size: 0.76rem;
+    color: var(--ui-ink-muted);
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-divider);
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.tour-exp-footer-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* ==========================================================================
+   Módulo 2: Tienda en vivo, EQ + Audio Ducking y VoiceLab/Pocket
+   ========================================================================== */
+
+body.tour-tienda-abierta #tour-card {
+    z-index: 115000;
+    left: auto;
+    right: 20px;
+    bottom: 20px;
+    top: auto;
+    transform: none;
+    max-width: 390px;
+}
+
+.tour-anim-mnl-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.tour-anim-eq-ducking {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+}
+
+.tour-anim-eq-box,
+.tour-anim-duck-box {
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tour-anim-eq-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ui-ink);
+}
+
+.tour-anim-eq-sliders {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6px;
+    height: 46px;
+    padding: 4px 6px;
+    background: var(--ui-panel);
+    border-radius: 6px;
+}
+
+.tour-anim-eq-band {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    flex: 1;
+}
+
+.tour-anim-eq-band small {
+    font-size: 0.65rem;
+    color: var(--ui-ink-muted);
+}
+
+.tour-anim-eq-bar {
+    width: 8px;
+    border-radius: 4px;
+    background: var(--ui-contraste);
+}
+
+.tour-anim-eq-b1 { height: 22px; }
+.tour-anim-eq-b2 { height: 16px; }
+.tour-anim-eq-b3 { height: 28px; }
+.tour-anim-eq-b4 { height: 20px; }
+.tour-anim-eq-b5 { height: 26px; }
+
+.tour-anim-eq-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.tour-anim-eq-pill {
+    font-size: 0.68rem;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--ui-contraste-tint);
+    color: var(--ui-contraste);
+    font-weight: 600;
+}
+
+.tour-anim-duck-svg {
+    width: 100%;
+    height: 46px;
+    background: var(--ui-panel);
+    border-radius: 6px;
+}
+
+.tour-anim-duck-music {
+    color: var(--ui-ink-muted);
+}
+
+.tour-anim-duck-voice {
+    color: var(--ui-contraste);
+}
+
+.tour-anim-duck-legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    color: var(--ui-ink-muted);
+}
+
+.tour-anim-clon-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+}
+
+.tour-anim-clon-icon {
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.tour-anim-clon-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.tour-anim-clon-body strong {
+    font-size: 0.82rem;
+    color: var(--ui-ink);
+}
+
+.tour-anim-clon-body small {
+    font-size: 0.72rem;
+    color: var(--ui-ink-muted);
+}
+
+.tour-anim-scenes {
+    display: grid;
+    width: 100%;
+    overflow: hidden;
+}
+
+.tour-anim-scene {
+    grid-area: 1 / 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+    pointer-events: none;
+    transition: opacity 0.38s ease, transform 0.38s ease;
+}
+
+.tour-anim-scene.scene-active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+.tour-anim-scene-svg {
+    width: 100%;
+    height: auto;
+    max-height: 132px;
+    color: var(--ui-ink);
+}
+
+.tour-anim-scene-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+}
+
+.tour-anim-scene-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+    color: var(--ui-ink);
+}
+
+.tour-anim-scene-badge-accent {
+    background: var(--ui-contraste-tint);
+    border-color: var(--ui-contraste);
+    color: var(--ui-contraste);
+    font-weight: 700;
+}
+
+.tour-anim-auto-layout-clic-derecho {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tour-anim-al-corte-v {
+    color: var(--ui-contraste);
+}
+
+.tour-anim-al-band-header,
+.tour-anim-al-band-footer {
+    fill: var(--ui-contraste-tint);
+    stroke: var(--ui-contraste);
+    stroke-width: 1;
+}
+
+.tour-anim-al-noise-fade {
+    fill: var(--ui-divider);
+    opacity: 0.45;
+}
+
+.tour-anim-al-scan-beam {
+    fill: var(--ui-contraste-tint);
+    stroke: var(--ui-contraste);
+    stroke-width: 1.5;
+    animation: tourAlScanSweep 2.2s ease-in-out infinite;
+}
+
+@keyframes tourAlScanSweep {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(88px); }
+}
+
+.tour-anim-al-control-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-divider);
+}
+
+.tour-anim-al-note {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: center;
+    width: 100%;
+}
+
+.tour-anim-al-note strong {
+    font-size: 0.78rem;
+    color: var(--ui-ink);
+}
+
+.tour-anim-al-control-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    flex-wrap: wrap;
+}
+
+.tour-anim-al-robot-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: var(--ui-panel);
+    border: 1.5px solid var(--ui-contraste);
+    color: var(--ui-ink);
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.tour-anim-al-robot-svg {
+    width: 22px;
+    height: 22px;
+    color: var(--ui-contraste);
+}
+
+.tour-anim-al-rclick {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-contraste);
+}
+
+.tour-anim-al-rclick-txt {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    text-align: left;
+}
+
+.tour-anim-al-rclick-txt strong {
+    font-size: 0.75rem;
+    color: var(--ui-contraste);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tour-anim-scene {
+        transition: none;
+        transform: none;
+    }
+    .tour-anim-al-scan-beam {
+        animation: none;
+    }
+}
+
+.tour-anim-al-rclick-txt small {
+    font-size: 0.68rem;
+    color: var(--ui-ink-muted);
+    font-weight: 700;
+}
+
+.tour-anim-margen-omitido {
+    fill: var(--ui-contraste-tint);
+    stroke: var(--ui-contraste);
+    stroke-width: 1;
+    stroke-dasharray: 2 2;
+}
+
+.tour-anim-m4-card,
+.tour-anim-m4-library,
+.tour-anim-m4-estelibro,
+.tour-anim-m4-script,
+.tour-anim-m4-novela,
+.tour-anim-m4-paint {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-border);
+    color: var(--ui-ink);
+    font-size: 0.78rem;
+}
+
+.tour-anim-m4-row,
+.tour-anim-m4-line,
+.tour-anim-m4-toggle,
+.tour-anim-m4-paint-steps,
+.tour-anim-m4-savebar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tour-anim-m4-sigla,
+.tour-anim-m4-mode,
+.tour-anim-m4-click {
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--ui-elevated);
+    border: 1px solid var(--ui-border);
+    font-weight: 700;
+}
+
+.tour-anim-m4-spoken,
+.tour-anim-m4-voz {
+    color: var(--ui-contraste);
+    font-weight: 700;
+}
+
+.tour-anim-m4-arrow {
+    color: var(--ui-ink-muted);
+    font-weight: 700;
+}
+
+.tour-anim-m4-lib-head {
+    font-weight: 700;
+    font-size: 0.76rem;
+    color: var(--ui-ink-muted);
+}
+
+.tour-anim-m4-lib-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.tour-anim-m4-pill {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ui-elevated);
+    border: 1px solid var(--ui-border);
+    font-size: 0.72rem;
+}
+
+.tour-anim-m4-pill.is-on {
+    border-color: var(--ui-contraste);
+    background: var(--ui-contraste-tint);
+    font-weight: 700;
+}
+
+.tour-anim-m4-pill.is-add {
+    border-style: dashed;
+    color: var(--ui-ink-muted);
+}
+
+.tour-anim-m4-tab-active {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1.5px solid var(--ui-contraste);
+    background: var(--ui-contraste-tint);
+    font-weight: 700;
+}
+
+.tour-anim-m4-clock-svg,
+.tour-anim-m4-brush-svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+.tour-anim-m4-note,
+.tour-anim-m4-caption {
+    font-size: 0.72rem;
+    color: var(--ui-ink-muted);
+}
+
+.tour-anim-m4-actor {
+    font-weight: 800;
+    color: var(--ui-contraste);
+}
+
+.tour-anim-m4-quote {
+    font-style: italic;
+    color: var(--ui-ink);
+}
+
+.tour-anim-m4-mode.is-brush {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-color: var(--ui-contraste);
+    background: var(--ui-contraste-tint);
+}
+
+.tour-anim-m4-highlight {
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: var(--ui-contraste-tint);
+    border-left: 3px solid var(--ui-contraste);
+    font-weight: 600;
+}
+
+.tour-anim-m4-save-ok {
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    font-weight: 700;
+    font-size: 0.72rem;
+}
+
+.tour-anim-m4-save-cancel {
+    padding: 2px 7px;
+    border-radius: 5px;
+    border: 1px solid var(--ui-border);
+    color: var(--ui-ink-muted);
+    font-size: 0.72rem;
+}
+
+.tour-anim-m5-rag-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.tour-anim-m5-doc-box,
+.tour-anim-m5-qa-box,
+.tour-anim-m5-engine-card,
+.tour-anim-m5-cloud-card {
+    background: var(--ui-card);
+    border: 1px solid var(--ui-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tour-anim-m5-doc-title,
+.tour-anim-m5-engine-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ui-ink);
+}
+
+.tour-anim-m5-engine-meta {
+    font-size: 0.72rem;
+    color: var(--ui-ink-muted);
+}
+
+.tour-anim-m5-line {
+    height: 6px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--ui-ink) 14%, transparent);
+    width: 100%;
+}
+
+.tour-anim-m5-line.short {
+    width: 68%;
+}
+
+.tour-anim-m5-chip,
+.tour-anim-m5-cite-chip,
+.tour-anim-m5-install-badge,
+.tour-anim-m5-provider {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    width: fit-content;
+}
+
+.tour-anim-m5-chip,
+.tour-anim-m5-provider {
+    background: color-mix(in srgb, var(--ui-ink) 8%, transparent);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-border);
+}
+
+.tour-anim-m5-cite-chip,
+.tour-anim-m5-install-badge {
+    background: var(--ui-contraste-tint);
+    color: var(--ui-contraste);
+    border: 1px solid var(--ui-contraste);
+}
+
+.tour-anim-m5-chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tour-anim-m5-modes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tour-anim-m5-mode-chip {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-card);
+    color: var(--ui-ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.tour-anim-m5-mode-chip.active {
+    border-color: var(--ui-contraste);
+    background: var(--ui-contraste-tint);
+    color: var(--ui-contraste);
+}
+
+/* Módulo 6: Subrayados, Recortes (Drag & Drop) y Notas */
+.tour-anim-m6-card {
+    background: var(--ui-card);
+    border: 1px solid var(--ui-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tour-anim-m6-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ui-ink);
+}
+
+.tour-anim-m6-chip {
+    font-size: 0.95rem;
+}
+
+.tour-anim-m6-doc {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tour-anim-m6-line {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--ui-border);
+    width: 100%;
+}
+
+.tour-anim-m6-line-short {
+    width: 64%;
+}
+
+.tour-anim-m6-line-hl {
+    height: auto;
+    padding: 4px 8px;
+    background: var(--ui-contraste-tint);
+    border-left: 3px solid var(--ui-contraste);
+    color: var(--ui-ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.tour-anim-m6-tags {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tour-anim-m6-tag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: var(--ui-elevated);
+    border: 1px solid var(--ui-border);
+    font-size: 0.75rem;
+    color: var(--ui-ink);
+}
+
+.tour-anim-m6-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ui-contraste);
+    flex-shrink: 0;
+}
+
+.tour-anim-m6-tag-secondary .tour-anim-m6-dot {
+    background: var(--ui-active-bg);
+}
+
+.tour-anim-m6-gestor {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tour-anim-m6-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: var(--ui-elevated);
+    border: 1px solid var(--ui-border);
+    font-size: 0.74rem;
+    color: var(--ui-ink);
+}
+
+.tour-anim-m6-pill {
+    align-self: flex-start;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.tour-anim-m6-diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 8px;
+    background: var(--ui-elevated);
+    border: 1px dashed var(--ui-border-strong);
+}
+
+.tour-anim-m6-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 36px;
+}
+
+.tour-anim-m6-bar {
+    width: 12px;
+    border-radius: 3px 3px 0 0;
+    background: var(--ui-contraste);
+    height: 18px;
+}
+
+.tour-anim-m6-bar:nth-child(2) {
+    height: 30px;
+}
+
+.tour-anim-m6-bar:nth-child(3) {
+    height: 24px;
+}
+
+.tour-anim-m6-caption {
+    font-size: 0.72rem;
+    color: var(--ui-ink-muted);
+}
+
+.tour-anim-m6-drag-steps {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--ui-ink-muted);
+}
+
+.tour-anim-m6-canvas {
+    position: relative;
+    height: 78px;
+    border-radius: 8px;
+    background: var(--ui-elevated);
+    border: 1px solid var(--ui-border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tour-anim-m6-target-img {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--ui-border-strong);
+    background: var(--ui-card);
+}
+
+.tour-anim-m6-drag-box {
+    position: absolute;
+    left: 22%;
+    top: 16%;
+    width: 0;
+    height: 0;
+    border: 2px dashed var(--ui-contraste);
+    background: var(--ui-contraste-tint);
+    border-radius: 4px;
+    animation: tourM6DragBox 2.8s ease-in-out infinite;
+}
+
+.tour-anim-m6-drag-cursor {
+    position: absolute;
+    left: 22%;
+    top: 16%;
+    width: 18px;
+    height: 18px;
+    color: var(--ui-ink);
+    animation: tourM6DragCursor 2.8s ease-in-out infinite;
+}
+
+.tour-anim-m6-drag-ripple {
+    position: absolute;
+    left: -4px;
+    top: -4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--ui-contraste);
+    opacity: 0;
+    animation: tourM6DragRipple 2.8s ease-in-out infinite;
+}
+
+@keyframes tourM6DragBox {
+    0%, 15% { width: 0; height: 0; opacity: 0; }
+    20% { opacity: 1; }
+    70%, 88% { width: 56%; height: 68%; opacity: 1; }
+    100% { width: 56%; height: 68%; opacity: 0; }
+}
+
+@keyframes tourM6DragCursor {
+    0%, 15% { transform: translate(0, 0); }
+    70%, 100% { transform: translate(118px, 46px); }
+}
+
+@keyframes tourM6DragRipple {
+    0%, 10% { transform: scale(0.4); opacity: 0; }
+    18% { transform: scale(1.2); opacity: 0.9; }
+    30%, 100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* Guía animada de arrastre sobre el lienzo (#tour-drag-guide-hint) */
+#tour-drag-guide-hint {
+    position: fixed;
+    pointer-events: none;
+    z-index: 100020;
+}
+
+.tour-drag-guide-frame {
+    position: absolute;
+    inset: 0;
+    border: 2px dashed var(--ui-contraste);
+    border-radius: 6px;
+    opacity: 0.55;
+}
+
+.tour-drag-guide-selection {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    border: 2px solid var(--ui-contraste);
+    background: var(--ui-contraste-tint);
+    border-radius: 4px;
+    animation: tourDragGuideBox 2.8s ease-in-out infinite;
+}
+
+.tour-drag-guide-cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 22px;
+    height: 22px;
+    color: var(--ui-contraste);
+    animation: tourDragGuideCursor 2.8s ease-in-out infinite;
+}
+
+.tour-drag-guide-ripple {
+    position: absolute;
+    left: -5px;
+    top: -5px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--ui-contraste);
+    opacity: 0;
+    animation: tourM6DragRipple 2.8s ease-in-out infinite;
+}
+
+.tour-drag-guide-badge {
+    position: absolute;
+    left: 50%;
+    top: -30px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-contraste);
+    color: var(--ui-ink);
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+@keyframes tourDragGuideBox {
+    0%, 15% { width: 0; height: 0; opacity: 0; }
+    20% { opacity: 1; }
+    70%, 88% { width: 100%; height: 100%; opacity: 1; }
+    100% { width: 100%; height: 100%; opacity: 0; }
+}
+
+@keyframes tourDragGuideCursor {
+    0%, 15% { left: 0; top: 0; }
+    70%, 100% { left: calc(100% - 10px); top: calc(100% - 10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tour-anim-m6-drag-box,
+    .tour-anim-m6-drag-cursor,
+    .tour-anim-m6-drag-ripple,
+    .tour-drag-guide-selection,
+    .tour-drag-guide-cursor,
+    .tour-drag-guide-ripple {
+        animation: none;
+    }
+
+    .tour-anim-m6-drag-box {
+        width: 56%;
+        height: 68%;
+        opacity: 1;
+    }
+
+    .tour-drag-guide-selection {
+        width: 100%;
+        height: 100%;
+        opacity: 1;
+    }
+}
+
+/* ==================== MÓDULO 9: ESTILO, MODO ZEN Y PREFERENCIAS ==================== */
+.tour-anim-m9-page {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: var(--ui-radius-md);
+    border: 1px solid var(--ui-border);
+    background: var(--ui-card);
+}
+
+.tour-anim-m9-page-glare {
+    box-shadow: 0 0 0 2px var(--ui-contraste-tint);
+}
+
+.tour-anim-m9-page-tuned {
+    border-color: var(--ui-contraste);
+    background: var(--ui-elevated);
+}
+
+.tour-anim-m9-line {
+    height: 7px;
+    width: 78%;
+    border-radius: 4px;
+    background: var(--ui-border-strong);
+}
+
+.tour-anim-m9-line-lg { width: 92%; }
+.tour-anim-m9-line-sm { width: 54%; }
+
+.tour-anim-m9-badge-warn,
+.tour-anim-m9-badge-ok {
+    align-self: flex-start;
+    margin-top: 4px;
+    padding: 3px 8px;
+    border-radius: var(--ui-radius-sm);
+    font-size: 0.72rem;
+    font-weight: 600;
+    border: 1px solid var(--ui-contraste);
+    color: var(--ui-ink);
+    background: var(--ui-contraste-tint);
+}
+
+.tour-anim-m9-swatches,
+.tour-anim-m9-toolbar,
+.tour-anim-m9-toggles,
+.tour-anim-m9-karaoke-modes,
+.tour-anim-m9-keys,
+.tour-anim-m9-perf,
+.tour-anim-m9-lang {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    align-items: center;
+    padding: 8px;
+}
+
+.tour-anim-m9-swatch,
+.tour-anim-m9-pill,
+.tour-anim-m9-toggle,
+.tour-anim-m9-kbd {
+    padding: 4px 9px;
+    border-radius: var(--ui-radius-sm);
+    border: 1px solid var(--ui-border);
+    background: var(--ui-card);
+    color: var(--ui-ink);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.tour-anim-m9-swatch-dark,
+.tour-anim-m9-pill-active {
+    border-color: var(--ui-contraste);
+    background: var(--ui-contraste-tint);
+}
+
+.tour-anim-m9-zen-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+}
+
+.tour-anim-m9-dock-bubble {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 2px solid var(--ui-contraste);
+    background: var(--ui-contraste-tint);
+    color: var(--ui-ink);
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.tour-anim-m9-dock-chip,
+.tour-anim-m9-karaoke-box,
+.tour-anim-m9-sub-box {
+    padding: 8px 10px;
+    border-radius: var(--ui-radius-sm);
+    border: 1px solid var(--ui-border);
+    background: var(--ui-card);
+    color: var(--ui-ink);
+    font-size: 0.74rem;
+    text-align: center;
+}
+
+.tour-anim-m9-word-hl {
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--ui-contraste);
+    background: var(--ui-contraste-tint);
+    font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tour-anim-m9-page,
+    .tour-anim-m9-dock-bubble,
+    .tour-anim-m7-laser,
+    .tour-anim-m7-bar {
+        transition: none;
+        animation: none;
+    }
+}
+
+/* Módulo 7 · OCR y Exportación (Audio y PDF) */
+.tour-anim-m7-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 12px;
+    box-sizing: border-box;
+}
+
+.tour-anim-m7-page {
+    position: relative;
+    width: 120px;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-card);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow: hidden;
+}
+
+.tour-anim-m7-page-blur .tour-anim-m7-line {
+    opacity: 0.35;
+}
+
+.tour-anim-m7-line {
+    height: 7px;
+    border-radius: 4px;
+    background: var(--ui-ink-muted);
+    width: 82%;
+}
+
+.tour-anim-m7-line-lg {
+    width: 96%;
+}
+
+.tour-anim-m7-line-sm {
+    width: 58%;
+}
+
+.tour-anim-m7-laser {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--ui-contraste);
+    box-shadow: 0 0 8px var(--ui-contraste);
+    animation: tourM7LaserSweep 2.2s ease-in-out infinite;
+}
+
+@keyframes tourM7LaserSweep {
+    0%, 100% { top: 8%; }
+    50% { top: 86%; }
+}
+
+.tour-anim-m7-badge-warn {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-border);
+}
+
+.tour-anim-m7-badge-ok {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--ui-contraste-tint);
+    color: var(--ui-contraste);
+    border: 1px solid var(--ui-contraste);
+}
+
+.tour-anim-m7-page-flip,
+.tour-anim-m7-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.tour-anim-m7-arrow {
+    color: var(--ui-ink-muted);
+    font-weight: 700;
+}
+
+.tour-anim-m7-pill {
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-border);
+}
+
+.tour-anim-m7-pill-active {
+    background: var(--ui-contraste-tint);
+    color: var(--ui-contraste);
+    border-color: var(--ui-contraste);
+}
+
+.tour-anim-m7-waves {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 5px;
+    height: 28px;
+}
+
+.tour-anim-m7-bar {
+    width: 6px;
+    height: 14px;
+    border-radius: 4px;
+    background: var(--ui-contraste);
+    animation: tourM7WavePulse 1.1s ease-in-out infinite;
+}
+
+.tour-anim-m7-bar:nth-child(2) { animation-delay: 0.15s; height: 22px; }
+.tour-anim-m7-bar:nth-child(3) { animation-delay: 0.3s; height: 26px; }
+.tour-anim-m7-bar:nth-child(4) { animation-delay: 0.45s; height: 18px; }
+.tour-anim-m7-bar:nth-child(5) { animation-delay: 0.6s; height: 12px; }
+
+@keyframes tourM7WavePulse {
+    0%, 100% { transform: scaleY(0.55); opacity: 0.7; }
+    50% { transform: scaleY(1); opacity: 1; }
+}
+
+
+
+
+
+
+/* T33: M7 animated mouse walkthrough (Menú Principal -> Descargar / Exportar) */
+.tour-anim-m7-mouse-walk {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px 14px;
+    min-height: 112px;
+}
+.tour-anim-m7-walk-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.tour-anim-m7-walk-btn {
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    border: 1px solid var(--ui-border);
+    font-size: 11px;
+    font-weight: 600;
+}
+.tour-anim-m7-walk-dropdown {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 8px;
+    background: var(--ui-elevated);
+    border: 1px solid var(--ui-border);
+    min-width: 170px;
+}
+.tour-anim-m7-walk-item {
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+    color: var(--ui-ink-muted);
+}
+.tour-anim-m7-walk-target {
+    background: var(--ui-contraste-tint);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-contraste);
+    font-weight: 600;
+}
+.tour-anim-m7-walk-cursor {
+    position: absolute;
+    left: 28px;
+    top: 22px;
+    font-size: 16px;
+    pointer-events: none;
+    animation: tourM7MouseWalk 2.6s ease-in-out infinite;
+}
+@keyframes tourM7MouseWalk {
+    0%, 15% { transform: translate(0, 0) scale(1); }
+    35% { transform: translate(12px, 6px) scale(0.92); }
+    65%, 85% { transform: translate(56px, 56px) scale(1); }
+    92% { transform: translate(56px, 56px) scale(0.9); }
+    100% { transform: translate(0, 0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tour-anim-m7-walk-cursor {
+        animation: none;
+        transform: translate(56px, 56px);
+    }
+}
+
+/* Módulo 8 · Cómic y Manga */
+body.modo-tutorial-activo #editor-vinietas-bar {
+    z-index: 97000;
+}
+
+.tour-anim-m8-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-border);
+    border-radius: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.tour-anim-m8-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--ui-elevated);
+    color: var(--ui-ink-muted);
+    border: 1px solid var(--ui-border);
+}
+
+.tour-anim-m8-badge-ok {
+    color: var(--ui-contraste);
+    border-color: var(--ui-contraste);
+    background: var(--ui-contraste-tint);
+}
+
+.tour-anim-m8-panels-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.tour-anim-m8-panel {
+    width: 68px;
+    height: 54px;
+    border: 2px solid var(--ui-border);
+    border-radius: 8px;
+    background: var(--ui-panel);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: var(--ui-ink);
+    position: relative;
+}
+
+.tour-anim-m8-panel-ok {
+    border-color: var(--ui-contraste);
+}
+
+.tour-anim-m8-panel-short {
+    width: 48px;
+    border-style: dashed;
+    border-color: var(--ui-contraste);
+}
+
+.tour-anim-m8-bubble {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 18px;
+    height: 12px;
+    border-radius: 6px;
+    border: 1.5px solid var(--ui-contraste);
+    background: var(--ui-contraste-tint);
+}
+
+.tour-anim-m8-handle {
+    position: absolute;
+    right: -5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 8px;
+    height: 16px;
+    border-radius: 4px;
+    background: var(--ui-contraste);
+}
+
+.tour-anim-m8-scanline-h {
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    height: 2px;
+    background: var(--ui-contraste);
+    top: 58%;
+}
+
+.tour-anim-m8-dock {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+}
+
+.tour-anim-m8-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+}
+
+.tour-anim-m8-pill-active {
+    border-color: var(--ui-contraste);
+    color: var(--ui-contraste);
+    background: var(--ui-contraste-tint);
+}
+
+.tour-anim-m8-arrow {
+    font-weight: 700;
+    color: var(--ui-contraste);
+}

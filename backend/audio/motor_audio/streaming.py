@@ -97,6 +97,7 @@ def _obtener_diccionario_y_reemplazo_cacheado(texto_hilo, teatro_on, obra_actual
     dict_activo = _cache_diccionario_ram["data"]
 
     ajustes_act = cargar_ajustes_lectura()
+    teatro_modo_captura = str(ajustes_act.get('teatro_modo_captura') or 'dos_puntos')
     filtros_act = {
         'chk-urls': ajustes_act.get('omitirUrls', False),
         'chk-paren': ajustes_act.get('omitirParen', False),
@@ -106,11 +107,24 @@ def _obtener_diccionario_y_reemplazo_cacheado(texto_hilo, teatro_on, obra_actual
         'chk-referencias': ajustes_act.get('omitirSuperindices', ajustes_act.get('omitirReferencias', True)),
         'chk-superindices': ajustes_act.get('omitirSuperindices', ajustes_act.get('omitirReferencias', True)),
         'chk-subindices': ajustes_act.get('omitirSubindices', False),
+        'teatro_modo_captura': teatro_modo_captura,
     }
     lang_filtro_iso = (idioma_filtro or "").strip().lower()[:2]
+    if bool(teatro_on):
+        # En Modo Teatro resolvemos siempre en vivo para respetar cambios de modo captura, obra o reparto sin caché obsoleta
+        texto_limpio, nueva_voz = aplicar_reemplazos(
+            texto_hilo,
+            dict_activo,
+            filtros_act,
+            True,
+            obra_actual,
+            idioma_filtro=idioma_filtro,
+        )
+        return texto_limpio, nueva_voz, dict_activo, lang_filtro_iso
+
     clave_reemp = (
         texto_hilo,
-        bool(teatro_on),
+        False,
         obra_actual,
         lang_filtro_iso,
         tuple(sorted(filtros_act.items())),
@@ -134,17 +148,16 @@ def _obtener_diccionario_y_reemplazo_cacheado(texto_hilo, teatro_on, obra_actual
 
 def _preparar_texto_y_voz_streaming(texto_hilo, voz_hilo, teatro_on, obra_actual, idioma_filtro=""):
     """Refresca caché de diccionario/reemplazos, valida texto útil y resuelve la voz activa (teatro/HUD)."""
+    obra_norm = str(obra_actual or "General")
+    if teatro_on and getattr(estado_app, "_ultima_obra_teatro", None) != obra_norm:
+        estado_app.voz_teatro_persistente = None
+        estado_app._ultima_obra_teatro = obra_norm
+
     texto_limpio, nueva_voz, dict_activo, lang_filtro_iso = _obtener_diccionario_y_reemplazo_cacheado(
-        texto_hilo, teatro_on, obra_actual, idioma_filtro
+        texto_hilo, teatro_on, obra_norm, idioma_filtro
     )
 
-    from backend.documento.procesador_texto import IDIOMAS_NO_LATINOS
-    tiene_texto_valido = bool(
-        texto_limpio and (
-            re.search(r'\w', texto_limpio) if lang_filtro_iso in IDIOMAS_NO_LATINOS
-            else re.search(r'[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]', texto_limpio)
-        )
-    )
+    tiene_texto_valido = bool(texto_limpio and re.search(r'\w', texto_limpio))
     if not tiene_texto_valido:
         if nueva_voz:
             estado_app.voz_teatro_persistente = nueva_voz
@@ -279,7 +292,7 @@ def run_local_logic_v21(thread_id, texto_hilo, voz_hilo, vel_hilo, teatro_on, ob
 @eel.expose
 def iniciar_streaming_hibrido(texto, voz_id, velocidad_float, session_id,
                               teatro_activo_ui=False, obra_activa_ui="General", idioma_filtro=""):
-    print(f"\n📡 [PY -> ENTRADA] Texto: '{texto[:30]}...' | Teatro: {teatro_activo_ui} | Obra: {obra_activa_ui} | Filtro: {idioma_filtro or 'default'}")
+    print(f"\n📡 [PY -> ENTRADA] Texto: '{texto[:30]}...' | Voz: {voz_id} | Teatro: {teatro_activo_ui} | Obra: {obra_activa_ui} | Filtro: {idioma_filtro or 'default'}")
 
     estado_app.streaming_active = True
     estado_app.stream_counter = int(session_id)

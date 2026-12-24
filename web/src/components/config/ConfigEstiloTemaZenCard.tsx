@@ -1,4 +1,5 @@
 import { useStore } from '@nanostores/preact';
+import { $idiomaActual, t } from '../../i18n';
 import { actualizarEstiloParcial } from './configEstiloStore';
 import { $estadoEstilo } from './configState';
 import type { EstadoEstiloConfig } from './types';
@@ -19,6 +20,7 @@ const OPCIONES_OCULTAR: readonly OpcionOcultarDef[] = [
 ];
 
 export function ConfigEstiloTemaZenCard() {
+  useStore($idiomaActual);
   const estilo = useStore($estadoEstilo);
 
   return (
@@ -160,17 +162,17 @@ export function ConfigEstiloTemaZenCard() {
 
           <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed var(--ui-divider)' }}>
             <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--ui-ink)', marginBottom: '4px' }}>
-              <span data-i18n="lbl-paleta-colores">Paleta de Colores</span>
+              <span data-i18n="lbl-paleta-colores">{t('lbl-paleta-colores', 'Paleta de Colores')}</span>
             </div>
-            <p class="ayuda-text" style={{ fontSize: '11px', color: 'var(--ui-ink-muted)', marginTop: 0, marginBottom: '10px', lineHeight: 1.4 }}>
-              Elige el tema visual de la interfaz (aplica sobre variables globales):
+            <p class="ayuda-text" data-i18n="lbl-paleta-colores-desc" style={{ fontSize: '11px', color: 'var(--ui-ink-muted)', marginTop: 0, marginBottom: '10px', lineHeight: 1.4 }}>
+              {t('lbl-paleta-colores-desc', 'Elige el tema visual de la interfaz (aplica sobre variables globales):')}
             </p>
             <div id="selector-paleta-colores" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
               {[
-                { id: 'cafe', nombre: 'Café Clásico', muestras: ['#fdf6e3', '#5c5a56', '#7c563c'] },
-                { id: 'pizarra', nombre: 'Pizarra & Blanco', muestras: ['#ffffff', '#5d80a6', '#2c3e50'] },
-                { id: 'salvia', nombre: 'Salvia & Papel', muestras: ['#f9fbf9', '#3b6b58', '#1e3329'] },
-                { id: 'tinta', nombre: 'Tinta & Lavanda', muestras: ['#fbfafd', '#5c5470', '#2a2438'] },
+                { id: 'cafe', i18nKey: 'paleta-cafe', nombre: 'Café Clásico', muestras: ['#fdf6e3', '#5c5a56', '#7c563c'] },
+                { id: 'pizarra', i18nKey: 'paleta-pizarra', nombre: 'Pizarra & Blanco', muestras: ['#ffffff', '#5d80a6', '#2c3e50'] },
+                { id: 'salvia', i18nKey: 'paleta-salvia', nombre: 'Salvia & Papel', muestras: ['#f9fbf9', '#3b6b58', '#1e3329'] },
+                { id: 'tinta', i18nKey: 'paleta-tinta', nombre: 'Tinta & Lavanda', muestras: ['#fbfafd', '#5c5470', '#2a2438'] },
               ].map((paleta) => {
                 const activa = !estilo.temaOscuro && (estilo.paletaColor || 'cafe') === paleta.id;
                 return (
@@ -195,7 +197,7 @@ export function ConfigEstiloTemaZenCard() {
                       transition: 'all 0.15s ease',
                     }}
                   >
-                    <span>{paleta.nombre}</span>
+                    <span data-i18n={paleta.i18nKey}>{t(paleta.i18nKey, paleta.nombre)}</span>
                     <span style={{ display: 'inline-flex', gap: '3px', flexShrink: 0 }}>
                       {paleta.muestras.map((hex) => (
                         <span

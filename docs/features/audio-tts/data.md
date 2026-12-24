@@ -7,7 +7,7 @@ sources:
   - backend/audio/pocket_engine.py
   - backend/audio/voice_downloader.py
   - web/src/engines/audio/types.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
@@ -109,7 +109,8 @@ erDiagram
 | `PARTITURA_PALABRA.w` | string | Surface visual word token matching screen layout | Text token | String | `backend/audio/kokoro_engine.py`, `backend/audio/motor_audio/sintesis.py` |
 | `PARTITURA_PALABRA.s` | float | Word highlight onset timestamp relative to sentence beginning | `>= 0.0` | Seconds (float) | `backend/audio/kokoro_engine.py`, `backend/audio/motor_audio/sintesis.py` |
 | `PARTITURA_PALABRA.e` | float | Word highlight offset timestamp relative to sentence beginning | `> s` | Seconds (float) | `backend/audio/kokoro_engine.py`, `backend/audio/motor_audio/sintesis.py` |
-| `PASTELERIA_CACHE.t_id` | string (PK) | Pre-baked synthesized audio segment lookup key | `{normalizar_texto(texto)}|{voz}|{round(vel, 2)}` | Composite string | `backend/audio/motor_audio/streaming.py:_procesar_tarea_horno` |
+| `SecuenciaVinietasState.estado` | string | Current comic vignette sequence playback state | `'inactivo' \| 'cargando' \| 'hablando' \| 'silencio' \| 'pausado' \| 'fin' \| 'error'` | Enum string | `web/src/engines/audio/secuenciaVinietasEngine.ts:$secuenciaVinietas` |
+| `PASTELERIA_CACHE.t_id` | string (PK) | Pre-baked synthesized audio segment lookup key | `{normalizar_texto(texto)}\|{voz}\|{round(vel, 2)}` | Composite string | `backend/audio/motor_audio/streaming.py:_procesar_tarea_horno` |
 
 ## Retention & Storage Rules
 

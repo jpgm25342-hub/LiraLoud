@@ -9,7 +9,7 @@ sources:
   - Instalador_LiraLoud.iss
   - package.json
   - vite.config.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
@@ -24,7 +24,7 @@ flowchart TB
     subgraph pipeline["Automated Release Pipeline (construir_release.ps1 & publicar_release.ps1)"]
         preflight["0. Pre-Flight Verification<br/><i>Python, ISCC.exe, 7 License Translations</i>"]
         testSuite["1. Quality Gate & Tests<br/><i>npm run verify, unittest discover</i>"]
-        webBuild["2. Frontend Compilation<br/><i>Vite build -> web/dist/ (v3-main.js)</i>"]
+        webBuild["2. Frontend Compilation<br/><i>Vite build -> web/dist/ (v3-main.js + manual chunks)</i>"]
         pyinstaller["3. Backend Bundling<br/><i>PyInstaller --clean LiraLoud.spec</i><br/>Produces dist/LiraLoud/ (onedir)"]
         distPrep["4. Distribution Assembly<br/><i>preparar_dist.ps1</i><br/>Locates FFmpeg, cleans session state"]
         innoSetup["5. Installer Generation<br/><i>Inno Setup 6 (ISCC.exe)</i><br/>Produces installer/LiraLoud_Setup.exe"]
@@ -69,9 +69,9 @@ The end-to-end packaging and release procedure follows these stages:
    - If invoked with `-RunTests`, triggers the frontend test and verification pipeline (`tests\run_js_tests.bat nopause` or `npm run verify` via `package.json:15`).
    - Executes Python backend unit tests via `python -m unittest discover -s tests -p "test_*.py"`.
 
-3. **Frontend Compilation (`package.json:8`, `vite.config.ts:18-36`)**:
+3. **Frontend Compilation (`package.json`, `vite.config.ts:62-90`)**:
    - Compiles TypeScript/Preact sources into bundled assets using Vite: `npm run build`.
-   - Emits optimized bundle into `web/dist/assets/v3-main.js` and mirrors static resources (`assets`, `docs`, `LiraLoud.ico`, `CREDITS.txt`).
+   - Emits `web/dist/assets/v3-main.js` alongside manual chunks (`vendor-preact`, `i18n-locales`, `feature-lira-ai`, and dynamic `LazyModalSlot` chunks) and mirrors static resources (`assets`, `docs`, `LiraLoud.ico`, `CREDITS.txt`).
 
 4. **PyInstaller Binary Bundling (`LiraLoud.spec:1-105`, `construir_release.ps1:51-57`)**:
    - Executes `python -m PyInstaller --noconfirm --clean LiraLoud.spec`.
@@ -84,7 +84,7 @@ The end-to-end packaging and release procedure follows these stages:
    - Cleans local session files, logs, caches, and test artifacts (`api_keys.json`, `ajustes_lectura.json`, `hf_token.json`, `.github_token`, `lira_db/`, `temp_converted/`) to ensure the distributed bundle contains no developer state.
 
 6. **Inno Setup Multi-Language Installer Compilation (`Instalador_LiraLoud.iss:1-166`, `construir_release.ps1:61-71`)**:
-   - Compiles `installer\LiraLoud_Setup.exe` with `lzma2/normal` or `lzma2/ultra64` solid compression.
+   - Compiles `installer\LiraLoud_Setup.exe` (default `AppVersion` `2.1.0` in `Instalador_LiraLoud.iss:8`, overridable via `-Version`) with `lzma2/normal` or `lzma2/ultra64` solid compression.
    - Configures non-elevated user-level installation (`PrivilegesRequired=lowest`) to avoid UAC administrative permission prompts.
    - Sets up PDF file associations (`.pdf`), desktop shortcuts, uninstaller entries, and multi-language UI messages (Spanish, English, French, German, Portuguese, Arabic, Russian).
 

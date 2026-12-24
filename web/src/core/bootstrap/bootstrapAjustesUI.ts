@@ -1,8 +1,10 @@
+import { $modoCapturaTeatro } from '../../components/teatro';
 import {
   asignarTextoNoV3, esNodoControladoV3, iniciarOllamaLocalEel, invocarServicioBootstrap,
   leerEstadoBootstrapRuntime, safeCheckNoV3, safeUINoV3,
 } from '../runtime/bootstrapRuntime';
 import { sincronizarEstadoBootstrapRuntime } from '../runtime/bootstrapRuntime';
+import { establecerComicSoloGlobosBridge } from '../webviewBridge';
 import {
   $ajustes, $ajustesHidratados, $modoPrivacidad, DEFAULT_AJUSTES_LECTURA,
 } from '../../store';
@@ -67,6 +69,9 @@ function restaurarUIMargenYFiltrosTexto(ajustes: AjustesLectura): void {
   safeCheckNoV3('chk-urls', boolO(ajustes.omitirUrls, true));
   safeCheckNoV3('chk-superindices', boolO(ajustes.omitirSuperindices, boolO(ajustes.omitirReferencias, true)));
   safeCheckNoV3('chk-subindices', boolO(ajustes.omitirSubindices, false));
+  const soloGlobos = boolO(ajustes.comic_solo_globos, boolO(ajustes.comicSoloGlobos, true));
+  safeCheckNoV3('chk-solo-globos', soloGlobos);
+  void establecerComicSoloGlobosBridge(soloGlobos);
   safeCheckNoV3('chk-usar-bloques', boolO(ajustes.usarBloquesNativos, true));
 }
 
@@ -119,6 +124,7 @@ function restaurarUIPrivacidadYDucking(ajustes: AjustesLectura): void {
   invocarServicioBootstrap('toggleModoPrivacidad', modoPriv);
   safeCheckNoV3('chk-buffer-extendido', boolO(ajustes.buffer_extendido, false));
   safeCheckNoV3('chk-teatro-global', boolO(ajustes.teatro_activo, false));
+  $modoCapturaTeatro.set(ajustes.teatro_modo_captura === 'marcaje' ? 'marcaje' : 'dos_puntos');
   invocarServicioBootstrap('sincronizarIndicadorTeatroZen');
   safeCheckNoV3('chk-auto-avance', boolO(ajustes.auto_avance, true));
   safeCheckNoV3('chk-pausa-sistema', boolO(ajustes.pausa_sistema, false));

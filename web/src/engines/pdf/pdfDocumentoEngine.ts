@@ -1,4 +1,8 @@
 import {
+  establecerModoLecturaUI,
+  obtenerModoLecturaPreferido,
+} from '../audio/karaokeControles';
+import {
   asegurarCambiosGuardadosAntesDeCambiarPdf,
   consumirUltimoDescartePdf,
 } from '../../components/editor/guardadoSeguroStore';
@@ -184,6 +188,28 @@ export function crearPdfDocumentoEngine(
     }
   };
 
+async function sincronizarModoLecturaAlAbrirDocumento(): Promise<void> {
+  const fnEstado = typeof window !== 'undefined' ? window.eel?.obtener_estado_modo_lectura : undefined;
+  if (typeof fnEstado !== 'function') return;
+  try {
+    const estado = await fnEstado()();
+    if (estado?.es_documento_comic) {
+      establecerModoLecturaUI('comic', {
+        silencioso: true,
+        persistirPreferencia: false,
+        direccionComic: estado.direccion_sugerida === 'rtl' ? 'rtl' : 'ltr',
+      });
+      return;
+    }
+    establecerModoLecturaUI(obtenerModoLecturaPreferido(), {
+      silencioso: true,
+      persistirPreferencia: false,
+    });
+  } catch {
+    // Mantener modo actual si el bridge aún no expone el método
+  }
+}
+
   const abrirDocumentoDesdeRuta = async (
     ruta: string, esTemporal = false, esCaptura = false, opciones: OpcionesAbrirDocumento = {}
   ): Promise<void> => {
@@ -198,6 +224,7 @@ export function crearPdfDocumentoEngine(
       return;
     }
     reiniciarEstadoVisualDocumento(state, ruta);
+    await sincronizarModoLecturaAlAbrirDocumento();
     if (!esTemporal) await restaurarProgresoDocumento(state, ruta);
     restaurarSelectorVozSiExiste();
     cargarHistorialChatDocumentoLegacy();

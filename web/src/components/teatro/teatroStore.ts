@@ -42,6 +42,12 @@ import {
   publicarEstadoTeatro,
   sincronizarDesdeLegacySiCambio,
 } from './teatroState';
+import { asignarColorPersonajeTeatro } from './teatroMarcajePure';
+import {
+  eliminarMarcasDePersonajeTeatro,
+  limpiarMarcasTeatroLibroActual,
+  resegmentarPaginaActualTeatro,
+} from './teatroMarcajeStore';
 import {
   normalizarClavePersonaje,
   reordenarActoresPorOrden,
@@ -145,7 +151,9 @@ export function seleccionarObraTeatro(nombre: string): void {
   publicarEstadoTeatro(db, nombre);
   sincronizarVocesLibroTeatro();
   refrescarUiTeatroLegacy();
-  void persistirAjustesTeatro({ obra_actual: nombre });
+  void persistirAjustesTeatro({ obra_actual: nombre }).then(() =>
+    resegmentarPaginaActualTeatro()
+  );
 }
 
 export async function crearObraTeatro(nombreOpcional?: string): Promise<void> {
@@ -173,11 +181,15 @@ export async function eliminarObraTeatro(nombre: string): Promise<void> {
   const ok = await confirmarAccionLegacy(`¿Eliminar la obra "${nombre}"?`, 'borrar');
   if (!ok) return;
 
+  const obraAntes = $obraActualTeatro.get();
   const copia = { ...db };
   delete copia[nombre];
   const primera = Object.keys(copia)[0] || null;
   publicarEstadoTeatro(copia, primera);
   await guardarTeatroPersistente();
+  if (nombre === obraAntes || nombre === 'Este Libro') {
+    await limpiarMarcasTeatroLibroActual();
+  }
   refrescarUiTeatroLegacy();
 }
 
@@ -199,16 +211,26 @@ export async function agregarActorTeatro(
   if (!clave) return;
   const voz = vozOpcional ?? leerElementoValue('select-voz-teatro');
 
+  const actoresActuales = db[obra].actors;
+  const colorExistente = actoresActuales[clave]?.color;
+  const color =
+    colorExistente ??
+    asignarColorPersonajeTeatro(
+      clave,
+      Object.values(actoresActuales).map((a) => a.color ?? '')
+    );
+
   const actualizado: TeatroMap = {
     ...db,
     [obra]: {
       ...db[obra],
-      actors: { ...db[obra].actors, [clave]: { voz, on: true } },
+      actors: { ...actoresActuales, [clave]: { voz, on: true, color } },
     },
   };
   publicarEstadoTeatro(actualizado);
   await guardarTeatroPersistente();
   sincronizarVocesLibroTeatro();
+  await resegmentarPaginaActualTeatro();
   if (personajeOpcional === undefined) {
     limpiarInputDOM('input-personaje', true);
   }
@@ -235,6 +257,7 @@ export async function toggleActorIndividualTeatro(
   publicarEstadoTeatro(actualizado);
   await guardarTeatroPersistente();
   sincronizarVocesLibroTeatro();
+  await resegmentarPaginaActualTeatro();
   refrescarUiTeatroLegacy();
 }
 
@@ -254,6 +277,7 @@ export async function borrarActorTeatro(personaje: string): Promise<void> {
   delete actors[personaje];
   publicarEstadoTeatro({ ...db, [obra]: { ...db[obra], actors } });
   await guardarTeatroPersistente();
+  await eliminarMarcasDePersonajeTeatro(personaje);
   refrescarUiTeatroLegacy();
 }
 
@@ -384,7 +408,9 @@ export function cerrarTeatro(): void {
 
 export function establecerTeatroActivoGlobal(activo: boolean): void {
   $teatroActivoGlobal.set(activo);
-  void persistirAjustesTeatro({ teatro_activo: activo });
+  void persistirAjustesTeatro({ teatro_activo: activo }).then(() =>
+    resegmentarPaginaActualTeatro()
+  );
 }
 
 export function refrescarTeatroDesdeGlobal(): void {

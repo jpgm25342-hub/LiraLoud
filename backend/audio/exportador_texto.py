@@ -81,15 +81,19 @@ class ExportadorTextoMixin:
             txt_orac = str(orac.get("texto") or "").strip()
             if not txt_orac:
                 continue
+            tiene_marca_teatro = bool(modo_teatro and "personaje_teatro" in orac)
             pack = aplicar_reemplazos_fn(
                 txt_orac,
                 dict_activo,
                 filtros,
-                modo_teatro=modo_teatro,
+                modo_teatro=False if tiene_marca_teatro else modo_teatro,
                 obra_actual=obra_actual,
             )
             texto_final, voz_detectada = pack if isinstance(pack, tuple) else (pack, None)
-            voz_actual = voz_detectada or (estado_app.voz_teatro_persistente if modo_teatro else None) or voz_default
+            if tiene_marca_teatro:
+                voz_actual = orac.get("voz_teatro") or voz_default
+            else:
+                voz_actual = voz_detectada or (estado_app.voz_teatro_persistente if modo_teatro else None) or voz_default
             if texto_final and re.search(r"[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]", str(texto_final)):
                 oraciones_filtradas.append((str(texto_final).strip(), voz_actual))
         return oraciones_filtradas

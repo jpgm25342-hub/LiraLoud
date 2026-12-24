@@ -4,21 +4,23 @@ owner: TBD
 sources:
   - web/src/core/bootstrap/bootstrapOnload.ts
   - web/src/core/bootstrap/bootstrapPantallaCarga.ts
+  - web/src/core/bootstrap/bootstrapRamNotice.ts
   - web/src/inicializarModulosApp.ts
   - web/src/engines/herramientas/zenModeEngine.ts
   - web/src/store/appStore.ts
   - web/src/store/ajustesSync.ts
+  - web/src/components/actualizador/**
   - web/src/components/creditos/creditosStore.ts
-verified: 347c70e
+verified: cf3bf22
 status: current
 ---
 
 # States
 
 The App Shell, Settings, and Zen Mode subsystems manage three core operational lifecycles:
-1. **Application Bootstrap & Loading Lifecycle** (`PantallaCarga` & `bootstrapOnload.ts`).
-2. **Zen Mode Layout & Floating Panel Lifecycle** (`zenModeEngine.ts`).
-3. **Settings Synchronization & Persistence Lifecycle** (`$ajustesHidratados` & `ajustesSync.ts`).
+1. **Application Bootstrap & Loading Lifecycle** (`PantallaCarga` & `bootstrapOnload.ts`, including startup RAM preload toast via `bootstrapRamNotice.ts` and background update check via `verificarActualizacionApp`).
+2. **Zen Mode Layout & Floating Panel Lifecycle** (`zenModeEngine.ts`, replacing the retired `zenRuntime` bridge).
+3. **Settings Synchronization & Persistence Lifecycle** (`$ajustesHidratados` & `ajustesSync.ts`), alongside `<ActualizadorModal />` (`$actualizadorModal`: `idle | disponible | descargando | listo_reiniciar | error`) and `<CreditosModal />` slots in `AppModals.tsx`.
 
 ## 1. Application Bootstrap Lifecycle
 

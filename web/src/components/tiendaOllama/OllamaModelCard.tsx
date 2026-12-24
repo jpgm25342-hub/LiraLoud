@@ -1,3 +1,5 @@
+import { useStore } from '@nanostores/preact';
+import { $idiomaActual, t } from '../../i18n';
 import { OllamaControlButtons } from './OllamaControlButtons';
 import {
   safeIdOllama,
@@ -19,6 +21,47 @@ export interface OllamaModelCardProps {
   onCancelar: (nombre: string) => void;
 }
 
+function resolverEstadoProgresoCard(
+  progreso: ProgresoTarjetaOllama | undefined,
+  enCurso: boolean,
+  estaPausado: boolean,
+  ultimoPct: number
+): { visible: boolean; color: string; texto: string } {
+  if (progreso?.visible) {
+    return { visible: true, color: progreso.color, texto: progreso.texto };
+  }
+  if (enCurso) {
+    return {
+      visible: true,
+      color: 'var(--ui-hover-ink)',
+      texto: estaPausado
+        ? t('lbl-ollama-pausado-pct', 'Pausado ({pct}%)', { pct: ultimoPct })
+        : t('lbl-ollama-descargando-pct', 'Descargando ({pct}%)', { pct: ultimoPct }),
+    };
+  }
+  return { visible: false, color: 'var(--ui-hover-ink)', texto: '' };
+}
+
+function resolverTextoBotonCard(
+  enCurso: boolean,
+  estaPausado: boolean,
+  yaInstalado: boolean,
+  progreso: ProgresoTarjetaOllama | undefined
+): { key: string; texto: string } {
+  if (enCurso) {
+    return estaPausado
+      ? { key: 'btn-ollama-pausado', texto: t('btn-ollama-pausado', 'Pausado') }
+      : { key: 'btn-ollama-descargando', texto: t('btn-ollama-descargando', 'Descargando...') };
+  }
+  if (yaInstalado) {
+    return { key: 'btn-ollama-usar-modelo', texto: t('btn-ollama-usar-modelo', 'Usar modelo') };
+  }
+  if (progreso?.visible && progreso.color === '#d63031' && progreso.texto !== 'Cancelado') {
+    return { key: 'btn-ollama-reintentar', texto: t('btn-ollama-reintentar', 'Reintentar') };
+  }
+  return { key: 'btn-ollama-instalar-usar', texto: t('btn-ollama-instalar-usar', 'Instalar y Usar') };
+}
+
 export function OllamaModelCard({
   modelo,
   yaInstalado,
@@ -30,6 +73,7 @@ export function OllamaModelCard({
   onReanudar,
   onCancelar,
 }: OllamaModelCardProps) {
+  useStore($idiomaActual);
   const safeId = safeIdOllama(modelo.hf_tag);
   const tipo: TipoModeloOllama =
     modelo.pipeline === 'feature-extraction' ? 'embed' : 'chat';
@@ -37,36 +81,17 @@ export function OllamaModelCard({
     estadoDescarga === 'descargando' || estadoDescarga === 'pausado';
   const estaPausado = estadoDescarga === 'pausado';
 
-  const progVisible = Boolean(progreso?.visible) || enCurso;
-  const progColor = progreso?.visible ? progreso.color : '#0984e3';
-  const progTexto = progreso?.visible
-    ? progreso.texto
-    : enCurso
-      ? estaPausado
-        ? `Pausado (${ultimoPct}%)`
-        : `Descargando (${ultimoPct}%)`
-      : '';
-
-  let textoBoton = 'Instalar y Usar';
-  if (enCurso) {
-    textoBoton = estaPausado ? 'Pausado' : 'Descargando...';
-  } else if (yaInstalado) {
-    textoBoton = 'Usar modelo';
-  } else if (
-    progreso?.visible &&
-    progreso.color === '#d63031' &&
-    progreso.texto !== 'Cancelado'
-  ) {
-    textoBoton = 'Reintentar';
-  }
+  const { visible: progVisible, color: progColor, texto: progTexto } =
+    resolverEstadoProgresoCard(progreso, enCurso, estaPausado, ultimoPct);
+  const botonInfo = resolverTextoBotonCard(enCurso, estaPausado, yaInstalado, progreso);
 
   return (
-    <div style="border:1px solid #dfe6e9; border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; background:#fff;">
+    <div style="border:1px solid var(--ui-border); border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--ui-card); color:var(--ui-ink);">
       <div style="flex:1; min-width:0;">
         <div style="font-weight:700; font-size:12.5px; word-break:break-all;">
           {modelo.id}
         </div>
-        <div style="font-size:11px; color:#636e72; margin-top:3px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div style="font-size:11px; color:var(--ui-ink-muted); margin-top:3px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span style="display:inline-flex; align-items:center; gap:3px;">
             <svg
               viewBox="0 0 24 24"
@@ -98,7 +123,10 @@ export function OllamaModelCard({
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
-            {Number(modelo.downloads).toLocaleString()} descargas
+            {Number(modelo.downloads).toLocaleString()}{' '}
+            <span data-i18n="lbl-ollama-descargas-sufijo">
+              {t('lbl-ollama-descargas-sufijo', 'descargas')}
+            </span>
           </span>
           <span>•</span>
           <span style="display:inline-flex; align-items:center; gap:3px;">
@@ -142,10 +170,11 @@ export function OllamaModelCard({
           type="button"
           id={`btn-ollama-${safeId}`}
           disabled={enCurso}
+          data-i18n={botonInfo.key}
           onClick={() => onInstalar(modelo.hf_tag, tipo)}
-          style={`padding:6px 10px; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600; background:${yaInstalado ? '#0984e3' : '#6c5ce7'}; color:#fff; white-space:nowrap;`}
+          style={`padding:6px 10px; border:none; border-radius:6px; cursor:pointer; font-size:12px; font-weight:600; background:${yaInstalado ? 'var(--ui-active-bg)' : 'var(--ui-control-bg)'}; color:${yaInstalado ? 'var(--ui-active-ink)' : 'var(--ui-control-ink)'}; white-space:nowrap;`}
         >
-          {textoBoton}
+          {botonInfo.texto}
         </button>
       </div>
     </div>

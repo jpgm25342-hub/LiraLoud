@@ -15,6 +15,10 @@ import type {
 } from '../../types/bridge';
 import { getServicioApp, invocarServicioApp, registrarServiciosApp } from '../appServices';
 import { getEelBridge } from '../webviewBridge';
+import {
+  normalizarResultadoPrecargaRam,
+  type ResultadoPrecargaRam,
+} from '../bootstrap/bootstrapRamNotice';
 import type { BootstrapEstadoParcial, BootstrapRuntimeView } from './bootstrapRuntimeTypes';
 
 export type { BootstrapEstadoParcial, BootstrapRuntimeView } from './bootstrapRuntimeTypes';
@@ -234,9 +238,14 @@ export async function guardarApiKeysJsonEel(datos: ApiKeysConfig): Promise<void>
   }
 }
 
-export async function gestionarRamFavoritosEel(favoritos: string[]): Promise<void> {
+export async function gestionarRamFavoritosEel(favoritos: string[]): Promise<ResultadoPrecargaRam | null> {
   const fn = getEelBridge()?.gestionar_ram_favoritos;
-  if (typeof fn === 'function') await fn(favoritos)();
+  if (typeof fn !== 'function') return null;
+  try {
+    return normalizarResultadoPrecargaRam(await fn(favoritos)());
+  } catch {
+    return null;
+  }
 }
 
 export function iniciarOllamaLocalEel(): void {

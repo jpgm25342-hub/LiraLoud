@@ -4,14 +4,17 @@
  */
 
 import { DEMO_EXTRACCION_POR_IDIOMA } from '../datos';
+import {
+  abrirModalDescarga,
+  cambiarTabModalDescarga,
+} from '../../../components/exportadorMP3/exportadorMP3Store';
 import { detectarIdiomaTutorialActivo, getTourText } from '../tutorialDatos';
 import { tutorialHooks } from '../tutorialHooks';
 import {
   asegurarModalConfigAbiertoEnTab,
-  ocultarPanelZenTour,
   setDetailsOpenTour,
 } from '../tutorialMotor';
-import { getTutorialHostWindow, tutorialState } from '../tutorialState';
+import { tutorialState } from '../tutorialState';
 import type { DatosExtraccionIdioma, PasoTour } from '../types';
 import { esMinimalistaDom, registrarListenerUnicoTour } from './pasosLecturaHelpers';
 
@@ -29,11 +32,6 @@ function obtenerBtnTabConfig(tabId: string): HTMLElement | null {
   );
 }
 
-function esMenuZenVisible(): boolean {
-  const pm = document.getElementById('zen-panel-menu');
-  if (!pm) return false;
-  return pm.classList.contains('zen-active') || pm.style.display === 'flex' || pm.style.display === 'block';
-}
 
 function obtenerTargetsOcr(): HTMLElement[] {
   if (esMinimalistaDom()) {
@@ -106,46 +104,6 @@ function accionPaso10s(siguiente: () => void): void {
   }
 }
 
-function accionPaso10t(siguiente: () => void): void {
-  tutorialHooks.removerMouseHintPaso3();
-  setDetailsOpenTour('zen-details-ocr', false);
-  const esMin = esMinimalistaDom();
-
-  if (esMin) {
-    const panelMenu = document.getElementById('zen-panel-menu');
-    if (panelMenu) {
-      tutorialState.subEtapaZenDescarga = 1;
-      panelMenu.classList.add('zen-active');
-      panelMenu.style.display = 'flex';
-      document.body.classList.add('tour-activo-zen-menu');
-      document.getElementById('btn-zen-descarga-mp3')?.classList.add('tour-spotlight-active');
-    }
-  }
-
-  const cerrarYContinuar = (): void => {
-    getTutorialHostWindow()?.cerrarModalDescarga?.();
-    const modal = document.getElementById('modal-descarga');
-    if (modal) modal.style.display = 'none';
-    ocultarPanelZenTour('zen-panel-menu');
-    document.body.classList.remove('tour-activo-zen-menu');
-    tutorialHooks.detenerAudioTutorial();
-    siguiente();
-  };
-
-  const btnSig = document.getElementById('btn-tour-descarga-siguiente');
-  if (btnSig) btnSig.onclick = cerrarYContinuar;
-  const btnProbar = document.getElementById('btn-tour-descarga-probar');
-  if (btnProbar) btnProbar.onclick = () => { getTutorialHostWindow()?.abrirModalDescarga?.(); };
-
-  const abrirTrasClic = (): void => { setTimeout(() => { getTutorialHostWindow()?.abrirModalDescarga?.(); }, 80); };
-  if (esMin && tutorialState.subEtapaZenDescarga === 0) {
-    registrarListenerUnicoTour(document.getElementById('btn-zen-menu'), () => {
-      setTimeout(() => { tutorialState.subEtapaZenDescarga = 1; tutorialHooks.renderizarPasoTour(); }, 180);
-    });
-  } else {
-    document.getElementById(esMin ? 'btn-zen-descarga-mp3' : 'btn-abrir-descarga')?.addEventListener('click', abrirTrasClic);
-  }
-}
 
 function crearPasoTabConfig(opts: {
   id: string;
@@ -179,68 +137,93 @@ function crearPasoTabConfig(opts: {
   };
 }
 
+function resaltarControlesModalDescarga(ids: string[]): void {
+  const modal = document.getElementById('modal-descarga');
+  if (!modal) return;
+  modal.querySelectorAll('.tour-spotlight-active').forEach((el) => {
+    el.classList.remove('tour-spotlight-active');
+  });
+  ids.forEach((id) => document.getElementById(id)?.classList.add('tour-spotlight-active'));
+}
+
 export const PASOS_HERR_OCR_CONFIG: PasoTour[] = [
   {
     id: 'paso_10s_reconocimiento_ocr',
+    animacionId: 'anim-ocr-audiolibro',
     getTargets: obtenerTargetsOcr,
     posicion: 'adaptable-paso-1',
     autoAvanzarTrasLectura: () => tutorialState.subEtapaZenOCR === 2,
     getTitulo: () => {
       const lang = detectarIdiomaTutorialActivo();
       if (esMinimalistaDom() && tutorialState.subEtapaZenOCR === 0 && lang === 'es') {
-        return '🔍 Paso 9.8: Menú Principal (Opciones OCR)';
+        return '🔍 Menú Principal (Opciones OCR)';
       }
       return cfgExtr().tituloOCR;
     },
     getInstruccion: () => {
       if (detectarIdiomaTutorialActivo() === 'es') {
         if (esMinimalistaDom() && tutorialState.subEtapaZenOCR === 0) {
-          return 'El reconocimiento OCR permite convertir las páginas que sean imágenes para que se transformen en texto legible. Para verlo, haz clic en el <b>Menú Principal (☰)</b> iluminado en azul.';
+          return 'Para probarlo en vivo, abre el <b>Menú Principal</b> y entra en <b>Reconocimiento OCR</b>.';
         }
         if (tutorialState.subEtapaZenOCR === 1 || (!esMinimalistaDom() && tutorialState.subEtapaZenOCR === 0)) {
           return esMinimalistaDom()
-            ? "Ahora haz clic en el apartado de <b>'OCR'</b> iluminado en azul para desplegar sus funciones."
-            : "El reconocimiento OCR permite convertir las páginas que sean imágenes para que se transformen en texto legible. Haz clic en el botón de <b>'OCR'</b> iluminado en azul para desplegar sus funciones.";
+            ? 'Ahora abre el apartado <b>OCR</b> para ver Auto-OCR, Forzar OCR, escanear por rango o todo, Alta precisión y el selector de alfabeto.'
+            : 'Ahora abre el <b>Menú OCR</b> para ver todos los controles en vivo: Auto-OCR, Forzar OCR, escanear por rango o todo el documento, Alta precisión y el selector de idioma o alfabeto.';
         }
       }
       return cfgExtr().instOCR;
     },
     getDetalleExtra: () => {
       const cfg = cfgExtr();
-      return `<div style="line-height:1.45;"><div style="background:rgba(2, 132, 199, 0.08); border:1px solid #0284c7; border-radius:8px; padding:9px 12px; font-size:12px; margin-bottom:10px;"><div style="font-weight:bold; color:#0284c7; margin-bottom:4px;">⚡ ¿Cómo funciona el Auto-OCR?</div><div>Si abres un documento con páginas escaneadas o imágenes sin texto, LiraLoud activa <b>RapidOCR</b> automáticamente en segundo plano para que puedas leerlas con voz sin configurar nada.</div></div><div style="font-size:12px; margin-bottom:10px;">• <b>Forzar OCR:</b> Reconoce la página actual si el texto no fue detectado al inicio.<br>• <b>Rango / Todo:</b> Escanea paquetes de páginas o el libro completo en lote.</div><button id="btn-tour-ocr-siguiente" class="btn-tour-accion" style="width:100%; background:linear-gradient(135deg, #0284c7, #2563eb); color:white; border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${cfg.btnOCRSiguiente}</button></div>`;
+      return `<div style="line-height:1.45;"><div style="background:var(--ui-hover-bg); border:1px solid var(--ui-hover-ink); color:var(--ui-ink); border-radius:8px; padding:9px 12px; font-size:12px; margin-bottom:10px;">${cfg.detalleOCR}</div><button id="btn-tour-ocr-siguiente" class="btn-tour-accion" style="width:100%; background:var(--ui-control-bg); color:var(--ui-control-ink); border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${cfg.btnOCRSiguiente}</button></div>`;
     },
     accionCondicional: accionPaso10s,
   },
   {
     id: 'paso_10t_descargar_audio',
-    getTargets: () => {
-      if (esMinimalistaDom()) {
-        const id = tutorialState.subEtapaZenDescarga === 0 && !esMenuZenVisible() ? 'btn-zen-menu' : 'btn-zen-descarga-mp3';
-        const el = document.getElementById(id);
-        return el ? [el] : [];
+    getTargets: () => [],
+    posicion: 'right-panel',
+    autoAvanzarTrasLectura: true,
+    storyboardCues: [
+      {
+        id: 'cue_m7_vivo_audio',
+        palabraClave: 'audio',
+        adelantoPct: 0.03,
+        fallbackPct: 0,
+      },
+      {
+        id: 'cue_m7_vivo_pdf',
+        palabraClave: 'descargar',
+        adelantoPct: 0.03,
+        fallbackPct: 0.52,
+      },
+    ],
+    onCueChange: (cueId) => {
+      if (cueId === 'cue_m7_vivo_audio') {
+        cambiarTabModalDescarga('mp3');
+        resaltarControlesModalDescarga(['tab-btn-export-mp3', 'modal-voz', 'mp3-corte-modo']);
+      } else if (cueId === 'cue_m7_vivo_pdf') {
+        cambiarTabModalDescarga('pdf');
+        resaltarControlesModalDescarga([
+          'tab-btn-export-pdf',
+          'pdf-chk-subrayados',
+          'pdf-chk-aplanar',
+          'pdf-chk-optimizar',
+          'pdf-corte-modo',
+        ]);
       }
-      const btn = document.getElementById('btn-abrir-descarga');
-      return btn ? [btn] : [];
     },
-    posicion: 'adaptable-paso-1',
-    autoAvanzarTrasLectura: () => !esMinimalistaDom() || tutorialState.subEtapaZenDescarga === 1 || esMenuZenVisible(),
-    getTitulo: () => {
-      if (esMinimalistaDom() && tutorialState.subEtapaZenDescarga === 0 && !esMenuZenVisible() && detectarIdiomaTutorialActivo() === 'es') {
-        return '🎙️ Paso 9.9: Menú Principal (Descargar Audio)';
-      }
-      return cfgExtr().tituloDescarga;
-    },
-    getInstruccion: () => {
-      if (esMinimalistaDom() && tutorialState.subEtapaZenDescarga === 0 && !esMenuZenVisible()) {
-        return 'Y si deseas escuchar tu lectura en otro dispositivo, abre el <b>Menú Principal (☰)</b> iluminado en azul para localizar el botón de descarga.';
-      }
-      return cfgExtr().instDescarga;
-    },
+    getTitulo: () => cfgExtr().tituloDescarga,
+    getInstruccion: () => cfgExtr().instDescarga,
     getDetalleExtra: () => {
       const cfg = cfgExtr();
-      return `<div style="line-height:1.45;"><div style="background:rgba(2, 132, 199, 0.08); border:1px solid #0284c7; border-radius:8px; padding:9px 12px; font-size:12px; margin-bottom:10px;"><div style="font-weight:bold; color:#0284c7; margin-bottom:4px;">🎧 Estudia sin conexión y sin pantallas</div><div>Puedes generar archivos <b>MP3</b> o <b>WAV</b> de una página, un rango seleccionado o el libro completo, conservando exactamente la voz de estudio, velocidad y pausas elegidas.</div></div><button id="btn-tour-descarga-probar" class="btn-tour-accion" style="width:100%; margin-bottom:8px; background:linear-gradient(135deg, #0284c7, #06b6d4); color:white; border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">🎙️ Previsualizar Ventana de Exportación</button><button id="btn-tour-descarga-siguiente" class="btn-tour-accion" style="width:100%; background:linear-gradient(135deg, #10b981, #059669); color:white; border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">${cfg.btnDescargaContinuar}</button></div>`;
+      return `<div style="line-height:1.45;"><div style="background:var(--ui-hover-bg); border:1px solid var(--ui-hover-ink); color:var(--ui-ink); border-radius:8px; padding:9px 12px; font-size:12px;">${cfg.detalleDescarga}</div></div>`;
     },
-    accionCondicional: accionPaso10t,
+    accionCondicional: () => {
+      abrirModalDescarga('mp3');
+      document.body.classList.add('tour-descarga-abierto');
+      resaltarControlesModalDescarga(['tab-btn-export-mp3', 'modal-voz', 'mp3-corte-modo']);
+    },
   },
   {
     id: 'paso_11a_abrir_config',

@@ -4,6 +4,7 @@
  */
 
 import { registrarServiciosApp } from '../../core/appServices';
+export { calcularPosicionHintEnVisorPure, calcularRectDragHintEnVisorPure } from './tutorialHintsScroll';
 import {
   CALIBRACION_POR_IDIOMA,
   DEMO_ABREVIATURAS_POR_IDIOMA,
@@ -40,16 +41,39 @@ import {
   PASOS_HERRAMIENTAS,
   PASOS_HERR_OCR_CONFIG,
   PASOS_LECTURA,
+  PASOS_MODULOS_NUEVOS,
   PASOS_TOUR_GUI,
 } from './pasos';
 import {
+  ANIMACIONES_TOUR_IDS,
+  renderizarAnimacionTourHtml,
+} from './tutorialAnimaciones';
+import {
+  abrirExploradorSimuladoTutorial,
+  cerrarExploradorSimuladoTutorial,
+} from './tutorialExploradorSimulado';
+export { evaluarEjercicioComicPure } from './demosComic';
+import {
+  calcularProgresoPalabraPure,
+  completarStoryboardPaso,
+  detenerStoryboardPaso,
+  iniciarStoryboardPaso,
+  normalizarTextoBusquedaTour,
+  reiniciarStoryboardPaso,
+  resolverCuesActivosPure,
+  resolverIndiceEscenaActivaPure,
+  sincronizarProgresoStoryboardAudio,
+} from './tutorialStoryboard';
+import {
   destruirAudioTutorialListeners,
   detenerAudioTutorial,
+  estaNarrandoAudioTutorial,
   inicializarAudioTutorialListeners,
   limpiarTextoParaLocucionTour,
   narrarPasoTutorial,
   repetirAudioTutorial,
   toggleAudioTutorial,
+  togglePausaTutorial,
 } from './tutorialAudio';
 import {
   abrirTutorial,
@@ -75,8 +99,26 @@ import {
   posicionarMouseHintEnElemento,
   posicionarMouseHintPaso3,
   removerKeyboardHint,
+  posicionarDragHintEnCoordenadas,
+  removerDragHint,
   removerMouseHintPaso3,
 } from './tutorialHints';
+import {
+  limpiarContextoTransitorioTutorial,
+  prepararContextoSubmoduloTutorial,
+} from './tutorialBootstrap';
+import {
+  abrirHubTutorial,
+  cargarProgresoTutorial,
+  cerrarHubTutorial,
+  guardarProgresoTutorial,
+  iniciarModuloTutorial,
+  iniciarSubmoduloTutorial,
+  iniciarTutorialCompleto,
+  mostrarCierreBloqueTutorial,
+  ocultarCierreBloqueTutorial,
+  volverAlHubDesdeTour,
+} from './tutorialHub';
 import { registrarTutorialHooks } from './tutorialHooks';
 import {
   asegurarModalConfigAbiertoEnTab,
@@ -86,6 +128,25 @@ import {
   quitarResaltadoTour,
   sincronizarSpotlightPaso1,
 } from './tutorialMotor';
+export {
+  aplicarMarcasBrochaADemoPure,
+  cargarDemoTeatroBrocha,
+} from './demosTeatroBrocha';
+import {
+  MODULOS_TUTORIAL,
+  calcularProgresoTutorial,
+  marcarModuloCompletadoPure,
+  marcarSubmoduloCompletadoPure,
+  normalizarProgresoTutorial,
+  obtenerModuloDeSubmodulo,
+  obtenerModuloPorId,
+  obtenerPasoIdsDeModulo,
+  obtenerPasoIdsParaEjecucion,
+  obtenerSiguienteModulo,
+  obtenerSiguienteSubmodulo,
+  obtenerSubmoduloPorId,
+  obtenerSubmoduloPorPasoId,
+} from './tutorialModulos';
 import {
   avanzarPasoTutorial,
   limpiarListenersCondicionales,
@@ -124,8 +185,36 @@ export {
   DEMO_TRADUCCION_POR_IDIOMA,
   PASOS_HERRAMIENTAS,
   PASOS_HERR_OCR_CONFIG,
+  PASOS_MODULOS_NUEVOS,
+  ANIMACIONES_TOUR_IDS,
+  renderizarAnimacionTourHtml,
+  limpiarContextoTransitorioTutorial,
+  prepararContextoSubmoduloTutorial,
+  abrirHubTutorial,
+  cargarProgresoTutorial,
+  cerrarHubTutorial,
+  guardarProgresoTutorial,
+  iniciarModuloTutorial,
+  iniciarSubmoduloTutorial,
+  iniciarTutorialCompleto,
+  mostrarCierreBloqueTutorial,
+  ocultarCierreBloqueTutorial,
+  volverAlHubDesdeTour,
   PASOS_LECTURA,
   PASOS_TOUR_GUI,
+  MODULOS_TUTORIAL,
+  calcularProgresoTutorial,
+  marcarModuloCompletadoPure,
+  marcarSubmoduloCompletadoPure,
+  normalizarProgresoTutorial,
+  obtenerModuloDeSubmodulo,
+  obtenerModuloPorId,
+  obtenerPasoIdsDeModulo,
+  obtenerPasoIdsParaEjecucion,
+  obtenerSiguienteModulo,
+  obtenerSiguienteSubmodulo,
+  obtenerSubmoduloPorId,
+  obtenerSubmoduloPorPasoId,
   abrirTutorial,
   activarMocksTutorialExtraccion,
   actualizarBotonAudioTour,
@@ -152,6 +241,7 @@ export {
   desactivarMocksTutorialExtraccion,
   detectarIdiomaTutorialActivo,
   detenerAudioTutorial,
+  estaNarrandoAudioTutorial,
   esPosicionAdaptableTour,
   esPosicionTopLeftTourPure,
   finalizarTutorial,
@@ -174,6 +264,8 @@ export {
   posicionarMouseHintPaso3,
   quitarResaltadoTour,
   removerKeyboardHint,
+  posicionarDragHintEnCoordenadas,
+  removerDragHint,
   removerMouseHintPaso3,
   renderizarPasoTour,
   renderizarTituloTour,
@@ -208,6 +300,8 @@ function vincularHooksInternosTutorial(): void {
     posicionarMouseHintPaso3,
     posicionarKeyboardHint,
     removerKeyboardHint,
+    posicionarDragHintEnCoordenadas,
+    removerDragHint,
     removerMouseHintPaso3,
     detenerAudioTutorial,
     narrarPasoTutorial,
@@ -253,6 +347,19 @@ export function inicializarMotorTutorial(): void {
     PASOS_HERRAMIENTAS,
     PASOS_HERR_OCR_CONFIG,
     PASOS_TOUR_GUI,
+    MODULOS_TUTORIAL,
+    normalizarProgresoTutorial,
+    obtenerModuloPorId,
+    obtenerSubmoduloPorId,
+    obtenerModuloDeSubmodulo,
+    obtenerSubmoduloPorPasoId,
+    obtenerSiguienteModulo,
+    obtenerSiguienteSubmodulo,
+    obtenerPasoIdsDeModulo,
+    obtenerPasoIdsParaEjecucion,
+    marcarSubmoduloCompletadoPure,
+    marcarModuloCompletadoPure,
+    calcularProgresoTutorial,
     obtenerAtajoAgregarLimite,
     teclasDelAtajo,
     atajoLegibleAgregarLimite,
@@ -291,6 +398,8 @@ export function inicializarMotorTutorial(): void {
     posicionarMouseHintPaso3,
     posicionarKeyboardHint,
     removerKeyboardHint,
+    posicionarDragHintEnCoordenadas,
+    removerDragHint,
     removerMouseHintPaso3,
     mostrarSelectorIdiomaInicial: () => mostrarSelectorIdiomaInicial(abrirTutorial),
     abrirTutorial,
@@ -316,3 +425,18 @@ export function destruirMotorTutorial(): void {
   destruirAudioTutorialListeners();
   destruirResizeTutorialListener();
 }
+
+export {
+  abrirExploradorSimuladoTutorial,
+  cerrarExploradorSimuladoTutorial,
+  togglePausaTutorial,
+  normalizarTextoBusquedaTour,
+  calcularProgresoPalabraPure,
+  resolverCuesActivosPure,
+  resolverIndiceEscenaActivaPure,
+  iniciarStoryboardPaso,
+  sincronizarProgresoStoryboardAudio,
+  completarStoryboardPaso,
+  reiniciarStoryboardPaso,
+  detenerStoryboardPaso,
+};

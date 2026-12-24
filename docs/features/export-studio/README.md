@@ -8,9 +8,7 @@ sources:
   - backend/audio/motor_audio/exportacion_rpc.py
   - backend/documento/gestor_documento_export_rpc.py
   - web/src/components/exportadorMP3/**
-  - web/src/core/runtime/exportadorRuntime.ts
-  - web/src/core/runtime/exportadorTypes.ts
-verified: 347c70e
+verified: cf3bf22
 status: current
 ---
 
@@ -34,7 +32,7 @@ flowchart TB
         TabAudio["ExportadorMP3TabAudio.tsx"]
         TabPdf["ExportadorMP3TabPdf.tsx"]
         Store["exportadorMP3Store.ts & Pure"]
-        Runtime["exportadorRuntime.ts & runtimeProxy"]
+        Runtime["webviewBridge.ts"]
     end
 
     subgraph BackendBridge["Eel RPC Layer (backend)"]

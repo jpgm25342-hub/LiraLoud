@@ -8,6 +8,8 @@ import { patchRuntimeState } from '../../store/runtimeState';
 import type {
   DemoCapturaTutorial,
   DemoSubrayadoTutorial,
+  ModoEjecucionTutorial,
+  OpcionesKeyboardHint,
   TutorialEstadoLegacyParcial,
   TutorialHostWindowView,
 } from './types';
@@ -26,13 +28,33 @@ export interface HintKeyboardSnapshot {
   pdfY: number;
   textoBadge: string | null;
   onClickCallback: (() => void) | null;
+  opciones?: OpcionesKeyboardHint;
+}
+
+export interface HintDragSnapshot {
+  pdfX0: number;
+  pdfY0: number;
+  pdfX1: number;
+  pdfY1: number;
+  textoBadge: string | null;
 }
 
 export interface TutorialRuntimeState {
   activo: boolean;
   completado: boolean;
   pasoActual: number;
+  hubAbierto: boolean;
+  cierreAbierto: boolean;
+  modoEjecucion: ModoEjecucionTutorial;
+  moduloActivoId: string | null;
+  submoduloActivoId: string | null;
+  moduloExpandidoId: string | null;
+  pasoIdsCola: string[];
+  indiceCola: number;
+  progresoModulos: string[];
+  progresoSubmodulos: string[];
   audioMuteado: boolean;
+  pausado: boolean;
   renderToken: number;
   soloLecturaPrevio: boolean;
   prevIdiomaVal: string;
@@ -79,6 +101,7 @@ export interface TutorialRuntimeState {
   timerResizeTour: ReturnType<typeof setTimeout> | null;
   ultimoHintMouse: HintMouseSnapshot | null;
   ultimoHintKbd: HintKeyboardSnapshot | null;
+  ultimoHintDrag: HintDragSnapshot | null;
   listenerResizePaso3: (() => void) | null;
   listenerMouseMovePaso3: ((e: MouseEvent) => void) | null;
   listenerContextMenuPaso3: ((e: MouseEvent) => void) | null;
@@ -91,7 +114,18 @@ export const tutorialState: TutorialRuntimeState = {
   activo: false,
   completado: false,
   pasoActual: 0,
+  hubAbierto: false,
+  cierreAbierto: false,
+  modoEjecucion: 'lineal',
+  moduloActivoId: null,
+  submoduloActivoId: null,
+  moduloExpandidoId: null,
+  pasoIdsCola: [],
+  indiceCola: 0,
+  progresoModulos: [],
+  progresoSubmodulos: [],
   audioMuteado: false,
+  pausado: false,
   renderToken: 0,
   soloLecturaPrevio: false,
   prevIdiomaVal: '',
@@ -138,6 +172,7 @@ export const tutorialState: TutorialRuntimeState = {
   timerResizeTour: null,
   ultimoHintMouse: null,
   ultimoHintKbd: null,
+  ultimoHintDrag: null,
   listenerResizePaso3: null,
   listenerMouseMovePaso3: null,
   listenerContextMenuPaso3: null,

@@ -10,14 +10,14 @@ sources:
   - web/src/i18n/locales/index.ts
   - web/src/i18n/types.ts
   - design/system.md
-  - web/css/core/variables.css
-verified: 347c70e
+  - web/css/01-core/variables.css
+verified: ed42828
 status: current
 ---
 
 # Data Model
 
-The App Shell and Settings subsystem combines persistent disk configuration files (`ajustes_lectura.json`, `atajos.json`), in-memory Python runtime state (`estado_app`), reactive browser stores (`$ajustes`, `$modoPrivacidad`, `$idiomaActual`), multi-locale i18n dictionaries, and CSS design tokens.
+The App Shell and Settings subsystem combines persistent disk configuration files (`ajustes_lectura.json`, `atajos.json`), in-memory Python runtime state (`estado_app`), reactive browser stores (`$ajustes`, `$modoPrivacidad`, `$idiomaActual`), multi-locale i18n dictionaries, and numbered-tier CSS design tokens (`web/css/01-core/variables.css`, including `--ui-contraste`).
 
 ## Entity-Relationship Diagram
 

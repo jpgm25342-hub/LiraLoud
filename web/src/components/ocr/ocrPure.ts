@@ -1,6 +1,7 @@
 export interface IdiomaOcrCatalogoItem {
   id: string;
   nombre: string;
+  i18nKey: string;
 }
 
 export const MENSAJES_ROTATIVOS_OCR: readonly string[] = [
@@ -14,16 +15,23 @@ export const MENSAJES_ROTATIVOS_OCR: readonly string[] = [
 ];
 
 export const IDIOMAS_OCR_CATALOGO: readonly IdiomaOcrCatalogoItem[] = [
-  { id: 'latin', nombre: 'Latino (ES, EN, FR, DE, PT...)' },
-  { id: 'english', nombre: 'Inglés (EN)' },
-  { id: 'chinese', nombre: 'Chino / Integrado (ZH)' },
-  { id: 'eslav', nombre: 'Cirílico (RU, UK, BG...)' },
-  { id: 'arabic', nombre: 'Árabe (AR, FA, UR)' },
-  { id: 'hindi', nombre: 'Devanagari (HI, MR, NE)' },
-  { id: 'korean', nombre: 'Coreano (KO)' },
-  { id: 'greek', nombre: 'Griego (EL)' },
-  { id: 'thai', nombre: 'Tailandés (TH)' },
+  { id: 'latin', nombre: 'Latino (ES, EN, FR, DE, PT...)', i18nKey: 'ocr-lang-latin' },
+  { id: 'english', nombre: 'Inglés (EN)', i18nKey: 'ocr-lang-english' },
+  { id: 'chinese', nombre: 'Chino / Integrado (ZH)', i18nKey: 'ocr-lang-chinese' },
+  { id: 'eslav', nombre: 'Cirílico (RU, UK, BG...)', i18nKey: 'ocr-lang-eslav' },
+  { id: 'arabic', nombre: 'Árabe (AR, FA, UR)', i18nKey: 'ocr-lang-arabic' },
+  { id: 'hindi', nombre: 'Devanagari (HI, MR, NE)', i18nKey: 'ocr-lang-hindi' },
+  { id: 'korean', nombre: 'Coreano (KO)', i18nKey: 'ocr-lang-korean' },
+  { id: 'greek', nombre: 'Griego (EL)', i18nKey: 'ocr-lang-greek' },
+  { id: 'thai', nombre: 'Tailandés (TH)', i18nKey: 'ocr-lang-thai' },
 ];
+
+export function etiquetaIdiomaOcr(
+  item: IdiomaOcrCatalogoItem,
+  traducir: (key: string, fallback: string) => string = (_k, fb) => fb
+): string {
+  return traducir(item.i18nKey, item.nombre);
+}
 
 export function normalizarIdiomaOcr(idioma: string | null | undefined): string {
   if (typeof idioma !== 'string' || !idioma) return 'latin';

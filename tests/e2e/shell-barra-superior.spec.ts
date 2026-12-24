@@ -79,6 +79,9 @@ test.describe('LiraLoud v3 — Shell principal: BarraSuperior, PantallaCarga y D
 
     const soloAntes = Boolean(await leerFlag(page, 'modoSoloLecturaActivo'));
     await page.locator('#btn-solo-lectura').click();
+    await expect(page.locator('#modo-lectura-popover')).toBeVisible();
+    await page.locator(`#modo-lectura-popover .modo-lectura-opcion[data-modo="${soloAntes ? 'libro' : 'sin_lectura'}"]`).click();
+    await expect(page.locator('#modo-lectura-popover')).toBeHidden();
     await expect.poll(async () => Boolean(await leerFlag(page, 'modoSoloLecturaActivo'))).toBe(!soloAntes);
 
     await page.locator('#color-dropdown-btn').click();

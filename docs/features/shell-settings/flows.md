@@ -3,8 +3,12 @@ title: App Shell, Settings, Zen Mode & i18n — Flows
 owner: TBD
 sources:
   - web/src/main.tsx
+  - web/src/AppModals.tsx
   - web/src/core/webviewBridge.ts
   - web/src/core/bootstrap/bootstrapOnload.ts
+  - web/src/core/bootstrap/bootstrapRamNotice.ts
+  - web/src/components/actualizador/**
+  - web/src/components/config/ConfigFooter.tsx
   - web/src/store/ajustesSync.ts
   - backend/core/gestor_archivos.py
   - web/src/i18n/index.ts
@@ -12,13 +16,13 @@ sources:
   - web/src/engines/herramientas/zenModeEngine.ts
   - web/src/engines/herramientas/atajosEngine.ts
   - web/src/engines/herramientas/atajosPure.ts
-verified: 347c70e
+verified: cf3bf22
 status: current
 ---
 
 # Flows
 
-This document details the primary sequence flows for bootstrapping the SPA and initializing the PyWebView bridge, changing and persisting reading settings, dynamically switching the UI language, toggling Zen Mode with DOM reparenting, and dispatching global keyboard shortcuts.
+This document details the primary sequence flows for bootstrapping the SPA (including `LazyModalSlot` on-demand modal loading in `AppModals.tsx`) and initializing the PyWebView bridge, changing and persisting reading settings, dynamically switching the UI language, toggling Zen Mode with DOM reparenting (directly via `zenModeEngine.ts`, without the retired `zenRuntime` bridge), and dispatching global keyboard shortcuts.
 
 ## 1. SPA Bootstrap & RPC Bridge Readiness
 
@@ -47,6 +51,7 @@ sequenceDiagram
     Bridge-->>Main: Resolves settings promise
     Main->>Main: Hydrates Nanostores ($ajustes, $modoPrivacidad)
     Main->>Main: bootstrapOnload: finishes asset scans
+    Main->>Main: bootstrapOnload: checks favorite-voice RAM preload (bootstrapRamNotice.ts) & triggers background verificarActualizacionApp()
     Main->>Main: PantallaCarga.retirarPantallaCarga() (fade out)
     Main-->>User: Main application shell visible and ready
 ```

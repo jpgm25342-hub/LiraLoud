@@ -14,6 +14,7 @@ import {
   } from '../../core/runtime/audioRuntime';
 import { sincronizarEstadoEngine,
 } from '../../core/runtime/engineRuntimeOps';
+import { $modoLectura } from '../../store';
 import { esVozLocalSegura } from './karaokePure';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -30,41 +31,128 @@ export function notificarBloqueoSoloLectura(): void {
   notificarToastOEstadoAudioLegacy(msg);
 }
 
-function actualizarIconosSoloLectura(btn: HTMLElement, nuevo: boolean): void {
-  btn.classList.toggle('activo', nuevo);
-  btn.setAttribute('aria-pressed', nuevo ? 'true' : 'false');
-  const iconOn = btn.querySelector('.icon-voz-on');
-  const iconOff = btn.querySelector('.icon-voz-off');
-  if (iconOn instanceof Element) {
-    (iconOn as HTMLElement | SVGElement).style.display = nuevo ? 'none' : 'inline-block';
-  }
-  if (iconOff instanceof Element) {
-    (iconOff as HTMLElement | SVGElement).style.display = nuevo ? 'inline-block' : 'none';
-  }
+export type ModoLectura = 'libro' | 'sin_lectura' | 'comic';
 
-  const span = btn.querySelector('span[data-i18n]');
-  if (span instanceof HTMLElement) {
-    span.setAttribute('data-i18n', nuevo ? 'btn-sin-lectura' : 'btn-solo-lectura');
-    span.textContent = traducirI18nAudioLegacy(
-      nuevo ? 'btn-sin-lectura' : 'btn-solo-lectura',
-      nuevo ? 'Sin lectura' : 'Solo lectura'
-    );
+interface OpcionesModoLectura {
+  silencioso?: boolean;
+  persistirPreferencia?: boolean;
+  direccionComic?: 'ltr' | 'rtl';
+  detenerLecturaFn?: (resetUI?: boolean) => void;
+}
+
+let modoLecturaActual: ModoLectura = 'libro';
+let modoLecturaPreferido: 'libro' | 'sin_lectura' = 'libro';
+let direccionComicActual: 'ltr' | 'rtl' = 'ltr';
+
+export function obtenerModoLectura(): ModoLectura {
+  return modoLecturaActual;
+}
+
+export function obtenerModoLecturaPreferido(): 'libro' | 'sin_lectura' {
+  return modoLecturaPreferido;
+}
+
+export function obtenerDireccionComic(): 'ltr' | 'rtl' {
+  return direccionComicActual;
+}
+
+export function alternarDireccionComicUI(detenerLecturaFn?: (resetUI?: boolean) => void): void {
+  const nueva: 'ltr' | 'rtl' = direccionComicActual === 'ltr' ? 'rtl' : 'ltr';
+  establecerModoLecturaUI('comic', {
+    silencioso: false,
+    persistirPreferencia: false,
+    direccionComic: nueva,
+    detenerLecturaFn,
+  });
+}
+
+export function siguienteModoLectura(): ModoLectura {
+  if (modoLecturaActual === 'libro') return 'sin_lectura';
+  if (modoLecturaActual === 'sin_lectura') return 'comic';
+  return 'libro';
+}
+
+import { esTutorialActivoLegacy } from '../../core/runtime/uiRuntimeHelpers';
+
+function sincronizarModoLecturaBackend(modo: ModoLectura, direccion?: 'ltr' | 'rtl'): void {
+  if (esTutorialActivoLegacy()) return;
+  const fn = typeof window !== 'undefined' ? window.eel?.establecer_modo_lectura : undefined;
+  if (typeof fn === 'function') {
+    void Promise.resolve(fn(modo, modo === 'comic' ? (direccion || direccionComicActual) : null)()).catch(() => undefined);
   }
 }
 
-function sincronizarUIBotonSoloLectura(nuevo: boolean): void {
+const MODO_LECTURA_LABEL: Record<ModoLectura, { clave: string; fallback: string }> = {
+  sin_lectura: { clave: 'btn-sin-lectura', fallback: 'Sin lectura' },
+  comic: { clave: 'btn-modo-comic', fallback: 'Cómic' },
+  libro: { clave: 'btn-modo-libro', fallback: 'Libro' },
+};
+
+function actualizarIconosSoloLectura(btn: HTMLElement, modo: ModoLectura): void {
+  const esSinLectura = modo === 'sin_lectura';
+  const esComic = modo === 'comic';
+  btn.classList.toggle('activo', esSinLectura);
+  btn.classList.toggle('modo-comic', esComic);
+  btn.dataset.modoLectura = modo;
+  btn.setAttribute('aria-pressed', String(esSinLectura || esComic));
+
+  const iconOn = btn.querySelector('.icon-voz-on');
+  const iconOff = btn.querySelector('.icon-voz-off');
+  if (iconOn instanceof Element) {
+    (iconOn as HTMLElement | SVGElement).style.display = (esSinLectura || esComic) ? 'none' : 'inline-block';
+  }
+  if (iconOff instanceof Element) {
+    (iconOff as HTMLElement | SVGElement).style.display = esSinLectura ? 'inline-block' : 'none';
+  }
+
+  const { clave, fallback } = MODO_LECTURA_LABEL[modo];
+  const span = btn.querySelector('span[data-i18n]');
+  if (span instanceof HTMLElement) {
+    span.setAttribute('data-i18n', clave);
+    span.textContent = traducirI18nAudioLegacy(clave, fallback);
+  }
+}
+
+function sincronizarBotonesComic(modo: ModoLectura): void {
+  const esComic = modo === 'comic';
+  document.body.classList.toggle('modo-comic-activo', esComic);
+  const subdock = document.getElementById('zen-comic-subdock');
+  if (subdock) {
+    subdock.classList.toggle('activo', esComic);
+  }
+  const btnDir = document.getElementById('btn-direccion-comic');
+  if (btnDir) {
+    btnDir.style.display = esComic ? 'inline-flex' : 'none';
+    btnDir.textContent = direccionComicActual === 'rtl' ? '← Manga' : 'Cómic →';
+    btnDir.dataset.direccion = direccionComicActual;
+  }
+  const btnSecuencia = document.getElementById('btn-reproducir-secuencia');
+  if (btnSecuencia) {
+    btnSecuencia.classList.toggle('oculto-modo', !esComic);
+    btnSecuencia.style.display = esComic ? 'inline-flex' : 'none';
+  }
+  const btnEditar = document.getElementById('btn-editar-vinietas');
+  if (btnEditar) {
+    btnEditar.classList.toggle('oculto-modo', !esComic);
+    btnEditar.style.display = esComic ? 'inline-flex' : 'none';
+  }
+}
+
+function sincronizarUIBotonSoloLectura(modo: ModoLectura): void {
   if (typeof document === 'undefined') return;
+  const ocultarLimites = modo !== 'libro';
   const btn = document.getElementById('btn-solo-lectura');
-  if (btn) actualizarIconosSoloLectura(btn, nuevo);
+  if (btn) actualizarIconosSoloLectura(btn, modo);
+  sincronizarBotonesComic(modo);
   const boxLimites = document.getElementById('box-limites-toolbar');
   if (boxLimites) {
-    boxLimites.style.opacity = nuevo ? '0.4' : '';
-    boxLimites.style.pointerEvents = nuevo ? 'none' : '';
+    boxLimites.style.opacity = ocultarLimites ? '0.4' : '';
+    boxLimites.style.pointerEvents = ocultarLimites ? 'none' : '';
   }
   document
     .querySelectorAll('.linea-corte-v, .linea-limite-h, #capa-cortes-v, #capa-limites-h')
     .forEach((el) => {
-      if (el instanceof HTMLElement) el.style.display = nuevo ? 'none' : '';
+      if (el instanceof HTMLElement) el.style.display = ocultarLimites ? 'none' : '';
     });
 }
 
@@ -74,24 +162,28 @@ function puedeRecargarPaginaSoloLectura(silencioso: boolean): boolean {
   return Boolean(rutaPDFActual) && Number.isFinite(paginaActual);
 }
 
+function actualizarVisibilidadCapaKaraoke(esSinLectura: boolean): void {
+  if (typeof document === 'undefined') return;
+  const capaKaraoke = document.getElementById('capa-karaoke');
+  if (capaKaraoke) capaKaraoke.style.display = esSinLectura ? 'none' : '';
+}
+
 function aplicarTransicionSoloLectura(
-  nuevo: boolean,
+  modo: ModoLectura,
   silencioso: boolean,
   detenerLecturaFn?: (resetUI?: boolean) => void
 ): void {
-  if (typeof document !== 'undefined') {
-    const capaKaraoke = document.getElementById('capa-karaoke');
-    if (capaKaraoke) capaKaraoke.style.display = nuevo ? 'none' : '';
-  }
+  const esSinLectura = modo === 'sin_lectura';
+  actualizarVisibilidadCapaKaraoke(esSinLectura);
   const { capturandoCorte, paginaActual } = leerEstadoPausaYContextoLegacy();
-  if (nuevo) {
+  if (esSinLectura) {
     if (capturandoCorte) toggleCapturaCorteAudioLegacy(false);
     detenerLecturaFn?.(true);
     if (puedeRecargarPaginaSoloLectura(silencioso)) void cargarPaginaAudioLegacy(paginaActual);
     return;
   }
   limpiarCapaTextoSoloLecturaAudioLegacy();
-  if (!silencioso) dibujarCortesEnCanvasAudioLegacy();
+  if (!silencioso && modo === 'libro') dibujarCortesEnCanvasAudioLegacy();
   if (puedeRecargarPaginaSoloLectura(silencioso)) {
     mostrarOverlayCargaAudioLegacy(true);
     Promise.resolve(cargarPaginaAudioLegacy(paginaActual)).finally(() => {
@@ -100,16 +192,38 @@ function aplicarTransicionSoloLectura(
   }
 }
 
+export function establecerModoLecturaUI(
+  modo: ModoLectura,
+  opciones: OpcionesModoLectura = {}
+): void {
+  const silencioso = Boolean(opciones.silencioso);
+  const persistirPref = opciones.persistirPreferencia !== false;
+  modoLecturaActual = modo;
+  $modoLectura.set(modo);
+  if (persistirPref && (modo === 'libro' || modo === 'sin_lectura')) {
+    modoLecturaPreferido = modo;
+  }
+  if (opciones.direccionComic) {
+    direccionComicActual = opciones.direccionComic;
+  }
+  const esSinLectura = modo === 'sin_lectura';
+  sincronizarEstadoEngine({ modoSoloLecturaActivo: esSinLectura });
+  sincronizarUIBotonSoloLectura(modo);
+  sincronizarModoLecturaBackend(modo, opciones.direccionComic);
+  aplicarTransicionSoloLectura(modo, silencioso, opciones.detenerLecturaFn);
+  if (!silencioso && esSinLectura) notificarBloqueoSoloLectura();
+}
+
 export function toggleModoSoloLectura(
   activo: boolean,
   silencioso = false,
   detenerLecturaFn?: (resetUI?: boolean) => void
 ): void {
-  const nuevo = Boolean(activo);
-  sincronizarEstadoEngine({ modoSoloLecturaActivo: nuevo });
-  sincronizarUIBotonSoloLectura(nuevo);
-  aplicarTransicionSoloLectura(nuevo, silencioso, detenerLecturaFn);
-  if (!silencioso && nuevo) notificarBloqueoSoloLectura();
+  establecerModoLecturaUI(activo ? 'sin_lectura' : 'libro', {
+    silencioso,
+    persistirPreferencia: true,
+    detenerLecturaFn,
+  });
 }
 
 function buscarPrimeraVozLocalEnSelect(sel: HTMLSelectElement | null): string | null {

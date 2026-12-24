@@ -8,7 +8,7 @@ sources:
   - tsconfig.json
   - playwright.config.ts
   - app_principal.pyw
-verified: 347c70e
+verified: cf3bf22
 status: current
 ---
 
@@ -60,11 +60,11 @@ python app_principal.pyw
 How to know it works:
 
 1. **Frontend compilation**: `npm run build` runs `vite build` without errors and outputs bundled assets into `web/` (`package.json:8`).
-2. **Typecheck & linters**: `npm run typecheck` (`tsc --noEmit`), `npm run check:rules`, and `npm run check:cc` pass cleanly.
+2. **Typecheck & quality gates**: `npm run typecheck` (`tsc --noEmit`), `npm run check:rules`, `npm run check:cc`, and `npm run check:logs` pass cleanly; use `npm run verify:fast`, `npm run verify:changed`, `npm run verify:full`, or `npm run verify` for combined checks (`package.json:10-20`). See [Test catalog](./test-catalog.md) for the full suite breakdown.
 3. **App launch**: `python app_principal.pyw` opens a native window titled `LiraLoud` at `1350x950` with an embedded Edge WebView2 canvas (`app_principal.pyw:100-108`).
 4. **Log file generation**: Inspect `app.log` in repository root (or `%LOCALAPPDATA%\LiraLoud\app.log` if root lacks write permissions). You should see log lines indicating `[INFO]` for workforce startup and `[EXTENSIÓN] Servidor receptor concurrente iniciado en http://127.0.0.1:54321` (`backend/estudio/servidor_extension.py:603`).
 5. **Extension endpoint ping**: In another terminal or browser tab, test `http://127.0.0.1:54321/ping` or `http://127.0.0.1:54321/privacy/status` (`backend/estudio/servidor_extension.py:532`). Both return JSON `{ "ok": true }`.
-6. **E2E Smoke test**: Run `npm run test:e2e` to execute Playwright specs (`package.json:10`).
+6. **Unit & E2E suites**: Run `npm run test:mjs`, `npm run test:py:fast`, or `npm run test:e2e` (Playwright specs) (`package.json:10-12`).
 
 ## Common problems
 

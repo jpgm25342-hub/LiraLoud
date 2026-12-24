@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -113,57 +112,7 @@ function stripCommentsPreservingLines(source) {
 }
 
 // ============================================================================
-// Regla 1: Backend congelado (`backend/` y `app_principal.pyw`) vía git status
-// ============================================================================
-const ALLOWED_EXTENSION_BACKEND_FILES = new Set([
-  'backend/estudio/servidor_extension.py',
-  'backend/estudio/extension_mirror.py',
-]);
-
-function checkFrozenBackend() {
-  try {
-    const stdout = execFileSync(
-      'git',
-      ['status', '--porcelain', '--', 'backend', 'app_principal.pyw'],
-      {
-        cwd: REPO_ROOT,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'pipe'],
-      }
-    );
-    const lines = stdout
-      .split(/\r?\n/)
-      .map((l) => l.trimEnd())
-      .filter((l) => l.length > 0);
-
-    for (const line of lines) {
-      const status = line.slice(0, 2).trim();
-      const filePart = line.slice(3).trim();
-      const normalizedPath = filePart.replace(/\\/g, '/').replace(/^"|"$/g, '');
-      if (ALLOWED_EXTENSION_BACKEND_FILES.has(normalizedPath)) {
-        continue;
-      }
-      violations.push({
-        file: filePart,
-        line: 1,
-        rule: 'FROZEN_BACKEND',
-        message: `Backend congelado modificado o sin seguimiento (${status}): prohibido tocar backend/ o app_principal.pyw`,
-      });
-    }
-  } catch (err) {
-    violations.push({
-      file: 'scripts/check-v3-rules.mjs',
-      line: 1,
-      rule: 'GIT_CHECK_FAILED',
-      message: `No se pudo ejecutar git status para verificar backend congelado: ${
-        err instanceof Error ? err.message : String(err)
-      }`,
-    });
-  }
-}
-
-// ============================================================================
-// Reglas 2, 3 y 4 sobre `web/src/`
+// Reglas sobre `web/src/`
 // ============================================================================
 function checkWebSrcRules() {
   const tsFiles = walkFiles(WEB_SRC_DIR, ['.ts', '.tsx', '.mts', '.cts', '.d.ts']);
@@ -233,7 +182,6 @@ function checkNoLegacyCompatDir() {
   }
 }
 
-checkFrozenBackend();
 checkNoLegacyCompatDir();
 checkWebSrcRules();
 

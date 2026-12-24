@@ -1,13 +1,11 @@
 import { map } from 'nanostores';
-import {
-  cerrarOtrasFuncionesExportLegacy, compilarLibroTeatroExportLegacy, leerContextoTeatroExportLegacy,
-  leerDbDiccionarioExportLegacy, leerTieneCortesVExportLegacy, leerTotalPaginasExportLegacy,
-  mostrarAlertaExportLegacy, obtenerEelExportLegacy, obtenerIntervencionesTeatroExportLegacy,
-  poblarSelectIdiomasExportLegacy, tienePoblarSelectIdiomasExportLegacy, traducirTextoExportLegacy,
-} from '../../core/runtime/exportadorRuntime';
+import { getServicioApp } from '../../core/appServices';
+import { poblarSelectIdiomas } from '../../core/estadoCatalogos';
+import { getEelBridge } from '../../core/webviewBridge';
 import { abrirComboSelect, filtrarComboSelect, seleccionarComboSelect } from '../../engines/audio/combosLiveEngine';
 import { clonarOpcionesSelect, poblarSelectVocesSimples, recolectarVocesDisponibles } from '../../engines/audio/gestorVocesEngine';
-import type { PaginaDataResponse, RpcStatusResponse } from '../../types/bridge';
+import { $paginaActual, $totalPaginas, getRuntimeField } from '../../store';
+import type { DiccionarioData, PaginaDataResponse, RpcStatusResponse } from '../../types/bridge';
 import {
   construirOpcionesExportMp3, construirOpcionesExportPdf, esMensajeErrorExportMp3, esRangoPaginasValidoExport,
   normalizarModoCorteMp3, normalizarModoCortePdf, normalizarRangoPaginasExport,
@@ -29,7 +27,23 @@ const leerValExport = (id: string, def: string): string => {
   return el instanceof HTMLInputElement || el instanceof HTMLSelectElement ? el.value || def : def;
 };
 const leerChkExport = (id: string, def: boolean): boolean => { const el = getInput(id); return el ? Boolean(el.checked) : def; };
-const obtenerMaxPaginasExport = (): number => { const total = leerTotalPaginasExportLegacy(); return total > 0 ? total : 1; };
+const leerTotalPaginasExport = (): number => {
+  const total = $totalPaginas.get();
+  return typeof total === 'number' && total > 0 ? total : 0;
+};
+const obtenerMaxPaginasExport = (): number => { const total = leerTotalPaginasExport(); return total > 0 ? total : 1; };
+export function traducirTextoExport(clave: string, fallback: string): string {
+  const fn = getServicioApp<(k: string, f?: string) => string>('t');
+  if (typeof fn === 'function') {
+    const res = fn(clave, fallback);
+    if (typeof res === 'string' && res.length > 0) return res;
+  }
+  return fallback;
+}
+async function mostrarAlertaExport(msg: string, tipo?: string): Promise<void> {
+  const fn = getServicioApp<(m: string, t?: string) => Promise<unknown> | void>('liraAlert');
+  if (typeof fn === 'function') await fn(msg, tipo);
+}
 
 function normalizarRangoPaginasInputs(iniId: string, finId: string, forzarTodo = false): void {
   const inpIni = getInput(iniId);
@@ -51,7 +65,7 @@ export function cargarVocesSistemaMp3(): void {
   if (!selIdioma) return;
   const valorPrevio = selIdioma.value;
   selIdioma.replaceChildren();
-  poblarSelectIdiomasExportLegacy(selIdioma);
+  poblarSelectIdiomas(selIdioma);
   selIdioma.value = valorPrevio || 'es';
   filtrarVocesPorIdiomaMp3();
 }
@@ -79,8 +93,8 @@ function poblarDestinoTraduccionMp3(): void {
   const selGlobalDest = getSelect('sel-traduccion-destino');
   if (!selDest) return;
   if (selDest.options.length === 0) {
-    if (tienePoblarSelectIdiomasExportLegacy()) poblarSelectIdiomasExportLegacy(selDest);
-    else if (selGlobalDest) clonarOpcionesSelect(selGlobalDest, selDest);
+    poblarSelectIdiomas(selDest);
+    if (selDest.options.length === 0 && selGlobalDest) clonarOpcionesSelect(selGlobalDest, selDest);
   }
   if (selGlobalDest?.value) selDest.value = selGlobalDest.value;
 }
@@ -102,7 +116,7 @@ export function actualizarUIControlesCortePdfExport(modoOverride?: string): void
 }
 
 async function obtenerImagenPaginaPreview(num: number): Promise<PaginaDataResponse | null> {
-  const eel = obtenerEelExportLegacy();
+  const eel = getEelBridge();
   if (!eel) return null;
   if (typeof eel.obtener_vista_rapida_pagina === 'function') return await eel.obtener_vista_rapida_pagina(num)();
   if (typeof eel.obtener_pagina_data === 'function') return await eel.obtener_pagina_data(num, null, null, null)();
@@ -117,7 +131,7 @@ async function previsualizarPaginaModal(tipo: string, inputPrefix: string, clave
   const input = getInput(`${inputPrefix}-${suf}`);
   if (!input) return;
   const num = Number.parseInt(input.value, 10) - 1;
-  const total = leerTotalPaginasExportLegacy();
+  const total = leerTotalPaginasExport();
   const maxP = total > 0 ? total : Infinity;
   if (Number.isNaN(num) || num < 0 || num >= maxP) return;
   try {
@@ -143,7 +157,8 @@ export function aplicarTodoRangoPdfExport(): void {
   void previsualizarPaginaPdfExport('fin');
 }
 export function abrirModalDescarga(tabInicial = 'mp3'): void {
-  cerrarOtrasFuncionesExportLegacy('mp3');
+  const cerrarOtras = getServicioApp<(excepcion?: string) => void>('cerrarOtrasFuncionesPrincipales');
+  if (typeof cerrarOtras === 'function') cerrarOtras('mp3');
   const modal = getEl('modal-descarga');
   if (!modal) { console.error("Error: No se encontró el elemento 'modal-descarga' en el HTML."); return; }
   modal.style.display = 'flex';
@@ -155,7 +170,8 @@ export function abrirModalDescarga(tabInicial = 'mp3'): void {
   inicializarOpcionesTraduccionMp3();
   void previsualizarPagina('ini');
   void previsualizarPagina('fin');
-  const tieneColumnas = leerTieneCortesVExportLegacy();
+  const cortes = getRuntimeField<unknown[]>('cortesV');
+  const tieneColumnas = Array.isArray(cortes) && cortes.length > 0;
   $exportadorMP3.setKey('avisoColumnas', tieneColumnas);
   const aviso = getEl('aviso-columnas');
   if (aviso) aviso.style.display = tieneColumnas ? 'block' : 'none';
@@ -167,7 +183,7 @@ export async function cerrarModalDescarga(): Promise<void> {
   if (modal) { modal.style.display = 'none'; modal.style.pointerEvents = 'auto'; }
   const barra = getEl('barra-contenedor'); if (barra) barra.style.display = 'none';
   $exportadorMP3.setKey('exportandoMp3', false); $exportadorMP3.setKey('estadoMp3', ''); $exportadorMP3.setKey('estadoMp3Color', 'var(--ui-success)');
-  const eel = obtenerEelExportLegacy();
+  const eel = getEelBridge();
   if (typeof eel?.cancelar_exportacion_mp3 === 'function') {
     try { await eel.cancelar_exportacion_mp3()(); } catch (e) { console.warn('Aviso al cancelar:', e); }
   }
@@ -177,9 +193,16 @@ export function actModalVel(valor?: string): void {
 }
 function obtenerLibroTeatroExport(ini: number, fin: number, usarTeatro: boolean): unknown[] {
   if (!usarTeatro) return [];
-  const ctx = leerContextoTeatroExportLegacy();
-  if (ctx.datosPagina?.oraciones) compilarLibroTeatroExportLegacy(ctx.paginaActual, ctx.datosPagina.oraciones);
-  return obtenerIntervencionesTeatroExportLegacy(ini - 1, fin - 1);
+  const pag = $paginaActual.get();
+  const paginaActual = typeof pag === 'number' ? pag : 1;
+  const datosPagina = getRuntimeField<{ oraciones?: unknown } | null>('datosPagina');
+  if (datosPagina?.oraciones) {
+    const compilar = getServicioApp<(numPagina: number, oracionesPag?: unknown) => unknown>('compilarLibroTeatroPagina');
+    if (typeof compilar === 'function') compilar(paginaActual, datosPagina.oraciones);
+  }
+  const obtenerIntervenciones = getServicioApp<(pagIni?: number | null, pagFin?: number | null) => unknown[]>('obtenerIntervencionesLibroTeatro');
+  const res = typeof obtenerIntervenciones === 'function' ? obtenerIntervenciones(ini - 1, fin - 1) : [];
+  return Array.isArray(res) ? res : [];
 }
 function recolectarOpcionesExportMp3(ini: number, fin: number, usarTeatro: boolean): OpcionesExportMp3Payload {
   return construirOpcionesExportMp3({
@@ -201,9 +224,13 @@ function manejarFinExportacionMp3(res: unknown): void {
   $exportadorMP3.setKey('estadoMp3', typeof res === 'string' ? res : String(res ?? ''));
   $exportadorMP3.setKey('estadoMp3Color', esError ? 'var(--ui-danger)' : 'var(--ui-success)');
   setTimeout(() => {
-    if (typeof res === 'string' && res.trim()) void mostrarAlertaExportLegacy(res, esError ? 'error' : 'exito');
+    if (typeof res === 'string' && res.trim()) void mostrarAlertaExport(res, esError ? 'error' : 'exito');
     void cerrarModalDescarga();
   }, 600);
+}
+function leerObraTeatroExport(): string {
+  const obraRaw = getRuntimeField<string | null>('obraActualTeatro');
+  return typeof obraRaw === 'string' && obraRaw ? obraRaw : 'General';
 }
 export async function iniciarDescargaFinal(): Promise<void> {
   try {
@@ -211,24 +238,24 @@ export async function iniciarDescargaFinal(): Promise<void> {
     const fin = Number.parseInt(leerValExport('modal-pag-fin', ''), 10);
     const voz = leerValExport('modal-voz', '') || leerValExport('selector-voz-live', '');
     const vel = Number.parseFloat(leerValExport('modal-rng-vel', '1.0'));
-    if (!voz || !esRangoPaginasValidoExport(ini, fin, leerTotalPaginasExportLegacy())) {
-      await mostrarAlertaExportLegacy(traducirTextoExportLegacy('msg-mp3-config-pags', 'Por favor configure las páginas y la voz antes de exportar.'), 'advertencia');
+    if (!voz || !esRangoPaginasValidoExport(ini, fin, leerTotalPaginasExport())) {
+      await mostrarAlertaExport(traducirTextoExport('msg-mp3-config-pags', 'Por favor configure las páginas y la voz antes de exportar.'), 'advertencia');
       return;
     }
     const usarTeatro = leerChkExport('chk-teatro-export', false);
-    const obraMP3 = leerContextoTeatroExportLegacy().obraActualTeatro;
-    const dictActivo = leerChkExport('mp3-chk-abbr', true) ? leerDbDiccionarioExportLegacy() : {};
+    const obraMP3 = leerObraTeatroExport();
+    const dictActivo = leerChkExport('mp3-chk-abbr', true) ? (getRuntimeField<DiccionarioData | null>('dbDiccionario') ?? null) : {};
     const opcionesExport = recolectarOpcionesExportMp3(ini, fin, usarTeatro);
     $exportadorMP3.setKey('exportandoMp3', true);
-    $exportadorMP3.setKey('estadoMp3', traducirTextoExportLegacy('msg-mp3-generando', 'Generando audio de estudio...'));
+    $exportadorMP3.setKey('estadoMp3', traducirTextoExport('msg-mp3-generando', 'Generando audio de estudio...'));
     $exportadorMP3.setKey('estadoMp3Color', 'var(--ui-warning)');
-    const eel = obtenerEelExportLegacy();
+    const eel = getEelBridge();
     if (typeof eel?.descargar_audio_dedicado === 'function') {
       void eel.descargar_audio_dedicado(ini, fin, voz, vel, null, null, dictActivo, usarTeatro, obraMP3, opcionesExport as unknown as Record<string, unknown>)((res) => manejarFinExportacionMp3(res));
     }
   } catch (e) {
     console.error('Error crítico en exportación:', e);
-    await mostrarAlertaExportLegacy(`Error al iniciar exportación: ${String(e)}`, 'error');
+    await mostrarAlertaExport(`Error al iniciar exportación: ${String(e)}`, 'error');
     $exportadorMP3.setKey('exportandoMp3', false);
   }
 }
@@ -238,25 +265,25 @@ async function manejarResultadoExportPdf(res: RpcStatusResponse | null | undefin
     const msg = typeof res.mensaje === 'string' && res.mensaje ? res.mensaje : 'PDF guardado con éxito.';
     $exportadorMP3.setKey('estadoPdf', msg);
     $exportadorMP3.setKey('estadoPdfColor', 'var(--ui-success)');
-    await mostrarAlertaExportLegacy(msg, 'exito');
+    await mostrarAlertaExport(msg, 'exito');
     await cerrarModalDescarga();
     return;
   }
   const err = typeof res?.error === 'string' && res.error ? res.error : 'No se pudo guardar el PDF.';
   $exportadorMP3.setKey('estadoPdf', err);
   $exportadorMP3.setKey('estadoPdfColor', 'var(--ui-danger)');
-  await mostrarAlertaExportLegacy(err, 'error');
+  await mostrarAlertaExport(err, 'error');
 }
 export async function iniciarExportacionPdfConfigurado(): Promise<void> {
   try {
     const ini = Number.parseInt(leerValExport('pdf-export-pag-ini', '1'), 10);
     const fin = Number.parseInt(leerValExport('pdf-export-pag-fin', '1'), 10);
-    if (!esRangoPaginasValidoExport(ini, fin, leerTotalPaginasExportLegacy())) {
-      await mostrarAlertaExportLegacy(traducirTextoExportLegacy('msg-pdf-rango-invalido', 'Por favor verifica el rango de páginas antes de guardar el PDF.'), 'advertencia');
+    if (!esRangoPaginasValidoExport(ini, fin, leerTotalPaginasExport())) {
+      await mostrarAlertaExport(traducirTextoExport('msg-pdf-rango-invalido', 'Por favor verifica el rango de páginas antes de guardar el PDF.'), 'advertencia');
       return;
     }
     $exportadorMP3.setKey('exportandoPdf', true);
-    $exportadorMP3.setKey('estadoPdf', traducirTextoExportLegacy('msg-pdf-exportando', 'Preparando documento PDF...'));
+    $exportadorMP3.setKey('estadoPdf', traducirTextoExport('msg-pdf-exportando', 'Preparando documento PDF...'));
     $exportadorMP3.setKey('estadoPdfColor', 'var(--ui-warning)');
     const opciones = construirOpcionesExportPdf({
       ini, fin, incluirSubrayados: leerChkExport('pdf-chk-subrayados', true),
@@ -265,13 +292,13 @@ export async function iniciarExportacionPdfConfigurado(): Promise<void> {
       corteModo: leerValExport('pdf-corte-modo', 'unico'),
       cortePaginas: leerValExport('pdf-corte-paginas', '1'),
     });
-    const eel = obtenerEelExportLegacy();
+    const eel = getEelBridge();
     const res = typeof eel?.exportar_pdf_configurado === 'function' ? await eel.exportar_pdf_configurado(opciones as unknown as Record<string, unknown>)() : null;
     $exportadorMP3.setKey('exportandoPdf', false);
     await manejarResultadoExportPdf(res);
   } catch (e) {
     $exportadorMP3.setKey('exportandoPdf', false);
     $exportadorMP3.setKey('estadoPdf', '');
-    await mostrarAlertaExportLegacy(`Error al exportar PDF: ${String(e)}`, 'error');
+    await mostrarAlertaExport(`Error al exportar PDF: ${String(e)}`, 'error');
   }
 }

@@ -177,17 +177,12 @@ export function BotonDictadoNotas({
 }
 
 function BotonIALabel({
-  tipo,
   estado,
 }: {
-  tipo: TipoMenuIANota;
   estado: EstadoBtnIANota;
 }) {
   if (estado === 'procesando') return <>⏳ Procesando...</>;
   if (estado === 'listo') return <>✅ ¡Listo!</>;
-  if (tipo === 'rapida') {
-    return <>{traducirTextoLegacy('notas-btn-ia', '✨ IA')}</>;
-  }
   return (
     <>
       <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
@@ -223,9 +218,9 @@ export function MenuIANotas({
         onClick={() => toggleMenuIANota(tipo)}
         title={traducirTextoLegacy(titleKey, 'Opciones de Inteligencia Artificial para esta nota')}
         data-i18n-title={titleKey}
-        style={tipo === 'general' ? 'display:inline-flex; align-items:center; gap:5px;' : undefined}
+        style="display:inline-flex; align-items:center; gap:5px;"
       >
-        <BotonIALabel tipo={tipo} estado={estado} />
+        <BotonIALabel estado={estado} />
       </button>
 
       <div

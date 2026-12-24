@@ -3,7 +3,6 @@ import {
   aplicarFuenteCuadroTextoActivo,
   aplicarTamanoCuadroTextoActivo,
   eliminarCuadroTextoActual,
-  guardarCuadroTextoActual,
   toggleFmtBold,
   toggleFmtItalic,
   toggleFmtUnderline,

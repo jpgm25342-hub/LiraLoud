@@ -9,11 +9,16 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
+    "test:mjs": "node scripts/verify-refactor.mjs --mjs-only",
+    "test:py:fast": "node scripts/verify-refactor.mjs --py-only",
     "check:rules": "node scripts/check-v3-rules.mjs",
     "check:cc": "node scripts/check-v3-cc.mjs",
     "check:cc:strict": "node scripts/check-v3-cc.mjs --changed --strict",
     "check:logs": "node scripts/check-logs.mjs",
-    "verify": "node scripts/check-v3-rules.mjs && node scripts/check-v3-cc.mjs && tsc --noEmit && vite build && playwright test"
+    "verify": "node scripts/check-v3-rules.mjs && node scripts/check-v3-cc.mjs && tsc --noEmit && vite build && playwright test",
+    "verify:fast": "node scripts/verify-refactor.mjs --fast",
+    "verify:changed": "node scripts/verify-refactor.mjs --changed",
+    "verify:full": "node scripts/verify-refactor.mjs --full"
   },
   "dependencies": {
     "@nanostores/preact": "^1.1.1",

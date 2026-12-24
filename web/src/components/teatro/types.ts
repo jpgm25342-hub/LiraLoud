@@ -5,6 +5,7 @@ export type MotorVozTeatro = 'edge' | 'kokoro' | 'pocket' | 'piper' | 'navegador
 export interface ActorTeatroUI {
   voz: string;
   on: boolean;
+  color?: string;
 }
 
 export interface ObraTeatroUI {
@@ -66,9 +67,11 @@ export function normalizarActorTeatro(raw: unknown): ActorTeatroUI {
   if (!isObjectRecord(raw)) {
     return { voz: '', on: true };
   }
+  const color = typeof raw.color === 'string' && raw.color.trim() ? raw.color.trim() : undefined;
   return {
     voz: typeof raw.voz === 'string' ? raw.voz : String(raw.voz ?? ''),
     on: raw.on !== false,
+    ...(color ? { color } : {}),
   };
 }
 
@@ -196,7 +199,11 @@ export function reordenarActoresPorOrden(
 function convertirObraABridge(obra: ObraTeatroUI): ObraTeatro {
   const actors: ObraTeatro['actors'] = {};
   for (const [personaje, data] of Object.entries(obra.actors)) {
-    actors[personaje] = { voz: data.voz, on: data.on };
+    actors[personaje] = {
+      voz: data.voz,
+      on: data.on,
+      ...(data.color ? { color: data.color } : {}),
+    };
   }
   return { active: obra.active, actors };
 }

@@ -8,7 +8,7 @@ sources:
   - backend/documento/layout_cortes.py
   - backend/documento/buscador_pdf.py
   - web/src/core/runtime/buscadorOcrTypes.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 

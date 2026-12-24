@@ -1,4 +1,3 @@
-import { leerModoSoloLecturaAudioLegacy } from '../../../core/runtime/audioRuntime';
 import {
   agregarCorteVHerramientasLegacy,
   cambiarPaginaHerramientasLegacy,
@@ -6,12 +5,22 @@ import {
   toggleModoSubrayadorHerramientasLegacy,
 } from '../../../core/runtime/herramientasRuntime';
 import { irAPaginaDirectaBuscadorLegacy } from '../../../core/runtime/buscadorOcrRuntime';
+import { cargarPaginaVisorLegacy } from '../../../core/runtime/visorRuntime';
 import { invocarFuncionWindowPorNombre } from '../../../core/runtime/uiRuntimeOps';
+import { invocarServicioApp } from '../../../core/appServices';
+import { establecerComicSoloGlobosBridge } from '../../../core/webviewBridge';
 import {
-  invocarActualizarFiltrosZenLegacy,
-  invocarGuardarAjustesZenLegacy,
-} from '../../../core/runtime/zenRuntime';
-import { detenerLectura, toggleModoSoloLectura } from '../../../engines/audio';
+  alternarDireccionComicUI,
+  establecerModoLecturaUI,
+  siguienteModoLectura,
+} from '../../../engines/audio/karaokeControles';
+import { detenerLectura } from '../../../engines/audio';
+import {
+  alternarEditorVinietas,
+  recargarLayoutEditorSiSinOverride,
+} from '../../../engines/comic/editorVinietasEngine';
+import { $modoLectura, $paginaActual, $rutaPDFActual } from '../../../store';
+import type { ModoLectura } from '../../../store';
 import {
   activarModoCuadroTexto,
   toggleModoFiguras,
@@ -37,7 +46,7 @@ interface AccionHerramienta {
 }
 
 export function guardarAjustes(): void {
-  void invocarGuardarAjustesZenLegacy();
+  void invocarServicioApp('guardarTodosAjustes');
 }
 
 export function cerrarEdicionZen(): void {
@@ -75,9 +84,36 @@ export function alternarPaletaColores(): void {
   if (paleta.style.display === 'none') paleta.style.display = '';
 }
 
-export function alternarSoloLectura(): void {
-  toggleModoSoloLectura(!leerModoSoloLecturaAudioLegacy(), false, detenerLectura);
+export function seleccionarModoLectura(modo: ModoLectura): void {
+  if ($modoLectura.get() === modo) return;
+  establecerModoLecturaUI(modo, {
+    silencioso: false,
+    persistirPreferencia: modo !== 'comic',
+    detenerLecturaFn: detenerLectura,
+  });
   guardarAjustes();
+}
+
+export function alternarSoloLectura(): void {
+  seleccionarModoLectura(siguienteModoLectura());
+}
+
+export function alternarDireccionComic(): void {
+  alternarDireccionComicUI(detenerLectura);
+}
+
+export function toggleEditarVinietas(): void {
+  alternarEditorVinietas();
+}
+
+export function cambiarComicSoloGlobos(activo: boolean): void {
+  void establecerComicSoloGlobosBridge(activo).then(() => {
+    guardarAjustes();
+    if ($modoLectura.get() === 'comic' && $rutaPDFActual.get()) {
+      cargarPaginaVisorLegacy($paginaActual.get());
+      void recargarLayoutEditorSiSinOverride();
+    }
+  });
 }
 
 export function irAPagina(delta: number): void {
@@ -111,12 +147,13 @@ export function menuContextualAutoLayout(ev: MouseEvent): void {
 }
 
 export function cambiarFiltro(resegmentar: boolean): void {
-  if (resegmentar) void invocarActualizarFiltrosZenLegacy(false);
+  if (resegmentar) void invocarServicioApp('actualizarFiltrosSnapshot', false);
   guardarAjustes();
 }
 
 export function cambiarSangriaMain(marcado: boolean): void {
   const chkConfig = document.getElementById('chk-detectar-sangria');
   if (chkConfig instanceof HTMLInputElement) chkConfig.checked = marcado;
-  void invocarGuardarAjustesZenLegacy(true).then(() => invocarActualizarFiltrosZenLegacy(true));
+  void Promise.resolve(invocarServicioApp<Promise<void> | void>('guardarTodosAjustes', true))
+    .then(() => invocarServicioApp<Promise<void> | void>('actualizarFiltrosSnapshot', true));
 }

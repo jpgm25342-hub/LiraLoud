@@ -24,6 +24,60 @@ from backend.core.estado_global import estado_app
 
 RUTA_CACHE = os.path.join(estado_app.base_dir, "traducciones_cache.json")
 
+_PATRONES_ERROR_PROVEEDOR = (
+    "QUERY LENGTH LIMIT EXCEEDED",
+    "MYMEMORY WARNING",
+    "INVALID LANGUAGE PAIR",
+    "PLEASE SELECT TWO DISTINCT LANGUAGES",
+    "IS AN INVALID TARGET LANGUAGE",
+    "IS AN INVALID SOURCE LANGUAGE",
+)
+
+
+def _es_mensaje_error_proveedor(texto: str) -> bool:
+    """Detecta respuestas de error que proveedores como MyMemory devuelven dentro de translatedText."""
+    if not texto or not isinstance(texto, str):
+        return False
+    upper = texto.strip().upper()
+    return any(pat in upper for pat in _PATRONES_ERROR_PROVEEDOR)
+
+
+def _dividir_texto_en_chunks(texto: str, max_chars: int) -> list:
+    """Divide texto largo en fragmentos <= max_chars respetando saltos, oraciones y palabras."""
+    texto = (texto or "").strip()
+    if not texto or len(texto) <= max_chars:
+        return [texto] if texto else []
+
+    chunks = []
+    restante = texto
+    while len(restante) > max_chars:
+        ventana = restante[:max_chars]
+        corte = -1
+        for sep in ("\n\n", "\n"):
+            idx = ventana.rfind(sep)
+            if idx >= max_chars // 3:
+                corte = idx + len(sep)
+                break
+        if corte < 0:
+            for m in re.finditer(r"[.?!。！？।؟](?:\s+|$)", ventana):
+                if m.end() >= max_chars // 3:
+                    corte = m.end()
+        if corte < 0:
+            idx_esp = ventana.rfind(" ")
+            if idx_esp > 0:
+                corte = idx_esp + 1
+        if corte <= 0:
+            corte = max_chars
+
+        parte = restante[:corte].strip()
+        if parte:
+            chunks.append(parte)
+        restante = restante[corte:].strip()
+
+    if restante:
+        chunks.append(restante)
+    return chunks
+
 # Catálogo estándar de idiomas compatibles (autónimo al inicio)
 IDIOMAS_SOPORTADOS = [
     {"codigo": "es", "nombre": "Español (Spanish)"},
@@ -40,6 +94,209 @@ IDIOMAS_SOPORTADOS = [
     {"codigo": "hi", "nombre": "हिन्दी (Hindi)"},
     {"codigo": "bn", "nombre": "বাংলা (Bengalí)"}
 ]
+
+# Catálogo extendido completo soportado por Google Translate GTX (~120 idiomas extra -> 133 en total)
+IDIOMAS_EXTENDIDOS = [
+    {"codigo": "af", "nombre": "Afrikaans (Afrikáans)"},
+    {"codigo": "ak", "nombre": "Akan (Akan)"},
+    {"codigo": "sq", "nombre": "Shqip (Albanés)"},
+    {"codigo": "am", "nombre": "አማርኛ (Amárico)"},
+    {"codigo": "hy", "nombre": "Հայերեն (Armenio)"},
+    {"codigo": "as", "nombre": "অসমীয়া (Asamés)"},
+    {"codigo": "ay", "nombre": "Aymar aru (Aimara)"},
+    {"codigo": "az", "nombre": "Azərbaycan (Azerbaiyano)"},
+    {"codigo": "bm", "nombre": "Bamanankan (Bambara)"},
+    {"codigo": "eu", "nombre": "Euskara (Euskera)"},
+    {"codigo": "be", "nombre": "Беларуская (Bielorruso)"},
+    {"codigo": "bho", "nombre": "भोजपुरी (Bhojpuri)"},
+    {"codigo": "bs", "nombre": "Bosanski (Bosnio)"},
+    {"codigo": "bg", "nombre": "Български (Búlgaro)"},
+    {"codigo": "my", "nombre": "မြန်မာ (Birmano)"},
+    {"codigo": "ca", "nombre": "Català (Catalán)"},
+    {"codigo": "ceb", "nombre": "Cebuano (Cebuano)"},
+    {"codigo": "ny", "nombre": "Chichewa (Chichewa)"},
+    {"codigo": "zh-TW", "nombre": "繁體中文 (Chino Tradicional)"},
+    {"codigo": "co", "nombre": "Corsu (Corso)"},
+    {"codigo": "hr", "nombre": "Hrvatski (Croata)"},
+    {"codigo": "cs", "nombre": "Čeština (Checo)"},
+    {"codigo": "da", "nombre": "Dansk (Danés)"},
+    {"codigo": "dv", "nombre": "ދިވެހި (Dhivehi)"},
+    {"codigo": "doi", "nombre": "डोगरी (Dogri)"},
+    {"codigo": "nl", "nombre": "Nederlands (Neerlandés)"},
+    {"codigo": "eo", "nombre": "Esperanto (Esperanto)"},
+    {"codigo": "et", "nombre": "Eesti (Estonio)"},
+    {"codigo": "ee", "nombre": "Eʋegbe (Ewe)"},
+    {"codigo": "tl", "nombre": "Filipino (Tagalo)"},
+    {"codigo": "fi", "nombre": "Suomi (Finés)"},
+    {"codigo": "fy", "nombre": "Frysk (Frisón)"},
+    {"codigo": "gl", "nombre": "Galego (Gallego)"},
+    {"codigo": "ka", "nombre": "ქართული (Georgiano)"},
+    {"codigo": "el", "nombre": "Ελληνικά (Griego)"},
+    {"codigo": "gn", "nombre": "Avañe'ẽ (Guaraní)"},
+    {"codigo": "gu", "nombre": "ગુજરાતી (Guyaratí)"},
+    {"codigo": "ht", "nombre": "Kreyòl ayisyen (Criollo Haitiano)"},
+    {"codigo": "ha", "nombre": "Hausa (Hausa)"},
+    {"codigo": "haw", "nombre": "ʻŌlelo Hawaiʻi (Hawaiano)"},
+    {"codigo": "he", "nombre": "עברית (Hebreo)"},
+    {"codigo": "hmn", "nombre": "Hmoob (Hmong)"},
+    {"codigo": "hu", "nombre": "Magyar (Húngaro)"},
+    {"codigo": "is", "nombre": "Íslenska (Islandés)"},
+    {"codigo": "ig", "nombre": "Igbo (Igbo)"},
+    {"codigo": "ilo", "nombre": "Ilokano (Ilocano)"},
+    {"codigo": "id", "nombre": "Bahasa Indonesia (Indonesio)"},
+    {"codigo": "ga", "nombre": "Gaeilge (Irlandés)"},
+    {"codigo": "jw", "nombre": "Basa Jawa (Javanés)"},
+    {"codigo": "kn", "nombre": "ಕನ್ನಡ (Canarés)"},
+    {"codigo": "kk", "nombre": "Қазақ тілі (Kazajo)"},
+    {"codigo": "km", "nombre": "ខ្មែរ (Jemer)"},
+    {"codigo": "rw", "nombre": "Kinyarwanda (Kiñaruanda)"},
+    {"codigo": "gom", "nombre": "कोंकणी (Konkani)"},
+    {"codigo": "kri", "nombre": "Krio (Krio)"},
+    {"codigo": "ku", "nombre": "Kurdî (Kurdo Kurmanji)"},
+    {"codigo": "ckb", "nombre": "کوردی (Kurdo Sorani)"},
+    {"codigo": "ky", "nombre": "Кыргызча (Kirguís)"},
+    {"codigo": "lo", "nombre": "ລາວ (Lao)"},
+    {"codigo": "la", "nombre": "Latina (Latín)"},
+    {"codigo": "lv", "nombre": "Latviešu (Letón)"},
+    {"codigo": "ln", "nombre": "Lingála (Lingala)"},
+    {"codigo": "lt", "nombre": "Lietuvių (Lituano)"},
+    {"codigo": "lg", "nombre": "Luganda (Luganda)"},
+    {"codigo": "lb", "nombre": "Lëtzebuergesch (Luxemburgués)"},
+    {"codigo": "mk", "nombre": "Македонски (Macedonio)"},
+    {"codigo": "mai", "nombre": "मैथिली (Maithili)"},
+    {"codigo": "mg", "nombre": "Malagasy (Malgache)"},
+    {"codigo": "ms", "nombre": "Bahasa Melayu (Malayo)"},
+    {"codigo": "ml", "nombre": "മലയാളം (Malayalam)"},
+    {"codigo": "mt", "nombre": "Malti (Maltés)"},
+    {"codigo": "mi", "nombre": "Māori (Maorí)"},
+    {"codigo": "mr", "nombre": "मराठी (Maratí)"},
+    {"codigo": "mni-Mtei", "nombre": "ꯃꯩꯇꯩꯂꯣꯟ (Meiteilon)"},
+    {"codigo": "lus", "nombre": "Mizo ṭawng (Mizo)"},
+    {"codigo": "mn", "nombre": "Монгол (Mongol)"},
+    {"codigo": "ne", "nombre": "नेपाली (Nepalí)"},
+    {"codigo": "no", "nombre": "Norsk (Noruego)"},
+    {"codigo": "or", "nombre": "ଓଡ଼ିଆ (Odia)"},
+    {"codigo": "om", "nombre": "Afaan Oromoo (Oromo)"},
+    {"codigo": "ps", "nombre": "پښتو (Pastún)"},
+    {"codigo": "fa", "nombre": "فارسی (Persa)"},
+    {"codigo": "pl", "nombre": "Polski (Polaco)"},
+    {"codigo": "pa", "nombre": "ਪੰਜਾਬੀ (Panyabí)"},
+    {"codigo": "qu", "nombre": "Runasimi (Quechua)"},
+    {"codigo": "ro", "nombre": "Română (Rumano)"},
+    {"codigo": "sm", "nombre": "Gagana Samoa (Samoano)"},
+    {"codigo": "sa", "nombre": "संस्कृतम् (Sánscrito)"},
+    {"codigo": "gd", "nombre": "Gàidhlig (Gaélico Escocés)"},
+    {"codigo": "nso", "nombre": "Sepedi (Sepedi)"},
+    {"codigo": "sr", "nombre": "Српски (Serbio)"},
+    {"codigo": "st", "nombre": "Sesotho (Sesoto)"},
+    {"codigo": "sn", "nombre": "ChiShona (Shona)"},
+    {"codigo": "sd", "nombre": "سنڌي (Sindhi)"},
+    {"codigo": "si", "nombre": "සිංහල (Cingalés)"},
+    {"codigo": "sk", "nombre": "Slovenčina (Eslovaco)"},
+    {"codigo": "sl", "nombre": "Slovenščina (Esloveno)"},
+    {"codigo": "so", "nombre": "Soomaali (Somalí)"},
+    {"codigo": "su", "nombre": "Basa Sunda (Sundanés)"},
+    {"codigo": "sw", "nombre": "Kiswahili (Suajili)"},
+    {"codigo": "sv", "nombre": "Svenska (Sueco)"},
+    {"codigo": "tg", "nombre": "Тоҷикӣ (Tayiko)"},
+    {"codigo": "ta", "nombre": "தமிழ் (Tamil)"},
+    {"codigo": "tt", "nombre": "Татарча (Tártaro)"},
+    {"codigo": "te", "nombre": "తెలుగు (Telugu)"},
+    {"codigo": "th", "nombre": "ไทย (Tailandés)"},
+    {"codigo": "ti", "nombre": "ትግርኛ (Tigriña)"},
+    {"codigo": "ts", "nombre": "Xitsonga (Tsonga)"},
+    {"codigo": "tr", "nombre": "Türkçe (Turco)"},
+    {"codigo": "tk", "nombre": "Türkmençe (Turcomano)"},
+    {"codigo": "uk", "nombre": "Українська (Ucraniano)"},
+    {"codigo": "ur", "nombre": "اردو (Urdu)"},
+    {"codigo": "ug", "nombre": "ئۇيغۇرچە (Uigur)"},
+    {"codigo": "uz", "nombre": "Oʻzbekcha (Uzbeko)"},
+    {"codigo": "vi", "nombre": "Tiếng Việt (Vietnamita)"},
+    {"codigo": "cy", "nombre": "Cymraeg (Galés)"},
+    {"codigo": "xh", "nombre": "isiXhosa (Xhosa)"},
+    {"codigo": "yi", "nombre": "ייִדיש (Yidis)"},
+    {"codigo": "yo", "nombre": "Yorùbá (Yoruba)"},
+    {"codigo": "zu", "nombre": "isiZulu (Zulú)"},
+]
+
+
+# Códigos de idioma oficialmente soportados por el motor offline Argos Translate (~46 idiomas)
+IDIOMAS_ARGOS_SOPORTADOS = frozenset({
+    "es", "en", "fr", "de", "it", "pt", "ru", "zh-CN", "ja", "ko", "ar", "hi", "bn",
+    "sq", "az", "eu", "bg", "ca", "zh-TW", "cs", "da", "nl", "eo", "et", "fi", "el",
+    "he", "hu", "id", "ga", "lv", "lt", "ms", "no", "fa", "pl", "ro", "sk", "sl",
+    "sv", "tl", "th", "tr", "uk", "ur", "vi",
+})
+
+
+def obtener_idiomas_offline_instalados() -> list:
+    """Devuelve códigos de idiomas con al menos un paquete offline local (Argos Translate) instalado."""
+    try:
+        import argostranslate.package as argos_pkg
+        instalados = set()
+        for pkg in argos_pkg.get_installed_packages():
+            if getattr(pkg, "from_code", None):
+                instalados.add(str(pkg.from_code))
+            if getattr(pkg, "to_code", None):
+                instalados.add(str(pkg.to_code))
+        return sorted(instalados)
+    except Exception:
+        return []
+
+
+def obtener_catalogo_idiomas_traduccion(
+    modo_privacidad: bool = False,
+    motor: str = "online",
+    idiomas_offline=None,
+) -> dict:
+    """
+    Devuelve el catálogo de idiomas según el nivel activo:
+    - Online / Híbrido: 133 idiomas (13 base + 120 extendidos).
+    - Offline con red: ~46 idiomas soportados por Argos, marcando `descargado` (True/False).
+    - Privacidad estricta: únicamente los paquetes Argos ya instalados en disco.
+    """
+    es_priv = bool(modo_privacidad)
+    es_offline = str(motor or "").strip().lower() == "offline"
+    if not es_priv and not es_offline:
+        return {
+            "base": list(IDIOMAS_SOPORTADOS),
+            "extendidos": list(IDIOMAS_EXTENDIDOS),
+            "modo_privacidad": False,
+            "solo_offline": False,
+        }
+
+    disponibles = set(idiomas_offline) if idiomas_offline is not None else set(obtener_idiomas_offline_instalados())
+    disponibles_lower = {str(c).lower() for c in disponibles}
+
+    def _esta_descargado(codigo: str) -> bool:
+        c = codigo.lower()
+        return c in disponibles_lower or c.split("-")[0] in disponibles_lower
+
+    if es_priv:
+        return {
+            "base": [{**i, "descargado": True} for i in IDIOMAS_SOPORTADOS if _esta_descargado(i["codigo"])],
+            "extendidos": [{**i, "descargado": True} for i in IDIOMAS_EXTENDIDOS if _esta_descargado(i["codigo"])],
+            "modo_privacidad": True,
+            "solo_offline": True,
+            "offline_disponibles": sorted(disponibles),
+        }
+
+    # Motor offline CON red: catálogo completo de Argos marcando cuáles requieren descarga
+    return {
+        "base": [
+            {**i, "descargado": _esta_descargado(i["codigo"])}
+            for i in IDIOMAS_SOPORTADOS
+            if i["codigo"] in IDIOMAS_ARGOS_SOPORTADOS
+        ],
+        "extendidos": [
+            {**i, "descargado": _esta_descargado(i["codigo"])}
+            for i in IDIOMAS_EXTENDIDOS
+            if i["codigo"] in IDIOMAS_ARGOS_SOPORTADOS
+        ],
+        "modo_privacidad": False,
+        "solo_offline": True,
+        "offline_disponibles": sorted(disponibles),
+    }
 
 def _log(msg: str):
     try:
@@ -142,6 +399,8 @@ class GestorTraduccionHibrida:
                     for k, v in raw_cache.items():
                         if v and isinstance(v, str) and v.strip():
                             v_clean = v.strip()
+                            if _es_mensaje_error_proveedor(v_clean):
+                                continue
                             for cod in codigos_idioma:
                                 patron = rf'([.:,;!?¿¡])\s*{cod}$'
                                 if re.search(patron, v_clean):
@@ -207,7 +466,7 @@ class GestorTraduccionHibrida:
             url, 
             headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"}
         )
-        with urllib.request.urlopen(req, timeout=1.5) as resp:
+        with urllib.request.urlopen(req, timeout=3.0) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             if data and isinstance(data, list) and len(data) > 0 and isinstance(data[0], list):
                 frases_traducidas = [frag[0] for frag in data[0] if frag and len(frag) > 0 and frag[0]]
@@ -221,7 +480,7 @@ class GestorTraduccionHibrida:
             url, 
             headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
         )
-        with urllib.request.urlopen(req, timeout=1.5) as resp:
+        with urllib.request.urlopen(req, timeout=3.0) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             if isinstance(data, list) and len(data) > 0:
                 # Estructura de clients5.google.com dict-chrome-ex:
@@ -242,28 +501,53 @@ class GestorTraduccionHibrida:
                     return "".join(frases).strip()
         raise ValueError("Respuesta vacía de Google Dict")
 
-    def _traducir_online_mymemory(self, texto: str, sl: str, tl: str) -> str:
-        src = "en" if sl == "auto" else sl
+    def _traducir_online_mymemory_chunk(self, texto: str, src: str, tl: str) -> str:
         url = f"https://api.mymemory.translated.net/get?q={urllib.parse.quote(texto)}&langpair={urllib.parse.quote(src)}|{urllib.parse.quote(tl)}"
         req = urllib.request.Request(
             url,
             headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
         )
-        with urllib.request.urlopen(req, timeout=1.5) as resp:
+        with urllib.request.urlopen(req, timeout=3.0) as resp:
             data = json.loads(resp.read().decode("utf-8"))
+            status = data.get("responseStatus", 200)
+            try:
+                status_code = int(status)
+            except (TypeError, ValueError):
+                status_code = 500
             res = data.get("responseData", {}).get("translatedText")
+            if status_code != 200 or _es_mensaje_error_proveedor(res or ""):
+                raise ValueError(f"Error de MyMemory ({status_code}): {res}")
             if res and isinstance(res, str) and res.strip():
                 return res.strip()
         raise ValueError("Respuesta vacía de MyMemory")
 
+    def _traducir_online_mymemory(self, texto: str, sl: str, tl: str) -> str:
+        tl_base = tl.lower().split("-")[0] if tl else "es"
+        src = ("es" if tl_base == "en" else "en") if sl == "auto" else sl
+        chunks = _dividir_texto_en_chunks(texto, 450)
+        if not chunks:
+            raise ValueError("Respuesta vacía de MyMemory")
+        if len(chunks) == 1:
+            return self._traducir_online_mymemory_chunk(chunks[0], src, tl)
+        partes = []
+        for idx, ch in enumerate(chunks):
+            if idx > 0:
+                self._pacing_online()
+            partes.append(self._traducir_online_mymemory_chunk(ch, src, tl))
+        return " ".join(partes).strip()
+
     def _traducir_online(self, texto: str, origen: str = "auto", destino: str = "es") -> str:
-        """Traducción online robusta con multi-fallback y bypass instantáneo si estamos desconectados."""
+        """Traducción online robusta con multi-fallback, chunking seguro y bypass instantáneo si estamos desconectados."""
         if time.time() < self._online_reintento_despues:
             raise RuntimeError("Sin conexión a internet (Bypass rápido a Offline)")
 
         sl = "auto" if not origen or origen == "auto" else origen.lower()
         tl = destino.lower() if destino else "es"
-        
+
+        if len(texto) > 1400:
+            chunks = _dividir_texto_en_chunks(texto, 1400)
+            return " ".join(self._traducir_online(ch, sl, tl) for ch in chunks).strip()
+
         self._pacing_online()
 
         # Intento 1: Google GTX
@@ -357,8 +641,11 @@ class GestorTraduccionHibrida:
             _asegurar_stanza_offline()
             import argostranslate.translate
 
-            from_code = "en" if not origen or origen == "auto" else origen.lower().split('-')[0]
             to_code = destino.lower().split('-')[0] if destino else "es"
+            if not origen or origen == "auto":
+                from_code = "es" if to_code == "en" else "en"
+            else:
+                from_code = origen.lower().split('-')[0]
             translation = self._obtener_traductor_argos(argostranslate.translate, from_code, to_code)
 
             if translation:
@@ -371,8 +658,10 @@ class GestorTraduccionHibrida:
         raise RuntimeError("Motor offline no disponible o sin modelo para el par solicitado")
 
     def _es_traduccion_valida(self, texto_original: str, texto_traducido: str, origen: str, destino: str) -> bool:
-        """Valida que la traducción realmente transformó el texto y no devolvió el original por error."""
+        """Valida que la traducción realmente transformó el texto y no devolvió el original ni un error del proveedor."""
         if not texto_traducido or not isinstance(texto_traducido, str) or not texto_traducido.strip():
+            return False
+        if _es_mensaje_error_proveedor(texto_traducido):
             return False
         
         t_orig = texto_original.strip().lower()

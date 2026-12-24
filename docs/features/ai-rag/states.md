@@ -9,7 +9,7 @@ sources:
   - web/src/components/liraAI/liraAIChatStore.ts
   - web/src/components/tiendaOllama/tiendaOllamaStore.ts
   - web/src/engines/liraAIAudioEngine.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
@@ -80,7 +80,7 @@ stateDiagram-v2
 | From | To | Trigger | Guard | Code |
 |---|---|---|---|---|
 | `Standby` | `RoutingPhase0` | User submits query in chat | Query non-empty & valid provider | `web/src/components/liraAI/liraAIChatStore.ts:enviarMensaje` |
-| `RoutingPhase0` | `Via1Template` | Keyword rule or template flag | Matches `_REGLAS_PLANTILLA_KEYWORDS` | `backend/ia/rag_module/consultas.py:_enrutar_consulta` |
+| `RoutingPhase0` | `Via1Template` | Keyword rule or template flag | Matches `_REGLAS_PLANTILLA_KEYWORDS`; adaptive doc-type (`detectar_tipo_documento`) & 10-language localization (`localizar_plantilla_subpreguntas`) | `backend/ia/rag_module/consultas.py:_enrutar_consulta` |
 | `RoutingPhase0` | `Via2Decomposition` | Length or multiple questions | `len(pregunta) > 180` or `? >= 2` | `backend/ia/rag_module/consultas.py:_enrutar_consulta` |
 | `RoutingPhase0` | `Via3DirectPass` | Focused query | Default fallback | `backend/ia/rag_module/consultas.py:_enrutar_consulta` |
 | `Via3DirectPass` | `FullDocBypass` | Small doc check | `len(texto_completo) <= limite_contexto` | `backend/ia/rag_module/consultas.py:_construir_contexto_via3` |

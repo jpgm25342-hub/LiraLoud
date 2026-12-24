@@ -4,6 +4,10 @@ owner: TBD
 sources:
   - backend/core/gestor_archivos.py
   - backend/core/logger_config.py
+  - backend/core/version.py
+  - backend/core/actualizador.py
+  - backend/audio/tts/compute_budget.py
+  - backend/audio/gestor_voces_rpc.py
   - backend/audio/voice_downloader.py
   - backend/audio/kokoro_engine.py
   - backend/audio/kokoro_fonemas.py
@@ -13,7 +17,7 @@ sources:
   - backend/documento/edicion_pdf/fuentes.py
   - backend/estudio/servidor_extension.py
   - app_principal.pyw
-verified: 347c70e
+verified: cf3bf22
 status: current
 ---
 
@@ -57,6 +61,8 @@ Application state is persisted in JSON files located either in the application r
 | `libros_reglas.json` | Per-document pronunciation dictionary and theater overrides | Book-specific rule overrides | `backend/core/gestor_archivos.py:335-360` |
 | `prompts_personalizados.json` | Array of custom LLM prompt templates | User-defined RAG and AI assistant prompts | `backend/core/gestor_archivos.py:362-385` |
 | `tutorial_estado.json` | `{"completado": bool}` | Isolated flag tracking whether onboarding tutorial was finished | `backend/core/gestor_archivos.py:387-410` |
+| `traduccion_doc_memoria.json` | Per-document translation memory cache (`source -> target`) | Persistent translation memory for In-Place PDF Translation | `backend/documento/traduccion_pdf/memoria.py` |
+| `catalogo_biblioteca.json` | Cached online library catalog metadata | Local cache for Biblioteca (Gutendex, Open Library, Internet Archive, MangaDex) | `backend/estudio/gestor_biblioteca.py` |
 | `kokoro_blends.json` | List of custom multi-voice blend weight configurations | User-created custom Kokoro voice blend profiles | `backend/core/gestor_archivos.py:290-305` |
 
 ## Logging Configuration
@@ -71,6 +77,8 @@ Logging is configured through `backend/core/logger_config.py:70-120`:
 
 - **Extension HTTP Companion Server**: Listens on `http://127.0.0.1:54321` (`backend/estudio/servidor_extension.py:44`).
 - **Ollama Local LLM Endpoint**: Defaults to `http://127.0.0.1:11434` (`backend/ia/llm_providers/provider_factory.py:33`).
+- **In-App Auto-Updater**: Uses `APP_VERSION` and `GITHUB_RELEASES_API_URL` (`backend/core/version.py`), persists skipped update tags in browser `localStorage` (`liraloud_update_skipped_version` in `web/src/components/actualizador/actualizadorStore.ts`), and stages downloaded installers in `{tempdir}/liraloud_update/` (`backend/core/actualizador.py`).
+- **RAM-Aware TTS Preloading**: Reserves `COLCHON_RAM_LIBRE_MB = 1536` (1.5 GB free RAM cushion) in `backend/audio/tts/compute_budget.py` and enforces `LIMITE_VOCES_RAM = 3` for LRU Piper voice eviction in `backend/audio/gestor_voces_rpc.py`.
 
 ## Open questions
 

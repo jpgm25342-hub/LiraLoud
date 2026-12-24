@@ -18,7 +18,7 @@
     "badgeInicio": "🖱️ Left-click to read",
     "palabraSalto": "interactive",
     "badgeSalto": "🖱️ Right-click on 'interactive'",
-    "instruccionSalto": "👉 <b>Step 3.2 (Fixed point):</b> <b>Right-click</b> on the word <b>'interactive'</b> indicated by the mouse to open the context menu. Then click on <b>'Read'</b> (highlighted in blue) to learn how to read from a fixed point.",
+    "instruccionSalto": "Now, to start reading from a specific word instead of the beginning of the paragraph, <b>right-click</b> on the word <b>'interactive'</b> and then click <b>'Read'</b>.",
     "saltoExito": "✨ <b>Excellent! You learned to read from a fixed point.</b> Watch how reading continues from that word."
   },
   "fr": {
@@ -29,7 +29,7 @@
     "badgeInicio": "🖱️ Clic gauche pour lire",
     "palabraSalto": "interactif",
     "badgeSalto": "🖱️ Clic droit sur 'interactif'",
-    "instruccionSalto": "👉 <b>Étape 3.2 (Point fixe) :</b> Faites un <b>clic droit</b> sur le mot <b>'interactif'</b> pour ouvrir le menu, puis cliquez sur <b>'Lire'</b> (encadré en bleu) pour apprendre à lire à partir d'un point fixe.",
+    "instruccionSalto": "Maintenant, pour démarrer la lecture à partir d'un mot précis plutôt que du début du paragraphe, faites un <b>clic droit</b> sur le mot <b>'interactif'</b> puis cliquez sur <b>'Lire'</b>.",
     "saltoExito": "✨ <b>Exactement ! Vous avez appris à lire à partir d'un point fixe.</b>"
   },
   "de": {
@@ -40,7 +40,7 @@
     "badgeInicio": "🖱️ Linksklick zum Lesen",
     "palabraSalto": "interaktives",
     "badgeSalto": "🖱️ Rechtsklick auf 'interaktives'",
-    "instruccionSalto": "👉 <b>Schritt 3.2 (Fester Punkt):</b> <b>Rechtsklick</b> auf das Wort <b>'interaktives'</b> für das Kontextmenü, dann auf <b>'Lesen'</b> (blau umrandet) klicken, um ab einem festen Punkt zu lesen.",
+    "instruccionSalto": "Um das Vorlesen ab einem bestimmten Wort statt am Absatzanfang zu starten, machen Sie einen <b>Rechtsklick</b> auf das Wort <b>'interaktives'</b> und klicken Sie dann auf <b>'Lesen'</b>.",
     "saltoExito": "✨ <b>Genau! Sie haben gelernt, ab einem festen Punkt zu lesen.</b>"
   },
   "pt": {
@@ -51,7 +51,7 @@
     "badgeInicio": "🖱️ Clique com o botão esquerdo para ler",
     "palabraSalto": "interativo",
     "badgeSalto": "🖱️ Clique com o botão direito em 'interativo'",
-    "instruccionSalto": "👉 <b>Passo 3.2 (Ponto fixo):</b> Clique com o <b>botão direito</b> na palavra <b>'interativo'</b> para abrir o menu contextual e selecione <b>'Ler'</b> (destacado em azul) para aprender a ler a partir de um ponto fixo.",
+    "instruccionSalto": "Agora, para iniciar a leitura a partir de uma palavra específica em vez do início do parágrafo, clique com o <b>botão direito</b> na palavra <b>'interativo'</b> e depois em <b>'Ler'</b>.",
     "saltoExito": "✨ <b>Exato! Você aprendeu a ler a partir de um ponto fixo.</b>"
   },
   "it": {
@@ -62,7 +62,7 @@
     "badgeInicio": "🖱️ Clic sinistro per leggere",
     "palabraSalto": "interattivo",
     "badgeSalto": "🖱️ Clic destro su 'interattivo'",
-    "instruccionSalto": "👉 <b>Passo 3.2 (Punto fisso):</b> Fai <b>clic destro</b> sulla parola <b>'interattivo'</b> per aprire il menu, poi premi su <b>'Leggi'</b> (evidenziato in blu) per imparare a leggere da un punto fisso.",
+    "instruccionSalto": "Ora, per iniziare la lettura da una parola specifica invece che dall'inizio del paragrafo, fai <b>clic destro</b> sulla parola <b>'interattivo'</b> e poi premi su <b>'Leggi'</b>.",
     "saltoExito": "✨ <b>Esatto! Hai imparato a leggere da un punto fisso.</b>"
   },
   "zh": {

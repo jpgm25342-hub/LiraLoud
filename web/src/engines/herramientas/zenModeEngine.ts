@@ -1,8 +1,5 @@
-import {
-  apagarMoverSiLimitesZenLegacy, ejecutarAccionWindowZenLegacy,
-  invocarCerrarModalZenLegacy, invocarSafeCheckZenLegacy,
-  invocarSafeUIZenLegacy, sincronizarIndicadorTeatroZenLegacy,
-} from '../../core/runtime/zenRuntime';
+import { getServicioApp, invocarServicioApp } from '../../core/appServices';
+import { getRuntimeField } from '../../store/runtimeState';
 import { obtenerReglasCierreParaExcepto, resolverIdSelectTraduccionZen } from './zenModePure';
 
 const SLIDERS_ZEN: ReadonlyArray<readonly [string, string]> = [
@@ -143,15 +140,19 @@ export function toggleZenMenu(forceClose = false): void {
 }
 
 export function sincronizarTraduccionDesdeZen(checked: boolean): void {
-  if (invocarSafeCheckZenLegacy('chk-traduccion-activa', checked) && typeof document !== 'undefined') {
-    document.getElementById('chk-traduccion-activa')?.dispatchEvent(new Event('change'));
+  const safeCheck = getServicioApp<(id: string, val: boolean) => void>('safeCheck');
+  if (typeof safeCheck === 'function') {
+    safeCheck('chk-traduccion-activa', checked);
+    if (typeof document !== 'undefined') {
+      document.getElementById('chk-traduccion-activa')?.dispatchEvent(new Event('change'));
+    }
   }
-  ejecutarAccionWindowZenLegacy('actualizarVisibilidadBtnTraduccion');
+  invocarServicioApp('actualizarVisibilidadBtnTraduccion');
 }
 
 export function sincronizarSelectTraduccion(tipo: string, valor: string): void {
   const id = resolverIdSelectTraduccionZen(tipo);
-  if (id) invocarSafeUIZenLegacy(id, valor);
+  if (id) invocarServicioApp('safeUI', id, valor);
 }
 
 function cerrarDetailsSiAbierto(detailsId: string): void {
@@ -159,10 +160,19 @@ function cerrarDetailsSiAbierto(detailsId: string): void {
   if (el instanceof HTMLDetailsElement && el.open) el.open = false;
 }
 
+function cerrarModalSiVisible(modalId: string, nombreFnCerrar: string | null): void {
+  if (typeof document === 'undefined') return;
+  const el = document.getElementById(modalId);
+  if (!el || (el.style.display !== 'flex' && el.style.display !== 'block')) return;
+  const fn = nombreFnCerrar ? getServicioApp<() => void>(nombreFnCerrar) : undefined;
+  if (typeof fn === 'function') fn();
+  else el.style.display = 'none';
+}
+
 export function cerrarOtrasFuncionesPrincipales(excepto = ''): void {
   for (const regla of obtenerReglasCierreParaExcepto(excepto)) {
     regla.details?.forEach(cerrarDetailsSiAbierto);
-    regla.modales?.forEach(([id, fn]) => invocarCerrarModalZenLegacy(id, fn));
+    regla.modales?.forEach(([id, fn]) => cerrarModalSiVisible(id, fn));
   }
 }
 
@@ -174,7 +184,7 @@ export function toggleEtiquetasZen(mostrar: boolean): void {
 export function toggleUnirSoloLecturaZen(unir: boolean): void {
   if (typeof document === 'undefined') return;
   document.body.classList.toggle('zen-unir-solo-lectura', Boolean(unir));
-  sincronizarIndicadorTeatroZenLegacy();
+  invocarServicioApp('sincronizarIndicadorTeatroZen');
 }
 
 function manejarClickPanelZen(panelId: string, btnId: string, target: Node): void {
@@ -209,7 +219,9 @@ export function inicializarZenModeListeners(): void {
     detail.addEventListener('toggle', () => {
       if (!detail.open) return;
       const tipo = detail.id.replace('zen-details-', '');
-      if (tipo === 'limites') apagarMoverSiLimitesZenLegacy();
+      if (tipo === 'limites' && getRuntimeField<boolean>('modoMoverElementosActivo')) {
+        invocarServicioApp('toggleModoMoverElementos', false);
+      }
       cerrarOtrasFuncionesPrincipales(tipo);
     }, { signal });
   });

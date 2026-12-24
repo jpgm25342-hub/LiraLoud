@@ -1,7 +1,4 @@
-import {
-  invocarActualizarFiltrosZenLegacy,
-  invocarGuardarAjustesZenLegacy,
-} from '../../core/runtime/zenRuntime';
+import { invocarServicioApp } from '../../core/appServices';
 
 function sincronizarEtiquetasSensibilidad(valor: string): void {
   const lblMain = document.getElementById('lbl-sensibilidad-main');
@@ -26,7 +23,8 @@ export function SegmentacionManualBar() {
         onInput={(ev) => sincronizarEtiquetasSensibilidad(ev.currentTarget.value)}
         onChange={(ev) => {
           sincronizarEtiquetasSensibilidad(ev.currentTarget.value);
-          void invocarGuardarAjustesZenLegacy(true).then(() => invocarActualizarFiltrosZenLegacy(true));
+          void Promise.resolve(invocarServicioApp<Promise<void> | void>('guardarTodosAjustes', true))
+            .then(() => invocarServicioApp<Promise<void> | void>('actualizarFiltrosSnapshot', true));
         }}
         style={{ width: '60px', height: '10px' }}
       />

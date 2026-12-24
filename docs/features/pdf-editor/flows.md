@@ -10,7 +10,7 @@ sources:
   - web/src/engines/editor/editorTextoEngine.ts
   - web/src/engines/herramientas/figurasPdfEngine.ts
   - web/src/engines/herramientas/moverElementosEngine.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 

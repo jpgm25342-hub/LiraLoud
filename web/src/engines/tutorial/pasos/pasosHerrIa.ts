@@ -50,8 +50,7 @@ function accionPaso10a(siguiente: () => void): void {
         setTimeout(() => { tutorialState.subEtapaZenIA = 1; tutorialHooks.renderizarPasoTour(); }, 180);
       });
     } else {
-      const btnZenIA = (document.getElementById('btn-zen-ia')
-        || document.querySelector('#zen-panel-menu button[onclick*="abrirModalIA"]')) as HTMLElement | null;
+      const btnZenIA = document.getElementById('btn-zen-ia');
       registrarListenerUnicoTour(btnZenIA, () => {
         document.body.classList.remove('tour-activo-zen-menu');
         win?.abrirModalIA?.();
@@ -92,7 +91,7 @@ export const PASOS_HERR_IA: PasoTour[] = [
       if (esMinimalistaDom()) {
         const el = tutorialState.subEtapaZenIA === 0
           ? document.getElementById('btn-zen-menu')
-          : (document.getElementById('btn-zen-ia') || document.querySelector<HTMLElement>('#zen-panel-menu button[onclick*="abrirModalIA"]'));
+          : document.getElementById('btn-zen-ia');
         return el ? [el] : [];
       }
       const btn = document.getElementById('btn-ia');
@@ -100,15 +99,15 @@ export const PASOS_HERR_IA: PasoTour[] = [
     },
     posicion: 'adaptable-paso-1',
     getTitulo: () => esMinimalistaDom() && tutorialState.subEtapaZenIA === 0
-      ? getTourText('tour-paso7-1-titulo-zen', '✨ Paso 7.1: Abrir Menú de Herramientas')
-      : getTourText('tour-paso7-1-titulo', '✨ Paso 7.1: Abrir Lira AI'),
+      ? getTourText('tour-paso7-1-titulo-zen', 'Abrir Menú de Herramientas')
+      : getTourText('tour-paso7-1-titulo', 'Abrir Lira AI'),
     getInstruccion: () => {
       if (esMinimalistaDom()) {
         return tutorialState.subEtapaZenIA === 0
-          ? getTourText('tour-paso7-1-inst-zen-menu', 'Pasemos a Lira AI, tu asistente de inteligencia artificial integrado. Haz clic en el <b>Menú Principal (☰)</b>.')
-          : getTourText('tour-paso7-1-inst-zen-ia', "Ahora haz clic en el botón de <b>'Lira AI'</b> remarcado en azul para abrirlo.");
+          ? getTourText('tour-paso7-1-inst-zen-menu', 'Para empezar, abre el <b>Menú Principal</b> resaltado.')
+          : getTourText('tour-paso7-1-inst-zen-ia', 'Ahora pulsa el botón de <b>Lira AI</b> resaltado para abrir el panel.');
       }
-      return getTourText('tour-paso7-1-inst-normal', "Pasemos a Lira AI, tu asistente de inteligencia artificial integrado. Haz clic en el botón de <b>'Lira AI'</b> remarcado en azul para abrirlo.");
+      return getTourText('tour-paso7-1-inst-normal', 'Para empezar, haz clic en el botón de <b>Lira AI</b> resaltado para abrir el panel.');
     },
     getDetalleExtra: () => getTourText('tour-paso7-1-detalle', '💡 <i>Lira AI te permite consultar dudas, resumir conceptos y analizar el texto con citas exactas o modelos locales sin internet.</i>'),
     accionCondicional: accionPaso10a,

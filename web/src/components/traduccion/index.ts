@@ -1,3 +1,9 @@
+export { SelectorIdiomaTraduccion } from './SelectorIdiomaTraduccion';
+export {
+  IDIOMAS_BASE_TRADUCCION,
+  IDIOMAS_EXTENDIDOS_TRADUCCION,
+  filtrarIdiomasTraduccion,
+} from './idiomasTraduccionCatalog';
 export { TraduccionDocModales } from './TraduccionDocModales';
 export { TraduccionDocumentoSeccion } from './TraduccionDocumentoSeccion';
 export { TraduccionProgresoModal } from './TraduccionProgresoModal';

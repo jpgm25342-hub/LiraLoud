@@ -25,6 +25,22 @@ from backend.documento.ocr_engine import (
     renderizar_pixmap_ocr,
 )
 from backend.documento.ocr_modelos import listar_idiomas_ocr, modelo_ocr_descargado
+from backend.documento.comic_layout_engine import (
+    agrupar_palabras_comic_en_oraciones,
+    construir_layout_editable_desde_deteccion,
+    detectar_categoria_comic_por_ruta,
+    invalidar_cache_comic_pagina,
+    modelo_comic_descargado,
+    normalizar_direccion_comic,
+    procesar_escenas_vinietas_comic_pagina,
+    procesar_ocr_comic_pagina,
+    renderizar_vinieta_escalada_pagina,
+)
+from backend.documento.comic_overrides import (
+    cargar_override_comic_pagina,
+    eliminar_override_comic_pagina,
+    guardar_override_comic_pagina,
+)
 from backend.documento.layout_engine import analizar_layout_pagina
 from backend.core.gestor_archivos import (
     cargar_ajustes_lectura,
@@ -34,6 +50,7 @@ from backend.core.gestor_archivos import (
 from backend.documento.procesador_texto import (
     organizar_palabras_con_cortes_y_limites,
     procesar_oraciones_de_palabras,
+    aplicar_marcas_comic_a_escenas_vinietas,
     aplicar_reemplazos,
 )
 from backend.documento.edicion_pdf import (
@@ -121,6 +138,14 @@ def cargar_documento(ruta, tipo_documento=None):
     estado_app.layouts_por_pagina = {}
     estado_app.layout_lookahead_token += 1
 
+    info_comic = detectar_categoria_comic_por_ruta(ruta)
+    estado_app.es_documento_comic = bool(info_comic.get("es_comic", False))
+    estado_app.categoria_documento_actual = str(info_comic.get("categoria") or "libro")
+    estado_app.direccion_comic_sugerida = normalizar_direccion_comic(info_comic.get("direccion"))
+    if estado_app.es_documento_comic:
+        estado_app.modo_lectura = "comic"
+        estado_app.direccion_comic = estado_app.direccion_comic_sugerida
+
     if ruta and os.path.exists(ruta):
         try:
             asegurar_permiso_escritura(ruta)
@@ -193,247 +218,24 @@ def seleccionar_archivo():
     return None
 
 
-# ==========================================
-# 3. RENDERIZADO DE PÁGINAS, LAYOUT Y OCR
-# ==========================================
-@eel.expose
-def obtener_vista_rapida_pagina(num, incluir_palabras=False):
-    """Devuelve rápidamente solo la imagen y dimensiones de la página para dibujarla de inmediato en el visor."""
-    try:
-        with estado_app.lock_edicion_pdf:
-            doc = estado_app.doc
-            if not doc or num < 0 or num >= len(doc):
-                return None
-            pagina = doc[num]
-            zoom = 1.5
-            pix = pagina.get_pixmap(matrix=fitz.Matrix(zoom, zoom), alpha=False)
-            ancho_pdf = pagina.rect.width
-            alto_pdf = pagina.rect.height
-            total_pags = len(doc)
-            doc_path = getattr(doc, "name", "doc_actual")
-            raw_words = pagina.get_text("words") if incluir_palabras else None
+from backend.documento.gestor_documento_comic_rpc import (  # noqa: E402, F401
+    establecer_modo_lectura,
+    establecer_comic_solo_globos,
+    obtener_estado_modo_lectura,
+    _renderizar_pagina_comic_para_editor,
+    obtener_layout_editable_comic,
+    guardar_layout_editable_comic,
+    restaurar_layout_editable_comic,
+    obtener_escenas_vinietas_pagina,
+    obtener_imagen_vinieta_escalada,
+)
 
-        img_data = base64.b64encode(pix.tobytes("jpg", jpg_quality=80)).decode("utf-8")
-        res = {
-            "imagen": f"data:image/jpeg;base64,{img_data}",
-            "ancho_img": int(ancho_pdf * zoom),
-            "alto_img": int(alto_pdf * zoom),
-            "ancho_pagina_pdf": ancho_pdf,
-            "alto_pagina_pdf": alto_pdf,
-            "total_paginas": total_pags,
-        }
-        if incluir_palabras:
-            if not raw_words:
-                if esta_en_cache_ocr(doc_path, num):
-                    raw_words = obtener_palabras_cache_ocr(doc_path, num) or []
-            res["palabras_rapidas"] = [
-                [round(float(w[0]), 2), round(float(w[1]), 2), round(float(w[2]), 2), round(float(w[3]), 2), str(w[4])]
-                for w in (raw_words or [])
-                if len(w) >= 5 and str(w[4]).strip()
-            ]
-        return res
-    except Exception as e:
-        print(f"⚠️ Error obteniendo vista rápida de página {num}: {e}")
-        return None
-
-
-@eel.expose
-def obtener_pagina_data(
-    num,
-    lista_cortes_v=None,
-    limites_h=None,
-    dict_activo=None,
-    forzar_ocr=False,
-    auto_ocr=None,
-    zonas_excluidas=None,
-    recorte_pdf=None,
-    incluir_imagen=True,
-    *args,
-    **kwargs,
-):
-    doc = estado_app.doc
-    if not doc:
-        return None
-    estado_app.pagina_actual_global = num
-    try:
-        pagina = doc[num]
-        zoom = 1.5
-        img_data = None
-        pix = None
-        if incluir_imagen:
-            pix = pagina.get_pixmap(matrix=fitz.Matrix(zoom, zoom), alpha=False)
-            img_data = base64.b64encode(pix.tobytes("jpg", jpg_quality=80)).decode("utf-8")
-
-        ajustes_json = cargar_ajustes_lectura()
-
-        filtros_ui = {
-            "chk-urls": ajustes_json.get("omitirUrls", False),
-            "chk-paren": ajustes_json.get("omitirParen", False),
-            "chk-corch": ajustes_json.get("omitirCorch", False),
-            "chk-llaves": ajustes_json.get("omitirLlaves", False),
-            "chk-barras": ajustes_json.get("omitirBarras", False),
-            "chk-referencias": ajustes_json.get("omitirSuperindices", ajustes_json.get("omitirReferencias", True)),
-            "chk-superindices": ajustes_json.get("omitirSuperindices", ajustes_json.get("omitirReferencias", True)),
-            "chk-subindices": ajustes_json.get("omitirSubindices", False),
-            "modo_teatro": bool(ajustes_json.get("teatro_activo", False)),
-            "obra_actual": str(ajustes_json.get("obra_actual", "General") or "General"),
-        }
-
-        es_texto_escrito = getattr(estado_app, "tipo_documento", "pdf") == "texto_escrito"
-        if es_texto_escrito:
-            lista_cortes_v = None
-            limites_h = {}
-            zonas_excluidas = []
-            forzar_ocr = False
-            auto_ocr = False
-
-        tiene_cortes_v, tiene_limites_h, usar_sort = _calcular_banderas_y_guardar_layout_pagina(
-            doc, pagina, num, es_texto_escrito, lista_cortes_v, limites_h, zonas_excluidas
-        )
-        doc_path = getattr(doc, "name", "doc_actual")
-
-        palabras_raw = _obtener_palabras_pagina_con_ocr(
-            pagina=pagina,
-            num=num,
-            doc_path=doc_path,
-            zoom=zoom,
-            pix=pix,
-            ajustes_json=ajustes_json,
-            es_texto_escrito=es_texto_escrito,
-            usar_sort=usar_sort,
-            forzar_ocr=forzar_ocr,
-            auto_ocr=auto_ocr,
-        )
-
-        palabras_raw, palabras_sin_organizar = _filtrar_y_organizar_palabras_pagina(
-            palabras_raw,
-            zonas_excluidas,
-            recorte_pdf,
-            kwargs,
-            ajustes_json,
-            tiene_cortes_v,
-            tiene_limites_h,
-            lista_cortes_v,
-            limites_h,
-            pagina,
-        )
-
-        mapa_palabras = [
-            {"texto": p[4], "bbox": [int(p[0]), int(p[1]), int(p[2]), int(p[3])]}
-            for p in palabras_raw
-        ]
-
-        # Guardar estado original (snapshot) en estado_app para hot-swap de segmentación y filtros
-        estado_app.snapshot_palabras_raw = palabras_sin_organizar
-        estado_app.snapshot_cortes_v = lista_cortes_v
-        estado_app.snapshot_limites_h = limites_h
-        estado_app.snapshot_zonas_excluidas = zonas_excluidas
-
-        oraciones_finales = _segmentar_y_filtrar_oraciones_pagina(
-            doc, num, palabras_raw, dict_activo, filtros_ui
-        )
-        print(f"📸 Página {num} procesada. Oraciones: {len(oraciones_finales)}")
-
-        res_pagina = {
-            "oraciones": oraciones_finales,
-            "palabras": mapa_palabras,
-            "total_paginas": len(doc),
-            "factor_zoom": zoom,
-            "ancho_img": int(pagina.rect.width * zoom),
-            "alto_img": int(pagina.rect.height * zoom),
-            "ancho_pagina_pdf": pagina.rect.width,
-            "alto_pagina_pdf": pagina.rect.height,
-        }
-        if img_data is not None:
-            res_pagina["imagen"] = f"data:image/jpeg;base64,{img_data}"
-        return res_pagina
-    except Exception as e:
-        print(f"🔥 Error en obtener_pagina_data: {e}")
-        return None
-
-
-def obtener_solo_texto_pagina_ligera(num, dict_activo, layout_pagina=None, auto_layout=False):
-    """Extrae oraciones de una página sin renderizar imágenes ni snapshots visuales."""
-    doc = estado_app.doc
-    if not doc or num < 0 or num >= len(doc):
-        return []
-    try:
-        pagina = doc[num]
-        es_texto_escrito = getattr(estado_app, "tipo_documento", "pdf") == "texto_escrito"
-        doc_key = getattr(doc, "name", "") or "doc"
-
-        (
-            lista_cortes_v,
-            limites_h,
-            zonas_excluidas,
-            tiene_cortes_v,
-            tiene_limites_h,
-            usar_sort,
-        ) = _resolver_layout_pagina_ligera(
-            doc, pagina, num, doc_key, es_texto_escrito, layout_pagina, auto_layout
-        )
-
-        palabras_raw = _extraer_y_filtrar_palabras_ligera(
-            doc,
-            pagina,
-            num,
-            es_texto_escrito,
-            lista_cortes_v,
-            limites_h,
-            zonas_excluidas,
-            tiene_cortes_v,
-            tiene_limites_h,
-            usar_sort,
-        )
-
-        _est_ia = None if es_texto_escrito else estado_app.cache_estructura_layout.get((doc_key, int(num)))
-        oraciones_raw = procesar_oraciones_de_palabras(palabras_raw, None, estructura_ia=_est_ia)
-
-        textos_limpios = []
-        for oracion in oraciones_raw:
-            texto_crudo = " ".join([p["texto"] for p in oracion["palabras"]]).strip()
-            pack = aplicar_reemplazos(texto_crudo, dict_activo)
-            texto_final = pack[0] if isinstance(pack, tuple) else pack
-            if texto_final and isinstance(texto_final, str):
-                textos_limpios.append(texto_final)
-
-        return textos_limpios
-    except Exception as e:
-        print(f"⚠️ Error ligero en pág {num}: {e}")
-        return []
-
-
-@eel.expose
-def forzar_ocr_pagina_actual(
-    num=None,
-    lista_cortes_v=None,
-    limites_h=None,
-    dict_activo=None,
-    zonas_excluidas=None,
-    recorte_pdf=None,
-    *args,
-    **kwargs,
-):
-    """Fuerza el re-procesamiento con RapidOCR de la página solicitada o activa."""
-    if not estado_app.doc:
-        return {"exito": False, "error": "No hay ningún documento abierto"}
-    target_num = estado_app.pagina_actual_global if num is None else num
-    try:
-        data = obtener_pagina_data(
-            target_num,
-            lista_cortes_v,
-            limites_h,
-            dict_activo,
-            forzar_ocr=True,
-            zonas_excluidas=zonas_excluidas,
-            recorte_pdf=recorte_pdf,
-        )
-        if data:
-            return {"exito": True, "data": data, "pagina": target_num}
-        return {"exito": False, "error": "No se pudo procesar la página con OCR"}
-    except Exception as e:
-        print(f"🔥 Error forzando OCR: {e}")
-        return {"exito": False, "error": str(e)}
+from backend.documento.gestor_documento_pagina_rpc import (  # noqa: E402, F401
+    obtener_vista_rapida_pagina,
+    obtener_pagina_data,
+    obtener_solo_texto_pagina_ligera,
+    forzar_ocr_pagina_actual,
+)
 
 from backend.documento.gestor_documento_export_rpc import (  # noqa: E402, F401
     _dialogo_guardar_pdf_nativo,
@@ -524,4 +326,21 @@ from backend.documento.gestor_documento_traduccion_rpc import (  # noqa: E402, F
     iniciar_traduccion_documento_batch,
     cancelar_traduccion_documento,
     obtener_memoria_traduccion_pdf,
+)
+
+from backend.documento.gestor_documento_organizador_rpc import (  # noqa: E402, F401
+    seleccionar_pdfs_multiples,
+    obtener_info_pdf_organizador,
+    obtener_miniaturas_organizador,
+    juntar_pdfs_como_copia,
+    aplicar_fusion_pdf_actual,
+    guardar_orden_paginas_como_copia,
+    aplicar_orden_paginas_pdf_actual,
+)
+
+from backend.documento.comic_sfx import (  # noqa: E402, F401
+    listar_audios_sfx_comic_rpc,
+    seleccionar_e_importar_audio_sfx_comic,
+    obtener_audio_sfx_comic_rpc,
+    eliminar_audio_sfx_comic_rpc,
 )

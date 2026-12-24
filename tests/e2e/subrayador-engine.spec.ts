@@ -254,4 +254,39 @@ test.describe('LiraLoud v3 — Motor Subrayador en TypeScript puro', () => {
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
   });
+
+  test('clic con borrador sobre el canvas invoca eel.eliminar_subrayado_punto y quita la tarjeta borrada', async ({ page }) => {
+    const { consoleErrors, pageErrors } = attachErrorListeners(page);
+    await prepararEntornoSubrayador(page, {
+      eliminar_subrayado_punto: { success: true, id_borrado: 'rag_1' },
+    });
+
+    // Abrir y cerrar el panel para que las tarjetas (#rag_1, #rag_2) existan en el DOM
+    await page.locator('#btn-gestor-extraccion').click();
+    await expect(page.locator('#extracted-texts .text-card')).toHaveCount(2);
+    await page.locator('#modal-subrayados .btn-cerrar-ia').click();
+    await expect(page.locator('#modal-subrayados')).toBeHidden({ timeout: 2000 });
+
+    await page.locator('#btn-erase').click();
+    await expect(page.locator('#group-erase')).toHaveClass(/active/);
+
+    const pClick = await canvasToClient(page, 100, 135);
+    await page.mouse.click(pClick.x, pClick.y);
+
+    await expect.poll(async () => {
+      const calls = await getEelMockCalls(page);
+      return calls.filter((c) => c.method === 'eliminar_subrayado_punto').length;
+    }).toBe(1);
+
+    const calls = await getEelMockCalls(page);
+    const delCall = calls.find((c) => c.method === 'eliminar_subrayado_punto');
+    expect(delCall?.args[0]).toBe('C:/libros/subrayador_v3.pdf');
+    expect(delCall?.args[1]).toBe(0);
+    expect(typeof delCall?.args[2]).toBe('number');
+    expect(typeof delCall?.args[3]).toBe('number');
+
+    await expect(page.locator('#rag_1')).toHaveCount(0);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
 });

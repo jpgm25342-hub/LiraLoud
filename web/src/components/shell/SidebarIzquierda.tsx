@@ -1,7 +1,10 @@
 import type { JSX } from 'preact';
+import { useStore } from '@nanostores/preact';
+import { $idiomaActual, t } from '../../i18n';
+import { invocarServicioApp } from '../../core/appServices';
 import { safeCheck, safeUI } from '../../core/runtime/bootstrapRuntime';
-import { invocarGuardarAjustesZenLegacy } from '../../core/runtime/zenRuntime';
 import { toggleSidebarIzquierda } from '../../engines/audio';
+import { $estadoTraduccion, actualizarCampoTraduccion } from '../config';
 import { abrirDiccionario } from '../diccionario';
 import { abrirModalDescarga } from '../exportadorMP3';
 import { abrirModalIA } from '../liraAI';
@@ -9,9 +12,9 @@ import {
   cambiarIdiomaOCR, ejecutarOpcionOCRMenu, toggleAutoOCRClic,
   toggleMenuOCR, toggleOcrAltaPrecisionClic,
 } from '../ocr';
+import { IDIOMAS_OCR_CATALOGO } from '../ocr/ocrPure';
 import { abrirTeatro } from '../teatro';
-import { TraduccionDocumentoSeccion } from '../traduccion';
-import { IDIOMAS_TRADUCCION_ZEN } from '../zenPaneles';
+import { SelectorIdiomaTraduccion, TraduccionDocumentoSeccion } from '../traduccion';
 import {
   IconoDiccionario, IconoFlechaDropdownOcr, IconoFlechaSidebar, IconoLiraAI, IconoMp3,
   IconoOcrAuto, IconoOcrBtn, IconoOcrForzar, IconoOcrPrecision, IconoOcrRango, IconoOcrTodo,
@@ -31,39 +34,31 @@ const OPCIONES_OCR_SIDEBAR: ReadonlyArray<{
   { tipo: 'todo', title: 'Escanear y reconocer todas las páginas del libro', i18nTitle: 'ttl-ocr-todo', i18n: 'btn-ocr-todo', label: 'Escanear todo el texto', Icono: IconoOcrTodo },
 ];
 
-const CAMPOS_TRADUCCION: ReadonlyArray<{ srcId: string; dstId: string }> = [
-  { srcId: 'sel-traduccion-origen', dstId: 'main-sel-traduccion-origen' },
-  { srcId: 'sel-traduccion-destino', dstId: 'main-sel-traduccion-destino' },
-  { srcId: 'sel-traduccion-modo', dstId: 'main-sel-traduccion-modo' },
-];
-
 function sincronizarTraduccionMainDesdeConfig(): void {
-  const chk = document.getElementById('chk-traduccion-activa');
-  if (chk instanceof HTMLInputElement) safeCheck('main-chk-traduccion-activa', chk.checked);
-  for (const { srcId, dstId } of CAMPOS_TRADUCCION) {
-    const sel = document.getElementById(srcId);
-    if (sel instanceof HTMLSelectElement) safeUI(dstId, sel.value);
-  }
+  const trad = $estadoTraduccion.get();
+  safeCheck('main-chk-traduccion-activa', trad.activa);
+  safeUI('main-sel-traduccion-origen', trad.origen);
+  safeUI('main-sel-traduccion-destino', trad.destino);
+  safeUI('main-sel-traduccion-modo', trad.modo);
 }
 
 function sincronizarCheckboxTraduccion(checked: boolean): void {
-  safeCheck('chk-traduccion-activa', checked);
-  document.getElementById('chk-traduccion-activa')?.dispatchEvent(new Event('change'));
+  actualizarCampoTraduccion('activa', checked);
 }
 
-function sincronizarSelectTraduccionMain(idDestino: string, valor: string): void {
-  safeUI(idDestino, valor);
-  document.getElementById(idDestino)?.dispatchEvent(new Event('change'));
+function sincronizarSelectTraduccionMain(campo: 'origen' | 'destino' | 'modo', valor: string): void {
+  actualizarCampoTraduccion(campo, valor);
 }
 
 export function SidebarIzquierda() {
+  useStore($idiomaActual);
   return (
     <aside id="sidebar-izquierda" className="sidebar-izq">
       <div className="sidebar-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', marginBottom: '6px', padding: '0 2px' }}>
         <span className="sidebar-titulo" data-i18n="lbl-sidebar-menu" style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--ui-ink-muted)', textTransform: 'uppercase', letterSpacing: '1px' }}>Menú</span>
         <button
           type="button" id="btn-toggle-sidebar" className="btn-toggle-sidebar"
-          onClick={() => { toggleSidebarIzquierda(); void invocarGuardarAjustesZenLegacy(false); }}
+          onClick={() => { toggleSidebarIzquierda(); void invocarServicioApp('guardarTodosAjustes', false); }}
           title="Retraer / Expandir menú lateral" data-i18n-title="ttl-toggle-sidebar"
           style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '6px', color: 'var(--ui-ink-muted)', transition: 'background 0.2s, transform 0.3s' }}
         >
@@ -93,7 +88,7 @@ export function SidebarIzquierda() {
             type="button"
             className="dropdown-ocr-item tool-active-underline"
             id="btn-toggle-auto-ocr"
-            onClick={() => { toggleAutoOCRClic(); void invocarGuardarAjustesZenLegacy(false); }}
+            onClick={() => { toggleAutoOCRClic(); void invocarServicioApp('guardarTodosAjustes', false); }}
             title="Activar o desactivar el reconocimiento OCR automático al navegar"
             data-i18n-title="ttl-auto-ocr"
           >
@@ -115,8 +110,10 @@ export function SidebarIzquierda() {
           </button>
           <div className="ocr-menu-lang-box ocr-menu-lang-box-dark" onClick={(ev) => ev.stopPropagation()}>
             <label htmlFor="sel-ocr-idioma" data-i18n="lbl-ocr-idioma">Idioma OCR</label>
-            <select id="sel-ocr-idioma" className="ocr-lang-select" data-ocr-idioma-select defaultValue="latin" onChange={(ev) => cambiarIdiomaOCR(ev.currentTarget.value)}>
-              <option value="latin">Latino (ES, EN, FR, DE, PT...)</option>
+            <select id="sel-ocr-idioma" className="ocr-lang-select" data-ocr-idioma-select data-ocr-populated="1" defaultValue="latin" onChange={(ev) => cambiarIdiomaOCR(ev.currentTarget.value)}>
+              {IDIOMAS_OCR_CATALOGO.map((item) => (
+                <option key={item.id} value={item.id}>{t(item.i18nKey, item.nombre)}</option>
+              ))}
             </select>
           </div>
         </div>
@@ -145,22 +142,24 @@ export function SidebarIzquierda() {
           </div>
           <div style={{ marginBottom: '8px' }}>
             <label data-i18n="lbl-idioma-origen-corto" style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--ui-ink-muted)', display: 'block', marginBottom: '2px' }}>Idioma Origen:</label>
-            <select id="main-sel-traduccion-origen" style={{ width: '100%', padding: '4px', fontSize: '12px', borderRadius: 'var(--ui-radius-sm)', border: '1px solid var(--ui-divider)', background: 'var(--ui-input-bg)', color: 'var(--ui-ink)' }} defaultValue="auto" onChange={(ev) => sincronizarSelectTraduccionMain('sel-traduccion-origen', ev.currentTarget.value)}>
-              <option value="auto" data-i18n="opt-auto-detect">🌐 Autodetectar</option>
-              {IDIOMAS_TRADUCCION_ZEN.map((i) => <option key={i.value} value={i.value}>{i.label}</option>)}
-            </select>
+            <SelectorIdiomaTraduccion
+              id="main-sel-traduccion-origen"
+              defaultValue="auto"
+              incluirAuto
+              onChange={(valor) => sincronizarSelectTraduccionMain('origen', valor)}
+            />
           </div>
           <div style={{ marginBottom: '8px' }}>
             <label data-i18n="lbl-idioma-destino-corto" style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--ui-ink-muted)', display: 'block', marginBottom: '2px' }}>Idioma Destino:</label>
-            <select id="main-sel-traduccion-destino" style={{ width: '100%', padding: '4px', fontSize: '12px', borderRadius: 'var(--ui-radius-sm)', border: '1px solid var(--ui-divider)', background: 'var(--ui-input-bg)', color: 'var(--ui-ink)' }} defaultValue="es" onChange={(ev) => sincronizarSelectTraduccionMain('sel-traduccion-destino', ev.currentTarget.value)}>
-              <option value="es">Español (Spanish)</option>
-              <option value="en">Inglés (English)</option>
-              {IDIOMAS_TRADUCCION_ZEN.slice(2).map((i) => <option key={i.value} value={i.value}>{i.label}</option>)}
-            </select>
+            <SelectorIdiomaTraduccion
+              id="main-sel-traduccion-destino"
+              defaultValue="es"
+              onChange={(valor) => sincronizarSelectTraduccionMain('destino', valor)}
+            />
           </div>
           <div style={{ marginBottom: 0 }}>
             <label data-i18n="lbl-traduccion-modo" style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--ui-ink-muted)', display: 'block', marginBottom: '2px' }}>Modo de Lectura:</label>
-            <select id="main-sel-traduccion-modo" style={{ width: '100%', padding: '4px', fontSize: '12px', borderRadius: 'var(--ui-radius-sm)', border: '1px solid var(--ui-divider)', background: 'var(--ui-input-bg)', color: 'var(--ui-ink)' }} defaultValue="solo_traduccion" onChange={(ev) => sincronizarSelectTraduccionMain('sel-traduccion-modo', ev.currentTarget.value)}>
+            <select id="main-sel-traduccion-modo" style={{ width: '100%', padding: '4px', fontSize: '12px', borderRadius: 'var(--ui-radius-sm)', border: '1px solid var(--ui-divider)', background: 'var(--ui-input-bg)', color: 'var(--ui-ink)' }} defaultValue="solo_traduccion" onChange={(ev) => sincronizarSelectTraduccionMain('modo', ev.currentTarget.value)}>
               <option value="solo_traduccion" data-i18n="opt-modo-solo-trad">🔊 Solo Traducción</option>
               <option value="subtitulos" data-i18n="opt-modo-subtitulos-corto">📺 Subtítulos Traducidos</option>
               <option value="aprendizaje" data-i18n="opt-modo-aprendizaje-corto">🎓 Modo Aprendizaje</option>

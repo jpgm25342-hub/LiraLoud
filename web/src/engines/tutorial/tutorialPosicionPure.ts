@@ -11,6 +11,7 @@ export const CLASES_MODAL_DERECHO_TOUR = [
   'tour-ia-abierto',
   'tour-gestor-abierto',
   'tour-config-abierto',
+  'tour-descarga-abierto',
 ] as const;
 
 const PASOS_IA_MODAL_TOUR = new Set([
@@ -26,11 +27,21 @@ const PASOS_CONFIG_MODAL_TOUR = new Set([
   'paso_11d_tab_estilo',
   'paso_11e_tab_rendimiento',
   'paso_11f_tab_idioma',
+  'paso_audio_eq_ducking',
+  'paso_tienda_voicelab',
+  'paso_m9_estilo_temas_vivo',
+  'paso_m9_botones_vivo',
+  'paso_m9_resaltado_vivo',
+  'paso_m9_atajos_vivo',
+  'paso_m9_rendimiento_vivo',
+  'paso_estilo_temas_atajos',
 ]);
 
 const PASOS_TEATRO_MODAL_TOUR = new Set([
   'paso_9b_explicar_dos_puntos',
   'paso_9c_asignar_voz_teatro',
+  'paso_m4_brocha_activar',
+  'paso_m8_practica_teatro_comic',
 ]);
 
 export interface RectSimpleTour {
@@ -53,6 +64,7 @@ export function resolverClaseModalDerechoTour(pasoId: string | undefined): strin
   if (PASOS_TEATRO_MODAL_TOUR.has(pasoId)) return 'tour-teatro-abierto';
   if (PASOS_IA_MODAL_TOUR.has(pasoId)) return 'tour-ia-abierto';
   if (pasoId === 'paso_10p_explorar_gestor') return 'tour-gestor-abierto';
+  if (pasoId === 'paso_10t_descargar_audio') return 'tour-descarga-abierto';
   if (PASOS_CONFIG_MODAL_TOUR.has(pasoId)) return 'tour-config-abierto';
   return null;
 }
@@ -82,7 +94,7 @@ export function calcularTopModalDerecho(
   modalBoxTop: number | null
 ): number {
   const maxTop = viewportHeight - cardHeight - 24;
-  if (claseModal === 'tour-config-abierto') {
+  if (claseModal === 'tour-config-abierto' || claseModal === 'tour-descarga-abierto') {
     if (modalBoxTop !== null && modalBoxTop > 0) {
       return Math.max(80, Math.min(maxTop, Math.round(modalBoxTop + 20)));
     }

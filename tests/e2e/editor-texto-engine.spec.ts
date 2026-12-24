@@ -111,6 +111,10 @@ async function prepararEntornoEditor(
     } as unknown as EelMockResponseMap['listar_fuentes_editor'],
     editar_texto_pdf: { success: true },
     descargar_fuente_editor: { success: true, familia: 'Roboto' },
+    confirmar_guardado_pdf_rpc: { success: true },
+    descartar_cambios_pdf_rpc: { success: true, restaurado: true },
+    cerrar_aplicacion_confirmado: true,
+    obtener_estado_cambios_pdf: { pendiente: false, ruta: '', cantidad: 0, tipos: [] },
   });
 
   await page.goto('/', { waitUntil: 'load' });
@@ -273,6 +277,106 @@ test.describe('LiraLoud v3 — Motor Editor de Texto PDF en TypeScript puro', ()
       () => Boolean(((window as unknown as { __liraApp: EditorBridgeWindow }).__liraApp).modoEditorTextoActivo)
     );
     expect(activoSinOverlay).toBe(false);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('editar texto en el popup y cambiar de PDF o cerrar app levanta #modal-guardar-cambios-pdf', async ({ page }) => {
+    const { consoleErrors, pageErrors } = attachErrorListeners(page);
+    await prepararEntornoEditor(page);
+
+    // Conectar estado pendiente reactivo cuando se invoca editar_texto_pdf
+    await page.evaluate(() => {
+      const w = window as unknown as {
+        __pendienteEdicion?: boolean;
+        __liraApp?: EditorBridgeWindow & { rutaPDFActual?: string };
+        eel?: {
+          editar_texto_pdf?: (...args: unknown[]) => () => Promise<unknown>;
+          obtener_estado_cambios_pdf?: () => () => Promise<unknown>;
+          confirmar_guardado_pdf_rpc?: () => () => Promise<unknown>;
+          descartar_cambios_pdf_rpc?: () => () => Promise<unknown>;
+          cerrar_aplicacion_confirmado?: () => () => Promise<unknown>;
+          _exposed_functions?: Record<string, (arg: unknown) => void>;
+        };
+      };
+      w.__pendienteEdicion = false;
+      if (!w.eel) return;
+      const origEdit = w.eel.editar_texto_pdf;
+      const origConfirm = w.eel.confirmar_guardado_pdf_rpc;
+      const origDiscard = w.eel.descartar_cambios_pdf_rpc;
+
+      w.eel.editar_texto_pdf = (...args: unknown[]) => async () => {
+        w.__pendienteEdicion = true;
+        return origEdit ? origEdit(...args)() : { success: true };
+      };
+      w.eel.obtener_estado_cambios_pdf = () => async () => ({
+        pendiente: Boolean(w.__pendienteEdicion),
+        ruta: w.__liraApp?.rutaPDFActual || 'C:/libros/editor_v3.pdf',
+        cantidad: w.__pendienteEdicion ? 1 : 0,
+        tipos: w.__pendienteEdicion ? ['texto'] : [],
+      });
+      w.eel.confirmar_guardado_pdf_rpc = () => async () => {
+        w.__pendienteEdicion = false;
+        return origConfirm ? origConfirm()() : { success: true };
+      };
+      w.eel.descartar_cambios_pdf_rpc = () => async () => {
+        w.__pendienteEdicion = false;
+        return origDiscard ? origDiscard()() : { success: true, restaurado: true };
+      };
+    });
+
+    // 1. Editar texto desde el popup real
+    await page.locator('#btn-text-editor').click();
+    const bloque = page.locator('#lira-pdf-text-editor-layer .bloque-editable-pdf').first();
+    await expect(bloque).toBeVisible();
+    await bloque.click();
+
+    const popup = page.locator('#lira-editor-popup');
+    await expect(popup).toBeVisible();
+    await popup.locator('#editor-contenteditable').click();
+    await page.keyboard.type(' editado');
+    await popup.locator('.btn-guardar').click();
+    await expect(popup).toHaveCount(0);
+
+    // 2. Intentar cambiar de PDF debe levantar la advertencia de Guardado Seguro
+    await page.evaluate(() => {
+      const w = window as unknown as { __liraApp?: EditorBridgeWindow };
+      void w.__liraApp?.abrirDocumentoDesdeRuta?.('C:/libros/otro_documento.pdf');
+    });
+
+    const modal = page.locator('#modal-guardar-cambios-pdf');
+    await expect(modal).toBeVisible();
+
+    // 3. Elegir "Guardar cambios" confirma el guardado y carga el nuevo PDF
+    await page.click('#btn-pdf-guard-guardar');
+    await expect(modal).toBeHidden();
+    await page.waitForFunction(
+      () => (window as unknown as { __liraApp?: { rutaPDFActual?: string } }).__liraApp?.rutaPDFActual === 'C:/libros/otro_documento.pdf'
+    );
+
+    // 4. Simular nueva edición pendiente y cerrar app -> levanta advertencia y permite descartar
+    await page.evaluate(() => {
+      const w = window as unknown as {
+        __pendienteEdicion?: boolean;
+        eel?: { _exposed_functions?: Record<string, (arg: unknown) => void> };
+      };
+      w.__pendienteEdicion = true;
+      w.eel?._exposed_functions?.solicitar_confirmacion_cierre_pdf?.({
+        pendiente: true,
+        ruta: 'C:/libros/otro_documento.pdf',
+        cantidad: 1,
+        tipos: ['texto'],
+      });
+    });
+    await expect(modal).toBeVisible();
+    await page.click('#btn-pdf-guard-descartar');
+    await expect(modal).toBeHidden();
+
+    const calls = await getEelMockCalls(page);
+    expect(calls.some((c) => c.method === 'editar_texto_pdf')).toBe(true);
+    expect(calls.some((c) => c.method === 'confirmar_guardado_pdf_rpc')).toBe(true);
+    expect(calls.some((c) => c.method === 'descartar_cambios_pdf_rpc')).toBe(true);
+    expect(calls.some((c) => c.method === 'cerrar_aplicacion_confirmado')).toBe(true);
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
   });

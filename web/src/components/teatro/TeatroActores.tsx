@@ -1,5 +1,6 @@
 import { useStore } from '@nanostores/preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { $idiomaActual, t } from '../../i18n';
 import { traducirTextoLegacy } from '../../core/runtime/uiRuntimeOps';
 import {
   $busquedaActoresTeatro,
@@ -15,7 +16,55 @@ import {
   reordenarActoresTeatro,
   toggleActorIndividualTeatro,
 } from './teatroStore';
+import {
+  establecerModoCapturaTeatro,
+  iniciarModoMarcajeTeatro,
+  resolverColorDePersonaje,
+} from './teatroMarcajeStore';
+import {
+  esModoTeatroComic,
+  resolverModoCapturaEfectivoTeatro,
+} from './teatroMarcajePure';
+import { $modoCapturaTeatro } from './teatroState';
+import { $modoLectura } from '../../store';
 import { filtrarActoresPorTexto, type ActorTeatroUI } from './types';
+
+function IconoGloboDialogo() {
+  return (
+    <svg
+      className="svg-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style="width:15px; height:15px;"
+      aria-hidden="true"
+    >
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+    </svg>
+  );
+}
+
+function IconoPincelMarcaje() {
+  return (
+    <svg
+      className="svg-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style="width:14px; height:14px;"
+      aria-hidden="true"
+    >
+      <path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z" />
+      <path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7" />
+    </svg>
+  );
+}
 
 function IconoRayoActor() {
   return (
@@ -54,6 +103,8 @@ function IconoEditarActor() {
 interface FilaActorProps {
   personaje: string;
   data: ActorTeatroUI;
+  mostrarPincel: boolean;
+  esModoComic: boolean;
   arrastrando: boolean;
   onDragStartFila: (p: string) => void;
   onDragEndFila: () => void;
@@ -63,11 +114,14 @@ interface FilaActorProps {
 function FilaActor({
   personaje,
   data,
+  mostrarPincel,
+  esModoComic,
   arrastrando,
   onDragStartFila,
   onDragEndFila,
   onDropFila,
 }: FilaActorProps) {
+  useStore($idiomaActual);
   return (
     <div
       className={`fila-termino fila-actor${arrastrando ? ' dragging' : ''}`}
@@ -91,7 +145,13 @@ function FilaActor({
           style="display:flex; flex-direction:column; cursor:pointer; flex:1; min-width:0;"
           onClick={() => prepararEdicionActorTeatro(personaje)}
         >
-          <span style="font-weight:700; color:var(--ui-ink);">{personaje}</span>
+          <span style="font-weight:700; color:var(--ui-ink); display:flex; align-items:center; gap:6px;">
+            <span
+              style={`display:inline-block; width:10px; height:10px; border-radius:50%; background:${data.color || resolverColorDePersonaje(personaje)}; flex-shrink:0;`}
+              aria-hidden="true"
+            />
+            {personaje}
+          </span>
           <span className="badge-voz-actor">
             <IconoRayoActor />
             {data.voz.replace('Local-', '')}
@@ -100,16 +160,44 @@ function FilaActor({
       </div>
 
       <div style="display:flex; gap:10px; align-items:center;">
+        {(mostrarPincel || esModoComic) && (
+          <button
+            type="button"
+            className="btn-editar-term btn-pincel-teatro"
+            data-testid={
+              esModoComic
+                ? `btn-globo-teatro-${personaje}`
+                : `btn-pincel-teatro-${personaje}`
+            }
+            title={
+              esModoComic
+                ? 'Seleccionar globos de diálogo de este personaje'
+                : 'Marcar diálogos de este personaje en el texto'
+            }
+            aria-label={
+              esModoComic
+                ? `Seleccionar globos de ${personaje}`
+                : `Marcar diálogos de ${personaje}`
+            }
+            style={`background:none; border:none; padding:2px; cursor:pointer; color:${data.color || resolverColorDePersonaje(personaje)}; display:inline-flex; align-items:center;`}
+            onClick={(e) => {
+              e.stopPropagation();
+              void iniciarModoMarcajeTeatro(personaje);
+            }}
+          >
+            {esModoComic ? <IconoGloboDialogo /> : <IconoPincelMarcaje />}
+          </button>
+        )}
         <span
           className="btn-editar-term"
-          title="Editar"
+          title={t('ttl-editar', 'Editar')}
           onClick={() => prepararEdicionActorTeatro(personaje)}
         >
           <IconoEditarActor />
         </span>
         <span
           className="btn-borrar-term"
-          title="Eliminar"
+          title={t('ttl-eliminar', 'Eliminar')}
           onClick={() => void borrarActorTeatro(personaje)}
         >
           ✕
@@ -120,9 +208,14 @@ function FilaActor({
 }
 
 export function TeatroActores() {
+  useStore($idiomaActual);
   const db = useStore($dbTeatro);
   const obraActual = useStore($obraActualTeatro);
   const filtro = useStore($busquedaActoresTeatro);
+  const modoCaptura = useStore($modoCapturaTeatro);
+  const modoLectura = useStore($modoLectura);
+  const esComic = esModoTeatroComic(modoLectura);
+  const modoEfectivo = resolverModoCapturaEfectivoTeatro(modoLectura, modoCaptura);
   const [draggingActor, setDraggingActor] = useState<string | null>(null);
   const dragActorRef = useRef<string | null>(null);
 
@@ -173,19 +266,62 @@ export function TeatroActores() {
       </div>
 
       <div className="add-termino-box teatro-box">
-        <div style="display: flex; gap: 8px; flex-direction: column;">
-          <div
-            className="modo-captura-badge"
-            style="color: var(--ui-ink); background: var(--ui-accent-warm-tint); border-color: var(--ui-divider); margin-bottom: 4px;"
-          >
-            <span
-              className="modo-captura-dot"
-              style="background: var(--ui-accent-warm); box-shadow: 0 0 6px var(--ui-divider);"
-            />
-            <span data-i18n="lbl-modo-captura-teatro">
-              <b>Modo Captura:</b> Haz clic en el personaje en el texto para
-              copiarlo.
-            </span>
+        <div className="teatro-add-form">
+          <div className="teatro-modo-captura-row">
+            {esComic ? (
+              <span
+                id="btn-teatro-modo-comic"
+                data-testid="btn-teatro-modo-comic"
+                className="btn-teatro-modo-captura is-active"
+                title={t('teatro-ttl-modo-comic-globos', 'En modo cómic el reparto funciona por selección de globos de diálogo')}
+              >
+                <IconoGloboDialogo />
+                <span>Globos</span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                id="btn-teatro-modo-captura"
+                data-testid="btn-teatro-modo-captura"
+                className={`btn-teatro-modo-captura${modoEfectivo === 'marcaje' ? ' is-active' : ''}`}
+                title={
+                  modoEfectivo === 'marcaje'
+                    ? t('teatro-ttl-logica-marcaje', 'Lógica actual: Por Marcaje (pincel). Clic para cambiar a captura por dos puntos (Nombre:)')
+                    : t('teatro-ttl-logica-dos-puntos', 'Lógica actual: Por dos puntos (Nombre:). Clic para cambiar a marcaje con pincel')
+                }
+                onClick={() =>
+                  void establecerModoCapturaTeatro(
+                    modoEfectivo === 'marcaje' ? 'dos_puntos' : 'marcaje'
+                  )
+                }
+              >
+                {modoEfectivo === 'marcaje' ? (
+                  <>
+                    <IconoPincelMarcaje />
+                    <span>{t('teatro-btn-marcaje', 'Marcaje')}</span>
+                  </>
+                ) : (
+                  <span>{t('teatro-btn-nombre', 'Nombre:')}</span>
+                )}
+              </button>
+            )}
+            <div className="modo-captura-badge teatro-modo-captura-badge">
+              <span className="modo-captura-dot" />
+              {esComic ? (
+                <span key="badge-globos">
+                  <b>{t('teatro-badge-globos-titulo', 'Modo Globos:')}</b> {t('teatro-badge-globos-desc', 'Toca el globo del personaje y haz clic sobre sus globos de diálogo.')}
+                </span>
+              ) : modoEfectivo === 'marcaje' ? (
+                <span key="badge-marcaje">
+                  <b>{t('teatro-badge-marcaje-titulo', 'Modo Marcaje:')}</b> {t('teatro-badge-marcaje-desc', 'Toca el pincel del personaje y marca Inicio → Fin en el texto.')}
+                </span>
+              ) : (
+                <span key="badge-dos-puntos" data-i18n="lbl-modo-captura-teatro">
+                  <b>Modo Captura:</b> Haz clic en el personaje en el texto para
+                  copiarlo.
+                </span>
+              )}
+            </div>
           </div>
           <input
             type="text"
@@ -239,6 +375,8 @@ export function TeatroActores() {
               key={personaje}
               personaje={personaje}
               data={data}
+              mostrarPincel={modoEfectivo === 'marcaje'}
+              esModoComic={esComic}
               arrastrando={draggingActor === personaje}
               onDragStartFila={(p) => {
                 dragActorRef.current = p;

@@ -1,4 +1,3 @@
-import { traducirTextoExportLegacy } from '../../core/runtime/exportadorRuntime';
 import type { EstadoExportadorMP3, ModoCorteMp3 } from './exportadorMP3Pure';
 import {
   abrirComboMp3,
@@ -10,6 +9,7 @@ import {
   iniciarDescargaFinal,
   previsualizarPagina,
   seleccionarComboMp3,
+  traducirTextoExport,
 } from './exportadorMP3Store';
 
 interface PreviewCajaProps {
@@ -121,7 +121,7 @@ function AccionesEstadoMp3({ estado }: { estado: EstadoExportadorMP3 }) {
       <div style="display: flex; gap: 10px; margin-top: 20px;">
         <button type="button" id="btn-cancelar-exportacion" className="btn-export-cancel" onClick={() => void cerrarModalDescarga()}>
           {estado.exportandoMp3 ? (
-            <span key="detener">{traducirTextoExportLegacy('btn-detener-exportacion', 'Detener exportación')}</span>
+            <span key="detener">{traducirTextoExport('btn-detener-exportacion', 'Detener exportación')}</span>
           ) : (
             <span key="cancelar" data-i18n="btn-cancelar">Cancelar</span>
           )}

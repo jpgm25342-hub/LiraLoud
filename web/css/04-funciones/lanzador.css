@@ -94,30 +94,30 @@ body.ui-dark-mode #lira-bienvenida {
 
 .lanzador-card:hover {
     transform: translateY(-4px) scale(1.02);
-    background: var(--ui-hover-bg) !important;
-    color: var(--ui-hover-ink) !important;
-    border-color: var(--ui-hover-ink) !important;
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    border-color: var(--ui-hover-ink);
     box-shadow: var(--ui-shadow-lg);
 }
 
 .lanzador-card:hover .svg-main {
-    fill: var(--ui-hover-svg-main) !important;
+    fill: var(--ui-hover-svg-main);
 }
 
 .lanzador-card:hover .svg-sec {
-    fill: var(--ui-hover-svg-sec) !important;
+    fill: var(--ui-hover-svg-sec);
 }
 
 .lanzador-card:hover .svg-ter {
-    fill: var(--ui-hover-svg-ter) !important;
+    fill: var(--ui-hover-svg-ter);
 }
 
 .lanzador-card:hover .svg-bg {
-    fill: var(--ui-hover-svg-bg) !important;
+    fill: var(--ui-hover-svg-bg);
 }
 
 .lanzador-card:hover .svg-accent {
-    fill: var(--ui-hover-svg-accent) !important;
+    fill: var(--ui-hover-svg-accent);
 }
 
 .lanzador-card:hover::before {
@@ -135,9 +135,9 @@ body.ui-dark-mode .lanzador-card {
 }
 
 body.ui-dark-mode .lanzador-card:hover {
-    background: var(--ui-hover-bg) !important;
-    border-color: var(--ui-divider) !important;
-    color: var(--ui-hover-ink) !important;
+    background: var(--ui-hover-bg);
+    border-color: var(--ui-divider);
+    color: var(--ui-hover-ink);
     box-shadow: var(--ui-shadow-lg);
 }
 
@@ -408,3 +408,4 @@ body.ui-dark-mode .lanzador-estado.error {
         gap: 12px;
     }
 }
+

@@ -11,7 +11,19 @@ import type {
   OpcionesCrearProxyEel,
   PyWebViewApiLike,
 } from './types';
-import type { EelBridge } from '../types/bridge';
+import type {
+  AudioSfxDataUrlResponse,
+  AudioSfxImportResponse,
+  AudioSfxListaResponse,
+  EelBridge,
+  EscenasVinietasResponse,
+  GloboEditable,
+  ImagenVinietaEscaladaResponse,
+  LayoutEditableComicResponse,
+  PdfBBox,
+  PuntoNorm,
+  VinietaEditable,
+} from '../types/bridge';
 
 const defaultWrappedCallbackMaps = new WeakSet<object>();
 let colaEspera: Array<(api: PyWebViewApiLike) => void> = [];
@@ -280,4 +292,162 @@ export function inicializarWebviewBridge(): EelProxyApi | null {
   instalarPuenteE2ESiActivo();
   window.dispatchEvent(new Event('lira:bridge-listo'));
   return eelProxy;
+}
+
+export async function obtenerEscenasVinietasPaginaBridge(
+  numPagina: number,
+  direccion: string | null = null,
+  forzar = false
+): Promise<EscenasVinietasResponse | null> {
+  const eel = getEelBridge();
+  const fn = eel?.obtener_escenas_vinietas_pagina;
+  if (typeof fn !== 'function') return null;
+  try {
+    const res = await fn(numPagina, direccion, forzar)();
+    sincronizarDireccionComicBridge(res?.direccion);
+    return res;
+  } catch (err) {
+    console.warn('[secuenciaVinietas] Error en obtener_escenas_vinietas_pagina:', err);
+    return null;
+  }
+}
+
+export async function obtenerImagenVinietaEscaladaBridge(
+  numPagina: number,
+  bboxNorm: PdfBBox,
+  maxAncho = 1600,
+  maxAlto = 1080,
+  puntosNorm: PuntoNorm[] | null = null
+): Promise<ImagenVinietaEscaladaResponse | null> {
+  const eel = getEelBridge();
+  const fn = eel?.obtener_imagen_vinieta_escalada;
+  if (typeof fn !== 'function') return null;
+  try {
+    return await fn(numPagina, bboxNorm, maxAncho, maxAlto, puntosNorm)();
+  } catch (err) {
+    console.warn('[secuenciaVinietas] Error en obtener_imagen_vinieta_escalada:', err);
+    return null;
+  }
+}
+
+export function sincronizarDireccionComicBridge(direccion?: string | null): void {
+  if (typeof window === 'undefined' || !direccion) return;
+  const norm = direccion.trim().toLowerCase();
+  if (norm !== 'ltr' && norm !== 'rtl') return;
+  (window as unknown as { direccionComic?: string }).direccionComic = norm;
+}
+
+export function leerDireccionComicBridge(): string | null {
+  if (typeof window === 'undefined') return null;
+  const win = window as unknown as { direccionComic?: string };
+  const norm = typeof win.direccionComic === 'string' ? win.direccionComic.trim().toLowerCase() : '';
+  return norm === 'ltr' || norm === 'rtl' ? norm : null;
+}
+
+export function sincronizarPaginaVisorBridge(numPagina: number): void {
+  if (typeof window === 'undefined') return;
+  const win = window as unknown as { irAPagina?: (p: number) => void };
+  if (typeof win.irAPagina === 'function') {
+    win.irAPagina(numPagina);
+  }
+}
+
+
+async function invocarLayoutComic(
+  nombre: string,
+  ejecutar: (eel: EelBridge) => Promise<LayoutEditableComicResponse> | undefined
+): Promise<LayoutEditableComicResponse | null> {
+  const eel = getEelBridge();
+  if (!eel) return null;
+  try {
+    return (await ejecutar(eel)) ?? null;
+  } catch (err) {
+    console.warn(`[editorVinietas] Error en ${nombre}:`, err);
+    return null;
+  }
+}
+
+export function obtenerLayoutEditableComicBridge(
+  numPagina: number,
+  direccion: string | null = null
+): Promise<LayoutEditableComicResponse | null> {
+  return invocarLayoutComic('obtener_layout_editable_comic', (eel) =>
+    typeof eel.obtener_layout_editable_comic === 'function'
+      ? eel.obtener_layout_editable_comic(numPagina, direccion)()
+      : undefined
+  );
+}
+
+export function guardarLayoutEditableComicBridge(
+  numPagina: number,
+  vinietas: VinietaEditable[],
+  globos: GloboEditable[],
+  direccion: string | null = null
+): Promise<LayoutEditableComicResponse | null> {
+  return invocarLayoutComic('guardar_layout_editable_comic', (eel) =>
+    typeof eel.guardar_layout_editable_comic === 'function'
+      ? eel.guardar_layout_editable_comic(numPagina, vinietas, globos, direccion)()
+      : undefined
+  );
+}
+
+export function restaurarLayoutEditableComicBridge(
+  numPagina: number,
+  direccion: string | null = null
+): Promise<LayoutEditableComicResponse | null> {
+  return invocarLayoutComic('restaurar_layout_editable_comic', (eel) =>
+    typeof eel.restaurar_layout_editable_comic === 'function'
+      ? eel.restaurar_layout_editable_comic(numPagina, direccion)()
+      : undefined
+  );
+}
+
+export async function establecerComicSoloGlobosBridge(activo: boolean): Promise<void> {
+  const fn = getEelBridge()?.establecer_comic_solo_globos;
+  if (typeof fn !== 'function') return;
+  try {
+    await Promise.resolve(fn(activo)());
+  } catch {
+    // Silencioso en modo degradado o sin bridge activo
+  }
+}
+
+export async function listarAudiosSfxComicBridge(): Promise<AudioSfxListaResponse | null> {
+  const fn = getEelBridge()?.listar_audios_sfx_comic_rpc;
+  if (typeof fn !== 'function') return null;
+  try {
+    return (await fn()()) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function seleccionarEImportarAudioSfxComicBridge(): Promise<AudioSfxImportResponse | null> {
+  const fn = getEelBridge()?.seleccionar_e_importar_audio_sfx_comic;
+  if (typeof fn !== 'function') return null;
+  try {
+    return (await fn()()) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function obtenerAudioSfxComicBridge(archivo: string): Promise<AudioSfxDataUrlResponse | null> {
+  const fn = getEelBridge()?.obtener_audio_sfx_comic_rpc;
+  if (typeof fn !== 'function') return null;
+  try {
+    return (await fn(archivo)()) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function eliminarAudioSfxComicBridge(archivo: string): Promise<AudioSfxListaResponse | null> {
+  const fn = getEelBridge()?.eliminar_audio_sfx_comic_rpc;
+  if (typeof fn !== 'function') return null;
+  try {
+    return (await fn(archivo)()) ?? null;
+  } catch {
+    return null;
+  }
 }

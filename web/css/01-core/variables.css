@@ -68,6 +68,11 @@
     --ui-accent-pulse-start: 0 0 0 0 rgba(124, 86, 60, 0.55);
     --ui-accent-pulse-mid: 0 0 0 8px rgba(124, 86, 60, 0);
     --ui-accent-pulse-end: 0 0 0 0 rgba(124, 86, 60, 0);
+    /* --- Contraste exclusivo del Tutorial (color complementario por paleta) --- */
+    --ui-contraste: #1d63b8;
+    --ui-contraste-tint: rgba(29, 99, 184, 0.14);
+    --ui-contraste-pulse-start: 0 0 0 0 rgba(29, 99, 184, 0.55);
+    --ui-contraste-pulse-mid: 0 0 0 9px rgba(29, 99, 184, 0);
     --ui-highlight-line-bg: #f5edd6;
     --ui-spinner-track: rgba(92, 90, 86, 0.18);
     --ui-scrollbar-thumb: rgba(92, 90, 86, 0.28);
@@ -162,6 +167,10 @@
     --ui-border-strong: #94a3b8;
     --ui-panel-glass: rgba(255, 255, 255, 0.94);
     --ui-highlight-line-bg: #eaf1f8;
+    --ui-contraste: #c2590a;
+    --ui-contraste-tint: rgba(194, 89, 10, 0.14);
+    --ui-contraste-pulse-start: 0 0 0 0 rgba(194, 89, 10, 0.55);
+    --ui-contraste-pulse-mid: 0 0 0 9px rgba(194, 89, 10, 0);
 }
 
 /* -------------------------------------------------------------------------
@@ -206,6 +215,10 @@
     --ui-border-strong: #94ad9d;
     --ui-panel-glass: rgba(249, 251, 249, 0.94);
     --ui-highlight-line-bg: #e2efe7;
+    --ui-contraste: #9f2b68;
+    --ui-contraste-tint: rgba(159, 43, 104, 0.14);
+    --ui-contraste-pulse-start: 0 0 0 0 rgba(159, 43, 104, 0.55);
+    --ui-contraste-pulse-mid: 0 0 0 9px rgba(159, 43, 104, 0);
 }
 
 /* -------------------------------------------------------------------------
@@ -250,6 +263,10 @@
     --ui-border-strong: #a399ba;
     --ui-panel-glass: rgba(251, 250, 253, 0.94);
     --ui-highlight-line-bg: #ebe6f5;
+    --ui-contraste: #b4690e;
+    --ui-contraste-tint: rgba(180, 105, 14, 0.14);
+    --ui-contraste-pulse-start: 0 0 0 0 rgba(180, 105, 14, 0.55);
+    --ui-contraste-pulse-mid: 0 0 0 9px rgba(180, 105, 14, 0);
 }
 
 /* -------------------------------------------------------------------------
@@ -303,6 +320,7 @@ body.ui-dark-mode {
     --ui-border: #3a4350;
     --ui-border-strong: #556070;
     --ui-border-subtle: rgba(255, 255, 255, 0.12);
+    --ui-transparent: transparent;
     --ui-backdrop: rgba(0, 0, 0, 0.65);
     --ui-backdrop-strong: rgba(0, 0, 0, 0.8);
     --ui-backdrop-subtle: rgba(0, 0, 0, 0.45);
@@ -321,6 +339,11 @@ body.ui-dark-mode {
     --ui-accent-pulse-start: 0 0 0 0 rgba(201, 209, 217, 0.55);
     --ui-accent-pulse-mid: 0 0 0 8px rgba(201, 209, 217, 0);
     --ui-accent-pulse-end: 0 0 0 0 rgba(201, 209, 217, 0);
+    /* --- Contraste exclusivo del Tutorial (Acromático de alto contraste) --- */
+    --ui-contraste: #ffffff;
+    --ui-contraste-tint: rgba(255, 255, 255, 0.16);
+    --ui-contraste-pulse-start: 0 0 0 0 rgba(255, 255, 255, 0.6);
+    --ui-contraste-pulse-mid: 0 0 0 9px rgba(255, 255, 255, 0);
     --ui-highlight-line-bg: #1f242c;
     --ui-spinner-track: rgba(255, 255, 255, 0.12);
     --ui-scrollbar-thumb: rgba(201, 209, 217, 0.25);

@@ -13,8 +13,8 @@
 
 /* Hover: Fondo interactivo verde global y acento café cálido */
 #panel-diccionario .fila-termino:hover {
-    background-color: var(--ui-hover-bg) !important;
-    border-left-color: var(--ui-accent-warm) !important;
+    background-color: var(--ui-hover-bg);
+    border-left-color: var(--ui-accent-warm);
     transform: translateX(3px); /* Desplazamiento socrático igual al teatro */
     box-shadow: 2px 2px 8px var(--ui-divider);
 }
@@ -23,13 +23,13 @@
 #panel-diccionario .fila-termino.dragging {
     opacity: 0.4;
     background: var(--ui-card);
-    border: 2px dashed var(--ui-accent-warm) !important;
+    border: 2px dashed var(--ui-accent-warm);
     transform: scale(0.98);
 }
 
 /* Evitar Bug de desplazamiento horizontal */
 #tabla-terminos {
-    overflow-x: hidden !important;
+    overflow-x: hidden;
     overflow-y: auto;
     width: 100%;
     box-sizing: border-box;
@@ -38,18 +38,18 @@
 /* --- PANTALLA DE CARGA INICIAL --- */
 
 #pantalla-carga {
-    display: flex !important;
-    opacity: 1 !important;
-    visibility: visible !important;
+    display: flex;
+    opacity: 1;
+    visibility: visible;
     /* Evitamos que cualquier animación externa lo oculte */
-    animation: none !important;
-    transition: opacity 0.5s ease-out !important;
-    z-index: 2147483647 !important;
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
+    animation: none;
+    transition: opacity 0.5s ease-out;
+    z-index: 2147483647;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
 }
 
 .spinner-carga {
@@ -67,7 +67,8 @@
 }
 
 /* Estilos para el HUD de carga */
-.log-cargando { color: var(--ui-ink-muted) !important; } /* Proceso en curso */
-.log-exito { color: var(--ui-hover-ink) !important; font-weight: bold; } /* Listo */
-.log-error { color: var(--ui-accent-warm) !important; font-weight: bold; } /* Falla */
-.log-info { color: var(--ui-ink) !important; } /* Info técnica */
+.log-cargando { color: var(--ui-ink-muted); } /* Proceso en curso */
+.log-exito { color: var(--ui-hover-ink); font-weight: bold; } /* Listo */
+.log-error { color: var(--ui-accent-warm); font-weight: bold; } /* Falla */
+.log-info { color: var(--ui-ink); } /* Info técnica */
+

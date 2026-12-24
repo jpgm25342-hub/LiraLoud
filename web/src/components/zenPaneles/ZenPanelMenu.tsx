@@ -1,7 +1,9 @@
 import {
+  abrirModalBiblioteca,
   cerrarOtrasFuncionesPrincipales,
   toggleZenMenu,
 } from '../../engines/herramientas';
+import { abrirModalOrganizarPdf } from '../organizarPdf/organizarPdfState';
 import { abrirDiccionario } from '../diccionario';
 import { abrirModalDescarga } from '../exportadorMP3';
 import { abrirModalIA } from '../liraAI';
@@ -15,12 +17,14 @@ import {
   ZenDetailsZoom,
 } from './ZenMenuDesplegables';
 import {
+  IconoZenBiblioteca,
   IconoZenBuscar,
   IconoZenCrearNota,
   IconoZenDescarga,
   IconoZenDiccionario,
   IconoZenGestorNotas,
   IconoZenIa,
+  IconoZenOrganizarPdf,
   IconoZenTeatro,
 } from './ZenPanelMenuIconos';
 
@@ -41,6 +45,20 @@ export function ZenPanelMenu() {
         Funciones Principales
       </h5>
       <div className="zen-grid-menu">
+        <div className="zen-grid-item">
+          <button type="button" className="zen-icon-btn" id="btn-zen-biblioteca" onClick={() => { abrirModalBiblioteca(); cerrarOtrasFuncionesPrincipales('biblioteca'); toggleZenMenu(false); }} title="Abrir Biblioteca de Libros" data-i18n-title="ttl-zen-biblioteca">
+            <IconoZenBiblioteca />
+          </button>
+          <span className="zen-btn-label" data-i18n="lbl-zen-biblioteca">Biblioteca</span>
+        </div>
+
+        <div className="zen-grid-item">
+          <button type="button" className="zen-icon-btn" id="btn-zen-organizar-pdf" onClick={() => { abrirModalOrganizarPdf(); cerrarOtrasFuncionesPrincipales('organizar_pdf'); toggleZenMenu(false); }} title="Organizar PDF" data-i18n-title="ttl-zen-organizar-pdf">
+            <IconoZenOrganizarPdf />
+          </button>
+          <span className="zen-btn-label" data-i18n="lbl-zen-organizar-pdf">Organizar</span>
+        </div>
+
         <div className="zen-grid-item">
           <button type="button" className="zen-icon-btn" id="btn-zen-descarga-mp3" onClick={() => { abrirModalDescarga(); cerrarOtrasFuncionesPrincipales('mp3'); toggleZenMenu(false); }} title="Guardar MP3" data-i18n-title="btn-guardar-mp3">
             <IconoZenDescarga />

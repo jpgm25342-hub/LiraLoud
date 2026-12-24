@@ -5,7 +5,7 @@
 ; ============================================================
 
 #ifndef AppVersion
-  #define AppVersion "2.0.0"
+  #define AppVersion "2.1.0"
 #endif
 #ifndef DistDir
   #define DistDir "dist\LiraLoud"
@@ -111,7 +111,7 @@ Name: "{app}\piper_voices"
 
 [Files]
 ; Aplicacion compilada (exe + _internal + web\LiraLoud.ico + ffmpeg ya preparado), excluyendo datos personales de pruebas locales
-Source: "{#DistDir}\*"; DestDir: "{app}"; Excludes: "api_keys.json,ajustes_lectura.json,tutorial_estado.json,biblioteca.json,favoritos.json,voz_default.json,atajos.json,libros_reglas.json,prompts_personalizados.json,kokoro_blends.json,pocket_clones.json,hf_token.json,.hf_token,.github_token,traducciones_cache.json,*.log,*.log.*,*.lock,*.pyc,__pycache__\*,lira_db\*,lira_capturas\*,lira_notas\*,temp_converted\*,cache_layout\*,piper_voices\*,kokoro_models\*,pocket_models\*,whisper_models\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#DistDir}\*"; DestDir: "{app}"; Excludes: "api_keys.json,ajustes_lectura.json,tutorial_estado.json,biblioteca.json,favoritos.json,voz_default.json,atajos.json,libros_reglas.json,prompts_personalizados.json,kokoro_blends.json,pocket_clones.json,hf_token.json,.hf_token,.github_token,traducciones_cache.json,traduccion_doc_memoria.json,*.map,_internal\web\src\*,*.log,*.log.*,*.lock,*.pyc,__pycache__\*,lira_db\*,lira_capturas\*,lira_notas\*,temp_converted\*,cache_layout\*,piper_voices\*,kokoro_models\*,pocket_models\*,whisper_models\*"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; Documentacion legal y licencias traducidas
 Source: "LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "TERMINOS_Y_CONDICIONES.txt"; DestDir: "{app}"; Flags: ignoreversion

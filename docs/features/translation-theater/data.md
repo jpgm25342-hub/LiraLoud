@@ -9,7 +9,7 @@ sources:
   - web/src/components/teatro/types.ts
   - web/src/components/traduccion/traduccionDocStore.ts
   - web/src/components/config/types.ts
-verified: 347c70e
+verified: ed42828
 status: current
 ---
 
@@ -17,7 +17,7 @@ status: current
 
 This document details the persistent storage schemas, in-memory structures, and relationships governing translation caching, multi-voice theater casting, and abbreviation substitution dictionaries.
 
-## Entity-Relationship Diagram
+- **In-Place PDF Translation Memory (`traduccion_doc_memoria.json`)**: Managed by `backend/documento/traduccion_pdf/memoria.py`, tracks already-translated page numbers per `(pdf_path, destino)` key using atomic writes (`_guardar_memoria_atomica`) and supports snapshot/restore (`obtener_snapshot_memoria_pdf`, `restaurar_snapshot_memoria_pdf`).
 
 ```mermaid
 erDiagram

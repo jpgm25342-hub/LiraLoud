@@ -1,0 +1,1644 @@
+/* LiraLoud - Módulo Biblioteca visual por carriles (100% tokens semánticos --ui-*) */
+
+.bib-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 110000;
+    background: var(--ui-backdrop-strong);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    padding: 18px;
+    box-sizing: border-box;
+}
+
+.bib-modal-shell {
+    position: relative;
+    width: 100%;
+    max-width: 1360px;
+    height: 100%;
+    background: var(--ui-panel);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-border);
+    border-radius: 16px;
+    box-shadow: var(--ui-shadow-modal);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.bib-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 20px;
+    background: var(--ui-card);
+    border-bottom: 1px solid var(--ui-border-subtle);
+    flex-wrap: wrap;
+}
+
+.bib-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.bib-brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--ui-accent-warm);
+    color: var(--ui-control-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.bib-brand-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.bib-brand-icon .svg-icon-biblioteca {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+    stroke: none;
+    display: block;
+    flex-shrink: 0;
+}
+
+.bib-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ui-ink);
+}
+
+.bib-subtitle {
+    margin: 2px 0 0;
+    font-size: 0.8rem;
+    color: var(--ui-ink-muted);
+}
+
+.bib-search-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 320px;
+    max-width: 540px;
+}
+
+.bib-search-input-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.bib-search-icon {
+    position: absolute;
+    left: 12px;
+    color: var(--ui-ink-muted);
+    display: flex;
+    pointer-events: none;
+}
+
+.bib-search-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.bib-search-input {
+    width: 100%;
+    padding: 9px 34px 9px 36px;
+    border-radius: 10px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-input-bg);
+    color: var(--ui-ink);
+    font-size: 0.9rem;
+    outline: none;
+}
+
+.bib-search-input:focus {
+    border-color: var(--ui-active-bg);
+    box-shadow: var(--ui-focus-ring);
+}
+
+.bib-search-clear {
+    position: absolute;
+    right: 8px;
+    background: var(--ui-transparent);
+    border: none;
+    color: var(--ui-ink-muted);
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    border-radius: 6px;
+}
+
+.bib-search-clear:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.bib-search-clear svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    display: block;
+}
+
+.bib-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bib-icon-action {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 10px;
+    background:  var(--ui-control-bg);
+    color: var(--ui-active-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.bib-icon-action:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.bib-icon-action svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    display: block;
+}
+
+.bib-toolbar {
+    padding: 10px 20px;
+    background: var(--ui-panel);
+    border-bottom: 1px solid var(--ui-border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.bib-format-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.bib-tab-btn {
+    padding: 7px 14px;
+    border-radius: 10px;
+    background: var(--ui-card);
+    color: var(--ui-ink);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.bib-tab-btn:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.bib-tab-btn.activo {
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+    border-color: var(--ui-control-bg);
+}
+
+.bib-filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.bib-filter-pill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.bib-filter-pill:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.bib-filter-pill.activo {
+    background: var(--ui-control-bg);
+    color: var(--ui-active-ink);
+}
+
+.bib-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 22px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.bib-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 500;
+}
+
+.bib-banner svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.bib-banner-warning {
+    background: var(--ui-accent-warm-tint);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-accent-warm);
+}
+
+.bib-banner-error {
+    background: var(--ui-danger-tint);
+    color: var(--ui-danger);
+    border: 1px solid var(--ui-danger);
+}
+
+/* Hero Banner destacado */
+.bib-hero {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 22px;
+    padding: 20px;
+    border-radius: 16px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-border);
+    box-shadow: var(--ui-shadow-sm);
+    align-items: center;
+}
+
+.bib-hero-cover {
+    width: 160px;
+    height: 230px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--ui-shadow-md);
+    background: var(--ui-elevated);
+}
+
+.bib-hero-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.bib-hero-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.bib-hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.bib-hero-title {
+    margin: 0;
+    font-size: 1.55rem;
+    line-height: 1.2;
+    color: var(--ui-ink);
+}
+
+.bib-hero-author {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--ui-ink-muted);
+    font-weight: 500;
+}
+
+.bib-hero-synopsis {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ui-ink-muted);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.bib-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+/* Carriles horizontales del catálogo */
+.bib-shelf {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.bib-shelf-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.bib-shelf-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.bib-shelf-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--ui-ink);
+}
+
+.bib-shelf-reason {
+    font-size: 0.78rem;
+    color: var(--ui-ink-muted);
+    background: var(--ui-elevated);
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.bib-shelf-controls {
+    display: flex;
+    gap: 6px;
+}
+
+.bib-scroll-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 999px;
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.bib-scroll-btn:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.bib-scroll-btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    display: block;
+}
+
+.bib-shelf-track {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding: 4px 2px 10px;
+    scroll-snap-type: x proximity;
+}
+
+.bib-shelf-track::-webkit-scrollbar {
+    height: 6px;
+}
+
+.bib-shelf-track::-webkit-scrollbar-thumb {
+    background: var(--ui-scrollbar-thumb);
+    border-radius: 999px;
+}
+
+.bib-results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 16px;
+}
+
+.bib-results-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.bib-results-subsection {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.bib-subsection-title {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--ui-ink-muted);
+}
+
+.bib-external-section {
+    margin-top: 8px;
+    padding: 18px;
+    border-radius: 14px;
+    background: var(--ui-canvas);
+    border: 1px dashed var(--ui-border-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.bib-external-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.bib-external-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ui-ink);
+}
+
+.bib-external-sub {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--ui-ink-muted);
+}
+
+/* Tarjeta de libro */
+.bib-card {
+    flex: 0 0 168px;
+    scroll-snap-align: start;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-border-subtle);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.bib-card:hover,
+.bib-card:focus-visible {
+    transform: translateY(-4px);
+    box-shadow: var(--ui-shadow-md);
+    border-color: var(--ui-hover-ink);
+    outline: none;
+}
+
+.bib-card-cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    background: var(--ui-elevated);
+    overflow: hidden;
+}
+
+.bib-card-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.bib-card-cover-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--ui-subcard);
+    color: var(--ui-ink);
+    padding: 12px;
+    box-sizing: border-box;
+}
+
+.bib-cover-icon svg {
+    width: 30px;
+    height: 30px;
+    color: var(--ui-accent-warm);
+}
+
+.bib-cover-initials {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--ui-ink);
+}
+
+.bib-badge {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.bib-badge-local {
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+}
+
+.bib-badge-leible {
+    background: var(--ui-control-bg);
+    color: var(--ui-control-ink);
+}
+
+.bib-badge-catalogo {
+    background: var(--ui-panel-glass);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-border);
+}
+
+.bib-badge-pagina {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: var(--ui-panel-glass);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-border);
+}
+
+.bib-card-fav-btn {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-panel-glass);
+    color: var(--ui-ink-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.bib-card-fav-btn:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.bib-card-fav-btn.activo {
+    color: var(--ui-star);
+    filter: var(--ui-star-glow);
+}
+
+.bib-card-fav-btn svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    display: block;
+}
+
+.bib-card-meta {
+    padding: 10px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.bib-card-title {
+    margin: 0;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--ui-ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.25;
+}
+
+.bib-card-author {
+    margin: 0;
+    font-size: 0.76rem;
+    color: var(--ui-ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Botones reutilizables */
+.bib-btn-primary,
+.bib-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 15px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--ui-transparent);
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.bib-btn-primary {
+    background:  var(--ui-control-bg);
+    color: var(--ui-active-ink);
+}
+
+.bib-btn-primary:hover:not(:disabled) {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.bib-btn-primary:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.bib-btn-secondary {
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+}
+
+.bib-btn-secondary:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.bib-btn-secondary.activo {
+    background: var(--ui-active-tint);
+    border-color: var(--ui-active-border);
+    color: var(--ui-ink);
+}
+
+.bib-btn-primary svg,
+.bib-btn-secondary svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    display: block;
+}
+
+.bib-chip,
+.bib-topic-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+}
+
+.bib-chip {
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-border);
+}
+
+.bib-topic-pill {
+    background: var(--ui-accent-warm-tint);
+    color: var(--ui-ink);
+}
+
+/* Detalle overlay */
+.bib-detail-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background: var(--ui-backdrop);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.bib-detail-panel {
+    position: relative;
+    width: 100%;
+    max-width: 760px;
+    max-height: 90%;
+    overflow-y: auto;
+    background: var(--ui-panel);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-border);
+    border-radius: 16px;
+    box-shadow: var(--ui-shadow-modal);
+    padding: 24px;
+}
+
+.bib-detail-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.bib-detail-close:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.bib-detail-close svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    display: block;
+}
+
+.bib-detail-layout {
+    display: grid;
+    grid-template-columns: 185px 1fr;
+    gap: 22px;
+    align-items: start;
+}
+
+.bib-detail-cover {
+    width: 185px;
+    aspect-ratio: 2 / 3;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--ui-shadow-md);
+    background: var(--ui-elevated);
+}
+
+.bib-detail-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.bib-detail-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-right: 24px;
+}
+
+.bib-detail-title {
+    margin: 0;
+    font-size: 1.35rem;
+    color: var(--ui-ink);
+}
+
+.bib-detail-authors {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ui-ink-muted);
+}
+
+.bib-detail-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.bib-detail-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ui-ink-muted);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.bib-detail-synopsis p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--ui-ink);
+}
+
+.bib-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+/* Selector de capítulos MangaDex */
+.bib-chapters-box {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ui-border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.bib-chapters-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.bib-chapters-batch-bar {
+    display: flex;
+    align-items: center;
+    margin: 8px 0 6px;
+}
+
+.bib-chapters-batch-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+}
+
+.bib-download-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 6px 0 8px;
+    padding: 8px 10px;
+    border-radius: var(--ui-radius-md);
+    border: 1px solid var(--ui-border-subtle);
+    background: var(--ui-card);
+}
+
+.bib-download-progress-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--ui-ink);
+}
+
+.bib-download-progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-spinner-track);
+    overflow: hidden;
+}
+
+.bib-download-progress-fill {
+    height: 100%;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-active-bg);
+    transition: width 0.2s ease;
+}
+
+.bib-download-progress-meta {
+    font-size: 0.75rem;
+    color: var(--ui-ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.bib-shelf-track-rtl .bib-card {
+    direction: ltr;
+}
+
+.bib-card-load-more {
+    flex: 0 0 154px;
+    min-height: 230px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px;
+    border-radius: var(--ui-radius-md);
+    border: 1.5px dashed var(--ui-border-strong);
+    background: var(--ui-card);
+    color: var(--ui-ink);
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.bib-card-load-more:hover:not(:disabled) {
+    background: var(--ui-hover-bg);
+    border-color: var(--ui-hover-ink);
+    color: var(--ui-hover-ink);
+    transform: translateY(-2px);
+}
+
+.bib-card-load-more:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.bib-card-load-more-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.bib-card-load-more-label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.bib-journal-cover {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px 11px;
+    box-sizing: border-box;
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+    border-top: 6px solid var(--ui-accent-warm);
+    text-align: left;
+}
+
+.bib-journal-cover.bib-journal-nature {
+    border-top-color: var(--ui-danger);
+}
+
+.bib-journal-cover.bib-journal-scielo {
+    border-top-color: var(--ui-warning);
+}
+
+.bib-journal-cover.bib-journal-pubmed {
+    border-top-color: var(--ui-active-bg);
+}
+
+.bib-journal-cover.bib-journal-jstage {
+    border-top-color: var(--ui-hover-ink);
+}
+
+.bib-journal-masthead {
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ui-ink-muted);
+}
+
+.bib-journal-name {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ui-accent-warm);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.bib-journal-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--ui-ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: auto 0;
+    padding: 6px 0;
+}
+
+.bib-journal-footer {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--ui-ink-muted);
+    border-top: 1px solid var(--ui-border-subtle);
+    padding-top: 5px;
+}
+
+.bib-journal-cover-detail {
+    padding: 18px 16px;
+}
+
+.bib-journal-cover-detail .bib-journal-title {
+    font-size: 0.92rem;
+    -webkit-line-clamp: 6;
+}
+
+.bib-lang-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.bib-lang-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ui-ink-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.bib-lang-select {
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-input-bg);
+    color: var(--ui-ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    max-width: 220px;
+}
+
+.bib-lang-select:hover:not(:disabled) {
+    border-color: var(--ui-hover-ink);
+}
+
+.bib-lang-select:focus {
+    border-color: var(--ui-active-bg);
+    box-shadow: var(--ui-focus-ring);
+}
+
+.bib-lang-select:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.bib-lang-select option {
+    background: var(--ui-panel);
+    color: var(--ui-ink);
+}
+
+.bib-chapters-status {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--ui-ink-muted);
+}
+
+.bib-chapters-scroll {
+    max-height: 230px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 4px;
+}
+
+.bib-chapter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--ui-card);
+    border: 1px solid var(--ui-border-subtle);
+}
+
+.bib-chapter-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.bib-chapter-num {
+    font-size: 0.86rem;
+    color: var(--ui-ink);
+}
+
+.bib-chapter-sub {
+    font-size: 0.76rem;
+    color: var(--ui-ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bib-chapter-btn {
+    padding: 6px 11px;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+}
+
+/* Estados carga y vacío */
+.bib-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 48px 16px;
+    color: var(--ui-ink-muted);
+}
+
+.bib-spinner {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 3px solid var(--ui-spinner-track);
+    border-top-color: var(--ui-active-bg);
+    animation: bib-spin 0.8s linear infinite;
+}
+
+@keyframes bib-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.bib-empty {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--ui-ink-muted);
+    font-size: 0.95rem;
+}
+
+/* Filtro de contenido explícito y verificación 18+ */
+.bib-explicit-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius:9px;
+    background: var(--ui-control-bg);
+    color: var(--ui-active-ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.bib-explicit-toggle svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    display: block;
+}
+
+.bib-explicit-toggle:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+    border-color: var(--ui-active-border);
+}
+
+.bib-explicit-toggle.activo {
+    background: var(--ui-active-bg);
+    color: var(--ui-active-ink);
+    border-color: var(--ui-active-border);
+}
+
+.bib-age-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: var(--ui-backdrop);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.bib-age-dialog {
+    width: 100%;
+    max-width: 420px;
+    background: var(--ui-panel);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-border);
+    border-radius: 16px;
+    box-shadow: var(--ui-shadow-modal);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.bib-age-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.bib-age-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.bib-age-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--ui-elevated);
+
+    color: var(--ui-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.bib-age-icon svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+.bib-age-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ui-ink);
+}
+
+.bib-age-desc {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: var(--ui-ink-muted);
+}
+
+.bib-age-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.bib-age-label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--ui-ink);
+}
+
+.bib-age-input {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+    font-size: 0.92rem;
+    box-sizing: border-box;
+}
+
+.bib-age-input:focus {
+    outline: 2px solid var(--ui-active-border);
+    outline-offset: 1px;
+}
+
+.bib-age-error {
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--ui-danger);
+    background: var(--ui-danger-tint);
+    color: var(--ui-danger);
+    font-size: 0.84rem;
+}
+
+.bib-age-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+/* Mis libros, gestor de etiquetas personalizadas y menú contextual */
+.bib-mybooks-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.bib-mybooks-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-elevated);
+}
+
+.bib-mybooks-bar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.bib-mybooks-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ui-ink);
+}
+
+.bib-mybooks-hint {
+    margin: 3px 0 0;
+    font-size: 0.8rem;
+    color: var(--ui-ink-muted);
+}
+
+.bib-tag-create-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bib-tag-input {
+    height: 34px;
+    min-width: 190px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-panel);
+    color: var(--ui-ink);
+    font-size: 0.84rem;
+}
+
+.bib-tag-input:focus {
+    outline: 2px solid var(--ui-active-border);
+    outline-offset: 1px;
+}
+
+.bib-tag-create-btn {
+    height: 34px;
+    padding: 0 14px;
+    font-size: 0.82rem;
+}
+
+.bib-tag-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.bib-tag-empty {
+    font-size: 0.82rem;
+    color: var(--ui-ink-muted);
+}
+
+.bib-tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px 4px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-panel);
+    color: var(--ui-ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.bib-tag-chip-del {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ui-ink-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.bib-tag-chip-del:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.bib-tag-chip-del svg {
+    width: 12px;
+    height: 12px;
+    display: block;
+}
+
+.bib-card-user-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.bib-card-user-tag {
+    display: inline-block;
+    max-width: 100%;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--ui-accent-warm-tint);
+    color: var(--ui-ink);
+    font-size: 0.68rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bib-ctx-menu {
+    position: fixed;
+    z-index: 40;
+    width: 260px;
+    background: var(--ui-panel);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-border);
+    border-radius: 14px;
+    box-shadow: var(--ui-shadow-modal);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.bib-ctx-header {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 2px 4px 6px;
+    border-bottom: 1px solid var(--ui-border);
+}
+
+.bib-ctx-book-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ui-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bib-ctx-subtitle {
+    font-size: 0.74rem;
+    color: var(--ui-ink-muted);
+}
+
+.bib-ctx-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 170px;
+    overflow-y: auto;
+}
+
+.bib-ctx-empty {
+    margin: 4px;
+    font-size: 0.78rem;
+    color: var(--ui-ink-muted);
+}
+
+.bib-ctx-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ui-ink);
+    font-size: 0.82rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.bib-ctx-item:hover {
+    background: var(--ui-hover-bg);
+    color: var(--ui-hover-ink);
+}
+
+.bib-ctx-item.activo {
+    background: var(--ui-elevated);
+    border-color: var(--ui-active-border);
+    font-weight: 600;
+}
+
+.bib-ctx-check {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1px solid var(--ui-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.bib-ctx-item.activo .bib-ctx-check {
+    background: var(--ui-active-bg);
+    border-color: var(--ui-active-border);
+    color: var(--ui-active-ink);
+}
+
+.bib-ctx-check svg {
+    width: 12px;
+    height: 12px;
+    display: block;
+}
+
+.bib-ctx-item-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bib-ctx-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--ui-border);
+}
+
+.bib-ctx-input {
+    flex: 1;
+    min-width: 0;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-elevated);
+    color: var(--ui-ink);
+    font-size: 0.8rem;
+}
+
+.bib-ctx-add-btn {
+    height: 30px;
+    padding: 0 11px;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+@media (max-width: 720px) {
+    .bib-modal-overlay {
+        padding: 8px;
+    }
+
+    .bib-hero,
+    .bib-detail-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .bib-hero-cover,
+    .bib-detail-cover {
+        width: 140px;
+        height: 200px;
+    }
+}
+
