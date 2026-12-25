@@ -189,7 +189,7 @@ npm run test:py:fast    # Fast Python unit tests
 | **`snapshot`** | Restore checkpoint in `historial_pdf.py` for undoing PDF edits |
 | **`modo teatro` / `elenco`** | Multi-voice reading engine assigning distinct voices per character, plus brush marking mode |
 | **LiraAI** | Hybrid RAG assistant (ChromaDB + SQLite FTS5) with exact PDF bounding-box citations |
-| **Sifu** | Interactive vertical tutorial hub with audio-synced modular lessons |
+| **Tutorial** | Interactive vertical tutorial hub with audio-synced modular lessons |
 | **Shadow-Baseline Safe Save** | `guardado_seguro.py` mechanism that validates and preserves PDF integrity on save |
 | **Voice Lab** | Kokoro voice blending studio (`kokoro_blends.json`) |
 | **SMTC** | Windows System Media Transport Controls integration |
